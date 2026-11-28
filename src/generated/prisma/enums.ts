@@ -231,8 +231,9 @@ export type FinancialTransactionType = (typeof FinancialTransactionType)[keyof t
 
 
 export const InventoryTransactionType = {
-  STOCK_IN: 'STOCK_IN',
-  STOCK_OUT: 'STOCK_OUT',
+  DONATION: 'DONATION',
+  TRANSFER: 'TRANSFER',
+  PROJECT_ALLOCATION: 'PROJECT_ALLOCATION',
   ADJUSTMENT: 'ADJUSTMENT'
 } as const
 

@@ -71,6 +71,9 @@ export const ModelName = {
   FamilyReceivedParcel: 'FamilyReceivedParcel',
   Donor: 'Donor',
   Donation: 'Donation',
+  InventoryTransaction: 'InventoryTransaction',
+  InventoryTransactionItem: 'InventoryTransactionItem',
+  InventoryTransactionParcel: 'InventoryTransactionParcel',
   FinancialAccount: 'FinancialAccount',
   ExpenseCategory: 'ExpenseCategory',
   FinancialTransaction: 'FinancialTransaction'
@@ -383,6 +386,39 @@ export const DonationScalarFieldEnum = {
 } as const
 
 export type DonationScalarFieldEnum = (typeof DonationScalarFieldEnum)[keyof typeof DonationScalarFieldEnum]
+
+
+export const InventoryTransactionScalarFieldEnum = {
+  id: 'id',
+  transactionType: 'transactionType',
+  donationId: 'donationId',
+  sourceInventoryId: 'sourceInventoryId',
+  destinationInventoryId: 'destinationInventoryId',
+  projectId: 'projectId',
+  notes: 'notes',
+  createdAt: 'createdAt',
+  createdById: 'createdById'
+} as const
+
+export type InventoryTransactionScalarFieldEnum = (typeof InventoryTransactionScalarFieldEnum)[keyof typeof InventoryTransactionScalarFieldEnum]
+
+
+export const InventoryTransactionItemScalarFieldEnum = {
+  transactionId: 'transactionId',
+  itemId: 'itemId',
+  quantity: 'quantity'
+} as const
+
+export type InventoryTransactionItemScalarFieldEnum = (typeof InventoryTransactionItemScalarFieldEnum)[keyof typeof InventoryTransactionItemScalarFieldEnum]
+
+
+export const InventoryTransactionParcelScalarFieldEnum = {
+  transactionId: 'transactionId',
+  parcelTemplateId: 'parcelTemplateId',
+  quantity: 'quantity'
+} as const
+
+export type InventoryTransactionParcelScalarFieldEnum = (typeof InventoryTransactionParcelScalarFieldEnum)[keyof typeof InventoryTransactionParcelScalarFieldEnum]
 
 
 export const FinancialAccountScalarFieldEnum = {
