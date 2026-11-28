@@ -8,4 +8,4 @@ node_modules
 docs/database
 ./src/generated/prisma
 dist
-financial
+financial/expenses
