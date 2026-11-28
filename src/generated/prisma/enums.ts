@@ -206,3 +206,13 @@ export const DonationStatus = {
 } as const
 
 export type DonationStatus = (typeof DonationStatus)[keyof typeof DonationStatus]
+
+
+export const FinancialTransactionType = {
+  DONATION: 'DONATION',
+  ALLOCATION: 'ALLOCATION',
+  EXPENSE: 'EXPENSE',
+  TRANSFER: 'TRANSFER'
+} as const
+
+export type FinancialTransactionType = (typeof FinancialTransactionType)[keyof typeof FinancialTransactionType]

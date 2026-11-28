@@ -623,6 +623,23 @@ export type EnumDonationStatusWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedEnumDonationStatusFilter<$PrismaModel>
 }
 
+export type EnumFinancialTransactionTypeFilter<$PrismaModel = never> = {
+  equals?: $Enums.FinancialTransactionType | Prisma.EnumFinancialTransactionTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.FinancialTransactionType[] | Prisma.ListEnumFinancialTransactionTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.FinancialTransactionType[] | Prisma.ListEnumFinancialTransactionTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumFinancialTransactionTypeFilter<$PrismaModel> | $Enums.FinancialTransactionType
+}
+
+export type EnumFinancialTransactionTypeWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.FinancialTransactionType | Prisma.EnumFinancialTransactionTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.FinancialTransactionType[] | Prisma.ListEnumFinancialTransactionTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.FinancialTransactionType[] | Prisma.ListEnumFinancialTransactionTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumFinancialTransactionTypeWithAggregatesFilter<$PrismaModel> | $Enums.FinancialTransactionType
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumFinancialTransactionTypeFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumFinancialTransactionTypeFilter<$PrismaModel>
+}
+
 export type NestedBigIntFilter<$PrismaModel = never> = {
   equals?: bigint | number | Prisma.BigIntFieldRefInput<$PrismaModel>
   in?: bigint[] | number[] | Prisma.ListBigIntFieldRefInput<$PrismaModel>
@@ -1227,6 +1244,23 @@ export type NestedEnumDonationStatusWithAggregatesFilter<$PrismaModel = never> =
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumDonationStatusFilter<$PrismaModel>
   _max?: Prisma.NestedEnumDonationStatusFilter<$PrismaModel>
+}
+
+export type NestedEnumFinancialTransactionTypeFilter<$PrismaModel = never> = {
+  equals?: $Enums.FinancialTransactionType | Prisma.EnumFinancialTransactionTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.FinancialTransactionType[] | Prisma.ListEnumFinancialTransactionTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.FinancialTransactionType[] | Prisma.ListEnumFinancialTransactionTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumFinancialTransactionTypeFilter<$PrismaModel> | $Enums.FinancialTransactionType
+}
+
+export type NestedEnumFinancialTransactionTypeWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.FinancialTransactionType | Prisma.EnumFinancialTransactionTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.FinancialTransactionType[] | Prisma.ListEnumFinancialTransactionTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.FinancialTransactionType[] | Prisma.ListEnumFinancialTransactionTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumFinancialTransactionTypeWithAggregatesFilter<$PrismaModel> | $Enums.FinancialTransactionType
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumFinancialTransactionTypeFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumFinancialTransactionTypeFilter<$PrismaModel>
 }
 
 
