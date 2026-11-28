@@ -69,7 +69,10 @@ export const ModelName = {
   ProjectParcel: 'ProjectParcel',
   Distribution: 'Distribution',
   Donor: 'Donor',
-  Donation: 'Donation'
+  Donation: 'Donation',
+  FinancialAccount: 'FinancialAccount',
+  ExpenseCategory: 'ExpenseCategory',
+  FinancialTransaction: 'FinancialTransaction'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -112,6 +115,7 @@ export const UserScalarFieldEnum = {
   role: 'role',
   phone: 'phone',
   isActive: 'isActive',
+  mustChangePassword: 'mustChangePassword',
   lastLoginAt: 'lastLoginAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -367,6 +371,45 @@ export const DonationScalarFieldEnum = {
 } as const
 
 export type DonationScalarFieldEnum = (typeof DonationScalarFieldEnum)[keyof typeof DonationScalarFieldEnum]
+
+
+export const FinancialAccountScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  currency: 'currency',
+  description: 'description',
+  isActive: 'isActive',
+  createdAt: 'createdAt'
+} as const
+
+export type FinancialAccountScalarFieldEnum = (typeof FinancialAccountScalarFieldEnum)[keyof typeof FinancialAccountScalarFieldEnum]
+
+
+export const ExpenseCategoryScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  description: 'description'
+} as const
+
+export type ExpenseCategoryScalarFieldEnum = (typeof ExpenseCategoryScalarFieldEnum)[keyof typeof ExpenseCategoryScalarFieldEnum]
+
+
+export const FinancialTransactionScalarFieldEnum = {
+  id: 'id',
+  transactionType: 'transactionType',
+  amount: 'amount',
+  currency: 'currency',
+  notes: 'notes',
+  createdAt: 'createdAt',
+  sourceAccountId: 'sourceAccountId',
+  destinationAccountId: 'destinationAccountId',
+  projectId: 'projectId',
+  expenseCategoryId: 'expenseCategoryId',
+  donationId: 'donationId',
+  createdById: 'createdById'
+} as const
+
+export type FinancialTransactionScalarFieldEnum = (typeof FinancialTransactionScalarFieldEnum)[keyof typeof FinancialTransactionScalarFieldEnum]
 
 
 export const SortOrder = {

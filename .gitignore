@@ -5,8 +5,6 @@ node_modules
 .devin
 
 ./docs/archeticture.md
-./docs/database
+docs/database
 ./src/generated/prisma
-
 dist
-docs/learning-journey

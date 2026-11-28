@@ -168,6 +168,21 @@ enum DonationStatus {
   CANCELLED
 }
 
+enum FinancialTransactionType {
+  DONATION
+  ALLOCATION
+  EXPENSE
+  TRANSFER
+}
+
+enum InventoryTransactionType {
+  STOCK_IN
+  STOCK_OUT
+  ADJUSTMENT
+
+  @@map("inventory_transaction_type")
+}
+
 // ─────────────────────────────────────────────
 // Models
 // ─────────────────────────────────────────────
@@ -191,32 +206,35 @@ model Branch {
 }
 
 model User {
-  id           BigInt    @id @default(autoincrement())
-  branchId     BigInt?   @map("branch_id")
-  fullName     String    @map("full_name") @db.VarChar(150)
-  email        String    @unique @db.VarChar(255)
-  passwordHash String    @map("password_hash")
-  refreshToken String?   @unique @map("refresh_token")
-  role         UserRole
-  phone        String?   @db.VarChar(30)
-  isActive     Boolean   @default(true) @map("is_active")
-  lastLoginAt  DateTime? @map("last_login_at")
-  createdAt    DateTime  @default(now()) @map("created_at")
-  updatedAt    DateTime  @updatedAt @map("updated_at")
+  id                 BigInt    @id @default(autoincrement())
+  branchId           BigInt?   @map("branch_id")
+  fullName           String    @map("full_name") @db.VarChar(150)
+  email              String    @unique @db.VarChar(255)
+  passwordHash       String    @map("password_hash")
+  refreshToken       String?   @unique @map("refresh_token")
+  role               UserRole
+  phone              String?   @db.VarChar(30)
+  isActive           Boolean   @default(true) @map("is_active")
+  mustChangePassword Boolean   @default(false) @map("must_change_password")
+  lastLoginAt        DateTime? @map("last_login_at")
+  createdAt          DateTime  @default(now()) @map("created_at")
+  updatedAt          DateTime  @updatedAt @map("updated_at")
 
   branch Branch? @relation(fields: [branchId], references: [id])
 
   // Family module relations
-  createdFamilies        Family[]           @relation("FamilyCreatedBy")
-  verifiedFamilies       Family[]           @relation("FamilyVerifiedBy")
-  createdFamilyMembers   FamilyMember[]     @relation("FamilyMemberCreatedBy")
-  assessments            FamilyAssessment[] @relation("FamilyAssessedBy")
-  reviewedFamilyRequests FamilyRequest[]    @relation("FamilyRequestReviewedBy")
+  createdFamilies        Family[]               @relation("FamilyCreatedBy")
+  verifiedFamilies       Family[]               @relation("FamilyVerifiedBy")
+  createdFamilyMembers   FamilyMember[]         @relation("FamilyMemberCreatedBy")
+  assessments            FamilyAssessment[]     @relation("FamilyAssessedBy")
+  reviewedFamilyRequests FamilyRequest[]        @relation("FamilyRequestReviewedBy")
   // Inventory and parcel relations
   createdInventories     Inventory[]
   createdParcelTemplates ParcelTemplate[]
-  createdProjects        Project[]          @relation("ProjectCreatedBy")
+  createdProjects        Project[]              @relation("ProjectCreatedBy")
   distributions          Distribution[]
+  financialTransactions  FinancialTransaction[]
+  inventoryTransactions  InventoryTransaction[] @relation("InventoryTransactionPerformedBy")
 
   @@index([role])
   @@index([branchId])
@@ -371,8 +389,9 @@ model Item {
   deletedAt   DateTime? @map("deleted_at")
 
   category       Category        @relation(fields: [categoryId], references: [id], onDelete: Restrict)
-  inventoryItems InventoryItem[]
-  parcelItems    ParcelItem[]
+  inventoryItems        InventoryItem[]
+  parcelItems           ParcelItem[]
+  inventoryTransactions InventoryTransaction[]
 
   @@index([categoryId])
   @@map("items")
@@ -467,10 +486,11 @@ model Project {
   createdById BigInt        @map("created_by")
   createdAt   DateTime      @default(now()) @map("created_at")
 
-  createdBy      User            @relation("ProjectCreatedBy", fields: [createdById], references: [id], onDelete: Restrict)
-  projectParcels ProjectParcel[]
-  distributions  Distribution[]
-  donations      Donation[]
+  createdBy             User                   @relation("ProjectCreatedBy", fields: [createdById], references: [id], onDelete: Restrict)
+  projectParcels        ProjectParcel[]
+  distributions         Distribution[]
+  donations             Donation[]
+  financialTransactions FinancialTransaction[]
 
   @@index([createdById])
   @@map("projects")
@@ -543,10 +563,61 @@ model Donation {
   receivedAt   DateTime?      @map("received_at") @db.Timestamptz(6)
   note         String?        @db.Text
 
-  donor   Donor    @relation(fields: [donorId], references: [id], onDelete: Restrict)
-  project Project? @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  donor                Donor                 @relation(fields: [donorId], references: [id], onDelete: Restrict)
+  project              Project?              @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  financialTransaction FinancialTransaction?
 
   @@index([donorId])
   @@index([projectId])
   @@map("donations")
+}
+
+model FinancialAccount {
+  id          BigInt   @id @default(autoincrement())
+  name        String   @db.VarChar(255)
+  currency    String   @default("USD") @db.VarChar(10)
+  description String?  @db.Text
+  isActive    Boolean  @default(true) @map("is_active")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  sourceTransactions      FinancialTransaction[] @relation("SourceAccount")
+  destinationTransactions FinancialTransaction[] @relation("DestinationAccount")
+
+  @@map("financial_accounts")
+}
+
+model ExpenseCategory {
+  id          BigInt  @id @default(autoincrement())
+  name        String  @unique @db.VarChar(100)
+  description String? @db.Text
+
+  transactions FinancialTransaction[]
+
+  @@map("expense_categories")
+}
+
+model FinancialTransaction {
+  id                   BigInt                   @id @default(autoincrement())
+  transactionType      FinancialTransactionType @map("transaction_type")
+  amount               Decimal                  @db.Decimal(15, 2)
+  currency             String                   @default("USD") @db.VarChar(10)
+  notes                String?                  @db.Text
+  createdAt            DateTime                 @default(now()) @map("created_at")
+  sourceAccountId      BigInt?                  @map("source_account_id")
+  destinationAccountId BigInt?                  @map("destination_account_id")
+  projectId            BigInt?                  @map("project_id")
+  expenseCategoryId    BigInt?                  @map("expense_category_id")
+  donationId           BigInt?                  @unique @map("donation_id")
+  createdById          BigInt                   @map("created_by")
+
+  sourceAccount      FinancialAccount? @relation("SourceAccount", fields: [sourceAccountId], references: [id])
+  destinationAccount FinancialAccount? @relation("DestinationAccount", fields: [destinationAccountId], references: [id])
+  project            Project?          @relation(fields: [projectId], references: [id])
+  expenseCategory    ExpenseCategory?  @relation(fields: [expenseCategoryId], references: [id])
+  donation           Donation?         @relation(fields: [donationId], references: [id])
+  createdBy          User              @relation(fields: [createdById], references: [id])
+
+  @@index([donationId])
+  @@index([projectId])
+  @@map("financial_transactions")
 }
