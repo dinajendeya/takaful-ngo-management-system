@@ -1,0 +1,77 @@
+$kind: http-request
+name: Create Expense Category
+order: 1000
+method: POST
+url: '{{baseUrl}}/api/financial/expenses'
+description: |-
+  ## Create Expense Category
+
+  Creates a new expense category used to classify financial outflows in the Takaful NGO system. Expense categories are referenced when creating financial transactions of type `EXPENSE`.
+
+  ### Authorization
+  Requires a valid **Bearer JWT access token** in the `Authorization` header. Only **ADMIN** and **FINANCE_MANAGER** roles are authorized.
+
+  ### Request Body Fields
+  | Field       | Type   | Required | Description |
+  |-------------|--------|----------|-------------|
+  | name        | string | ✅ Yes   | Unique category name (1–100 characters) |
+  | description | string | ❌ No    | Category description (max 5000 characters) |
+
+  ### Success Response `201 Created`
+  ```json
+  {
+    "success": true,
+    "data": {
+      "id": "1",
+      "name": "Office Supplies",
+      "description": "Stationery, printing, and general office consumables"
+    }
+  }
+  ```
+
+  ### Error Responses
+  - `400 Bad Request` — Validation failed (missing required fields or invalid values)
+  - `401 Unauthorized` — Missing or invalid access token
+  - `403 Forbidden` — Authenticated user lacks ADMIN or FINANCE_MANAGER role
+  - `409 Conflict` — An expense category with the same name already exists
+
+  ### Post-request Script
+  On success, the `expenseCategoryId` environment variable is automatically set to the newly created category's numeric `id` for use in subsequent requests (e.g. creating an EXPENSE transaction).
+auth:
+  type: bearer
+  credentials:
+    - key: token
+      value: '{{accessToken}}'
+headers:
+  - key: Content-Type
+    value: application/json
+  - key: Accept
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "name": "Office Supplies",
+      "description": "Stationery, printing, and general office consumables"
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Status is 201", () => {
+          pm.response.to.have.status(201);
+      });
+      pm.test("Success is true", () => {
+          pm.expect(pm.response.json().success).to.eql(true);
+      });
+      pm.test("Category id is present", () => {
+          pm.expect(pm.response.json().data).to.have.property("id");
+      });
+      pm.test("Category name matches", () => {
+          pm.expect(pm.response.json().data.name).to.eql("Office Supplies");
+      });
+
+      const data = pm.response.json().data;
+      if (data && data.id) {
+          pm.environment.set("expenseCategoryId", data.id);
+      }

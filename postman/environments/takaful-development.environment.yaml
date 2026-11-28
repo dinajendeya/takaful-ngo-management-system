@@ -37,6 +37,8 @@ values:
   - key: donationPublicId
     value: DON-000001
   - key: financialAccountPublicId
-    value: ACC-000001
+    value: '1'
+  - key: expenseCategoryId
+    value: '1'
   - key: transactionPublicId
-    value: TXN-000001
+    value: '1'

@@ -1,0 +1,56 @@
+$kind: http-request
+name: Get All Expense Categories
+order: 2000
+method: GET
+url: '{{baseUrl}}/api/financial/expenses'
+description: |-
+  ## Get All Expense Categories
+
+  Retrieves a list of all expense categories defined in the Takaful NGO system. These categories classify outgoing financial transactions of type `EXPENSE`.
+
+  ### Authorization
+  Requires a valid **Bearer JWT access token** in the `Authorization` header. Only **ADMIN** and **FINANCE_MANAGER** roles are authorized.
+
+  ### Success Response `200 OK`
+  ```json
+  {
+    "success": true,
+    "data": [
+      {
+        "id": "1",
+        "name": "Office Supplies",
+        "description": "Stationery, printing, and general office consumables"
+      },
+      {
+        "id": "2",
+        "name": "Staff Salaries",
+        "description": "Monthly payroll for all NGO staff"
+      }
+    ]
+  }
+  ```
+
+  ### Error Responses
+  - `401 Unauthorized` — Missing or invalid access token
+  - `403 Forbidden` — Authenticated user lacks ADMIN or FINANCE_MANAGER role
+auth:
+  type: bearer
+  credentials:
+    - key: token
+      value: '{{accessToken}}'
+headers:
+  - key: Accept
+    value: application/json
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Status is 200", () => {
+          pm.response.to.have.status(200);
+      });
+      pm.test("Success is true", () => {
+          pm.expect(pm.response.json().success).to.eql(true);
+      });
+      pm.test("Data is an array", () => {
+          pm.expect(pm.response.json().data).to.be.an("array");
+      });

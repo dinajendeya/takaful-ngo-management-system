@@ -1,0 +1,84 @@
+$kind: http-request
+name: Create Financial Account
+order: 1000
+method: POST
+url: '{{baseUrl}}/api/financial/accounts'
+description: |-
+  ## Create Financial Account
+
+  Creates a new financial account for the Takaful NGO. Financial accounts are used to track monetary funds and are referenced by financial transactions (source/destination).
+
+  ### Authorization
+  Requires a valid **Bearer JWT access token** in the `Authorization` header. Only **ADMIN** and **FINANCE_MANAGER** roles are authorized.
+
+  ### Request Body Fields
+  | Field       | Type   | Required | Description |
+  |-------------|--------|----------|-------------|
+  | name        | string | ✅ Yes   | Account display name (1–255 characters) |
+  | currency    | string | ❌ No    | 3-letter ISO currency code (default: `USD`) |
+  | description | string | ❌ No    | Account description (max 5000 characters) |
+
+  ### Success Response `201 Created`
+  ```json
+  {
+    "success": true,
+    "data": {
+      "id": "1",
+      "name": "Main Operating Fund",
+      "currency": "USD",
+      "description": "Primary account for general NGO operations",
+      "isActive": true,
+      "createdAt": "2024-01-01T00:00:00.000Z"
+    }
+  }
+  ```
+
+  ### Error Responses
+  - `400 Bad Request` — Validation failed (missing required fields or invalid values)
+  - `401 Unauthorized` — Missing or invalid access token
+  - `403 Forbidden` — Authenticated user lacks ADMIN or FINANCE_MANAGER role
+
+  ### Post-request Script
+  On success, the `financialAccountPublicId` environment variable is automatically set to the newly created account's numeric `id` for use in subsequent requests.
+auth:
+  type: bearer
+  credentials:
+    - key: token
+      value: '{{accessToken}}'
+headers:
+  - key: Content-Type
+    value: application/json
+  - key: Accept
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "name": "Main Operating Fund",
+      "currency": "USD",
+      "description": "Primary account for general NGO operations"
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Status is 201", () => {
+          pm.response.to.have.status(201);
+      });
+      pm.test("Success is true", () => {
+          pm.expect(pm.response.json().success).to.eql(true);
+      });
+      pm.test("Account id is present", () => {
+          pm.expect(pm.response.json().data).to.have.property("id");
+      });
+      pm.test("Account name matches", () => {
+          pm.expect(pm.response.json().data.name).to.eql("Main Operating Fund");
+      });
+      pm.test("Account isActive is true", () => {
+          pm.expect(pm.response.json().data.isActive).to.eql(true);
+      });
+
+      const data = pm.response.json().data;
+      if (data && data.id) {
+          pm.environment.set("financialAccountPublicId", data.id);
+      }

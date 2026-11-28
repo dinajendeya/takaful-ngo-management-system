@@ -288,19 +288,15 @@ donation_type:               MONETARY, ITEM, PARCEL
 
 donation_status:             PENDING, RECEIVED, CANCELLED, REJECTED
 
-donor_type: INDIVIDUAL, ORGANIZATION, COMPANY, NGO, GOVERNMENT
+donor_type:                  INDIVIDUAL, ORGANIZATION, COMPANY, NGO, GOVERNMENT
 
 request_status:              PENDING, APPROVED, REJECTED, CANCELLED
 
 financial_transaction_type:  DONATION, ACCOUNT_TRANSFER,
                              PROJECT_ALLOCATION, EXPENSE
 
-financial_entity_type:       DONOR, ACCOUNT, PROJECT, EXPENSE_CATEGORY
-
 inventory_transaction_type:  DONATION, TRANSFER, PROJECT_ALLOCATION,
-                             DISTRIBUTION, ADJUSTMENT
-
-inventory_entity_type:       DONOR, INVENTORY, PROJECT, BRANCH
+                             ADJUSTMENT
 
 audit_action:                CREATE, UPDATE, DELETE, LOGIN, LOGOUT,
                              VERIFY, REJECT, DISTRIBUTE, APPROVE,
@@ -554,7 +550,6 @@ UNIQUE(branch_id, name)
 | Column | Type | Constraints | References |
 |---|---|---|---|
 | inventory_id | BIGINT | PK, NOT NULL | inventories(id) ON DELETE RESTRICT |
-| item_id | BIGINT | PK, NOT NULL | items(id) |
 | quantity | NUMERIC(12, 3) | NOT NULL, CHECK >= 0 | |
 | low_stock_threshold | NUMERIC(12, 3) | NULL, CHECK >= 0 | |
 | updated_at | TIMESTAMP | NOT NULL, DEFAULT NOW() | |
@@ -702,7 +697,6 @@ the parent for the inventory_transaction_items and the inventory_transaction_par
 | Column | Type | Constraints | References |
 |---|---|---|---|
 | id | BIGSERIAL | PK | |
-| public_id | VARCHAR(20) | NOT NULL, UNIQUE | |
 | transaction_type | inventory_transaction_type | NOT NULL | |
 | source_type | inventory_entity_type | NOT NULL | |
 | source_id | BIGINT | NOT NULL | |

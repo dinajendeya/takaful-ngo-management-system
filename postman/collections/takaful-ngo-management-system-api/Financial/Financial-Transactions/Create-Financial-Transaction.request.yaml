@@ -1,0 +1,159 @@
+$kind: http-request
+name: Create Financial Transaction
+order: 1000
+method: POST
+url: '{{baseUrl}}/api/financial/transactions'
+description: |-
+  ## Create Financial Transaction
+
+  Records a new financial transaction in the Takaful NGO system. Transactions represent monetary movements between accounts, donations received, project fund allocations, or expense payouts.
+
+  ### Authorization
+  Requires a valid **Bearer JWT access token** in the `Authorization` header. Only **ADMIN** and **FINANCE_MANAGER** roles are authorized.
+
+  ### Transaction Types
+  The `transactionType` field determines which additional fields are required:
+
+  | Type         | Required Fields |
+  |--------------|-----------------|
+  | `DONATION`   | `donationId` |
+  | `ALLOCATION` | `projectId`, `sourceAccountId` |
+  | `EXPENSE`    | `expenseCategoryId`, `sourceAccountId` |
+  | `TRANSFER`   | `sourceAccountId`, `destinationAccountId` |
+
+  ### Request Body Fields
+  | Field                 | Type    | Required  | Description |
+  |-----------------------|---------|-----------|-------------|
+  | transactionType       | enum    | ✅ Yes    | One of: `DONATION`, `ALLOCATION`, `EXPENSE`, `TRANSFER` |
+  | amount                | number  | ✅ Yes    | Transaction amount — must be greater than zero |
+  | currency              | string  | ❌ No     | 3-letter ISO currency code (default: `USD`) |
+  | notes                 | string  | ❌ No     | Free-text notes (max 5000 characters) |
+  | donationId            | string  | Conditional | Numeric ID of the linked donation — required for `DONATION` type |
+  | sourceAccountId       | string  | Conditional | Numeric ID of the source financial account — required for `ALLOCATION`, `EXPENSE`, `TRANSFER` |
+  | destinationAccountId  | string  | Conditional | Numeric ID of the destination account — required for `TRANSFER` |
+  | projectId             | string  | Conditional | Numeric ID of the project — required for `ALLOCATION` |
+  | expenseCategoryId     | string  | Conditional | Numeric ID of the expense category — required for `EXPENSE` |
+
+  ### Examples by Type
+
+  **TRANSFER** (body shown below):
+  ```json
+  {
+    "transactionType": "TRANSFER",
+    "amount": 5000,
+    "currency": "USD",
+    "sourceAccountId": "1",
+    "destinationAccountId": "2",
+    "notes": "Monthly inter-account transfer"
+  }
+  ```
+
+  **EXPENSE**:
+  ```json
+  {
+    "transactionType": "EXPENSE",
+    "amount": 350,
+    "currency": "USD",
+    "sourceAccountId": "1",
+    "expenseCategoryId": "1",
+    "notes": "Office supplies purchase"
+  }
+  ```
+
+  **ALLOCATION**:
+  ```json
+  {
+    "transactionType": "ALLOCATION",
+    "amount": 10000,
+    "currency": "USD",
+    "sourceAccountId": "1",
+    "projectId": "1",
+    "notes": "Budget allocation for Project Alpha"
+  }
+  ```
+
+  **DONATION**:
+  ```json
+  {
+    "transactionType": "DONATION",
+    "amount": 2500,
+    "currency": "USD",
+    "donationId": "1",
+    "notes": "Received monetary donation"
+  }
+  ```
+
+  ### Success Response `201 Created`
+  ```json
+  {
+    "success": true,
+    "data": {
+      "id": "1",
+      "transactionType": "TRANSFER",
+      "amount": "5000",
+      "currency": "USD",
+      "notes": "Monthly inter-account transfer",
+      "createdAt": "2024-01-01T00:00:00.000Z",
+      "sourceAccount": { "id": "1", "name": "Main Operating Fund" },
+      "destinationAccount": { "id": "2", "name": "Project Reserve" },
+      "project": null,
+      "expenseCategory": null,
+      "donation": null,
+      "createdBy": { "id": "1", "fullName": "Admin User" }
+    }
+  }
+  ```
+
+  ### Error Responses
+  - `400 Bad Request` — Validation failed or required conditional fields are missing
+  - `401 Unauthorized` — Missing or invalid access token
+  - `403 Forbidden` — Authenticated user lacks ADMIN or FINANCE_MANAGER role
+  - `404 Not Found` — Referenced account, project, expense category, or donation not found
+
+  ### Post-request Script
+  On success, the `transactionPublicId` environment variable is automatically set to the new transaction's numeric `id`.
+auth:
+  type: bearer
+  credentials:
+    - key: token
+      value: '{{accessToken}}'
+headers:
+  - key: Content-Type
+    value: application/json
+  - key: Accept
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "transactionType": "TRANSFER",
+      "amount": 5000,
+      "currency": "USD",
+      "sourceAccountId": "{{financialAccountPublicId}}",
+      "destinationAccountId": "{{financialAccountPublicId}}",
+      "notes": "Monthly inter-account transfer"
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Status is 201", () => {
+          pm.response.to.have.status(201);
+      });
+      pm.test("Success is true", () => {
+          pm.expect(pm.response.json().success).to.eql(true);
+      });
+      pm.test("Transaction id is present", () => {
+          pm.expect(pm.response.json().data).to.have.property("id");
+      });
+      pm.test("Transaction type matches", () => {
+          pm.expect(pm.response.json().data.transactionType).to.eql("TRANSFER");
+      });
+      pm.test("Transaction amount is correct", () => {
+          pm.expect(Number(pm.response.json().data.amount)).to.eql(5000);
+      });
+
+      const data = pm.response.json().data;
+      if (data && data.id) {
+          pm.environment.set("transactionPublicId", data.id);
+      }
