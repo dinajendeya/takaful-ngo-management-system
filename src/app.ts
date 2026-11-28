@@ -13,8 +13,12 @@ import templateRoutes from "./modules/parcel/templates/template.routes.js"
 import inventoryRoutes from "./modules/inventory/inventories/inventory.routes.js"
 import projectRoutes from "./modules/project/projects/project.routes.js";
 import distributionRoutes from "./modules/project/distributions/distribution.routes.js";
-import donoruthRoutes from "./modules/donation/donor-auth/donor-auth.routes";
+import donorAuthRoutes from "./modules/donation/donor-auth/donor-auth.routes.js";
 import donorRoutes from "./modules/donation/donors/donor.routes.js";
+import accountRoutes from "./modules/financial/accounts/account.route.js";
+import expenseRoutes from "./modules/financial/expenses/expense.route.js";
+import transactionRoutes from "./modules/financial/transactions/transaction.route.js";
+
 const app = express();
 
 app.use(express.json());
@@ -29,9 +33,14 @@ app.use("/api/branches", branchRoutes);
 app.use("/api/categories", categoryRoutes);
 app.use("/api/items", itemRoutes);
 app.use("/api/templates", templateRoutes);
-app.use("/api/inventory", inventoryRoutes);
+app.use("/api/inventories", inventoryRoutes);
 app.use("/api/projects", projectRoutes);
 app.use("/api/distributions", distributionRoutes);
+app.use("/api/donorAuth", donorAuthRoutes);
+app.use("/api/donors", donorRoutes);
+app.use("/api/financial/accounts", accountRoutes);
+app.use("/api/financial/expenses", expenseRoutes);
+app.use("/api/financial/transactions", transactionRoutes);
 
 app.get("/api/health", (_req, res) => {
   res.status(200).json({
