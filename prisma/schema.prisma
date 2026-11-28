@@ -512,7 +512,6 @@ model ProjectParcel {
   projectId          BigInt              @map("project_id")
   parcelTemplateId   BigInt              @map("parcel_template_id")
   targetQuantity     Int                 @map("target_quantity")
-  allocatedQuantity  Int                 @default(0) @map("allocated_quantity")
   availableQuantity  Int                 @default(0) @map("available_quantity")
   beneficiariesCount Int                 @default(0) @map("beneficiaries_count")
   status             ProjectParcelStatus @default(PENDING)

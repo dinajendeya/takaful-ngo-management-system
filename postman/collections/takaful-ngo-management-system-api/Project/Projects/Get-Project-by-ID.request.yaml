@@ -45,13 +45,9 @@ description: |-
 
   ### Error Responses
   - `400 Bad Request` — The provided ID is not a valid numeric string
-  - `401 Unauthorized` — Missing or invalid access token
   - `404 Not Found` — No project found with the given ID
-auth:
-  type: bearer
-  credentials:
-    - key: token
-      value: '{{accessToken}}'
+
+  > **Public route** — no authentication required.
 headers:
   - key: Accept
     value: application/json

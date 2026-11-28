@@ -60,7 +60,22 @@ export const getInventoryItems = async (inventoryId: bigint) =>
     where: { inventoryId },
     include: { item: true },
   });
-  
+
+export const getInventoryItem = async (inventoryId: bigint, itemId: bigint) =>
+  prisma.inventoryItem.findMany({
+    where: { 
+      inventoryId, 
+      item: { id: itemId} },
+    include: { item: true },
+  });
+
+export const getInventoryParcel = async (inventoryId: bigint, parcelId: bigint) =>
+  prisma.inventoryParcel.findMany({
+    where: { 
+      inventoryId, 
+      parcelTemplate: { id: parcelId} },
+    include: { parcelTemplate: true },
+  });
 export const getInventoryParcels = async (inventoryId: bigint) =>
   prisma.inventoryParcel.findMany({
     where: { inventoryId },

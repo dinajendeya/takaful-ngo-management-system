@@ -325,7 +325,6 @@ export const ProjectParcelScalarFieldEnum = {
   projectId: 'projectId',
   parcelTemplateId: 'parcelTemplateId',
   targetQuantity: 'targetQuantity',
-  allocatedQuantity: 'allocatedQuantity',
   availableQuantity: 'availableQuantity',
   beneficiariesCount: 'beneficiariesCount',
   status: 'status'
