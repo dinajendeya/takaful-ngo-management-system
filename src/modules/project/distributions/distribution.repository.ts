@@ -22,10 +22,10 @@ export const create = async (data: CreateDistributionData, tx: Prisma.Transactio
       distributedById: data.distributedById,
       ...(data.notes !== undefined && { notes: data.notes }),
       receivedParcels: {
-        create: {
-          family: { connect: { id: data.familyId } },
-          parcelTemplate: { connect: { id: data.parcelTemplateId } },
-        },
+        create: data.parcelTemplateIds.map((parcelTemplateId) => ({
+          familyId: data.familyId,
+          parcelTemplateId,
+        })),
       },
     },
     include: includeRelations,
@@ -44,21 +44,4 @@ export const findById = async (id: bigint) =>
   prisma.distribution.findUnique({
     where: { id },
     include: includeRelations,
-  });
-
-export const findProjectParcel = async (projectId: bigint, parcelTemplateId: bigint) =>
-  prisma.projectParcel.findUnique({
-    where: {
-      projectId_parcelTemplateId: {
-        projectId,
-        parcelTemplateId,
-      },
-    }, 
-    select: {
-      targetQuantity: true,
-      availableQuantity: true,
-      beneficiariesCount: true,
-      project: { select: { id: true, name: true } },
-      parcelTemplate: { select: { id: true, name: true } },
-    },
   });

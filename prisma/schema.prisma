@@ -154,6 +154,7 @@ enum ProjectParcelStatus {
   ACTIVE
   PAUSED
   COMPLETED
+  CANCELLED
 }
 
 enum DonorType {
@@ -548,6 +549,7 @@ model FamilyReceivedParcel {
   family         Family         @relation(fields: [familyId], references: [id])
   parcelTemplate ParcelTemplate @relation(fields: [parcelTemplateId], references: [id])
 
+  @@unique([distributionId, familyId, parcelTemplateId])
   @@index([distributionId])
   @@index([familyId])
   @@index([parcelTemplateId])

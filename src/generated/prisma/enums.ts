@@ -184,7 +184,8 @@ export const ProjectParcelStatus = {
   PENDING: 'PENDING',
   ACTIVE: 'ACTIVE',
   PAUSED: 'PAUSED',
-  COMPLETED: 'COMPLETED'
+  COMPLETED: 'COMPLETED',
+  CANCELLED: 'CANCELLED'
 } as const
 
 export type ProjectParcelStatus = (typeof ProjectParcelStatus)[keyof typeof ProjectParcelStatus]

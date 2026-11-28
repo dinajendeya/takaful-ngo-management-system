@@ -237,6 +237,7 @@ export type FamilyReceivedParcelOrderByWithRelationInput = {
 
 export type FamilyReceivedParcelWhereUniqueInput = Prisma.AtLeast<{
   id?: bigint | number
+  distributionId_familyId_parcelTemplateId?: Prisma.FamilyReceivedParcelDistributionIdFamilyIdParcelTemplateIdCompoundUniqueInput
   AND?: Prisma.FamilyReceivedParcelWhereInput | Prisma.FamilyReceivedParcelWhereInput[]
   OR?: Prisma.FamilyReceivedParcelWhereInput[]
   NOT?: Prisma.FamilyReceivedParcelWhereInput | Prisma.FamilyReceivedParcelWhereInput[]
@@ -246,7 +247,7 @@ export type FamilyReceivedParcelWhereUniqueInput = Prisma.AtLeast<{
   distribution?: Prisma.XOR<Prisma.DistributionScalarRelationFilter, Prisma.DistributionWhereInput>
   family?: Prisma.XOR<Prisma.FamilyScalarRelationFilter, Prisma.FamilyWhereInput>
   parcelTemplate?: Prisma.XOR<Prisma.ParcelTemplateScalarRelationFilter, Prisma.ParcelTemplateWhereInput>
-}, "id">
+}, "id" | "distributionId_familyId_parcelTemplateId">
 
 export type FamilyReceivedParcelOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
@@ -324,6 +325,12 @@ export type FamilyReceivedParcelListRelationFilter = {
 
 export type FamilyReceivedParcelOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
+}
+
+export type FamilyReceivedParcelDistributionIdFamilyIdParcelTemplateIdCompoundUniqueInput = {
+  distributionId: bigint | number
+  familyId: bigint | number
+  parcelTemplateId: bigint | number
 }
 
 export type FamilyReceivedParcelCountOrderByAggregateInput = {
