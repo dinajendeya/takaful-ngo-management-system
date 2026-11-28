@@ -68,6 +68,7 @@ export const ModelName = {
   Project: 'Project',
   ProjectParcel: 'ProjectParcel',
   Distribution: 'Distribution',
+  FamilyReceivedParcel: 'FamilyReceivedParcel',
   Donor: 'Donor',
   Donation: 'Donation',
   FinancialAccount: 'FinancialAccount',
@@ -321,7 +322,10 @@ export const ProjectParcelScalarFieldEnum = {
   projectId: 'projectId',
   parcelTemplateId: 'parcelTemplateId',
   targetQuantity: 'targetQuantity',
-  availableQuantity: 'availableQuantity'
+  allocatedQuantity: 'allocatedQuantity',
+  availableQuantity: 'availableQuantity',
+  beneficiariesCount: 'beneficiariesCount',
+  status: 'status'
 } as const
 
 export type ProjectParcelScalarFieldEnum = (typeof ProjectParcelScalarFieldEnum)[keyof typeof ProjectParcelScalarFieldEnum]
@@ -329,16 +333,24 @@ export type ProjectParcelScalarFieldEnum = (typeof ProjectParcelScalarFieldEnum)
 
 export const DistributionScalarFieldEnum = {
   id: 'id',
-  familyId: 'familyId',
   branchId: 'branchId',
   projectId: 'projectId',
-  parcelTemplateId: 'parcelTemplateId',
   distributedById: 'distributedById',
   distributedAt: 'distributedAt',
   notes: 'notes'
 } as const
 
 export type DistributionScalarFieldEnum = (typeof DistributionScalarFieldEnum)[keyof typeof DistributionScalarFieldEnum]
+
+
+export const FamilyReceivedParcelScalarFieldEnum = {
+  id: 'id',
+  distributionId: 'distributionId',
+  familyId: 'familyId',
+  parcelTemplateId: 'parcelTemplateId'
+} as const
+
+export type FamilyReceivedParcelScalarFieldEnum = (typeof FamilyReceivedParcelScalarFieldEnum)[keyof typeof FamilyReceivedParcelScalarFieldEnum]
 
 
 export const DonorScalarFieldEnum = {

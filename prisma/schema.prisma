@@ -144,8 +144,16 @@ enum ParcelTemplateStatus {
 enum ProjectStatus {
   DRAFT
   ACTIVE
+  PAUSED
   COMPLETED
   CANCELLED
+}
+
+enum ProjectParcelStatus {
+  PENDING
+  ACTIVE
+  PAUSED
+  COMPLETED
 }
 
 enum DonorType {
@@ -234,7 +242,6 @@ model User {
   createdProjects        Project[]              @relation("ProjectCreatedBy")
   distributions          Distribution[]
   financialTransactions  FinancialTransaction[]
-  inventoryTransactions  InventoryTransaction[] @relation("InventoryTransactionPerformedBy")
 
   @@index([role])
   @@index([branchId])
@@ -280,10 +287,10 @@ model Family {
   createdBy       User    @relation("FamilyCreatedBy", fields: [createdById], references: [id])
   verifiedBy      User?   @relation("FamilyVerifiedBy", fields: [verifiedById], references: [id])
 
-  members       FamilyMember[]
-  assessment    FamilyAssessment?
-  requests      FamilyRequest[]
-  distributions Distribution[]
+  members         FamilyMember[]
+  assessment      FamilyAssessment?
+  requests        FamilyRequest[]
+  receivedParcels FamilyReceivedParcel[]
 
   @@index([status])
   @@index([createdById])
@@ -389,9 +396,8 @@ model Item {
   deletedAt   DateTime? @map("deleted_at")
 
   category       Category        @relation(fields: [categoryId], references: [id], onDelete: Restrict)
-  inventoryItems        InventoryItem[]
-  parcelItems           ParcelItem[]
-  inventoryTransactions InventoryTransaction[]
+  inventoryItems InventoryItem[]
+  parcelItems    ParcelItem[]
 
   @@index([categoryId])
   @@map("items")
@@ -454,11 +460,11 @@ model ParcelTemplate {
   status      ParcelTemplateStatus @default(DRAFT)
   createdById BigInt               @map("created_by_id")
 
-  createdBy        User              @relation(fields: [createdById], references: [id])
+  createdBy        User                   @relation(fields: [createdById], references: [id])
   inventoryParcels InventoryParcel[]
   parcelItems      ParcelItem[]
   projectParcels   ProjectParcel[]
-  distributions    Distribution[]
+  receivedParcels  FamilyReceivedParcel[]
 
   @@index([createdById])
   @@map("parcel_templates")
@@ -497,10 +503,13 @@ model Project {
 }
 
 model ProjectParcel {
-  projectId         BigInt @map("project_id")
-  parcelTemplateId  BigInt @map("parcel_template_id")
-  targetQuantity    Int    @map("target_quantity")
-  availableQuantity Int    @map("available_quantity")
+  projectId          BigInt              @map("project_id")
+  parcelTemplateId   BigInt              @map("parcel_template_id")
+  targetQuantity     Int                 @map("target_quantity")
+  allocatedQuantity  Int                 @default(0) @map("allocated_quantity")
+  availableQuantity  Int                 @default(0) @map("available_quantity")
+  beneficiariesCount Int                 @default(0) @map("beneficiaries_count")
+  status             ProjectParcelStatus @default(PENDING)
 
   project        Project        @relation(fields: [projectId], references: [id], onDelete: Cascade)
   parcelTemplate ParcelTemplate @relation(fields: [parcelTemplateId], references: [id], onDelete: Restrict)
@@ -511,27 +520,38 @@ model ProjectParcel {
 }
 
 model Distribution {
-  id               BigInt   @id @default(autoincrement())
-  familyId         BigInt   @map("family_id")
-  branchId         BigInt   @map("branch_id")
-  projectId        BigInt   @map("project_id")
-  parcelTemplateId BigInt   @map("parcel_template_id")
-  distributedById  BigInt   @map("distributed_by")
-  distributedAt    DateTime @default(now()) @map("distributed_at")
-  notes            String?  @db.Text
+  id              BigInt   @id @default(autoincrement())
+  branchId        BigInt   @map("branch_id")
+  projectId       BigInt   @map("project_id")
+  distributedById BigInt   @map("distributed_by")
+  distributedAt   DateTime @default(now()) @map("distributed_at")
+  notes           String?  @db.Text
 
-  family         Family         @relation(fields: [familyId], references: [id], onDelete: Restrict)
-  branch         Branch         @relation(fields: [branchId], references: [id], onDelete: Restrict)
-  project        Project        @relation(fields: [projectId], references: [id], onDelete: Restrict)
-  parcelTemplate ParcelTemplate @relation(fields: [parcelTemplateId], references: [id], onDelete: Restrict)
-  distributedBy  User           @relation(fields: [distributedById], references: [id], onDelete: Restrict)
+  branch          Branch                 @relation(fields: [branchId], references: [id])
+  project         Project                @relation(fields: [projectId], references: [id])
+  distributedBy   User                   @relation(fields: [distributedById], references: [id])
+  receivedParcels FamilyReceivedParcel[]
 
-  @@unique([familyId, projectId])
   @@index([projectId])
   @@index([branchId])
-  @@index([parcelTemplateId])
   @@index([distributedById])
   @@map("distributions")
+}
+
+model FamilyReceivedParcel {
+  id               BigInt @id @default(autoincrement())
+  distributionId   BigInt @map("distribution_id")
+  familyId         BigInt @map("family_id")
+  parcelTemplateId BigInt @map("parcel_template_id")
+
+  distribution   Distribution   @relation(fields: [distributionId], references: [id], onDelete: Cascade)
+  family         Family         @relation(fields: [familyId], references: [id])
+  parcelTemplate ParcelTemplate @relation(fields: [parcelTemplateId], references: [id])
+
+  @@index([distributionId])
+  @@index([familyId])
+  @@index([parcelTemplateId])
+  @@map("family_received_parcels")
 }
 
 model Donor {

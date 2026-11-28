@@ -30,35 +30,48 @@ export type ProjectParcelAvgAggregateOutputType = {
   projectId: number | null
   parcelTemplateId: number | null
   targetQuantity: number | null
+  allocatedQuantity: number | null
   availableQuantity: number | null
+  beneficiariesCount: number | null
 }
 
 export type ProjectParcelSumAggregateOutputType = {
   projectId: bigint | null
   parcelTemplateId: bigint | null
   targetQuantity: number | null
+  allocatedQuantity: number | null
   availableQuantity: number | null
+  beneficiariesCount: number | null
 }
 
 export type ProjectParcelMinAggregateOutputType = {
   projectId: bigint | null
   parcelTemplateId: bigint | null
   targetQuantity: number | null
+  allocatedQuantity: number | null
   availableQuantity: number | null
+  beneficiariesCount: number | null
+  status: $Enums.ProjectParcelStatus | null
 }
 
 export type ProjectParcelMaxAggregateOutputType = {
   projectId: bigint | null
   parcelTemplateId: bigint | null
   targetQuantity: number | null
+  allocatedQuantity: number | null
   availableQuantity: number | null
+  beneficiariesCount: number | null
+  status: $Enums.ProjectParcelStatus | null
 }
 
 export type ProjectParcelCountAggregateOutputType = {
   projectId: number
   parcelTemplateId: number
   targetQuantity: number
+  allocatedQuantity: number
   availableQuantity: number
+  beneficiariesCount: number
+  status: number
   _all: number
 }
 
@@ -67,35 +80,48 @@ export type ProjectParcelAvgAggregateInputType = {
   projectId?: true
   parcelTemplateId?: true
   targetQuantity?: true
+  allocatedQuantity?: true
   availableQuantity?: true
+  beneficiariesCount?: true
 }
 
 export type ProjectParcelSumAggregateInputType = {
   projectId?: true
   parcelTemplateId?: true
   targetQuantity?: true
+  allocatedQuantity?: true
   availableQuantity?: true
+  beneficiariesCount?: true
 }
 
 export type ProjectParcelMinAggregateInputType = {
   projectId?: true
   parcelTemplateId?: true
   targetQuantity?: true
+  allocatedQuantity?: true
   availableQuantity?: true
+  beneficiariesCount?: true
+  status?: true
 }
 
 export type ProjectParcelMaxAggregateInputType = {
   projectId?: true
   parcelTemplateId?: true
   targetQuantity?: true
+  allocatedQuantity?: true
   availableQuantity?: true
+  beneficiariesCount?: true
+  status?: true
 }
 
 export type ProjectParcelCountAggregateInputType = {
   projectId?: true
   parcelTemplateId?: true
   targetQuantity?: true
+  allocatedQuantity?: true
   availableQuantity?: true
+  beneficiariesCount?: true
+  status?: true
   _all?: true
 }
 
@@ -189,7 +215,10 @@ export type ProjectParcelGroupByOutputType = {
   projectId: bigint
   parcelTemplateId: bigint
   targetQuantity: number
+  allocatedQuantity: number
   availableQuantity: number
+  beneficiariesCount: number
+  status: $Enums.ProjectParcelStatus
   _count: ProjectParcelCountAggregateOutputType | null
   _avg: ProjectParcelAvgAggregateOutputType | null
   _sum: ProjectParcelSumAggregateOutputType | null
@@ -219,7 +248,10 @@ export type ProjectParcelWhereInput = {
   projectId?: Prisma.BigIntFilter<"ProjectParcel"> | bigint | number
   parcelTemplateId?: Prisma.BigIntFilter<"ProjectParcel"> | bigint | number
   targetQuantity?: Prisma.IntFilter<"ProjectParcel"> | number
+  allocatedQuantity?: Prisma.IntFilter<"ProjectParcel"> | number
   availableQuantity?: Prisma.IntFilter<"ProjectParcel"> | number
+  beneficiariesCount?: Prisma.IntFilter<"ProjectParcel"> | number
+  status?: Prisma.EnumProjectParcelStatusFilter<"ProjectParcel"> | $Enums.ProjectParcelStatus
   project?: Prisma.XOR<Prisma.ProjectScalarRelationFilter, Prisma.ProjectWhereInput>
   parcelTemplate?: Prisma.XOR<Prisma.ParcelTemplateScalarRelationFilter, Prisma.ParcelTemplateWhereInput>
 }
@@ -228,7 +260,10 @@ export type ProjectParcelOrderByWithRelationInput = {
   projectId?: Prisma.SortOrder
   parcelTemplateId?: Prisma.SortOrder
   targetQuantity?: Prisma.SortOrder
+  allocatedQuantity?: Prisma.SortOrder
   availableQuantity?: Prisma.SortOrder
+  beneficiariesCount?: Prisma.SortOrder
+  status?: Prisma.SortOrder
   project?: Prisma.ProjectOrderByWithRelationInput
   parcelTemplate?: Prisma.ParcelTemplateOrderByWithRelationInput
 }
@@ -241,7 +276,10 @@ export type ProjectParcelWhereUniqueInput = Prisma.AtLeast<{
   projectId?: Prisma.BigIntFilter<"ProjectParcel"> | bigint | number
   parcelTemplateId?: Prisma.BigIntFilter<"ProjectParcel"> | bigint | number
   targetQuantity?: Prisma.IntFilter<"ProjectParcel"> | number
+  allocatedQuantity?: Prisma.IntFilter<"ProjectParcel"> | number
   availableQuantity?: Prisma.IntFilter<"ProjectParcel"> | number
+  beneficiariesCount?: Prisma.IntFilter<"ProjectParcel"> | number
+  status?: Prisma.EnumProjectParcelStatusFilter<"ProjectParcel"> | $Enums.ProjectParcelStatus
   project?: Prisma.XOR<Prisma.ProjectScalarRelationFilter, Prisma.ProjectWhereInput>
   parcelTemplate?: Prisma.XOR<Prisma.ParcelTemplateScalarRelationFilter, Prisma.ParcelTemplateWhereInput>
 }, "projectId_parcelTemplateId">
@@ -250,7 +288,10 @@ export type ProjectParcelOrderByWithAggregationInput = {
   projectId?: Prisma.SortOrder
   parcelTemplateId?: Prisma.SortOrder
   targetQuantity?: Prisma.SortOrder
+  allocatedQuantity?: Prisma.SortOrder
   availableQuantity?: Prisma.SortOrder
+  beneficiariesCount?: Prisma.SortOrder
+  status?: Prisma.SortOrder
   _count?: Prisma.ProjectParcelCountOrderByAggregateInput
   _avg?: Prisma.ProjectParcelAvgOrderByAggregateInput
   _max?: Prisma.ProjectParcelMaxOrderByAggregateInput
@@ -265,12 +306,18 @@ export type ProjectParcelScalarWhereWithAggregatesInput = {
   projectId?: Prisma.BigIntWithAggregatesFilter<"ProjectParcel"> | bigint | number
   parcelTemplateId?: Prisma.BigIntWithAggregatesFilter<"ProjectParcel"> | bigint | number
   targetQuantity?: Prisma.IntWithAggregatesFilter<"ProjectParcel"> | number
+  allocatedQuantity?: Prisma.IntWithAggregatesFilter<"ProjectParcel"> | number
   availableQuantity?: Prisma.IntWithAggregatesFilter<"ProjectParcel"> | number
+  beneficiariesCount?: Prisma.IntWithAggregatesFilter<"ProjectParcel"> | number
+  status?: Prisma.EnumProjectParcelStatusWithAggregatesFilter<"ProjectParcel"> | $Enums.ProjectParcelStatus
 }
 
 export type ProjectParcelCreateInput = {
   targetQuantity: number
-  availableQuantity: number
+  allocatedQuantity?: number
+  availableQuantity?: number
+  beneficiariesCount?: number
+  status?: $Enums.ProjectParcelStatus
   project: Prisma.ProjectCreateNestedOneWithoutProjectParcelsInput
   parcelTemplate: Prisma.ParcelTemplateCreateNestedOneWithoutProjectParcelsInput
 }
@@ -279,12 +326,18 @@ export type ProjectParcelUncheckedCreateInput = {
   projectId: bigint | number
   parcelTemplateId: bigint | number
   targetQuantity: number
-  availableQuantity: number
+  allocatedQuantity?: number
+  availableQuantity?: number
+  beneficiariesCount?: number
+  status?: $Enums.ProjectParcelStatus
 }
 
 export type ProjectParcelUpdateInput = {
   targetQuantity?: Prisma.IntFieldUpdateOperationsInput | number
+  allocatedQuantity?: Prisma.IntFieldUpdateOperationsInput | number
   availableQuantity?: Prisma.IntFieldUpdateOperationsInput | number
+  beneficiariesCount?: Prisma.IntFieldUpdateOperationsInput | number
+  status?: Prisma.EnumProjectParcelStatusFieldUpdateOperationsInput | $Enums.ProjectParcelStatus
   project?: Prisma.ProjectUpdateOneRequiredWithoutProjectParcelsNestedInput
   parcelTemplate?: Prisma.ParcelTemplateUpdateOneRequiredWithoutProjectParcelsNestedInput
 }
@@ -293,26 +346,38 @@ export type ProjectParcelUncheckedUpdateInput = {
   projectId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   parcelTemplateId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   targetQuantity?: Prisma.IntFieldUpdateOperationsInput | number
+  allocatedQuantity?: Prisma.IntFieldUpdateOperationsInput | number
   availableQuantity?: Prisma.IntFieldUpdateOperationsInput | number
+  beneficiariesCount?: Prisma.IntFieldUpdateOperationsInput | number
+  status?: Prisma.EnumProjectParcelStatusFieldUpdateOperationsInput | $Enums.ProjectParcelStatus
 }
 
 export type ProjectParcelCreateManyInput = {
   projectId: bigint | number
   parcelTemplateId: bigint | number
   targetQuantity: number
-  availableQuantity: number
+  allocatedQuantity?: number
+  availableQuantity?: number
+  beneficiariesCount?: number
+  status?: $Enums.ProjectParcelStatus
 }
 
 export type ProjectParcelUpdateManyMutationInput = {
   targetQuantity?: Prisma.IntFieldUpdateOperationsInput | number
+  allocatedQuantity?: Prisma.IntFieldUpdateOperationsInput | number
   availableQuantity?: Prisma.IntFieldUpdateOperationsInput | number
+  beneficiariesCount?: Prisma.IntFieldUpdateOperationsInput | number
+  status?: Prisma.EnumProjectParcelStatusFieldUpdateOperationsInput | $Enums.ProjectParcelStatus
 }
 
 export type ProjectParcelUncheckedUpdateManyInput = {
   projectId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   parcelTemplateId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   targetQuantity?: Prisma.IntFieldUpdateOperationsInput | number
+  allocatedQuantity?: Prisma.IntFieldUpdateOperationsInput | number
   availableQuantity?: Prisma.IntFieldUpdateOperationsInput | number
+  beneficiariesCount?: Prisma.IntFieldUpdateOperationsInput | number
+  status?: Prisma.EnumProjectParcelStatusFieldUpdateOperationsInput | $Enums.ProjectParcelStatus
 }
 
 export type ProjectParcelListRelationFilter = {
@@ -334,35 +399,48 @@ export type ProjectParcelCountOrderByAggregateInput = {
   projectId?: Prisma.SortOrder
   parcelTemplateId?: Prisma.SortOrder
   targetQuantity?: Prisma.SortOrder
+  allocatedQuantity?: Prisma.SortOrder
   availableQuantity?: Prisma.SortOrder
+  beneficiariesCount?: Prisma.SortOrder
+  status?: Prisma.SortOrder
 }
 
 export type ProjectParcelAvgOrderByAggregateInput = {
   projectId?: Prisma.SortOrder
   parcelTemplateId?: Prisma.SortOrder
   targetQuantity?: Prisma.SortOrder
+  allocatedQuantity?: Prisma.SortOrder
   availableQuantity?: Prisma.SortOrder
+  beneficiariesCount?: Prisma.SortOrder
 }
 
 export type ProjectParcelMaxOrderByAggregateInput = {
   projectId?: Prisma.SortOrder
   parcelTemplateId?: Prisma.SortOrder
   targetQuantity?: Prisma.SortOrder
+  allocatedQuantity?: Prisma.SortOrder
   availableQuantity?: Prisma.SortOrder
+  beneficiariesCount?: Prisma.SortOrder
+  status?: Prisma.SortOrder
 }
 
 export type ProjectParcelMinOrderByAggregateInput = {
   projectId?: Prisma.SortOrder
   parcelTemplateId?: Prisma.SortOrder
   targetQuantity?: Prisma.SortOrder
+  allocatedQuantity?: Prisma.SortOrder
   availableQuantity?: Prisma.SortOrder
+  beneficiariesCount?: Prisma.SortOrder
+  status?: Prisma.SortOrder
 }
 
 export type ProjectParcelSumOrderByAggregateInput = {
   projectId?: Prisma.SortOrder
   parcelTemplateId?: Prisma.SortOrder
   targetQuantity?: Prisma.SortOrder
+  allocatedQuantity?: Prisma.SortOrder
   availableQuantity?: Prisma.SortOrder
+  beneficiariesCount?: Prisma.SortOrder
 }
 
 export type ProjectParcelCreateNestedManyWithoutParcelTemplateInput = {
@@ -449,16 +527,26 @@ export type ProjectParcelUncheckedUpdateManyWithoutProjectNestedInput = {
   deleteMany?: Prisma.ProjectParcelScalarWhereInput | Prisma.ProjectParcelScalarWhereInput[]
 }
 
+export type EnumProjectParcelStatusFieldUpdateOperationsInput = {
+  set?: $Enums.ProjectParcelStatus
+}
+
 export type ProjectParcelCreateWithoutParcelTemplateInput = {
   targetQuantity: number
-  availableQuantity: number
+  allocatedQuantity?: number
+  availableQuantity?: number
+  beneficiariesCount?: number
+  status?: $Enums.ProjectParcelStatus
   project: Prisma.ProjectCreateNestedOneWithoutProjectParcelsInput
 }
 
 export type ProjectParcelUncheckedCreateWithoutParcelTemplateInput = {
   projectId: bigint | number
   targetQuantity: number
-  availableQuantity: number
+  allocatedQuantity?: number
+  availableQuantity?: number
+  beneficiariesCount?: number
+  status?: $Enums.ProjectParcelStatus
 }
 
 export type ProjectParcelCreateOrConnectWithoutParcelTemplateInput = {
@@ -494,19 +582,28 @@ export type ProjectParcelScalarWhereInput = {
   projectId?: Prisma.BigIntFilter<"ProjectParcel"> | bigint | number
   parcelTemplateId?: Prisma.BigIntFilter<"ProjectParcel"> | bigint | number
   targetQuantity?: Prisma.IntFilter<"ProjectParcel"> | number
+  allocatedQuantity?: Prisma.IntFilter<"ProjectParcel"> | number
   availableQuantity?: Prisma.IntFilter<"ProjectParcel"> | number
+  beneficiariesCount?: Prisma.IntFilter<"ProjectParcel"> | number
+  status?: Prisma.EnumProjectParcelStatusFilter<"ProjectParcel"> | $Enums.ProjectParcelStatus
 }
 
 export type ProjectParcelCreateWithoutProjectInput = {
   targetQuantity: number
-  availableQuantity: number
+  allocatedQuantity?: number
+  availableQuantity?: number
+  beneficiariesCount?: number
+  status?: $Enums.ProjectParcelStatus
   parcelTemplate: Prisma.ParcelTemplateCreateNestedOneWithoutProjectParcelsInput
 }
 
 export type ProjectParcelUncheckedCreateWithoutProjectInput = {
   parcelTemplateId: bigint | number
   targetQuantity: number
-  availableQuantity: number
+  allocatedQuantity?: number
+  availableQuantity?: number
+  beneficiariesCount?: number
+  status?: $Enums.ProjectParcelStatus
 }
 
 export type ProjectParcelCreateOrConnectWithoutProjectInput = {
@@ -538,49 +635,73 @@ export type ProjectParcelUpdateManyWithWhereWithoutProjectInput = {
 export type ProjectParcelCreateManyParcelTemplateInput = {
   projectId: bigint | number
   targetQuantity: number
-  availableQuantity: number
+  allocatedQuantity?: number
+  availableQuantity?: number
+  beneficiariesCount?: number
+  status?: $Enums.ProjectParcelStatus
 }
 
 export type ProjectParcelUpdateWithoutParcelTemplateInput = {
   targetQuantity?: Prisma.IntFieldUpdateOperationsInput | number
+  allocatedQuantity?: Prisma.IntFieldUpdateOperationsInput | number
   availableQuantity?: Prisma.IntFieldUpdateOperationsInput | number
+  beneficiariesCount?: Prisma.IntFieldUpdateOperationsInput | number
+  status?: Prisma.EnumProjectParcelStatusFieldUpdateOperationsInput | $Enums.ProjectParcelStatus
   project?: Prisma.ProjectUpdateOneRequiredWithoutProjectParcelsNestedInput
 }
 
 export type ProjectParcelUncheckedUpdateWithoutParcelTemplateInput = {
   projectId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   targetQuantity?: Prisma.IntFieldUpdateOperationsInput | number
+  allocatedQuantity?: Prisma.IntFieldUpdateOperationsInput | number
   availableQuantity?: Prisma.IntFieldUpdateOperationsInput | number
+  beneficiariesCount?: Prisma.IntFieldUpdateOperationsInput | number
+  status?: Prisma.EnumProjectParcelStatusFieldUpdateOperationsInput | $Enums.ProjectParcelStatus
 }
 
 export type ProjectParcelUncheckedUpdateManyWithoutParcelTemplateInput = {
   projectId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   targetQuantity?: Prisma.IntFieldUpdateOperationsInput | number
+  allocatedQuantity?: Prisma.IntFieldUpdateOperationsInput | number
   availableQuantity?: Prisma.IntFieldUpdateOperationsInput | number
+  beneficiariesCount?: Prisma.IntFieldUpdateOperationsInput | number
+  status?: Prisma.EnumProjectParcelStatusFieldUpdateOperationsInput | $Enums.ProjectParcelStatus
 }
 
 export type ProjectParcelCreateManyProjectInput = {
   parcelTemplateId: bigint | number
   targetQuantity: number
-  availableQuantity: number
+  allocatedQuantity?: number
+  availableQuantity?: number
+  beneficiariesCount?: number
+  status?: $Enums.ProjectParcelStatus
 }
 
 export type ProjectParcelUpdateWithoutProjectInput = {
   targetQuantity?: Prisma.IntFieldUpdateOperationsInput | number
+  allocatedQuantity?: Prisma.IntFieldUpdateOperationsInput | number
   availableQuantity?: Prisma.IntFieldUpdateOperationsInput | number
+  beneficiariesCount?: Prisma.IntFieldUpdateOperationsInput | number
+  status?: Prisma.EnumProjectParcelStatusFieldUpdateOperationsInput | $Enums.ProjectParcelStatus
   parcelTemplate?: Prisma.ParcelTemplateUpdateOneRequiredWithoutProjectParcelsNestedInput
 }
 
 export type ProjectParcelUncheckedUpdateWithoutProjectInput = {
   parcelTemplateId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   targetQuantity?: Prisma.IntFieldUpdateOperationsInput | number
+  allocatedQuantity?: Prisma.IntFieldUpdateOperationsInput | number
   availableQuantity?: Prisma.IntFieldUpdateOperationsInput | number
+  beneficiariesCount?: Prisma.IntFieldUpdateOperationsInput | number
+  status?: Prisma.EnumProjectParcelStatusFieldUpdateOperationsInput | $Enums.ProjectParcelStatus
 }
 
 export type ProjectParcelUncheckedUpdateManyWithoutProjectInput = {
   parcelTemplateId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   targetQuantity?: Prisma.IntFieldUpdateOperationsInput | number
+  allocatedQuantity?: Prisma.IntFieldUpdateOperationsInput | number
   availableQuantity?: Prisma.IntFieldUpdateOperationsInput | number
+  beneficiariesCount?: Prisma.IntFieldUpdateOperationsInput | number
+  status?: Prisma.EnumProjectParcelStatusFieldUpdateOperationsInput | $Enums.ProjectParcelStatus
 }
 
 
@@ -589,7 +710,10 @@ export type ProjectParcelSelect<ExtArgs extends runtime.Types.Extensions.Interna
   projectId?: boolean
   parcelTemplateId?: boolean
   targetQuantity?: boolean
+  allocatedQuantity?: boolean
   availableQuantity?: boolean
+  beneficiariesCount?: boolean
+  status?: boolean
   project?: boolean | Prisma.ProjectDefaultArgs<ExtArgs>
   parcelTemplate?: boolean | Prisma.ParcelTemplateDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["projectParcel"]>
@@ -598,7 +722,10 @@ export type ProjectParcelSelectCreateManyAndReturn<ExtArgs extends runtime.Types
   projectId?: boolean
   parcelTemplateId?: boolean
   targetQuantity?: boolean
+  allocatedQuantity?: boolean
   availableQuantity?: boolean
+  beneficiariesCount?: boolean
+  status?: boolean
   project?: boolean | Prisma.ProjectDefaultArgs<ExtArgs>
   parcelTemplate?: boolean | Prisma.ParcelTemplateDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["projectParcel"]>
@@ -607,7 +734,10 @@ export type ProjectParcelSelectUpdateManyAndReturn<ExtArgs extends runtime.Types
   projectId?: boolean
   parcelTemplateId?: boolean
   targetQuantity?: boolean
+  allocatedQuantity?: boolean
   availableQuantity?: boolean
+  beneficiariesCount?: boolean
+  status?: boolean
   project?: boolean | Prisma.ProjectDefaultArgs<ExtArgs>
   parcelTemplate?: boolean | Prisma.ParcelTemplateDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["projectParcel"]>
@@ -616,10 +746,13 @@ export type ProjectParcelSelectScalar = {
   projectId?: boolean
   parcelTemplateId?: boolean
   targetQuantity?: boolean
+  allocatedQuantity?: boolean
   availableQuantity?: boolean
+  beneficiariesCount?: boolean
+  status?: boolean
 }
 
-export type ProjectParcelOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"projectId" | "parcelTemplateId" | "targetQuantity" | "availableQuantity", ExtArgs["result"]["projectParcel"]>
+export type ProjectParcelOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"projectId" | "parcelTemplateId" | "targetQuantity" | "allocatedQuantity" | "availableQuantity" | "beneficiariesCount" | "status", ExtArgs["result"]["projectParcel"]>
 export type ProjectParcelInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   project?: boolean | Prisma.ProjectDefaultArgs<ExtArgs>
   parcelTemplate?: boolean | Prisma.ParcelTemplateDefaultArgs<ExtArgs>
@@ -643,7 +776,10 @@ export type $ProjectParcelPayload<ExtArgs extends runtime.Types.Extensions.Inter
     projectId: bigint
     parcelTemplateId: bigint
     targetQuantity: number
+    allocatedQuantity: number
     availableQuantity: number
+    beneficiariesCount: number
+    status: $Enums.ProjectParcelStatus
   }, ExtArgs["result"]["projectParcel"]>
   composites: {}
 }
@@ -1072,7 +1208,10 @@ export interface ProjectParcelFieldRefs {
   readonly projectId: Prisma.FieldRef<"ProjectParcel", 'BigInt'>
   readonly parcelTemplateId: Prisma.FieldRef<"ProjectParcel", 'BigInt'>
   readonly targetQuantity: Prisma.FieldRef<"ProjectParcel", 'Int'>
+  readonly allocatedQuantity: Prisma.FieldRef<"ProjectParcel", 'Int'>
   readonly availableQuantity: Prisma.FieldRef<"ProjectParcel", 'Int'>
+  readonly beneficiariesCount: Prisma.FieldRef<"ProjectParcel", 'Int'>
+  readonly status: Prisma.FieldRef<"ProjectParcel", 'ProjectParcelStatus'>
 }
     
 

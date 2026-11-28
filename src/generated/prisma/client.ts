@@ -127,6 +127,11 @@ export type ProjectParcel = Prisma.ProjectParcelModel
  */
 export type Distribution = Prisma.DistributionModel
 /**
+ * Model FamilyReceivedParcel
+ * 
+ */
+export type FamilyReceivedParcel = Prisma.FamilyReceivedParcelModel
+/**
  * Model Donor
  * 
  */

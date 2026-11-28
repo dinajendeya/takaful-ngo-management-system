@@ -6,6 +6,7 @@ import type { CreateDistributionDto, CreateDistributionData } from "./distributi
 import type { AuthUser } from "../../../common/types/auth-user.js";
 import { UserRole } from "../../../generated/prisma/enums.js";
 import { prisma } from "../../../lib/prisma.js";
+import { ProjectParcelStatus } from "../../../generated/prisma/enums.js";
 
 export const create = async (data: CreateDistributionDto, requestUser: AuthUser) => {
   const familyId = parseId(data.familyId);
@@ -30,46 +31,53 @@ export const create = async (data: CreateDistributionDto, requestUser: AuthUser)
   if (!projectParcel) throw new Error("This parcel is not part of the selected project");
   
   if (projectParcel.availableQuantity <= 0) {
-    throw new Error("No available parcels left four this project");
+    throw new Error("No available parcels left for this project");
   }
 
-  // 4. Atomic Transaction: Decrement budget and create distribution
-  try {
-    return await prisma.$transaction(async (tx) => {
-      // Decrement budget
-      await tx.projectParcel.update({
-        where: { projectId_parcelTemplateId: { projectId, parcelTemplateId } },
-        data: { availableQuantity: { decrement: 1 } },
-      });
+  return prisma.$transaction(async (tx) => {
+    const existingReceipt = await tx.familyReceivedParcel.findFirst({
+      where: { familyId, distribution: { projectId } },
+      select: { id: true },
+    });
+    if (existingReceipt) throw new Error("This family has already received a parcel for this project");
 
-      // Create distribution
-      const createData: CreateDistributionData = {
-        familyId,
-        branchId: family.branchId,
+    const stockUpdate = await tx.projectParcel.updateMany({
+      where: {
         projectId,
         parcelTemplateId,
-        distributedById: parseId(requestUser.sub),
-        ...(data.notes !== undefined && { notes: data.notes }),
-      };
-
-      return tx.distribution.create({
-        data: createData,
-        include: {
-          family: { select: { id: true, publicId: true } },
-          branch: { select: { id: true, name: true } },
-          project: { select: { id: true, name: true } },
-          parcelTemplate: { select: { id: true, name: true } },
-          distributedBy: { select: { id: true, fullName: true } },
-        },
-      });
+        availableQuantity: { gt: 0 },
+      },
+      data: {
+        availableQuantity: { decrement: 1 },
+        beneficiariesCount: { increment: 1 },
+      },
     });
-  } catch (error: any) {
-    // Catch Prisma P2002 (Unique Constraint Violation)
-    if (error.code === 'P2002') {
-      throw new Error("This family has already received a parcel for this project");
-    }
-    throw error;
-  }
+    if (stockUpdate.count !== 1) throw new Error("No available parcels left for this project");
+
+    const newBeneficiariesCount = projectParcel.beneficiariesCount + 1;
+    const remainingQuantity = projectParcel.availableQuantity - 1;
+    const status = newBeneficiariesCount >= projectParcel.targetQuantity
+      ? ProjectParcelStatus.COMPLETED
+      : remainingQuantity > 0
+        ? ProjectParcelStatus.ACTIVE
+        : ProjectParcelStatus.PAUSED;
+
+    await tx.projectParcel.update({
+      where: { projectId_parcelTemplateId: { projectId, parcelTemplateId } },
+      data: { status },
+    });
+
+    const createData: CreateDistributionData = {
+      familyId,
+      branchId: family.branchId,
+      projectId,
+      parcelTemplateId,
+      distributedById: parseId(requestUser.sub),
+      ...(data.notes !== undefined && { notes: data.notes }),
+    };
+
+    return distributionRepository.create(createData, tx);
+  });
 };
 
 export const list = async (requestUser: AuthUser) => {

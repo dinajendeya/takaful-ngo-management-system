@@ -414,6 +414,7 @@ export const ModelName = {
   Project: 'Project',
   ProjectParcel: 'ProjectParcel',
   Distribution: 'Distribution',
+  FamilyReceivedParcel: 'FamilyReceivedParcel',
   Donor: 'Donor',
   Donation: 'Donation',
   FinancialAccount: 'FinancialAccount',
@@ -434,7 +435,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "branch" | "user" | "address" | "family" | "familyMember" | "familyAssessment" | "familyRequest" | "category" | "item" | "inventory" | "inventoryParcel" | "inventoryItem" | "parcelTemplate" | "parcelItem" | "project" | "projectParcel" | "distribution" | "donor" | "donation" | "financialAccount" | "expenseCategory" | "financialTransaction"
+    modelProps: "branch" | "user" | "address" | "family" | "familyMember" | "familyAssessment" | "familyRequest" | "category" | "item" | "inventory" | "inventoryParcel" | "inventoryItem" | "parcelTemplate" | "parcelItem" | "project" | "projectParcel" | "distribution" | "familyReceivedParcel" | "donor" | "donation" | "financialAccount" | "expenseCategory" | "financialTransaction"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1696,6 +1697,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    FamilyReceivedParcel: {
+      payload: Prisma.$FamilyReceivedParcelPayload<ExtArgs>
+      fields: Prisma.FamilyReceivedParcelFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.FamilyReceivedParcelFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FamilyReceivedParcelPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.FamilyReceivedParcelFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FamilyReceivedParcelPayload>
+        }
+        findFirst: {
+          args: Prisma.FamilyReceivedParcelFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FamilyReceivedParcelPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.FamilyReceivedParcelFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FamilyReceivedParcelPayload>
+        }
+        findMany: {
+          args: Prisma.FamilyReceivedParcelFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FamilyReceivedParcelPayload>[]
+        }
+        create: {
+          args: Prisma.FamilyReceivedParcelCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FamilyReceivedParcelPayload>
+        }
+        createMany: {
+          args: Prisma.FamilyReceivedParcelCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.FamilyReceivedParcelCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FamilyReceivedParcelPayload>[]
+        }
+        delete: {
+          args: Prisma.FamilyReceivedParcelDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FamilyReceivedParcelPayload>
+        }
+        update: {
+          args: Prisma.FamilyReceivedParcelUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FamilyReceivedParcelPayload>
+        }
+        deleteMany: {
+          args: Prisma.FamilyReceivedParcelDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.FamilyReceivedParcelUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.FamilyReceivedParcelUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FamilyReceivedParcelPayload>[]
+        }
+        upsert: {
+          args: Prisma.FamilyReceivedParcelUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FamilyReceivedParcelPayload>
+        }
+        aggregate: {
+          args: Prisma.FamilyReceivedParcelAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateFamilyReceivedParcel>
+        }
+        groupBy: {
+          args: Prisma.FamilyReceivedParcelGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.FamilyReceivedParcelGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.FamilyReceivedParcelCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.FamilyReceivedParcelCountAggregateOutputType> | number
+        }
+      }
+    }
     Donor: {
       payload: Prisma.$DonorPayload<ExtArgs>
       fields: Prisma.DonorFieldRefs
@@ -2335,7 +2410,10 @@ export const ProjectParcelScalarFieldEnum = {
   projectId: 'projectId',
   parcelTemplateId: 'parcelTemplateId',
   targetQuantity: 'targetQuantity',
-  availableQuantity: 'availableQuantity'
+  allocatedQuantity: 'allocatedQuantity',
+  availableQuantity: 'availableQuantity',
+  beneficiariesCount: 'beneficiariesCount',
+  status: 'status'
 } as const
 
 export type ProjectParcelScalarFieldEnum = (typeof ProjectParcelScalarFieldEnum)[keyof typeof ProjectParcelScalarFieldEnum]
@@ -2343,16 +2421,24 @@ export type ProjectParcelScalarFieldEnum = (typeof ProjectParcelScalarFieldEnum)
 
 export const DistributionScalarFieldEnum = {
   id: 'id',
-  familyId: 'familyId',
   branchId: 'branchId',
   projectId: 'projectId',
-  parcelTemplateId: 'parcelTemplateId',
   distributedById: 'distributedById',
   distributedAt: 'distributedAt',
   notes: 'notes'
 } as const
 
 export type DistributionScalarFieldEnum = (typeof DistributionScalarFieldEnum)[keyof typeof DistributionScalarFieldEnum]
+
+
+export const FamilyReceivedParcelScalarFieldEnum = {
+  id: 'id',
+  distributionId: 'distributionId',
+  familyId: 'familyId',
+  parcelTemplateId: 'parcelTemplateId'
+} as const
+
+export type FamilyReceivedParcelScalarFieldEnum = (typeof FamilyReceivedParcelScalarFieldEnum)[keyof typeof FamilyReceivedParcelScalarFieldEnum]
 
 
 export const DonorScalarFieldEnum = {
@@ -2760,6 +2846,20 @@ export type ListEnumProjectStatusFieldRefInput<$PrismaModel> = FieldRefInputType
 
 
 /**
+ * Reference to a field of type 'ProjectParcelStatus'
+ */
+export type EnumProjectParcelStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ProjectParcelStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'ProjectParcelStatus[]'
+ */
+export type ListEnumProjectParcelStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ProjectParcelStatus[]'>
+    
+
+
+/**
  * Reference to a field of type 'DonorType'
  */
 export type EnumDonorTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DonorType'>
@@ -2996,6 +3096,7 @@ export type GlobalOmitConfig = {
   project?: Prisma.ProjectOmit
   projectParcel?: Prisma.ProjectParcelOmit
   distribution?: Prisma.DistributionOmit
+  familyReceivedParcel?: Prisma.FamilyReceivedParcelOmit
   donor?: Prisma.DonorOmit
   donation?: Prisma.DonationOmit
   financialAccount?: Prisma.FinancialAccountOmit

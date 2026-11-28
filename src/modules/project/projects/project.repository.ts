@@ -18,7 +18,9 @@ export const create = async (data: CreateProjectData) =>
         create: data.parcels.map((p) => ({
           parcelTemplateId: p.parcelTemplateId,
           targetQuantity: p.targetQuantity,
-          availableQuantity: p.availableQuantity,
+          allocatedQuantity: 0,
+          availableQuantity: 0,
+          status: "PENDING",
         })),
       },
     },
@@ -71,13 +73,18 @@ export const update = async (id: bigint, data: UpdateProjectData) =>
         const existing = existingMap.get(parcel.parcelTemplateId.toString());
         
         if (existing) {
-          // Calculate difference to adjust availableQuantity safely
-          const diff = parcel.targetQuantity - existing.targetQuantity;
-          const newAvailable = Math.max(0, existing.availableQuantity + diff);
-          
           await tx.projectParcel.update({
             where: { projectId_parcelTemplateId: { projectId: id, parcelTemplateId: parcel.parcelTemplateId } },
-            data: { targetQuantity: parcel.targetQuantity, availableQuantity: newAvailable },
+            data: {
+              targetQuantity: parcel.targetQuantity,
+              ...(existing.beneficiariesCount >= parcel.targetQuantity
+                ? { status: "COMPLETED" as const }
+                : existing.availableQuantity > 0
+                  ? { status: "ACTIVE" as const }
+                  : existing.allocatedQuantity > 0
+                    ? { status: "PAUSED" as const }
+                    : { status: "PENDING" as const }),
+            },
           });
         } else {
           // New parcel added to project
@@ -86,7 +93,9 @@ export const update = async (id: bigint, data: UpdateProjectData) =>
               projectId: id,
               parcelTemplateId: parcel.parcelTemplateId,
               targetQuantity: parcel.targetQuantity,
-              availableQuantity: parcel.targetQuantity,
+              allocatedQuantity: 0,
+              availableQuantity: 0,
+              status: "PENDING",
             },
           });
         }

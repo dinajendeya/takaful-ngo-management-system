@@ -1,23 +1,32 @@
 import { prisma } from "../../../lib/prisma.js";
+import type { Prisma } from "../../../generated/prisma/client.js";
 import type { CreateDistributionData } from "./distribution.types.js";
 
 const includeRelations = {
-  family: { select: { id: true, publicId: true, primaryPhone: true } },
   branch: { select: { id: true, name: true } },
   project: { select: { id: true, name: true } },
-  parcelTemplate: { select: { id: true, name: true } },
   distributedBy: { select: { id: true, fullName: true } },
+  receivedParcels: {
+    include: {
+      family: { select: { id: true, publicId: true, primaryPhone: true } },
+      parcelTemplate: { select: { id: true, name: true } },
+    },
+  },
 };
 
-export const create = async (data: CreateDistributionData) =>
-  prisma.distribution.create({
+export const create = async (data: CreateDistributionData, tx: Prisma.TransactionClient | typeof prisma = prisma) =>
+  tx.distribution.create({
     data: {
-      familyId: data.familyId,
       branchId: data.branchId,
       projectId: data.projectId,
-      parcelTemplateId: data.parcelTemplateId,
       distributedById: data.distributedById,
       ...(data.notes !== undefined && { notes: data.notes }),
+      receivedParcels: {
+        create: {
+          family: { connect: { id: data.familyId } },
+          parcelTemplate: { connect: { id: data.parcelTemplateId } },
+        },
+      },
     },
     include: includeRelations,
   });
@@ -45,11 +54,11 @@ export const findProjectParcel = async (projectId: bigint, parcelTemplateId: big
         parcelTemplateId,
       },
     }, 
-    include: {
-        targetQuantity: true,
-        availableQuantity: true,
-        project: { select: { id: true, name: true } },
-        parcelTemplate: { select: { id: true, name: true } },
-    
+    select: {
+      targetQuantity: true,
+      availableQuantity: true,
+      beneficiariesCount: true,
+      project: { select: { id: true, name: true } },
+      parcelTemplate: { select: { id: true, name: true } },
     },
   });

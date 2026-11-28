@@ -28,28 +28,22 @@ export type AggregateDistribution = {
 
 export type DistributionAvgAggregateOutputType = {
   id: number | null
-  familyId: number | null
   branchId: number | null
   projectId: number | null
-  parcelTemplateId: number | null
   distributedById: number | null
 }
 
 export type DistributionSumAggregateOutputType = {
   id: bigint | null
-  familyId: bigint | null
   branchId: bigint | null
   projectId: bigint | null
-  parcelTemplateId: bigint | null
   distributedById: bigint | null
 }
 
 export type DistributionMinAggregateOutputType = {
   id: bigint | null
-  familyId: bigint | null
   branchId: bigint | null
   projectId: bigint | null
-  parcelTemplateId: bigint | null
   distributedById: bigint | null
   distributedAt: Date | null
   notes: string | null
@@ -57,10 +51,8 @@ export type DistributionMinAggregateOutputType = {
 
 export type DistributionMaxAggregateOutputType = {
   id: bigint | null
-  familyId: bigint | null
   branchId: bigint | null
   projectId: bigint | null
-  parcelTemplateId: bigint | null
   distributedById: bigint | null
   distributedAt: Date | null
   notes: string | null
@@ -68,10 +60,8 @@ export type DistributionMaxAggregateOutputType = {
 
 export type DistributionCountAggregateOutputType = {
   id: number
-  familyId: number
   branchId: number
   projectId: number
-  parcelTemplateId: number
   distributedById: number
   distributedAt: number
   notes: number
@@ -81,28 +71,22 @@ export type DistributionCountAggregateOutputType = {
 
 export type DistributionAvgAggregateInputType = {
   id?: true
-  familyId?: true
   branchId?: true
   projectId?: true
-  parcelTemplateId?: true
   distributedById?: true
 }
 
 export type DistributionSumAggregateInputType = {
   id?: true
-  familyId?: true
   branchId?: true
   projectId?: true
-  parcelTemplateId?: true
   distributedById?: true
 }
 
 export type DistributionMinAggregateInputType = {
   id?: true
-  familyId?: true
   branchId?: true
   projectId?: true
-  parcelTemplateId?: true
   distributedById?: true
   distributedAt?: true
   notes?: true
@@ -110,10 +94,8 @@ export type DistributionMinAggregateInputType = {
 
 export type DistributionMaxAggregateInputType = {
   id?: true
-  familyId?: true
   branchId?: true
   projectId?: true
-  parcelTemplateId?: true
   distributedById?: true
   distributedAt?: true
   notes?: true
@@ -121,10 +103,8 @@ export type DistributionMaxAggregateInputType = {
 
 export type DistributionCountAggregateInputType = {
   id?: true
-  familyId?: true
   branchId?: true
   projectId?: true
-  parcelTemplateId?: true
   distributedById?: true
   distributedAt?: true
   notes?: true
@@ -219,10 +199,8 @@ export type DistributionGroupByArgs<ExtArgs extends runtime.Types.Extensions.Int
 
 export type DistributionGroupByOutputType = {
   id: bigint
-  familyId: bigint
   branchId: bigint
   projectId: bigint
-  parcelTemplateId: bigint
   distributedById: bigint
   distributedAt: Date
   notes: string | null
@@ -253,62 +231,50 @@ export type DistributionWhereInput = {
   OR?: Prisma.DistributionWhereInput[]
   NOT?: Prisma.DistributionWhereInput | Prisma.DistributionWhereInput[]
   id?: Prisma.BigIntFilter<"Distribution"> | bigint | number
-  familyId?: Prisma.BigIntFilter<"Distribution"> | bigint | number
   branchId?: Prisma.BigIntFilter<"Distribution"> | bigint | number
   projectId?: Prisma.BigIntFilter<"Distribution"> | bigint | number
-  parcelTemplateId?: Prisma.BigIntFilter<"Distribution"> | bigint | number
   distributedById?: Prisma.BigIntFilter<"Distribution"> | bigint | number
   distributedAt?: Prisma.DateTimeFilter<"Distribution"> | Date | string
   notes?: Prisma.StringNullableFilter<"Distribution"> | string | null
-  family?: Prisma.XOR<Prisma.FamilyScalarRelationFilter, Prisma.FamilyWhereInput>
   branch?: Prisma.XOR<Prisma.BranchScalarRelationFilter, Prisma.BranchWhereInput>
   project?: Prisma.XOR<Prisma.ProjectScalarRelationFilter, Prisma.ProjectWhereInput>
-  parcelTemplate?: Prisma.XOR<Prisma.ParcelTemplateScalarRelationFilter, Prisma.ParcelTemplateWhereInput>
   distributedBy?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
+  receivedParcels?: Prisma.FamilyReceivedParcelListRelationFilter
 }
 
 export type DistributionOrderByWithRelationInput = {
   id?: Prisma.SortOrder
-  familyId?: Prisma.SortOrder
   branchId?: Prisma.SortOrder
   projectId?: Prisma.SortOrder
-  parcelTemplateId?: Prisma.SortOrder
   distributedById?: Prisma.SortOrder
   distributedAt?: Prisma.SortOrder
   notes?: Prisma.SortOrderInput | Prisma.SortOrder
-  family?: Prisma.FamilyOrderByWithRelationInput
   branch?: Prisma.BranchOrderByWithRelationInput
   project?: Prisma.ProjectOrderByWithRelationInput
-  parcelTemplate?: Prisma.ParcelTemplateOrderByWithRelationInput
   distributedBy?: Prisma.UserOrderByWithRelationInput
+  receivedParcels?: Prisma.FamilyReceivedParcelOrderByRelationAggregateInput
 }
 
 export type DistributionWhereUniqueInput = Prisma.AtLeast<{
   id?: bigint | number
-  familyId_projectId?: Prisma.DistributionFamilyIdProjectIdCompoundUniqueInput
   AND?: Prisma.DistributionWhereInput | Prisma.DistributionWhereInput[]
   OR?: Prisma.DistributionWhereInput[]
   NOT?: Prisma.DistributionWhereInput | Prisma.DistributionWhereInput[]
-  familyId?: Prisma.BigIntFilter<"Distribution"> | bigint | number
   branchId?: Prisma.BigIntFilter<"Distribution"> | bigint | number
   projectId?: Prisma.BigIntFilter<"Distribution"> | bigint | number
-  parcelTemplateId?: Prisma.BigIntFilter<"Distribution"> | bigint | number
   distributedById?: Prisma.BigIntFilter<"Distribution"> | bigint | number
   distributedAt?: Prisma.DateTimeFilter<"Distribution"> | Date | string
   notes?: Prisma.StringNullableFilter<"Distribution"> | string | null
-  family?: Prisma.XOR<Prisma.FamilyScalarRelationFilter, Prisma.FamilyWhereInput>
   branch?: Prisma.XOR<Prisma.BranchScalarRelationFilter, Prisma.BranchWhereInput>
   project?: Prisma.XOR<Prisma.ProjectScalarRelationFilter, Prisma.ProjectWhereInput>
-  parcelTemplate?: Prisma.XOR<Prisma.ParcelTemplateScalarRelationFilter, Prisma.ParcelTemplateWhereInput>
   distributedBy?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
-}, "id" | "familyId_projectId">
+  receivedParcels?: Prisma.FamilyReceivedParcelListRelationFilter
+}, "id">
 
 export type DistributionOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
-  familyId?: Prisma.SortOrder
   branchId?: Prisma.SortOrder
   projectId?: Prisma.SortOrder
-  parcelTemplateId?: Prisma.SortOrder
   distributedById?: Prisma.SortOrder
   distributedAt?: Prisma.SortOrder
   notes?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -324,10 +290,8 @@ export type DistributionScalarWhereWithAggregatesInput = {
   OR?: Prisma.DistributionScalarWhereWithAggregatesInput[]
   NOT?: Prisma.DistributionScalarWhereWithAggregatesInput | Prisma.DistributionScalarWhereWithAggregatesInput[]
   id?: Prisma.BigIntWithAggregatesFilter<"Distribution"> | bigint | number
-  familyId?: Prisma.BigIntWithAggregatesFilter<"Distribution"> | bigint | number
   branchId?: Prisma.BigIntWithAggregatesFilter<"Distribution"> | bigint | number
   projectId?: Prisma.BigIntWithAggregatesFilter<"Distribution"> | bigint | number
-  parcelTemplateId?: Prisma.BigIntWithAggregatesFilter<"Distribution"> | bigint | number
   distributedById?: Prisma.BigIntWithAggregatesFilter<"Distribution"> | bigint | number
   distributedAt?: Prisma.DateTimeWithAggregatesFilter<"Distribution"> | Date | string
   notes?: Prisma.StringNullableWithAggregatesFilter<"Distribution"> | string | null
@@ -337,52 +301,46 @@ export type DistributionCreateInput = {
   id?: bigint | number
   distributedAt?: Date | string
   notes?: string | null
-  family: Prisma.FamilyCreateNestedOneWithoutDistributionsInput
   branch: Prisma.BranchCreateNestedOneWithoutDistributionsInput
   project: Prisma.ProjectCreateNestedOneWithoutDistributionsInput
-  parcelTemplate: Prisma.ParcelTemplateCreateNestedOneWithoutDistributionsInput
   distributedBy: Prisma.UserCreateNestedOneWithoutDistributionsInput
+  receivedParcels?: Prisma.FamilyReceivedParcelCreateNestedManyWithoutDistributionInput
 }
 
 export type DistributionUncheckedCreateInput = {
   id?: bigint | number
-  familyId: bigint | number
   branchId: bigint | number
   projectId: bigint | number
-  parcelTemplateId: bigint | number
   distributedById: bigint | number
   distributedAt?: Date | string
   notes?: string | null
+  receivedParcels?: Prisma.FamilyReceivedParcelUncheckedCreateNestedManyWithoutDistributionInput
 }
 
 export type DistributionUpdateInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   distributedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  family?: Prisma.FamilyUpdateOneRequiredWithoutDistributionsNestedInput
   branch?: Prisma.BranchUpdateOneRequiredWithoutDistributionsNestedInput
   project?: Prisma.ProjectUpdateOneRequiredWithoutDistributionsNestedInput
-  parcelTemplate?: Prisma.ParcelTemplateUpdateOneRequiredWithoutDistributionsNestedInput
   distributedBy?: Prisma.UserUpdateOneRequiredWithoutDistributionsNestedInput
+  receivedParcels?: Prisma.FamilyReceivedParcelUpdateManyWithoutDistributionNestedInput
 }
 
 export type DistributionUncheckedUpdateInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  familyId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   branchId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   projectId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  parcelTemplateId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   distributedById?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   distributedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receivedParcels?: Prisma.FamilyReceivedParcelUncheckedUpdateManyWithoutDistributionNestedInput
 }
 
 export type DistributionCreateManyInput = {
   id?: bigint | number
-  familyId: bigint | number
   branchId: bigint | number
   projectId: bigint | number
-  parcelTemplateId: bigint | number
   distributedById: bigint | number
   distributedAt?: Date | string
   notes?: string | null
@@ -396,10 +354,8 @@ export type DistributionUpdateManyMutationInput = {
 
 export type DistributionUncheckedUpdateManyInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  familyId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   branchId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   projectId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  parcelTemplateId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   distributedById?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   distributedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -415,17 +371,10 @@ export type DistributionOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
 }
 
-export type DistributionFamilyIdProjectIdCompoundUniqueInput = {
-  familyId: bigint | number
-  projectId: bigint | number
-}
-
 export type DistributionCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
-  familyId?: Prisma.SortOrder
   branchId?: Prisma.SortOrder
   projectId?: Prisma.SortOrder
-  parcelTemplateId?: Prisma.SortOrder
   distributedById?: Prisma.SortOrder
   distributedAt?: Prisma.SortOrder
   notes?: Prisma.SortOrder
@@ -433,19 +382,15 @@ export type DistributionCountOrderByAggregateInput = {
 
 export type DistributionAvgOrderByAggregateInput = {
   id?: Prisma.SortOrder
-  familyId?: Prisma.SortOrder
   branchId?: Prisma.SortOrder
   projectId?: Prisma.SortOrder
-  parcelTemplateId?: Prisma.SortOrder
   distributedById?: Prisma.SortOrder
 }
 
 export type DistributionMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
-  familyId?: Prisma.SortOrder
   branchId?: Prisma.SortOrder
   projectId?: Prisma.SortOrder
-  parcelTemplateId?: Prisma.SortOrder
   distributedById?: Prisma.SortOrder
   distributedAt?: Prisma.SortOrder
   notes?: Prisma.SortOrder
@@ -453,10 +398,8 @@ export type DistributionMaxOrderByAggregateInput = {
 
 export type DistributionMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
-  familyId?: Prisma.SortOrder
   branchId?: Prisma.SortOrder
   projectId?: Prisma.SortOrder
-  parcelTemplateId?: Prisma.SortOrder
   distributedById?: Prisma.SortOrder
   distributedAt?: Prisma.SortOrder
   notes?: Prisma.SortOrder
@@ -464,11 +407,14 @@ export type DistributionMinOrderByAggregateInput = {
 
 export type DistributionSumOrderByAggregateInput = {
   id?: Prisma.SortOrder
-  familyId?: Prisma.SortOrder
   branchId?: Prisma.SortOrder
   projectId?: Prisma.SortOrder
-  parcelTemplateId?: Prisma.SortOrder
   distributedById?: Prisma.SortOrder
+}
+
+export type DistributionScalarRelationFilter = {
+  is?: Prisma.DistributionWhereInput
+  isNot?: Prisma.DistributionWhereInput
 }
 
 export type DistributionCreateNestedManyWithoutBranchInput = {
@@ -555,90 +501,6 @@ export type DistributionUncheckedUpdateManyWithoutDistributedByNestedInput = {
   deleteMany?: Prisma.DistributionScalarWhereInput | Prisma.DistributionScalarWhereInput[]
 }
 
-export type DistributionCreateNestedManyWithoutFamilyInput = {
-  create?: Prisma.XOR<Prisma.DistributionCreateWithoutFamilyInput, Prisma.DistributionUncheckedCreateWithoutFamilyInput> | Prisma.DistributionCreateWithoutFamilyInput[] | Prisma.DistributionUncheckedCreateWithoutFamilyInput[]
-  connectOrCreate?: Prisma.DistributionCreateOrConnectWithoutFamilyInput | Prisma.DistributionCreateOrConnectWithoutFamilyInput[]
-  createMany?: Prisma.DistributionCreateManyFamilyInputEnvelope
-  connect?: Prisma.DistributionWhereUniqueInput | Prisma.DistributionWhereUniqueInput[]
-}
-
-export type DistributionUncheckedCreateNestedManyWithoutFamilyInput = {
-  create?: Prisma.XOR<Prisma.DistributionCreateWithoutFamilyInput, Prisma.DistributionUncheckedCreateWithoutFamilyInput> | Prisma.DistributionCreateWithoutFamilyInput[] | Prisma.DistributionUncheckedCreateWithoutFamilyInput[]
-  connectOrCreate?: Prisma.DistributionCreateOrConnectWithoutFamilyInput | Prisma.DistributionCreateOrConnectWithoutFamilyInput[]
-  createMany?: Prisma.DistributionCreateManyFamilyInputEnvelope
-  connect?: Prisma.DistributionWhereUniqueInput | Prisma.DistributionWhereUniqueInput[]
-}
-
-export type DistributionUpdateManyWithoutFamilyNestedInput = {
-  create?: Prisma.XOR<Prisma.DistributionCreateWithoutFamilyInput, Prisma.DistributionUncheckedCreateWithoutFamilyInput> | Prisma.DistributionCreateWithoutFamilyInput[] | Prisma.DistributionUncheckedCreateWithoutFamilyInput[]
-  connectOrCreate?: Prisma.DistributionCreateOrConnectWithoutFamilyInput | Prisma.DistributionCreateOrConnectWithoutFamilyInput[]
-  upsert?: Prisma.DistributionUpsertWithWhereUniqueWithoutFamilyInput | Prisma.DistributionUpsertWithWhereUniqueWithoutFamilyInput[]
-  createMany?: Prisma.DistributionCreateManyFamilyInputEnvelope
-  set?: Prisma.DistributionWhereUniqueInput | Prisma.DistributionWhereUniqueInput[]
-  disconnect?: Prisma.DistributionWhereUniqueInput | Prisma.DistributionWhereUniqueInput[]
-  delete?: Prisma.DistributionWhereUniqueInput | Prisma.DistributionWhereUniqueInput[]
-  connect?: Prisma.DistributionWhereUniqueInput | Prisma.DistributionWhereUniqueInput[]
-  update?: Prisma.DistributionUpdateWithWhereUniqueWithoutFamilyInput | Prisma.DistributionUpdateWithWhereUniqueWithoutFamilyInput[]
-  updateMany?: Prisma.DistributionUpdateManyWithWhereWithoutFamilyInput | Prisma.DistributionUpdateManyWithWhereWithoutFamilyInput[]
-  deleteMany?: Prisma.DistributionScalarWhereInput | Prisma.DistributionScalarWhereInput[]
-}
-
-export type DistributionUncheckedUpdateManyWithoutFamilyNestedInput = {
-  create?: Prisma.XOR<Prisma.DistributionCreateWithoutFamilyInput, Prisma.DistributionUncheckedCreateWithoutFamilyInput> | Prisma.DistributionCreateWithoutFamilyInput[] | Prisma.DistributionUncheckedCreateWithoutFamilyInput[]
-  connectOrCreate?: Prisma.DistributionCreateOrConnectWithoutFamilyInput | Prisma.DistributionCreateOrConnectWithoutFamilyInput[]
-  upsert?: Prisma.DistributionUpsertWithWhereUniqueWithoutFamilyInput | Prisma.DistributionUpsertWithWhereUniqueWithoutFamilyInput[]
-  createMany?: Prisma.DistributionCreateManyFamilyInputEnvelope
-  set?: Prisma.DistributionWhereUniqueInput | Prisma.DistributionWhereUniqueInput[]
-  disconnect?: Prisma.DistributionWhereUniqueInput | Prisma.DistributionWhereUniqueInput[]
-  delete?: Prisma.DistributionWhereUniqueInput | Prisma.DistributionWhereUniqueInput[]
-  connect?: Prisma.DistributionWhereUniqueInput | Prisma.DistributionWhereUniqueInput[]
-  update?: Prisma.DistributionUpdateWithWhereUniqueWithoutFamilyInput | Prisma.DistributionUpdateWithWhereUniqueWithoutFamilyInput[]
-  updateMany?: Prisma.DistributionUpdateManyWithWhereWithoutFamilyInput | Prisma.DistributionUpdateManyWithWhereWithoutFamilyInput[]
-  deleteMany?: Prisma.DistributionScalarWhereInput | Prisma.DistributionScalarWhereInput[]
-}
-
-export type DistributionCreateNestedManyWithoutParcelTemplateInput = {
-  create?: Prisma.XOR<Prisma.DistributionCreateWithoutParcelTemplateInput, Prisma.DistributionUncheckedCreateWithoutParcelTemplateInput> | Prisma.DistributionCreateWithoutParcelTemplateInput[] | Prisma.DistributionUncheckedCreateWithoutParcelTemplateInput[]
-  connectOrCreate?: Prisma.DistributionCreateOrConnectWithoutParcelTemplateInput | Prisma.DistributionCreateOrConnectWithoutParcelTemplateInput[]
-  createMany?: Prisma.DistributionCreateManyParcelTemplateInputEnvelope
-  connect?: Prisma.DistributionWhereUniqueInput | Prisma.DistributionWhereUniqueInput[]
-}
-
-export type DistributionUncheckedCreateNestedManyWithoutParcelTemplateInput = {
-  create?: Prisma.XOR<Prisma.DistributionCreateWithoutParcelTemplateInput, Prisma.DistributionUncheckedCreateWithoutParcelTemplateInput> | Prisma.DistributionCreateWithoutParcelTemplateInput[] | Prisma.DistributionUncheckedCreateWithoutParcelTemplateInput[]
-  connectOrCreate?: Prisma.DistributionCreateOrConnectWithoutParcelTemplateInput | Prisma.DistributionCreateOrConnectWithoutParcelTemplateInput[]
-  createMany?: Prisma.DistributionCreateManyParcelTemplateInputEnvelope
-  connect?: Prisma.DistributionWhereUniqueInput | Prisma.DistributionWhereUniqueInput[]
-}
-
-export type DistributionUpdateManyWithoutParcelTemplateNestedInput = {
-  create?: Prisma.XOR<Prisma.DistributionCreateWithoutParcelTemplateInput, Prisma.DistributionUncheckedCreateWithoutParcelTemplateInput> | Prisma.DistributionCreateWithoutParcelTemplateInput[] | Prisma.DistributionUncheckedCreateWithoutParcelTemplateInput[]
-  connectOrCreate?: Prisma.DistributionCreateOrConnectWithoutParcelTemplateInput | Prisma.DistributionCreateOrConnectWithoutParcelTemplateInput[]
-  upsert?: Prisma.DistributionUpsertWithWhereUniqueWithoutParcelTemplateInput | Prisma.DistributionUpsertWithWhereUniqueWithoutParcelTemplateInput[]
-  createMany?: Prisma.DistributionCreateManyParcelTemplateInputEnvelope
-  set?: Prisma.DistributionWhereUniqueInput | Prisma.DistributionWhereUniqueInput[]
-  disconnect?: Prisma.DistributionWhereUniqueInput | Prisma.DistributionWhereUniqueInput[]
-  delete?: Prisma.DistributionWhereUniqueInput | Prisma.DistributionWhereUniqueInput[]
-  connect?: Prisma.DistributionWhereUniqueInput | Prisma.DistributionWhereUniqueInput[]
-  update?: Prisma.DistributionUpdateWithWhereUniqueWithoutParcelTemplateInput | Prisma.DistributionUpdateWithWhereUniqueWithoutParcelTemplateInput[]
-  updateMany?: Prisma.DistributionUpdateManyWithWhereWithoutParcelTemplateInput | Prisma.DistributionUpdateManyWithWhereWithoutParcelTemplateInput[]
-  deleteMany?: Prisma.DistributionScalarWhereInput | Prisma.DistributionScalarWhereInput[]
-}
-
-export type DistributionUncheckedUpdateManyWithoutParcelTemplateNestedInput = {
-  create?: Prisma.XOR<Prisma.DistributionCreateWithoutParcelTemplateInput, Prisma.DistributionUncheckedCreateWithoutParcelTemplateInput> | Prisma.DistributionCreateWithoutParcelTemplateInput[] | Prisma.DistributionUncheckedCreateWithoutParcelTemplateInput[]
-  connectOrCreate?: Prisma.DistributionCreateOrConnectWithoutParcelTemplateInput | Prisma.DistributionCreateOrConnectWithoutParcelTemplateInput[]
-  upsert?: Prisma.DistributionUpsertWithWhereUniqueWithoutParcelTemplateInput | Prisma.DistributionUpsertWithWhereUniqueWithoutParcelTemplateInput[]
-  createMany?: Prisma.DistributionCreateManyParcelTemplateInputEnvelope
-  set?: Prisma.DistributionWhereUniqueInput | Prisma.DistributionWhereUniqueInput[]
-  disconnect?: Prisma.DistributionWhereUniqueInput | Prisma.DistributionWhereUniqueInput[]
-  delete?: Prisma.DistributionWhereUniqueInput | Prisma.DistributionWhereUniqueInput[]
-  connect?: Prisma.DistributionWhereUniqueInput | Prisma.DistributionWhereUniqueInput[]
-  update?: Prisma.DistributionUpdateWithWhereUniqueWithoutParcelTemplateInput | Prisma.DistributionUpdateWithWhereUniqueWithoutParcelTemplateInput[]
-  updateMany?: Prisma.DistributionUpdateManyWithWhereWithoutParcelTemplateInput | Prisma.DistributionUpdateManyWithWhereWithoutParcelTemplateInput[]
-  deleteMany?: Prisma.DistributionScalarWhereInput | Prisma.DistributionScalarWhereInput[]
-}
-
 export type DistributionCreateNestedManyWithoutProjectInput = {
   create?: Prisma.XOR<Prisma.DistributionCreateWithoutProjectInput, Prisma.DistributionUncheckedCreateWithoutProjectInput> | Prisma.DistributionCreateWithoutProjectInput[] | Prisma.DistributionUncheckedCreateWithoutProjectInput[]
   connectOrCreate?: Prisma.DistributionCreateOrConnectWithoutProjectInput | Prisma.DistributionCreateOrConnectWithoutProjectInput[]
@@ -681,24 +543,36 @@ export type DistributionUncheckedUpdateManyWithoutProjectNestedInput = {
   deleteMany?: Prisma.DistributionScalarWhereInput | Prisma.DistributionScalarWhereInput[]
 }
 
+export type DistributionCreateNestedOneWithoutReceivedParcelsInput = {
+  create?: Prisma.XOR<Prisma.DistributionCreateWithoutReceivedParcelsInput, Prisma.DistributionUncheckedCreateWithoutReceivedParcelsInput>
+  connectOrCreate?: Prisma.DistributionCreateOrConnectWithoutReceivedParcelsInput
+  connect?: Prisma.DistributionWhereUniqueInput
+}
+
+export type DistributionUpdateOneRequiredWithoutReceivedParcelsNestedInput = {
+  create?: Prisma.XOR<Prisma.DistributionCreateWithoutReceivedParcelsInput, Prisma.DistributionUncheckedCreateWithoutReceivedParcelsInput>
+  connectOrCreate?: Prisma.DistributionCreateOrConnectWithoutReceivedParcelsInput
+  upsert?: Prisma.DistributionUpsertWithoutReceivedParcelsInput
+  connect?: Prisma.DistributionWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.DistributionUpdateToOneWithWhereWithoutReceivedParcelsInput, Prisma.DistributionUpdateWithoutReceivedParcelsInput>, Prisma.DistributionUncheckedUpdateWithoutReceivedParcelsInput>
+}
+
 export type DistributionCreateWithoutBranchInput = {
   id?: bigint | number
   distributedAt?: Date | string
   notes?: string | null
-  family: Prisma.FamilyCreateNestedOneWithoutDistributionsInput
   project: Prisma.ProjectCreateNestedOneWithoutDistributionsInput
-  parcelTemplate: Prisma.ParcelTemplateCreateNestedOneWithoutDistributionsInput
   distributedBy: Prisma.UserCreateNestedOneWithoutDistributionsInput
+  receivedParcels?: Prisma.FamilyReceivedParcelCreateNestedManyWithoutDistributionInput
 }
 
 export type DistributionUncheckedCreateWithoutBranchInput = {
   id?: bigint | number
-  familyId: bigint | number
   projectId: bigint | number
-  parcelTemplateId: bigint | number
   distributedById: bigint | number
   distributedAt?: Date | string
   notes?: string | null
+  receivedParcels?: Prisma.FamilyReceivedParcelUncheckedCreateNestedManyWithoutDistributionInput
 }
 
 export type DistributionCreateOrConnectWithoutBranchInput = {
@@ -732,10 +606,8 @@ export type DistributionScalarWhereInput = {
   OR?: Prisma.DistributionScalarWhereInput[]
   NOT?: Prisma.DistributionScalarWhereInput | Prisma.DistributionScalarWhereInput[]
   id?: Prisma.BigIntFilter<"Distribution"> | bigint | number
-  familyId?: Prisma.BigIntFilter<"Distribution"> | bigint | number
   branchId?: Prisma.BigIntFilter<"Distribution"> | bigint | number
   projectId?: Prisma.BigIntFilter<"Distribution"> | bigint | number
-  parcelTemplateId?: Prisma.BigIntFilter<"Distribution"> | bigint | number
   distributedById?: Prisma.BigIntFilter<"Distribution"> | bigint | number
   distributedAt?: Prisma.DateTimeFilter<"Distribution"> | Date | string
   notes?: Prisma.StringNullableFilter<"Distribution"> | string | null
@@ -745,20 +617,18 @@ export type DistributionCreateWithoutDistributedByInput = {
   id?: bigint | number
   distributedAt?: Date | string
   notes?: string | null
-  family: Prisma.FamilyCreateNestedOneWithoutDistributionsInput
   branch: Prisma.BranchCreateNestedOneWithoutDistributionsInput
   project: Prisma.ProjectCreateNestedOneWithoutDistributionsInput
-  parcelTemplate: Prisma.ParcelTemplateCreateNestedOneWithoutDistributionsInput
+  receivedParcels?: Prisma.FamilyReceivedParcelCreateNestedManyWithoutDistributionInput
 }
 
 export type DistributionUncheckedCreateWithoutDistributedByInput = {
   id?: bigint | number
-  familyId: bigint | number
   branchId: bigint | number
   projectId: bigint | number
-  parcelTemplateId: bigint | number
   distributedAt?: Date | string
   notes?: string | null
+  receivedParcels?: Prisma.FamilyReceivedParcelUncheckedCreateNestedManyWithoutDistributionInput
 }
 
 export type DistributionCreateOrConnectWithoutDistributedByInput = {
@@ -787,116 +657,22 @@ export type DistributionUpdateManyWithWhereWithoutDistributedByInput = {
   data: Prisma.XOR<Prisma.DistributionUpdateManyMutationInput, Prisma.DistributionUncheckedUpdateManyWithoutDistributedByInput>
 }
 
-export type DistributionCreateWithoutFamilyInput = {
-  id?: bigint | number
-  distributedAt?: Date | string
-  notes?: string | null
-  branch: Prisma.BranchCreateNestedOneWithoutDistributionsInput
-  project: Prisma.ProjectCreateNestedOneWithoutDistributionsInput
-  parcelTemplate: Prisma.ParcelTemplateCreateNestedOneWithoutDistributionsInput
-  distributedBy: Prisma.UserCreateNestedOneWithoutDistributionsInput
-}
-
-export type DistributionUncheckedCreateWithoutFamilyInput = {
-  id?: bigint | number
-  branchId: bigint | number
-  projectId: bigint | number
-  parcelTemplateId: bigint | number
-  distributedById: bigint | number
-  distributedAt?: Date | string
-  notes?: string | null
-}
-
-export type DistributionCreateOrConnectWithoutFamilyInput = {
-  where: Prisma.DistributionWhereUniqueInput
-  create: Prisma.XOR<Prisma.DistributionCreateWithoutFamilyInput, Prisma.DistributionUncheckedCreateWithoutFamilyInput>
-}
-
-export type DistributionCreateManyFamilyInputEnvelope = {
-  data: Prisma.DistributionCreateManyFamilyInput | Prisma.DistributionCreateManyFamilyInput[]
-  skipDuplicates?: boolean
-}
-
-export type DistributionUpsertWithWhereUniqueWithoutFamilyInput = {
-  where: Prisma.DistributionWhereUniqueInput
-  update: Prisma.XOR<Prisma.DistributionUpdateWithoutFamilyInput, Prisma.DistributionUncheckedUpdateWithoutFamilyInput>
-  create: Prisma.XOR<Prisma.DistributionCreateWithoutFamilyInput, Prisma.DistributionUncheckedCreateWithoutFamilyInput>
-}
-
-export type DistributionUpdateWithWhereUniqueWithoutFamilyInput = {
-  where: Prisma.DistributionWhereUniqueInput
-  data: Prisma.XOR<Prisma.DistributionUpdateWithoutFamilyInput, Prisma.DistributionUncheckedUpdateWithoutFamilyInput>
-}
-
-export type DistributionUpdateManyWithWhereWithoutFamilyInput = {
-  where: Prisma.DistributionScalarWhereInput
-  data: Prisma.XOR<Prisma.DistributionUpdateManyMutationInput, Prisma.DistributionUncheckedUpdateManyWithoutFamilyInput>
-}
-
-export type DistributionCreateWithoutParcelTemplateInput = {
-  id?: bigint | number
-  distributedAt?: Date | string
-  notes?: string | null
-  family: Prisma.FamilyCreateNestedOneWithoutDistributionsInput
-  branch: Prisma.BranchCreateNestedOneWithoutDistributionsInput
-  project: Prisma.ProjectCreateNestedOneWithoutDistributionsInput
-  distributedBy: Prisma.UserCreateNestedOneWithoutDistributionsInput
-}
-
-export type DistributionUncheckedCreateWithoutParcelTemplateInput = {
-  id?: bigint | number
-  familyId: bigint | number
-  branchId: bigint | number
-  projectId: bigint | number
-  distributedById: bigint | number
-  distributedAt?: Date | string
-  notes?: string | null
-}
-
-export type DistributionCreateOrConnectWithoutParcelTemplateInput = {
-  where: Prisma.DistributionWhereUniqueInput
-  create: Prisma.XOR<Prisma.DistributionCreateWithoutParcelTemplateInput, Prisma.DistributionUncheckedCreateWithoutParcelTemplateInput>
-}
-
-export type DistributionCreateManyParcelTemplateInputEnvelope = {
-  data: Prisma.DistributionCreateManyParcelTemplateInput | Prisma.DistributionCreateManyParcelTemplateInput[]
-  skipDuplicates?: boolean
-}
-
-export type DistributionUpsertWithWhereUniqueWithoutParcelTemplateInput = {
-  where: Prisma.DistributionWhereUniqueInput
-  update: Prisma.XOR<Prisma.DistributionUpdateWithoutParcelTemplateInput, Prisma.DistributionUncheckedUpdateWithoutParcelTemplateInput>
-  create: Prisma.XOR<Prisma.DistributionCreateWithoutParcelTemplateInput, Prisma.DistributionUncheckedCreateWithoutParcelTemplateInput>
-}
-
-export type DistributionUpdateWithWhereUniqueWithoutParcelTemplateInput = {
-  where: Prisma.DistributionWhereUniqueInput
-  data: Prisma.XOR<Prisma.DistributionUpdateWithoutParcelTemplateInput, Prisma.DistributionUncheckedUpdateWithoutParcelTemplateInput>
-}
-
-export type DistributionUpdateManyWithWhereWithoutParcelTemplateInput = {
-  where: Prisma.DistributionScalarWhereInput
-  data: Prisma.XOR<Prisma.DistributionUpdateManyMutationInput, Prisma.DistributionUncheckedUpdateManyWithoutParcelTemplateInput>
-}
-
 export type DistributionCreateWithoutProjectInput = {
   id?: bigint | number
   distributedAt?: Date | string
   notes?: string | null
-  family: Prisma.FamilyCreateNestedOneWithoutDistributionsInput
   branch: Prisma.BranchCreateNestedOneWithoutDistributionsInput
-  parcelTemplate: Prisma.ParcelTemplateCreateNestedOneWithoutDistributionsInput
   distributedBy: Prisma.UserCreateNestedOneWithoutDistributionsInput
+  receivedParcels?: Prisma.FamilyReceivedParcelCreateNestedManyWithoutDistributionInput
 }
 
 export type DistributionUncheckedCreateWithoutProjectInput = {
   id?: bigint | number
-  familyId: bigint | number
   branchId: bigint | number
-  parcelTemplateId: bigint | number
   distributedById: bigint | number
   distributedAt?: Date | string
   notes?: string | null
+  receivedParcels?: Prisma.FamilyReceivedParcelUncheckedCreateNestedManyWithoutDistributionInput
 }
 
 export type DistributionCreateOrConnectWithoutProjectInput = {
@@ -925,11 +701,61 @@ export type DistributionUpdateManyWithWhereWithoutProjectInput = {
   data: Prisma.XOR<Prisma.DistributionUpdateManyMutationInput, Prisma.DistributionUncheckedUpdateManyWithoutProjectInput>
 }
 
+export type DistributionCreateWithoutReceivedParcelsInput = {
+  id?: bigint | number
+  distributedAt?: Date | string
+  notes?: string | null
+  branch: Prisma.BranchCreateNestedOneWithoutDistributionsInput
+  project: Prisma.ProjectCreateNestedOneWithoutDistributionsInput
+  distributedBy: Prisma.UserCreateNestedOneWithoutDistributionsInput
+}
+
+export type DistributionUncheckedCreateWithoutReceivedParcelsInput = {
+  id?: bigint | number
+  branchId: bigint | number
+  projectId: bigint | number
+  distributedById: bigint | number
+  distributedAt?: Date | string
+  notes?: string | null
+}
+
+export type DistributionCreateOrConnectWithoutReceivedParcelsInput = {
+  where: Prisma.DistributionWhereUniqueInput
+  create: Prisma.XOR<Prisma.DistributionCreateWithoutReceivedParcelsInput, Prisma.DistributionUncheckedCreateWithoutReceivedParcelsInput>
+}
+
+export type DistributionUpsertWithoutReceivedParcelsInput = {
+  update: Prisma.XOR<Prisma.DistributionUpdateWithoutReceivedParcelsInput, Prisma.DistributionUncheckedUpdateWithoutReceivedParcelsInput>
+  create: Prisma.XOR<Prisma.DistributionCreateWithoutReceivedParcelsInput, Prisma.DistributionUncheckedCreateWithoutReceivedParcelsInput>
+  where?: Prisma.DistributionWhereInput
+}
+
+export type DistributionUpdateToOneWithWhereWithoutReceivedParcelsInput = {
+  where?: Prisma.DistributionWhereInput
+  data: Prisma.XOR<Prisma.DistributionUpdateWithoutReceivedParcelsInput, Prisma.DistributionUncheckedUpdateWithoutReceivedParcelsInput>
+}
+
+export type DistributionUpdateWithoutReceivedParcelsInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  distributedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  branch?: Prisma.BranchUpdateOneRequiredWithoutDistributionsNestedInput
+  project?: Prisma.ProjectUpdateOneRequiredWithoutDistributionsNestedInput
+  distributedBy?: Prisma.UserUpdateOneRequiredWithoutDistributionsNestedInput
+}
+
+export type DistributionUncheckedUpdateWithoutReceivedParcelsInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  branchId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  projectId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  distributedById?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  distributedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+}
+
 export type DistributionCreateManyBranchInput = {
   id?: bigint | number
-  familyId: bigint | number
   projectId: bigint | number
-  parcelTemplateId: bigint | number
   distributedById: bigint | number
   distributedAt?: Date | string
   notes?: string | null
@@ -939,27 +765,23 @@ export type DistributionUpdateWithoutBranchInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   distributedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  family?: Prisma.FamilyUpdateOneRequiredWithoutDistributionsNestedInput
   project?: Prisma.ProjectUpdateOneRequiredWithoutDistributionsNestedInput
-  parcelTemplate?: Prisma.ParcelTemplateUpdateOneRequiredWithoutDistributionsNestedInput
   distributedBy?: Prisma.UserUpdateOneRequiredWithoutDistributionsNestedInput
+  receivedParcels?: Prisma.FamilyReceivedParcelUpdateManyWithoutDistributionNestedInput
 }
 
 export type DistributionUncheckedUpdateWithoutBranchInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  familyId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   projectId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  parcelTemplateId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   distributedById?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   distributedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receivedParcels?: Prisma.FamilyReceivedParcelUncheckedUpdateManyWithoutDistributionNestedInput
 }
 
 export type DistributionUncheckedUpdateManyWithoutBranchInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  familyId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   projectId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  parcelTemplateId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   distributedById?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   distributedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -967,10 +789,8 @@ export type DistributionUncheckedUpdateManyWithoutBranchInput = {
 
 export type DistributionCreateManyDistributedByInput = {
   id?: bigint | number
-  familyId: bigint | number
   branchId: bigint | number
   projectId: bigint | number
-  parcelTemplateId: bigint | number
   distributedAt?: Date | string
   notes?: string | null
 }
@@ -979,117 +799,31 @@ export type DistributionUpdateWithoutDistributedByInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   distributedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  family?: Prisma.FamilyUpdateOneRequiredWithoutDistributionsNestedInput
   branch?: Prisma.BranchUpdateOneRequiredWithoutDistributionsNestedInput
   project?: Prisma.ProjectUpdateOneRequiredWithoutDistributionsNestedInput
-  parcelTemplate?: Prisma.ParcelTemplateUpdateOneRequiredWithoutDistributionsNestedInput
+  receivedParcels?: Prisma.FamilyReceivedParcelUpdateManyWithoutDistributionNestedInput
 }
 
 export type DistributionUncheckedUpdateWithoutDistributedByInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  familyId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   branchId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   projectId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  parcelTemplateId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   distributedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receivedParcels?: Prisma.FamilyReceivedParcelUncheckedUpdateManyWithoutDistributionNestedInput
 }
 
 export type DistributionUncheckedUpdateManyWithoutDistributedByInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  familyId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   branchId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   projectId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  parcelTemplateId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  distributedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-}
-
-export type DistributionCreateManyFamilyInput = {
-  id?: bigint | number
-  branchId: bigint | number
-  projectId: bigint | number
-  parcelTemplateId: bigint | number
-  distributedById: bigint | number
-  distributedAt?: Date | string
-  notes?: string | null
-}
-
-export type DistributionUpdateWithoutFamilyInput = {
-  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  distributedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  branch?: Prisma.BranchUpdateOneRequiredWithoutDistributionsNestedInput
-  project?: Prisma.ProjectUpdateOneRequiredWithoutDistributionsNestedInput
-  parcelTemplate?: Prisma.ParcelTemplateUpdateOneRequiredWithoutDistributionsNestedInput
-  distributedBy?: Prisma.UserUpdateOneRequiredWithoutDistributionsNestedInput
-}
-
-export type DistributionUncheckedUpdateWithoutFamilyInput = {
-  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  branchId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  projectId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  parcelTemplateId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  distributedById?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  distributedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-}
-
-export type DistributionUncheckedUpdateManyWithoutFamilyInput = {
-  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  branchId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  projectId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  parcelTemplateId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  distributedById?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  distributedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-}
-
-export type DistributionCreateManyParcelTemplateInput = {
-  id?: bigint | number
-  familyId: bigint | number
-  branchId: bigint | number
-  projectId: bigint | number
-  distributedById: bigint | number
-  distributedAt?: Date | string
-  notes?: string | null
-}
-
-export type DistributionUpdateWithoutParcelTemplateInput = {
-  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  distributedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  family?: Prisma.FamilyUpdateOneRequiredWithoutDistributionsNestedInput
-  branch?: Prisma.BranchUpdateOneRequiredWithoutDistributionsNestedInput
-  project?: Prisma.ProjectUpdateOneRequiredWithoutDistributionsNestedInput
-  distributedBy?: Prisma.UserUpdateOneRequiredWithoutDistributionsNestedInput
-}
-
-export type DistributionUncheckedUpdateWithoutParcelTemplateInput = {
-  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  familyId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  branchId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  projectId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  distributedById?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  distributedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-}
-
-export type DistributionUncheckedUpdateManyWithoutParcelTemplateInput = {
-  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  familyId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  branchId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  projectId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  distributedById?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   distributedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type DistributionCreateManyProjectInput = {
   id?: bigint | number
-  familyId: bigint | number
   branchId: bigint | number
-  parcelTemplateId: bigint | number
   distributedById: bigint | number
   distributedAt?: Date | string
   notes?: string | null
@@ -1099,131 +833,137 @@ export type DistributionUpdateWithoutProjectInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   distributedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  family?: Prisma.FamilyUpdateOneRequiredWithoutDistributionsNestedInput
   branch?: Prisma.BranchUpdateOneRequiredWithoutDistributionsNestedInput
-  parcelTemplate?: Prisma.ParcelTemplateUpdateOneRequiredWithoutDistributionsNestedInput
   distributedBy?: Prisma.UserUpdateOneRequiredWithoutDistributionsNestedInput
+  receivedParcels?: Prisma.FamilyReceivedParcelUpdateManyWithoutDistributionNestedInput
 }
 
 export type DistributionUncheckedUpdateWithoutProjectInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  familyId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   branchId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  parcelTemplateId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   distributedById?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   distributedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receivedParcels?: Prisma.FamilyReceivedParcelUncheckedUpdateManyWithoutDistributionNestedInput
 }
 
 export type DistributionUncheckedUpdateManyWithoutProjectInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  familyId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   branchId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  parcelTemplateId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   distributedById?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   distributedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 
+/**
+ * Count Type DistributionCountOutputType
+ */
+
+export type DistributionCountOutputType = {
+  receivedParcels: number
+}
+
+export type DistributionCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  receivedParcels?: boolean | DistributionCountOutputTypeCountReceivedParcelsArgs
+}
+
+/**
+ * DistributionCountOutputType without action
+ */
+export type DistributionCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the DistributionCountOutputType
+   */
+  select?: Prisma.DistributionCountOutputTypeSelect<ExtArgs> | null
+}
+
+/**
+ * DistributionCountOutputType without action
+ */
+export type DistributionCountOutputTypeCountReceivedParcelsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.FamilyReceivedParcelWhereInput
+}
+
 
 export type DistributionSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
-  familyId?: boolean
   branchId?: boolean
   projectId?: boolean
-  parcelTemplateId?: boolean
   distributedById?: boolean
   distributedAt?: boolean
   notes?: boolean
-  family?: boolean | Prisma.FamilyDefaultArgs<ExtArgs>
   branch?: boolean | Prisma.BranchDefaultArgs<ExtArgs>
   project?: boolean | Prisma.ProjectDefaultArgs<ExtArgs>
-  parcelTemplate?: boolean | Prisma.ParcelTemplateDefaultArgs<ExtArgs>
   distributedBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  receivedParcels?: boolean | Prisma.Distribution$receivedParcelsArgs<ExtArgs>
+  _count?: boolean | Prisma.DistributionCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["distribution"]>
 
 export type DistributionSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
-  familyId?: boolean
   branchId?: boolean
   projectId?: boolean
-  parcelTemplateId?: boolean
   distributedById?: boolean
   distributedAt?: boolean
   notes?: boolean
-  family?: boolean | Prisma.FamilyDefaultArgs<ExtArgs>
   branch?: boolean | Prisma.BranchDefaultArgs<ExtArgs>
   project?: boolean | Prisma.ProjectDefaultArgs<ExtArgs>
-  parcelTemplate?: boolean | Prisma.ParcelTemplateDefaultArgs<ExtArgs>
   distributedBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["distribution"]>
 
 export type DistributionSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
-  familyId?: boolean
   branchId?: boolean
   projectId?: boolean
-  parcelTemplateId?: boolean
   distributedById?: boolean
   distributedAt?: boolean
   notes?: boolean
-  family?: boolean | Prisma.FamilyDefaultArgs<ExtArgs>
   branch?: boolean | Prisma.BranchDefaultArgs<ExtArgs>
   project?: boolean | Prisma.ProjectDefaultArgs<ExtArgs>
-  parcelTemplate?: boolean | Prisma.ParcelTemplateDefaultArgs<ExtArgs>
   distributedBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["distribution"]>
 
 export type DistributionSelectScalar = {
   id?: boolean
-  familyId?: boolean
   branchId?: boolean
   projectId?: boolean
-  parcelTemplateId?: boolean
   distributedById?: boolean
   distributedAt?: boolean
   notes?: boolean
 }
 
-export type DistributionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "familyId" | "branchId" | "projectId" | "parcelTemplateId" | "distributedById" | "distributedAt" | "notes", ExtArgs["result"]["distribution"]>
+export type DistributionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "branchId" | "projectId" | "distributedById" | "distributedAt" | "notes", ExtArgs["result"]["distribution"]>
 export type DistributionInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  family?: boolean | Prisma.FamilyDefaultArgs<ExtArgs>
   branch?: boolean | Prisma.BranchDefaultArgs<ExtArgs>
   project?: boolean | Prisma.ProjectDefaultArgs<ExtArgs>
-  parcelTemplate?: boolean | Prisma.ParcelTemplateDefaultArgs<ExtArgs>
   distributedBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  receivedParcels?: boolean | Prisma.Distribution$receivedParcelsArgs<ExtArgs>
+  _count?: boolean | Prisma.DistributionCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type DistributionIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  family?: boolean | Prisma.FamilyDefaultArgs<ExtArgs>
   branch?: boolean | Prisma.BranchDefaultArgs<ExtArgs>
   project?: boolean | Prisma.ProjectDefaultArgs<ExtArgs>
-  parcelTemplate?: boolean | Prisma.ParcelTemplateDefaultArgs<ExtArgs>
   distributedBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }
 export type DistributionIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  family?: boolean | Prisma.FamilyDefaultArgs<ExtArgs>
   branch?: boolean | Prisma.BranchDefaultArgs<ExtArgs>
   project?: boolean | Prisma.ProjectDefaultArgs<ExtArgs>
-  parcelTemplate?: boolean | Prisma.ParcelTemplateDefaultArgs<ExtArgs>
   distributedBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }
 
 export type $DistributionPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "Distribution"
   objects: {
-    family: Prisma.$FamilyPayload<ExtArgs>
     branch: Prisma.$BranchPayload<ExtArgs>
     project: Prisma.$ProjectPayload<ExtArgs>
-    parcelTemplate: Prisma.$ParcelTemplatePayload<ExtArgs>
     distributedBy: Prisma.$UserPayload<ExtArgs>
+    receivedParcels: Prisma.$FamilyReceivedParcelPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: bigint
-    familyId: bigint
     branchId: bigint
     projectId: bigint
-    parcelTemplateId: bigint
     distributedById: bigint
     distributedAt: Date
     notes: string | null
@@ -1621,11 +1361,10 @@ readonly fields: DistributionFieldRefs;
  */
 export interface Prisma__DistributionClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
-  family<T extends Prisma.FamilyDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.FamilyDefaultArgs<ExtArgs>>): Prisma.Prisma__FamilyClient<runtime.Types.Result.GetResult<Prisma.$FamilyPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   branch<T extends Prisma.BranchDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.BranchDefaultArgs<ExtArgs>>): Prisma.Prisma__BranchClient<runtime.Types.Result.GetResult<Prisma.$BranchPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   project<T extends Prisma.ProjectDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ProjectDefaultArgs<ExtArgs>>): Prisma.Prisma__ProjectClient<runtime.Types.Result.GetResult<Prisma.$ProjectPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
-  parcelTemplate<T extends Prisma.ParcelTemplateDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ParcelTemplateDefaultArgs<ExtArgs>>): Prisma.Prisma__ParcelTemplateClient<runtime.Types.Result.GetResult<Prisma.$ParcelTemplatePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   distributedBy<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  receivedParcels<T extends Prisma.Distribution$receivedParcelsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Distribution$receivedParcelsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$FamilyReceivedParcelPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1656,10 +1395,8 @@ export interface Prisma__DistributionClient<T, Null = never, ExtArgs extends run
  */
 export interface DistributionFieldRefs {
   readonly id: Prisma.FieldRef<"Distribution", 'BigInt'>
-  readonly familyId: Prisma.FieldRef<"Distribution", 'BigInt'>
   readonly branchId: Prisma.FieldRef<"Distribution", 'BigInt'>
   readonly projectId: Prisma.FieldRef<"Distribution", 'BigInt'>
-  readonly parcelTemplateId: Prisma.FieldRef<"Distribution", 'BigInt'>
   readonly distributedById: Prisma.FieldRef<"Distribution", 'BigInt'>
   readonly distributedAt: Prisma.FieldRef<"Distribution", 'DateTime'>
   readonly notes: Prisma.FieldRef<"Distribution", 'String'>
@@ -2061,6 +1798,30 @@ export type DistributionDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.
    * Limit how many Distributions to delete.
    */
   limit?: number
+}
+
+/**
+ * Distribution.receivedParcels
+ */
+export type Distribution$receivedParcelsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the FamilyReceivedParcel
+   */
+  select?: Prisma.FamilyReceivedParcelSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the FamilyReceivedParcel
+   */
+  omit?: Prisma.FamilyReceivedParcelOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.FamilyReceivedParcelInclude<ExtArgs> | null
+  where?: Prisma.FamilyReceivedParcelWhereInput
+  orderBy?: Prisma.FamilyReceivedParcelOrderByWithRelationInput | Prisma.FamilyReceivedParcelOrderByWithRelationInput[]
+  cursor?: Prisma.FamilyReceivedParcelWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.FamilyReceivedParcelScalarFieldEnum | Prisma.FamilyReceivedParcelScalarFieldEnum[]
 }
 
 /**
