@@ -3,7 +3,6 @@ import * as transactionRepository from "./transaction.repository.js";
 import * as accountRepository from "../accounts/account.repository.js";
 import * as expenseRepository from "../expenses/expense.repository.js";
 import * as projectRepository from "../../project/projects/project.repository.js";
-import * as donationRepository from "../../donation/donations/donation.repository.js"; 
 import type { CreateTransactionDto } from "./transaction.type.js";
 
 export const create = async (data: CreateTransactionDto, createdById: string) => {

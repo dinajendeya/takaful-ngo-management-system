@@ -214,10 +214,20 @@ export type DonorAccountStatus = (typeof DonorAccountStatus)[keyof typeof DonorA
 export const DonationStatus = {
   PENDING: 'PENDING',
   RECEIVED: 'RECEIVED',
-  CANCELLED: 'CANCELLED'
+  CANCELLED: 'CANCELLED',
+  PARTIAL: 'PARTIAL'
 } as const
 
 export type DonationStatus = (typeof DonationStatus)[keyof typeof DonationStatus]
+
+
+export const DonationDetailStatus = {
+  PENDING: 'PENDING',
+  RECEIVED: 'RECEIVED',
+  CANCELLED: 'CANCELLED'
+} as const
+
+export type DonationDetailStatus = (typeof DonationDetailStatus)[keyof typeof DonationDetailStatus]
 
 
 export const FinancialTransactionType = {

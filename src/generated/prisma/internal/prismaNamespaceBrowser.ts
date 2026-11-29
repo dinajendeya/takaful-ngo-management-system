@@ -409,7 +409,7 @@ export const DonationMonetaryScalarFieldEnum = {
   donationId: 'donationId',
   donorAccountId: 'donorAccountId',
   amount: 'amount',
-  currency: 'currency'
+  status: 'status'
 } as const
 
 export type DonationMonetaryScalarFieldEnum = (typeof DonationMonetaryScalarFieldEnum)[keyof typeof DonationMonetaryScalarFieldEnum]
@@ -418,7 +418,8 @@ export type DonationMonetaryScalarFieldEnum = (typeof DonationMonetaryScalarFiel
 export const DonationItemScalarFieldEnum = {
   donationId: 'donationId',
   itemId: 'itemId',
-  quantity: 'quantity'
+  quantity: 'quantity',
+  status: 'status'
 } as const
 
 export type DonationItemScalarFieldEnum = (typeof DonationItemScalarFieldEnum)[keyof typeof DonationItemScalarFieldEnum]
@@ -427,7 +428,8 @@ export type DonationItemScalarFieldEnum = (typeof DonationItemScalarFieldEnum)[k
 export const DonationParcelScalarFieldEnum = {
   donationId: 'donationId',
   parcelTemplateId: 'parcelTemplateId',
-  quantity: 'quantity'
+  quantity: 'quantity',
+  status: 'status'
 } as const
 
 export type DonationParcelScalarFieldEnum = (typeof DonationParcelScalarFieldEnum)[keyof typeof DonationParcelScalarFieldEnum]

@@ -5,7 +5,7 @@ const includeRelations = {
   sourceInventory: true,
   destinationInventory: true,
   project: true,
-  donation: true,
+  donation: { select: { id: true, status: true, createdAt: true } },
   items: { include: { item: true } },
   parcels: { include: { parcelTemplate: true } },
 };
@@ -88,14 +88,6 @@ export const execute = async (data: CreateTransactionData) =>
       await tx.project.update({
         where: { id: data.projectId },
         data: { status: "ACTIVE" }
-      });
-    }
-
-    // 5. Donation Logic (Mark donation as RECEIVED)
-    if (data.transactionType === "DONATION" && data.donationId) {
-      await tx.donation.update({
-        where: { id: data.donationId },
-        data: { status: "RECEIVED", receivedAt: new Date() },
       });
     }
 

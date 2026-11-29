@@ -524,9 +524,9 @@ export type DonorAccountSumOrderByAggregateInput = {
   donationCount?: Prisma.SortOrder
 }
 
-export type DonorAccountNullableScalarRelationFilter = {
-  is?: Prisma.DonorAccountWhereInput | null
-  isNot?: Prisma.DonorAccountWhereInput | null
+export type DonorAccountScalarRelationFilter = {
+  is?: Prisma.DonorAccountWhereInput
+  isNot?: Prisma.DonorAccountWhereInput
 }
 
 export type DonorAccountCreateNestedManyWithoutDonorInput = {
@@ -581,12 +581,10 @@ export type DonorAccountCreateNestedOneWithoutDonationMonetariesInput = {
   connect?: Prisma.DonorAccountWhereUniqueInput
 }
 
-export type DonorAccountUpdateOneWithoutDonationMonetariesNestedInput = {
+export type DonorAccountUpdateOneRequiredWithoutDonationMonetariesNestedInput = {
   create?: Prisma.XOR<Prisma.DonorAccountCreateWithoutDonationMonetariesInput, Prisma.DonorAccountUncheckedCreateWithoutDonationMonetariesInput>
   connectOrCreate?: Prisma.DonorAccountCreateOrConnectWithoutDonationMonetariesInput
   upsert?: Prisma.DonorAccountUpsertWithoutDonationMonetariesInput
-  disconnect?: Prisma.DonorAccountWhereInput | boolean
-  delete?: Prisma.DonorAccountWhereInput | boolean
   connect?: Prisma.DonorAccountWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.DonorAccountUpdateToOneWithWhereWithoutDonationMonetariesInput, Prisma.DonorAccountUpdateWithoutDonationMonetariesInput>, Prisma.DonorAccountUncheckedUpdateWithoutDonationMonetariesInput>
 }

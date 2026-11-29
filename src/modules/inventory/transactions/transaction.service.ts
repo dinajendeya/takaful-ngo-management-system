@@ -1,10 +1,13 @@
 import { parseId } from "../../../common/utils/parseId.js";
 import * as transactionRepository from "./transaction.repository.js";
 import * as inventoryRepository from "../inventories/inventory.repository.js";
-import * as donationRepository from "../../donation/donations/donation.repository.js";
+import { InventoryTransactionType } from "../../../generated/prisma/enums.js";
 import type { CreateTransactionDto } from "./transaction.types.js";
 
 export const create = async (data: CreateTransactionDto, createdById: string) => {
+  if (data.transactionType === InventoryTransactionType.DONATION) {
+    throw new Error("Use the donation receive endpoint to process donated inventory");
+  }
 
   // 1. Verify Inventories exist
   if (data.sourceInventoryId && !(await inventoryRepository.findById(parseId(data.sourceInventoryId)))) {
@@ -14,14 +17,7 @@ export const create = async (data: CreateTransactionDto, createdById: string) =>
     throw new Error("Destination inventory not found");
   }
 
-  // 2. Prevent double-processing donations
-  if (data.donationId) {
-    const donation = await donationRepository.findById(parseId(data.donationId));
-    if (!donation) throw new Error("Donation not found");
-    if (donation.status === "RECEIVED") throw new Error("This donation has already been processed into inventory");
-  }
-
-  // 3. Verify enough stock exists in source
+  // 2. Verify enough stock exists in source
   if (data.sourceInventoryId) {
     for (const item of data.items) {
       const stock = await inventoryRepository.getInventoryItem(parseId(data.sourceInventoryId), parseId(item.itemId));
@@ -37,7 +33,7 @@ export const create = async (data: CreateTransactionDto, createdById: string) =>
     }
   }
 
-  // 4. Execute Transaction
+  // 3. Execute Transaction
   return transactionRepository.execute({
     transactionType: data.transactionType as any,
     ...(data.notes && { notes: data.notes }),

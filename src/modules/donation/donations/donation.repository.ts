@@ -1,71 +1,69 @@
 import { prisma } from "../../../lib/prisma.js";
+import type { Prisma } from "../../../generated/prisma/client.js";
 import type { CreateDonationData } from "./donation.types.js";
 import type { DonationStatus } from "../../../generated/prisma/enums.js";
+
+type DbClient = Prisma.TransactionClient | typeof prisma;
+
+const monetaryWithAccount = { include: { donorAccount: true } } as const;
 const includeRelations = {
   donor: { select: { id: true, name: true, email: true } },
   project: { select: { id: true, name: true } },
-  monetary: true,
+  monetary: monetaryWithAccount,
   pledgedItems: { include: { item: true } },
   pledgedParcels: { include: { parcelTemplate: true } },
   inventoryTransactions: true,
-  financialTransactions: true,
+  financialTransaction: true,
 };
 
-export const create = async (data: CreateDonationData) =>
-  prisma.donation.create({
+export const create = async (data: CreateDonationData, db: DbClient = prisma) =>
+  db.donation.create({
     data: {
       donorId: data.donorId,
-      ...(data.projectId && { projectId: data.projectId }),
-      ...(data.note && { note: data.note }),
-      
-      // Nested creation based on provided details
+      ...(data.projectId !== undefined && { projectId: data.projectId }),
+      ...(data.note !== undefined && { note: data.note }),
       ...(data.monetary && {
-        monetary: { 
-          create: { 
-            amount: data.monetary.amount, 
-            currency: data.monetary.currency 
-          } 
-        }
+        monetary: {
+          create: {
+            amount: data.monetary.amount,
+            donorAccountId: data.monetary.donorAccountId,
+          },
+        },
       }),
       ...(data.items && {
-        pledgedItems: { 
-          create: data.items.map(i => ({ 
-            itemId: i.itemId, 
-            quantity: i.quantity 
-          })) 
-        }
+        pledgedItems: {
+          create: data.items.map((item) => ({
+            itemId: item.itemId,
+            quantity: item.quantity,
+          })),
+        },
       }),
       ...(data.parcels && {
-        pledgedParcels: { 
-          create: data.parcels.map(p => ({ 
-            parcelTemplateId: p.parcelTemplateId, 
-            quantity: p.quantity 
-          })) 
-        }
+        pledgedParcels: {
+          create: data.parcels.map((parcel) => ({
+            parcelTemplateId: parcel.parcelTemplateId,
+            quantity: parcel.quantity,
+          })),
+        },
       }),
     },
     include: includeRelations,
   });
 
-// 2. Donor View (Full details)
 export const findMany = async (donorId?: bigint, status?: DonationStatus) =>
   prisma.donation.findMany({
-    where: { ...(donorId !== undefined && { donorId }), ...(status && { status }) },
-    include: {
-      project: true,
-      monetary: true,
-      pledgedItems: { include: { item: true } },
-      pledgedParcels: { include: { parcelTemplate: true } },
+    where: {
+      ...(donorId !== undefined && { donorId }),
+      ...(status !== undefined && { status }),
     },
+    include: includeRelations,
     orderBy: { createdAt: "desc" },
   });
 
-// 3. Inventory Manager View (Hides Monetary Amount)
 export const findManyForInventory = async (status?: DonationStatus) =>
   prisma.donation.findMany({
     where: {
-      status: status,
-      // Only return donations that have items or parcels pledged
+      ...(status !== undefined && { status }),
       OR: [
         { pledgedItems: { some: {} } },
         { pledgedParcels: { some: {} } },
@@ -78,7 +76,6 @@ export const findManyForInventory = async (status?: DonationStatus) =>
       createdAt: true,
       donor: { select: { name: true } },
       project: { select: { name: true } },
-      // DO NOT INCLUDE monetary
       pledgedItems: { include: { item: true } },
       pledgedParcels: { include: { parcelTemplate: true } },
       inventoryTransactions: true,
@@ -86,12 +83,10 @@ export const findManyForInventory = async (status?: DonationStatus) =>
     orderBy: { createdAt: "desc" },
   });
 
-// 4. Finance Manager View (Hides Items/Parcels)
 export const findManyForFinancial = async (status?: DonationStatus) =>
   prisma.donation.findMany({
     where: {
-      status: status || "PENDING",
-      // Only return donations that have money pledged
+      ...(status !== undefined ? { status } : {}),
       monetary: { isNot: null },
     },
     select: {
@@ -101,26 +96,34 @@ export const findManyForFinancial = async (status?: DonationStatus) =>
       createdAt: true,
       donor: { select: { name: true } },
       project: { select: { name: true } },
-      monetary: true,
-      // DO NOT INCLUDE pledgedItems or pledgedParcels
+      monetary: monetaryWithAccount,
       financialTransaction: true,
     },
     orderBy: { createdAt: "desc" },
   });
 
-// 5. Single Donation Detail
-export const findById = async (id: bigint) =>
-  prisma.donation.findUnique({
+export const findById = async (id: bigint, db: DbClient = prisma) =>
+  db.donation.findUnique({
     where: { id },
     include: {
+      ...includeRelations,
+      inventoryTransactions: { include: { items: true, parcels: true } },
+    },
+  });
+
+export const findByIdForInventory = async (id: bigint, db: DbClient = prisma) =>
+  db.donation.findUnique({
+    where: { id },
+    select: {
+      id: true,
       status: true,
-      donor: true,
-      project: true,
+      createdAt: true,
+      receivedAt: true,
       note: true,
-      monetary: true,
+      donor: { select: { name: true } },
+      project: { select: { name: true } },
       pledgedItems: { include: { item: true } },
       pledgedParcels: { include: { parcelTemplate: true } },
       inventoryTransactions: { include: { items: true, parcels: true } },
-      financialTransaction: true,
     },
   });

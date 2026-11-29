@@ -25,4 +25,16 @@ router.get("/inventory/donations", authorize(UserRole.INVENTORY_MANAGER, UserRol
 // Finance Manager View
 router.get("/financial/donations", authorize(UserRole.FINANCE_MANAGER, UserRole.ADMIN), donationController.findFinancialDonations);
 
+router.patch("/:id/cancel", requirePrincipal(PrincipalType.DONOR), donationController.cancel);
+router.patch(
+  "/:id/receive/financial",
+  authorize(UserRole.FINANCE_MANAGER, UserRole.ADMIN),
+  donationController.receiveFinancial,
+);
+router.patch(
+  "/:id/receive/inventory",
+  authorize(UserRole.INVENTORY_MANAGER, UserRole.ADMIN),
+  donationController.receiveInventory,
+);
+
 export default router;
