@@ -34,22 +34,30 @@ export const create = async (data: CreateDonationDto, donorId: string) => {
     ...(data.projectId && { projectId: parseId(data.projectId) }),
     ...(data.note && { note: data.note }),
     ...(data.monetary && { monetary: data.monetary }),
-    ...(data.items && { 
-      items: data.items.map(i => ({ itemId: parseId(i.itemId), quantity: i.quantity })) 
-    }),
-    ...(data.parcels && { 
-      parcels: data.parcels.map(p => ({ parcelTemplateId: parseId(p.parcelTemplateId), quantity: p.quantity })) 
-    }),
+    ...(data.items && { items: data.items.map(i => ({ itemId: parseId(i.itemId), quantity: i.quantity })) }),
+    ...(data.parcels && { parcels: data.parcels.map(p => ({ parcelTemplateId: parseId(p.parcelTemplateId), quantity: p.quantity })) }),
   };
-
   return donationRepository.create(createData);
 };
 
-export const listMyDonations = async (donorId: string) => {
-  return donationRepository.findMany(parseId(donorId));
+// 2. Visibility Logic
+// all donations for a specific donor (Donor or Admin view)
+export const listOneDonorDonations = async (donorId: string, status?: DonationStatus) => {
+  return donationRepository.findMany(parseId(donorId), status);
+};
+
+export const listInventoryDonations = async (status?: DonationStatus) => {
+  // Only returns donations that HAVE items or parcels
+  return donationRepository.findManyForInventory(status);
+};
+
+export const listFinancialDonations = async (status?: DonationStatus) => {
+  // Only returns donations that HAVE a monetary pledge
+  return donationRepository.findManyForFinancial(status);
 };
 
 export const listAllDonations = async (status?: DonationStatus) => {
+  // Admin only - returns everything
   return donationRepository.findMany(undefined, status);
 };
 

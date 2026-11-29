@@ -10,20 +10,19 @@ const router = Router();
 
 router.use(authenticate);
 
-// Donors can only create and see their own donations
+// Donor portal
 router.post("/", requirePrincipal(PrincipalType.DONOR), donationController.create);
 router.get("/my-donations", requirePrincipal(PrincipalType.DONOR), donationController.findMyDonations);
 
-// Only Admins, Finance Managers, and Inventory Managers can view all donations
-router.get(
-  "/", 
-  authorize(UserRole.ADMIN, UserRole.FINANCE_MANAGER, UserRole.INVENTORY_MANAGER), 
-  donationController.findAll
-);
-router.get(
-  "/:id", 
-  authorize(UserRole.ADMIN, UserRole.FINANCE_MANAGER, UserRole.INVENTORY_MANAGER), 
-  donationController.findOne
-);
+// Admin Portal
+router.get("/", authorize(UserRole.ADMIN), donationController.findAll);
+router.get("/donor/:donorId", authorize(UserRole.ADMIN), donationController.findDonorDonationsByAdmin);
+router.get("/:id", authorize(UserRole.ADMIN), donationController.findOne);
+
+// Inventory Manager View
+router.get("/inventory/donations", authorize(UserRole.INVENTORY_MANAGER, UserRole.ADMIN), donationController.findInventoryDonations);
+
+// Finance Manager View
+router.get("/financial/donations", authorize(UserRole.FINANCE_MANAGER, UserRole.ADMIN), donationController.findFinancialDonations);
 
 export default router;
