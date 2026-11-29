@@ -137,6 +137,11 @@ export type FamilyReceivedParcel = Prisma.FamilyReceivedParcelModel
  */
 export type Donor = Prisma.DonorModel
 /**
+ * Model DonorAccount
+ * 
+ */
+export type DonorAccount = Prisma.DonorAccountModel
+/**
  * Model Donation
  * 
  */

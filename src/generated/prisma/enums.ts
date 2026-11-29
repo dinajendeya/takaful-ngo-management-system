@@ -202,6 +202,15 @@ export const DonorType = {
 export type DonorType = (typeof DonorType)[keyof typeof DonorType]
 
 
+export const DonorAccountStatus = {
+  ACTIVE: 'ACTIVE',
+  SUSPENDED: 'SUSPENDED',
+  CLOSED: 'CLOSED'
+} as const
+
+export type DonorAccountStatus = (typeof DonorAccountStatus)[keyof typeof DonorAccountStatus]
+
+
 export const DonationStatus = {
   PENDING: 'PENDING',
   RECEIVED: 'RECEIVED',

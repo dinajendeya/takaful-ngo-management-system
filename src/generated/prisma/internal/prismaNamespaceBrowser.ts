@@ -70,6 +70,7 @@ export const ModelName = {
   Distribution: 'Distribution',
   FamilyReceivedParcel: 'FamilyReceivedParcel',
   Donor: 'Donor',
+  DonorAccount: 'DonorAccount',
   Donation: 'Donation',
   DonationMonetary: 'DonationMonetary',
   DonationItem: 'DonationItem',
@@ -372,6 +373,23 @@ export const DonorScalarFieldEnum = {
 } as const
 
 export type DonorScalarFieldEnum = (typeof DonorScalarFieldEnum)[keyof typeof DonorScalarFieldEnum]
+
+
+export const DonorAccountScalarFieldEnum = {
+  id: 'id',
+  donorId: 'donorId',
+  totalDonated: 'totalDonated',
+  currency: 'currency',
+  lastDonationAt: 'lastDonationAt',
+  firstDonationAt: 'firstDonationAt',
+  donationCount: 'donationCount',
+  status: 'status',
+  suspendedReason: 'suspendedReason',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type DonorAccountScalarFieldEnum = (typeof DonorAccountScalarFieldEnum)[keyof typeof DonorAccountScalarFieldEnum]
 
 
 export const DonationScalarFieldEnum = {

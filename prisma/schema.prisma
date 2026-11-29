@@ -165,6 +165,12 @@ enum DonorType {
   GOVERNMENT
 }
 
+enum DonorAccountStatus {
+  ACTIVE
+  SUSPENDED
+  CLOSED
+}
+
 enum DonationStatus {
   PENDING
   RECEIVED
@@ -569,18 +575,38 @@ model Donor {
   createdAt     DateTime  @default(now()) @map("created_at")
 
   donations Donation[]
+  accounts  DonorAccount[]
 
   @@map("donors")
 }
 
+model DonorAccount {
+  id              BigInt             @id @default(autoincrement())
+  donorId         BigInt             @map("donor_id")
+  totalDonated    Decimal            @default(0) @map("total_donated") @db.Decimal(15, 2)
+  currency        String             @default("USD") @db.VarChar(10)
+  lastDonationAt  DateTime?          @map("last_donation_at")
+  firstDonationAt DateTime?          @map("first_donation_at")
+  donationCount   Int                @default(0) @map("donation_count")
+  status          DonorAccountStatus @default(ACTIVE)
+  suspendedReason String?            @map("suspended_reason") @db.Text
+  createdAt       DateTime           @default(now()) @map("created_at")
+  updatedAt       DateTime           @updatedAt @map("updated_at")
+
+  donor Donor @relation(fields: [donorId], references: [id], onDelete: Cascade)
+
+  @@index([donorId])
+  @@map("donor_accounts")
+}
+
 model Donation {
-  id           BigInt         @id @default(autoincrement())
-  donorId      BigInt         @map("donor_id")
-  projectId    BigInt?        @map("project_id")
-  status       DonationStatus @default(PENDING)
-  createdAt    DateTime       @default(now()) @map("created_at")
-  receivedAt   DateTime?      @map("received_at") @db.Timestamptz(6)
-  note         String?        @db.Text
+  id         BigInt         @id @default(autoincrement())
+  donorId    BigInt         @map("donor_id")
+  projectId  BigInt?        @map("project_id")
+  status     DonationStatus @default(PENDING)
+  createdAt  DateTime       @default(now()) @map("created_at")
+  receivedAt DateTime?      @map("received_at") @db.Timestamptz(6)
+  note       String?        @db.Text
 
   donor                 Donor                  @relation(fields: [donorId], references: [id], onDelete: Restrict)
   project               Project?               @relation(fields: [projectId], references: [id], onDelete: SetNull)

@@ -257,6 +257,7 @@ export type DonorWhereInput = {
   notes?: Prisma.StringNullableFilter<"Donor"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Donor"> | Date | string
   donations?: Prisma.DonationListRelationFilter
+  accounts?: Prisma.DonorAccountListRelationFilter
 }
 
 export type DonorOrderByWithRelationInput = {
@@ -271,6 +272,7 @@ export type DonorOrderByWithRelationInput = {
   notes?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   donations?: Prisma.DonationOrderByRelationAggregateInput
+  accounts?: Prisma.DonorAccountOrderByRelationAggregateInput
 }
 
 export type DonorWhereUniqueInput = Prisma.AtLeast<{
@@ -288,6 +290,7 @@ export type DonorWhereUniqueInput = Prisma.AtLeast<{
   notes?: Prisma.StringNullableFilter<"Donor"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Donor"> | Date | string
   donations?: Prisma.DonationListRelationFilter
+  accounts?: Prisma.DonorAccountListRelationFilter
 }, "id" | "email" | "refreshToken">
 
 export type DonorOrderByWithAggregationInput = {
@@ -336,6 +339,7 @@ export type DonorCreateInput = {
   notes?: string | null
   createdAt?: Date | string
   donations?: Prisma.DonationCreateNestedManyWithoutDonorInput
+  accounts?: Prisma.DonorAccountCreateNestedManyWithoutDonorInput
 }
 
 export type DonorUncheckedCreateInput = {
@@ -350,6 +354,7 @@ export type DonorUncheckedCreateInput = {
   notes?: string | null
   createdAt?: Date | string
   donations?: Prisma.DonationUncheckedCreateNestedManyWithoutDonorInput
+  accounts?: Prisma.DonorAccountUncheckedCreateNestedManyWithoutDonorInput
 }
 
 export type DonorUpdateInput = {
@@ -364,6 +369,7 @@ export type DonorUpdateInput = {
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   donations?: Prisma.DonationUpdateManyWithoutDonorNestedInput
+  accounts?: Prisma.DonorAccountUpdateManyWithoutDonorNestedInput
 }
 
 export type DonorUncheckedUpdateInput = {
@@ -378,6 +384,7 @@ export type DonorUncheckedUpdateInput = {
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   donations?: Prisma.DonationUncheckedUpdateManyWithoutDonorNestedInput
+  accounts?: Prisma.DonorAccountUncheckedUpdateManyWithoutDonorNestedInput
 }
 
 export type DonorCreateManyInput = {
@@ -475,6 +482,20 @@ export type EnumDonorTypeFieldUpdateOperationsInput = {
   set?: $Enums.DonorType
 }
 
+export type DonorCreateNestedOneWithoutAccountsInput = {
+  create?: Prisma.XOR<Prisma.DonorCreateWithoutAccountsInput, Prisma.DonorUncheckedCreateWithoutAccountsInput>
+  connectOrCreate?: Prisma.DonorCreateOrConnectWithoutAccountsInput
+  connect?: Prisma.DonorWhereUniqueInput
+}
+
+export type DonorUpdateOneRequiredWithoutAccountsNestedInput = {
+  create?: Prisma.XOR<Prisma.DonorCreateWithoutAccountsInput, Prisma.DonorUncheckedCreateWithoutAccountsInput>
+  connectOrCreate?: Prisma.DonorCreateOrConnectWithoutAccountsInput
+  upsert?: Prisma.DonorUpsertWithoutAccountsInput
+  connect?: Prisma.DonorWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.DonorUpdateToOneWithWhereWithoutAccountsInput, Prisma.DonorUpdateWithoutAccountsInput>, Prisma.DonorUncheckedUpdateWithoutAccountsInput>
+}
+
 export type DonorCreateNestedOneWithoutDonationsInput = {
   create?: Prisma.XOR<Prisma.DonorCreateWithoutDonationsInput, Prisma.DonorUncheckedCreateWithoutDonationsInput>
   connectOrCreate?: Prisma.DonorCreateOrConnectWithoutDonationsInput
@@ -489,6 +510,78 @@ export type DonorUpdateOneRequiredWithoutDonationsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.DonorUpdateToOneWithWhereWithoutDonationsInput, Prisma.DonorUpdateWithoutDonationsInput>, Prisma.DonorUncheckedUpdateWithoutDonationsInput>
 }
 
+export type DonorCreateWithoutAccountsInput = {
+  id?: bigint | number
+  name: string
+  contactPerson: string
+  phone: string
+  email: string
+  passwordHash: string
+  refreshToken?: string | null
+  donorType: $Enums.DonorType
+  notes?: string | null
+  createdAt?: Date | string
+  donations?: Prisma.DonationCreateNestedManyWithoutDonorInput
+}
+
+export type DonorUncheckedCreateWithoutAccountsInput = {
+  id?: bigint | number
+  name: string
+  contactPerson: string
+  phone: string
+  email: string
+  passwordHash: string
+  refreshToken?: string | null
+  donorType: $Enums.DonorType
+  notes?: string | null
+  createdAt?: Date | string
+  donations?: Prisma.DonationUncheckedCreateNestedManyWithoutDonorInput
+}
+
+export type DonorCreateOrConnectWithoutAccountsInput = {
+  where: Prisma.DonorWhereUniqueInput
+  create: Prisma.XOR<Prisma.DonorCreateWithoutAccountsInput, Prisma.DonorUncheckedCreateWithoutAccountsInput>
+}
+
+export type DonorUpsertWithoutAccountsInput = {
+  update: Prisma.XOR<Prisma.DonorUpdateWithoutAccountsInput, Prisma.DonorUncheckedUpdateWithoutAccountsInput>
+  create: Prisma.XOR<Prisma.DonorCreateWithoutAccountsInput, Prisma.DonorUncheckedCreateWithoutAccountsInput>
+  where?: Prisma.DonorWhereInput
+}
+
+export type DonorUpdateToOneWithWhereWithoutAccountsInput = {
+  where?: Prisma.DonorWhereInput
+  data: Prisma.XOR<Prisma.DonorUpdateWithoutAccountsInput, Prisma.DonorUncheckedUpdateWithoutAccountsInput>
+}
+
+export type DonorUpdateWithoutAccountsInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  contactPerson?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  donorType?: Prisma.EnumDonorTypeFieldUpdateOperationsInput | $Enums.DonorType
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  donations?: Prisma.DonationUpdateManyWithoutDonorNestedInput
+}
+
+export type DonorUncheckedUpdateWithoutAccountsInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  contactPerson?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  donorType?: Prisma.EnumDonorTypeFieldUpdateOperationsInput | $Enums.DonorType
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  donations?: Prisma.DonationUncheckedUpdateManyWithoutDonorNestedInput
+}
+
 export type DonorCreateWithoutDonationsInput = {
   id?: bigint | number
   name: string
@@ -500,6 +593,7 @@ export type DonorCreateWithoutDonationsInput = {
   donorType: $Enums.DonorType
   notes?: string | null
   createdAt?: Date | string
+  accounts?: Prisma.DonorAccountCreateNestedManyWithoutDonorInput
 }
 
 export type DonorUncheckedCreateWithoutDonationsInput = {
@@ -513,6 +607,7 @@ export type DonorUncheckedCreateWithoutDonationsInput = {
   donorType: $Enums.DonorType
   notes?: string | null
   createdAt?: Date | string
+  accounts?: Prisma.DonorAccountUncheckedCreateNestedManyWithoutDonorInput
 }
 
 export type DonorCreateOrConnectWithoutDonationsInput = {
@@ -542,6 +637,7 @@ export type DonorUpdateWithoutDonationsInput = {
   donorType?: Prisma.EnumDonorTypeFieldUpdateOperationsInput | $Enums.DonorType
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  accounts?: Prisma.DonorAccountUpdateManyWithoutDonorNestedInput
 }
 
 export type DonorUncheckedUpdateWithoutDonationsInput = {
@@ -555,6 +651,7 @@ export type DonorUncheckedUpdateWithoutDonationsInput = {
   donorType?: Prisma.EnumDonorTypeFieldUpdateOperationsInput | $Enums.DonorType
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  accounts?: Prisma.DonorAccountUncheckedUpdateManyWithoutDonorNestedInput
 }
 
 
@@ -564,10 +661,12 @@ export type DonorUncheckedUpdateWithoutDonationsInput = {
 
 export type DonorCountOutputType = {
   donations: number
+  accounts: number
 }
 
 export type DonorCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   donations?: boolean | DonorCountOutputTypeCountDonationsArgs
+  accounts?: boolean | DonorCountOutputTypeCountAccountsArgs
 }
 
 /**
@@ -587,6 +686,13 @@ export type DonorCountOutputTypeCountDonationsArgs<ExtArgs extends runtime.Types
   where?: Prisma.DonationWhereInput
 }
 
+/**
+ * DonorCountOutputType without action
+ */
+export type DonorCountOutputTypeCountAccountsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.DonorAccountWhereInput
+}
+
 
 export type DonorSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -600,6 +706,7 @@ export type DonorSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   notes?: boolean
   createdAt?: boolean
   donations?: boolean | Prisma.Donor$donationsArgs<ExtArgs>
+  accounts?: boolean | Prisma.Donor$accountsArgs<ExtArgs>
   _count?: boolean | Prisma.DonorCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["donor"]>
 
@@ -645,6 +752,7 @@ export type DonorSelectScalar = {
 export type DonorOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "contactPerson" | "phone" | "email" | "passwordHash" | "refreshToken" | "donorType" | "notes" | "createdAt", ExtArgs["result"]["donor"]>
 export type DonorInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   donations?: boolean | Prisma.Donor$donationsArgs<ExtArgs>
+  accounts?: boolean | Prisma.Donor$accountsArgs<ExtArgs>
   _count?: boolean | Prisma.DonorCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type DonorIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -654,6 +762,7 @@ export type $DonorPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   name: "Donor"
   objects: {
     donations: Prisma.$DonationPayload<ExtArgs>[]
+    accounts: Prisma.$DonorAccountPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: bigint
@@ -1061,6 +1170,7 @@ readonly fields: DonorFieldRefs;
 export interface Prisma__DonorClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   donations<T extends Prisma.Donor$donationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Donor$donationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DonationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  accounts<T extends Prisma.Donor$accountsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Donor$accountsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DonorAccountPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1514,6 +1624,30 @@ export type Donor$donationsArgs<ExtArgs extends runtime.Types.Extensions.Interna
   take?: number
   skip?: number
   distinct?: Prisma.DonationScalarFieldEnum | Prisma.DonationScalarFieldEnum[]
+}
+
+/**
+ * Donor.accounts
+ */
+export type Donor$accountsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the DonorAccount
+   */
+  select?: Prisma.DonorAccountSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the DonorAccount
+   */
+  omit?: Prisma.DonorAccountOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.DonorAccountInclude<ExtArgs> | null
+  where?: Prisma.DonorAccountWhereInput
+  orderBy?: Prisma.DonorAccountOrderByWithRelationInput | Prisma.DonorAccountOrderByWithRelationInput[]
+  cursor?: Prisma.DonorAccountWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.DonorAccountScalarFieldEnum | Prisma.DonorAccountScalarFieldEnum[]
 }
 
 /**

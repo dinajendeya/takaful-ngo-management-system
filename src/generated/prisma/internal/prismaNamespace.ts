@@ -416,6 +416,7 @@ export const ModelName = {
   Distribution: 'Distribution',
   FamilyReceivedParcel: 'FamilyReceivedParcel',
   Donor: 'Donor',
+  DonorAccount: 'DonorAccount',
   Donation: 'Donation',
   DonationMonetary: 'DonationMonetary',
   DonationItem: 'DonationItem',
@@ -441,7 +442,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "branch" | "user" | "address" | "family" | "familyMember" | "familyAssessment" | "familyRequest" | "category" | "item" | "inventory" | "inventoryParcel" | "inventoryItem" | "parcelTemplate" | "parcelItem" | "project" | "projectParcel" | "distribution" | "familyReceivedParcel" | "donor" | "donation" | "donationMonetary" | "donationItem" | "donationParcel" | "inventoryTransaction" | "inventoryTransactionItem" | "inventoryTransactionParcel" | "financialAccount" | "expenseCategory" | "financialTransaction"
+    modelProps: "branch" | "user" | "address" | "family" | "familyMember" | "familyAssessment" | "familyRequest" | "category" | "item" | "inventory" | "inventoryParcel" | "inventoryItem" | "parcelTemplate" | "parcelItem" | "project" | "projectParcel" | "distribution" | "familyReceivedParcel" | "donor" | "donorAccount" | "donation" | "donationMonetary" | "donationItem" | "donationParcel" | "inventoryTransaction" | "inventoryTransactionItem" | "inventoryTransactionParcel" | "financialAccount" | "expenseCategory" | "financialTransaction"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1851,6 +1852,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    DonorAccount: {
+      payload: Prisma.$DonorAccountPayload<ExtArgs>
+      fields: Prisma.DonorAccountFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.DonorAccountFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DonorAccountPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.DonorAccountFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DonorAccountPayload>
+        }
+        findFirst: {
+          args: Prisma.DonorAccountFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DonorAccountPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.DonorAccountFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DonorAccountPayload>
+        }
+        findMany: {
+          args: Prisma.DonorAccountFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DonorAccountPayload>[]
+        }
+        create: {
+          args: Prisma.DonorAccountCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DonorAccountPayload>
+        }
+        createMany: {
+          args: Prisma.DonorAccountCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.DonorAccountCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DonorAccountPayload>[]
+        }
+        delete: {
+          args: Prisma.DonorAccountDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DonorAccountPayload>
+        }
+        update: {
+          args: Prisma.DonorAccountUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DonorAccountPayload>
+        }
+        deleteMany: {
+          args: Prisma.DonorAccountDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.DonorAccountUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.DonorAccountUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DonorAccountPayload>[]
+        }
+        upsert: {
+          args: Prisma.DonorAccountUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DonorAccountPayload>
+        }
+        aggregate: {
+          args: Prisma.DonorAccountAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateDonorAccount>
+        }
+        groupBy: {
+          args: Prisma.DonorAccountGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.DonorAccountGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.DonorAccountCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.DonorAccountCountAggregateOutputType> | number
+        }
+      }
+    }
     Donation: {
       payload: Prisma.$DonationPayload<ExtArgs>
       fields: Prisma.DonationFieldRefs
@@ -2906,6 +2981,23 @@ export const DonorScalarFieldEnum = {
 export type DonorScalarFieldEnum = (typeof DonorScalarFieldEnum)[keyof typeof DonorScalarFieldEnum]
 
 
+export const DonorAccountScalarFieldEnum = {
+  id: 'id',
+  donorId: 'donorId',
+  totalDonated: 'totalDonated',
+  currency: 'currency',
+  lastDonationAt: 'lastDonationAt',
+  firstDonationAt: 'firstDonationAt',
+  donationCount: 'donationCount',
+  status: 'status',
+  suspendedReason: 'suspendedReason',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type DonorAccountScalarFieldEnum = (typeof DonorAccountScalarFieldEnum)[keyof typeof DonorAccountScalarFieldEnum]
+
+
 export const DonationScalarFieldEnum = {
   id: 'id',
   donorId: 'donorId',
@@ -3380,6 +3472,20 @@ export type ListEnumDonorTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$Pr
 
 
 /**
+ * Reference to a field of type 'DonorAccountStatus'
+ */
+export type EnumDonorAccountStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DonorAccountStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'DonorAccountStatus[]'
+ */
+export type ListEnumDonorAccountStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DonorAccountStatus[]'>
+    
+
+
+/**
  * Reference to a field of type 'DonationStatus'
  */
 export type EnumDonationStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DonationStatus'>
@@ -3604,6 +3710,7 @@ export type GlobalOmitConfig = {
   distribution?: Prisma.DistributionOmit
   familyReceivedParcel?: Prisma.FamilyReceivedParcelOmit
   donor?: Prisma.DonorOmit
+  donorAccount?: Prisma.DonorAccountOmit
   donation?: Prisma.DonationOmit
   donationMonetary?: Prisma.DonationMonetaryOmit
   donationItem?: Prisma.DonationItemOmit
