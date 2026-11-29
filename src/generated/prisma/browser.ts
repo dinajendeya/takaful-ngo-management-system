@@ -103,6 +103,11 @@ export type ProjectParcel = Prisma.ProjectParcelModel
  */
 export type Distribution = Prisma.DistributionModel
 /**
+ * Model FamilyReceivedParcel
+ * 
+ */
+export type FamilyReceivedParcel = Prisma.FamilyReceivedParcelModel
+/**
  * Model Donor
  * 
  */
@@ -112,6 +117,21 @@ export type Donor = Prisma.DonorModel
  * 
  */
 export type Donation = Prisma.DonationModel
+/**
+ * Model InventoryTransaction
+ * 
+ */
+export type InventoryTransaction = Prisma.InventoryTransactionModel
+/**
+ * Model InventoryTransactionItem
+ * 
+ */
+export type InventoryTransactionItem = Prisma.InventoryTransactionItemModel
+/**
+ * Model InventoryTransactionParcel
+ * 
+ */
+export type InventoryTransactionParcel = Prisma.InventoryTransactionParcelModel
 /**
  * Model FinancialAccount
  * 

@@ -68,8 +68,12 @@ export const ModelName = {
   Project: 'Project',
   ProjectParcel: 'ProjectParcel',
   Distribution: 'Distribution',
+  FamilyReceivedParcel: 'FamilyReceivedParcel',
   Donor: 'Donor',
   Donation: 'Donation',
+  InventoryTransaction: 'InventoryTransaction',
+  InventoryTransactionItem: 'InventoryTransactionItem',
+  InventoryTransactionParcel: 'InventoryTransactionParcel',
   FinancialAccount: 'FinancialAccount',
   ExpenseCategory: 'ExpenseCategory',
   FinancialTransaction: 'FinancialTransaction'
@@ -321,7 +325,10 @@ export const ProjectParcelScalarFieldEnum = {
   projectId: 'projectId',
   parcelTemplateId: 'parcelTemplateId',
   targetQuantity: 'targetQuantity',
-  availableQuantity: 'availableQuantity'
+  allocatedQuantity: 'allocatedQuantity',
+  availableQuantity: 'availableQuantity',
+  beneficiariesCount: 'beneficiariesCount',
+  status: 'status'
 } as const
 
 export type ProjectParcelScalarFieldEnum = (typeof ProjectParcelScalarFieldEnum)[keyof typeof ProjectParcelScalarFieldEnum]
@@ -329,16 +336,24 @@ export type ProjectParcelScalarFieldEnum = (typeof ProjectParcelScalarFieldEnum)
 
 export const DistributionScalarFieldEnum = {
   id: 'id',
-  familyId: 'familyId',
   branchId: 'branchId',
   projectId: 'projectId',
-  parcelTemplateId: 'parcelTemplateId',
   distributedById: 'distributedById',
   distributedAt: 'distributedAt',
   notes: 'notes'
 } as const
 
 export type DistributionScalarFieldEnum = (typeof DistributionScalarFieldEnum)[keyof typeof DistributionScalarFieldEnum]
+
+
+export const FamilyReceivedParcelScalarFieldEnum = {
+  id: 'id',
+  distributionId: 'distributionId',
+  familyId: 'familyId',
+  parcelTemplateId: 'parcelTemplateId'
+} as const
+
+export type FamilyReceivedParcelScalarFieldEnum = (typeof FamilyReceivedParcelScalarFieldEnum)[keyof typeof FamilyReceivedParcelScalarFieldEnum]
 
 
 export const DonorScalarFieldEnum = {
@@ -371,6 +386,39 @@ export const DonationScalarFieldEnum = {
 } as const
 
 export type DonationScalarFieldEnum = (typeof DonationScalarFieldEnum)[keyof typeof DonationScalarFieldEnum]
+
+
+export const InventoryTransactionScalarFieldEnum = {
+  id: 'id',
+  transactionType: 'transactionType',
+  donationId: 'donationId',
+  sourceInventoryId: 'sourceInventoryId',
+  destinationInventoryId: 'destinationInventoryId',
+  projectId: 'projectId',
+  notes: 'notes',
+  createdAt: 'createdAt',
+  createdById: 'createdById'
+} as const
+
+export type InventoryTransactionScalarFieldEnum = (typeof InventoryTransactionScalarFieldEnum)[keyof typeof InventoryTransactionScalarFieldEnum]
+
+
+export const InventoryTransactionItemScalarFieldEnum = {
+  transactionId: 'transactionId',
+  itemId: 'itemId',
+  quantity: 'quantity'
+} as const
+
+export type InventoryTransactionItemScalarFieldEnum = (typeof InventoryTransactionItemScalarFieldEnum)[keyof typeof InventoryTransactionItemScalarFieldEnum]
+
+
+export const InventoryTransactionParcelScalarFieldEnum = {
+  transactionId: 'transactionId',
+  parcelTemplateId: 'parcelTemplateId',
+  quantity: 'quantity'
+} as const
+
+export type InventoryTransactionParcelScalarFieldEnum = (typeof InventoryTransactionParcelScalarFieldEnum)[keyof typeof InventoryTransactionParcelScalarFieldEnum]
 
 
 export const FinancialAccountScalarFieldEnum = {

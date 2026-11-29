@@ -3,8 +3,8 @@ import { z } from "zod";
 const idString = z.string().regex(/^\d+$/, "Invalid id");
 
 export const createDistributionSchema = z.object({
-  familyId: idString,
   projectId: idString,
-  parcelTemplateId: idString,
+  familyId: idString,
+  parcelTemplateIds: z.array(idString).min(1, "At least one parcel must be selected"),
   notes: z.string().max(5000).optional(),
 });

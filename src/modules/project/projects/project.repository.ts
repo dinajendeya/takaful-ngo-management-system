@@ -1,5 +1,6 @@
 import { prisma } from "../../../lib/prisma.js";
 import type { CreateProjectData, UpdateProjectData } from "./project.types.js";
+import { ProjectParcelStatus, ProjectStatus } from "../../../generated/prisma/enums.js";
 
 const includeRelations = {
   createdBy: { select: { id: true, fullName: true } },
@@ -18,7 +19,9 @@ export const create = async (data: CreateProjectData) =>
         create: data.parcels.map((p) => ({
           parcelTemplateId: p.parcelTemplateId,
           targetQuantity: p.targetQuantity,
-          availableQuantity: p.availableQuantity,
+          allocatedQuantity: 0,
+          availableQuantity: 0,
+          status: "PENDING",
         })),
       },
     },
@@ -71,13 +74,18 @@ export const update = async (id: bigint, data: UpdateProjectData) =>
         const existing = existingMap.get(parcel.parcelTemplateId.toString());
         
         if (existing) {
-          // Calculate difference to adjust availableQuantity safely
-          const diff = parcel.targetQuantity - existing.targetQuantity;
-          const newAvailable = Math.max(0, existing.availableQuantity + diff);
-          
           await tx.projectParcel.update({
             where: { projectId_parcelTemplateId: { projectId: id, parcelTemplateId: parcel.parcelTemplateId } },
-            data: { targetQuantity: parcel.targetQuantity, availableQuantity: newAvailable },
+            data: {
+              targetQuantity: parcel.targetQuantity,
+              ...(existing.beneficiariesCount >= parcel.targetQuantity
+                ? { status: "COMPLETED" as const }
+                : existing.availableQuantity > 0
+                  ? { status: "ACTIVE" as const }
+                  : existing.allocatedQuantity > 0
+                    ? { status: "PAUSED" as const }
+                    : { status: "PENDING" as const }),
+            },
           });
         } else {
           // New parcel added to project
@@ -86,12 +94,81 @@ export const update = async (id: bigint, data: UpdateProjectData) =>
               projectId: id,
               parcelTemplateId: parcel.parcelTemplateId,
               targetQuantity: parcel.targetQuantity,
-              availableQuantity: parcel.targetQuantity,
+              allocatedQuantity: 0,
+              availableQuantity: 0,
+              status: "PENDING",
             },
           });
         }
       }
     }
 
+    if (data.status === ProjectStatus.CANCELLED) {
+      await tx.projectParcel.updateMany({
+        where: { projectId: id },
+        data: { status: ProjectParcelStatus.CANCELLED, availableQuantity: 0 },
+      });
+    } else if (data.parcels) {
+      const parcels = await tx.projectParcel.findMany({ where: { projectId: id }, select: { status: true } });
+      await tx.project.update({
+        where: { id },
+        data: { status: evaluateProjectStatus(parcels.map((parcel) => parcel.status)) },
+      });
+    }
+
     return tx.project.findUniqueOrThrow({ where: { id }, include: includeRelations });
+  });
+
+export const findParcel = async (projectId: bigint, parcelTemplateId: bigint) =>
+  prisma.projectParcel.findUnique({
+    where: { projectId_parcelTemplateId: { projectId, parcelTemplateId } },
+    include: { project: true, parcelTemplate: true },
+  });
+
+export const hasBranchDistribution = async (projectId: bigint, branchId: bigint) =>
+  (await prisma.distribution.findFirst({
+    where: { projectId, branchId },
+    select: { id: true },
+  })) !== null;
+
+export const evaluateProjectStatus = (statuses: ProjectParcelStatus[]): ProjectStatus => {
+  if (statuses.length === 0) return ProjectStatus.ACTIVE;
+  if (statuses.every((status) => status === ProjectParcelStatus.CANCELLED)) return ProjectStatus.CANCELLED;
+  if (statuses.every((status) => status === ProjectParcelStatus.COMPLETED || status === ProjectParcelStatus.CANCELLED)) {
+    return ProjectStatus.COMPLETED;
+  }
+  if (statuses.every((status) =>
+    status === ProjectParcelStatus.COMPLETED
+    || status === ProjectParcelStatus.PAUSED
+    || status === ProjectParcelStatus.CANCELLED
+  )) return ProjectStatus.PAUSED;
+  return ProjectStatus.ACTIVE;
+};
+
+export const cancelProject = async (id: bigint) =>
+  prisma.$transaction(async (tx) => {
+    await tx.projectParcel.updateMany({
+      where: { projectId: id },
+      data: { status: ProjectParcelStatus.CANCELLED, availableQuantity: 0 },
+    });
+    return tx.project.update({
+      where: { id },
+      data: { status: ProjectStatus.CANCELLED },
+      include: includeRelations,
+    });
+  });
+
+export const cancelParcel = async (projectId: bigint, parcelTemplateId: bigint) =>
+  prisma.$transaction(async (tx) => {
+    await tx.projectParcel.update({
+      where: { projectId_parcelTemplateId: { projectId, parcelTemplateId } },
+      data: { status: ProjectParcelStatus.CANCELLED, availableQuantity: 0 },
+    });
+    const parcels = await tx.projectParcel.findMany({ where: { projectId }, select: { status: true } });
+    const projectStatus = evaluateProjectStatus(parcels.map((parcel) => parcel.status));
+    return tx.project.update({
+      where: { id: projectId },
+      data: { status: projectStatus },
+      include: includeRelations,
+    });
   });

@@ -172,11 +172,23 @@ export type ParcelTemplateStatus = (typeof ParcelTemplateStatus)[keyof typeof Pa
 export const ProjectStatus = {
   DRAFT: 'DRAFT',
   ACTIVE: 'ACTIVE',
+  PAUSED: 'PAUSED',
   COMPLETED: 'COMPLETED',
   CANCELLED: 'CANCELLED'
 } as const
 
 export type ProjectStatus = (typeof ProjectStatus)[keyof typeof ProjectStatus]
+
+
+export const ProjectParcelStatus = {
+  PENDING: 'PENDING',
+  ACTIVE: 'ACTIVE',
+  PAUSED: 'PAUSED',
+  COMPLETED: 'COMPLETED',
+  CANCELLED: 'CANCELLED'
+} as const
+
+export type ProjectParcelStatus = (typeof ProjectParcelStatus)[keyof typeof ProjectParcelStatus]
 
 
 export const DonorType = {
@@ -216,3 +228,13 @@ export const FinancialTransactionType = {
 } as const
 
 export type FinancialTransactionType = (typeof FinancialTransactionType)[keyof typeof FinancialTransactionType]
+
+
+export const InventoryTransactionType = {
+  DONATION: 'DONATION',
+  TRANSFER: 'TRANSFER',
+  PROJECT_ALLOCATION: 'PROJECT_ALLOCATION',
+  ADJUSTMENT: 'ADJUSTMENT'
+} as const
+
+export type InventoryTransactionType = (typeof InventoryTransactionType)[keyof typeof InventoryTransactionType]

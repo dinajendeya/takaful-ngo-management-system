@@ -231,6 +231,7 @@ export type ItemWhereInput = {
   category?: Prisma.XOR<Prisma.CategoryScalarRelationFilter, Prisma.CategoryWhereInput>
   inventoryItems?: Prisma.InventoryItemListRelationFilter
   parcelItems?: Prisma.ParcelItemListRelationFilter
+  inventoryTransactionItems?: Prisma.InventoryTransactionItemListRelationFilter
 }
 
 export type ItemOrderByWithRelationInput = {
@@ -243,6 +244,7 @@ export type ItemOrderByWithRelationInput = {
   category?: Prisma.CategoryOrderByWithRelationInput
   inventoryItems?: Prisma.InventoryItemOrderByRelationAggregateInput
   parcelItems?: Prisma.ParcelItemOrderByRelationAggregateInput
+  inventoryTransactionItems?: Prisma.InventoryTransactionItemOrderByRelationAggregateInput
 }
 
 export type ItemWhereUniqueInput = Prisma.AtLeast<{
@@ -258,6 +260,7 @@ export type ItemWhereUniqueInput = Prisma.AtLeast<{
   category?: Prisma.XOR<Prisma.CategoryScalarRelationFilter, Prisma.CategoryWhereInput>
   inventoryItems?: Prisma.InventoryItemListRelationFilter
   parcelItems?: Prisma.ParcelItemListRelationFilter
+  inventoryTransactionItems?: Prisma.InventoryTransactionItemListRelationFilter
 }, "id">
 
 export type ItemOrderByWithAggregationInput = {
@@ -295,6 +298,7 @@ export type ItemCreateInput = {
   category: Prisma.CategoryCreateNestedOneWithoutItemsInput
   inventoryItems?: Prisma.InventoryItemCreateNestedManyWithoutItemInput
   parcelItems?: Prisma.ParcelItemCreateNestedManyWithoutItemInput
+  inventoryTransactionItems?: Prisma.InventoryTransactionItemCreateNestedManyWithoutItemInput
 }
 
 export type ItemUncheckedCreateInput = {
@@ -306,6 +310,7 @@ export type ItemUncheckedCreateInput = {
   deletedAt?: Date | string | null
   inventoryItems?: Prisma.InventoryItemUncheckedCreateNestedManyWithoutItemInput
   parcelItems?: Prisma.ParcelItemUncheckedCreateNestedManyWithoutItemInput
+  inventoryTransactionItems?: Prisma.InventoryTransactionItemUncheckedCreateNestedManyWithoutItemInput
 }
 
 export type ItemUpdateInput = {
@@ -317,6 +322,7 @@ export type ItemUpdateInput = {
   category?: Prisma.CategoryUpdateOneRequiredWithoutItemsNestedInput
   inventoryItems?: Prisma.InventoryItemUpdateManyWithoutItemNestedInput
   parcelItems?: Prisma.ParcelItemUpdateManyWithoutItemNestedInput
+  inventoryTransactionItems?: Prisma.InventoryTransactionItemUpdateManyWithoutItemNestedInput
 }
 
 export type ItemUncheckedUpdateInput = {
@@ -328,6 +334,7 @@ export type ItemUncheckedUpdateInput = {
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   inventoryItems?: Prisma.InventoryItemUncheckedUpdateManyWithoutItemNestedInput
   parcelItems?: Prisma.ParcelItemUncheckedUpdateManyWithoutItemNestedInput
+  inventoryTransactionItems?: Prisma.InventoryTransactionItemUncheckedUpdateManyWithoutItemNestedInput
 }
 
 export type ItemCreateManyInput = {
@@ -482,6 +489,20 @@ export type ItemUpdateOneRequiredWithoutParcelItemsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.ItemUpdateToOneWithWhereWithoutParcelItemsInput, Prisma.ItemUpdateWithoutParcelItemsInput>, Prisma.ItemUncheckedUpdateWithoutParcelItemsInput>
 }
 
+export type ItemCreateNestedOneWithoutInventoryTransactionItemsInput = {
+  create?: Prisma.XOR<Prisma.ItemCreateWithoutInventoryTransactionItemsInput, Prisma.ItemUncheckedCreateWithoutInventoryTransactionItemsInput>
+  connectOrCreate?: Prisma.ItemCreateOrConnectWithoutInventoryTransactionItemsInput
+  connect?: Prisma.ItemWhereUniqueInput
+}
+
+export type ItemUpdateOneRequiredWithoutInventoryTransactionItemsNestedInput = {
+  create?: Prisma.XOR<Prisma.ItemCreateWithoutInventoryTransactionItemsInput, Prisma.ItemUncheckedCreateWithoutInventoryTransactionItemsInput>
+  connectOrCreate?: Prisma.ItemCreateOrConnectWithoutInventoryTransactionItemsInput
+  upsert?: Prisma.ItemUpsertWithoutInventoryTransactionItemsInput
+  connect?: Prisma.ItemWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ItemUpdateToOneWithWhereWithoutInventoryTransactionItemsInput, Prisma.ItemUpdateWithoutInventoryTransactionItemsInput>, Prisma.ItemUncheckedUpdateWithoutInventoryTransactionItemsInput>
+}
+
 export type ItemCreateWithoutCategoryInput = {
   id?: bigint | number
   name: string
@@ -490,6 +511,7 @@ export type ItemCreateWithoutCategoryInput = {
   deletedAt?: Date | string | null
   inventoryItems?: Prisma.InventoryItemCreateNestedManyWithoutItemInput
   parcelItems?: Prisma.ParcelItemCreateNestedManyWithoutItemInput
+  inventoryTransactionItems?: Prisma.InventoryTransactionItemCreateNestedManyWithoutItemInput
 }
 
 export type ItemUncheckedCreateWithoutCategoryInput = {
@@ -500,6 +522,7 @@ export type ItemUncheckedCreateWithoutCategoryInput = {
   deletedAt?: Date | string | null
   inventoryItems?: Prisma.InventoryItemUncheckedCreateNestedManyWithoutItemInput
   parcelItems?: Prisma.ParcelItemUncheckedCreateNestedManyWithoutItemInput
+  inventoryTransactionItems?: Prisma.InventoryTransactionItemUncheckedCreateNestedManyWithoutItemInput
 }
 
 export type ItemCreateOrConnectWithoutCategoryInput = {
@@ -548,6 +571,7 @@ export type ItemCreateWithoutInventoryItemsInput = {
   deletedAt?: Date | string | null
   category: Prisma.CategoryCreateNestedOneWithoutItemsInput
   parcelItems?: Prisma.ParcelItemCreateNestedManyWithoutItemInput
+  inventoryTransactionItems?: Prisma.InventoryTransactionItemCreateNestedManyWithoutItemInput
 }
 
 export type ItemUncheckedCreateWithoutInventoryItemsInput = {
@@ -558,6 +582,7 @@ export type ItemUncheckedCreateWithoutInventoryItemsInput = {
   description?: string | null
   deletedAt?: Date | string | null
   parcelItems?: Prisma.ParcelItemUncheckedCreateNestedManyWithoutItemInput
+  inventoryTransactionItems?: Prisma.InventoryTransactionItemUncheckedCreateNestedManyWithoutItemInput
 }
 
 export type ItemCreateOrConnectWithoutInventoryItemsInput = {
@@ -584,6 +609,7 @@ export type ItemUpdateWithoutInventoryItemsInput = {
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   category?: Prisma.CategoryUpdateOneRequiredWithoutItemsNestedInput
   parcelItems?: Prisma.ParcelItemUpdateManyWithoutItemNestedInput
+  inventoryTransactionItems?: Prisma.InventoryTransactionItemUpdateManyWithoutItemNestedInput
 }
 
 export type ItemUncheckedUpdateWithoutInventoryItemsInput = {
@@ -594,6 +620,7 @@ export type ItemUncheckedUpdateWithoutInventoryItemsInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   parcelItems?: Prisma.ParcelItemUncheckedUpdateManyWithoutItemNestedInput
+  inventoryTransactionItems?: Prisma.InventoryTransactionItemUncheckedUpdateManyWithoutItemNestedInput
 }
 
 export type ItemCreateWithoutParcelItemsInput = {
@@ -604,6 +631,7 @@ export type ItemCreateWithoutParcelItemsInput = {
   deletedAt?: Date | string | null
   category: Prisma.CategoryCreateNestedOneWithoutItemsInput
   inventoryItems?: Prisma.InventoryItemCreateNestedManyWithoutItemInput
+  inventoryTransactionItems?: Prisma.InventoryTransactionItemCreateNestedManyWithoutItemInput
 }
 
 export type ItemUncheckedCreateWithoutParcelItemsInput = {
@@ -614,6 +642,7 @@ export type ItemUncheckedCreateWithoutParcelItemsInput = {
   description?: string | null
   deletedAt?: Date | string | null
   inventoryItems?: Prisma.InventoryItemUncheckedCreateNestedManyWithoutItemInput
+  inventoryTransactionItems?: Prisma.InventoryTransactionItemUncheckedCreateNestedManyWithoutItemInput
 }
 
 export type ItemCreateOrConnectWithoutParcelItemsInput = {
@@ -640,6 +669,7 @@ export type ItemUpdateWithoutParcelItemsInput = {
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   category?: Prisma.CategoryUpdateOneRequiredWithoutItemsNestedInput
   inventoryItems?: Prisma.InventoryItemUpdateManyWithoutItemNestedInput
+  inventoryTransactionItems?: Prisma.InventoryTransactionItemUpdateManyWithoutItemNestedInput
 }
 
 export type ItemUncheckedUpdateWithoutParcelItemsInput = {
@@ -650,6 +680,67 @@ export type ItemUncheckedUpdateWithoutParcelItemsInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   inventoryItems?: Prisma.InventoryItemUncheckedUpdateManyWithoutItemNestedInput
+  inventoryTransactionItems?: Prisma.InventoryTransactionItemUncheckedUpdateManyWithoutItemNestedInput
+}
+
+export type ItemCreateWithoutInventoryTransactionItemsInput = {
+  id?: bigint | number
+  name: string
+  unit: $Enums.Unit
+  description?: string | null
+  deletedAt?: Date | string | null
+  category: Prisma.CategoryCreateNestedOneWithoutItemsInput
+  inventoryItems?: Prisma.InventoryItemCreateNestedManyWithoutItemInput
+  parcelItems?: Prisma.ParcelItemCreateNestedManyWithoutItemInput
+}
+
+export type ItemUncheckedCreateWithoutInventoryTransactionItemsInput = {
+  id?: bigint | number
+  categoryId: bigint | number
+  name: string
+  unit: $Enums.Unit
+  description?: string | null
+  deletedAt?: Date | string | null
+  inventoryItems?: Prisma.InventoryItemUncheckedCreateNestedManyWithoutItemInput
+  parcelItems?: Prisma.ParcelItemUncheckedCreateNestedManyWithoutItemInput
+}
+
+export type ItemCreateOrConnectWithoutInventoryTransactionItemsInput = {
+  where: Prisma.ItemWhereUniqueInput
+  create: Prisma.XOR<Prisma.ItemCreateWithoutInventoryTransactionItemsInput, Prisma.ItemUncheckedCreateWithoutInventoryTransactionItemsInput>
+}
+
+export type ItemUpsertWithoutInventoryTransactionItemsInput = {
+  update: Prisma.XOR<Prisma.ItemUpdateWithoutInventoryTransactionItemsInput, Prisma.ItemUncheckedUpdateWithoutInventoryTransactionItemsInput>
+  create: Prisma.XOR<Prisma.ItemCreateWithoutInventoryTransactionItemsInput, Prisma.ItemUncheckedCreateWithoutInventoryTransactionItemsInput>
+  where?: Prisma.ItemWhereInput
+}
+
+export type ItemUpdateToOneWithWhereWithoutInventoryTransactionItemsInput = {
+  where?: Prisma.ItemWhereInput
+  data: Prisma.XOR<Prisma.ItemUpdateWithoutInventoryTransactionItemsInput, Prisma.ItemUncheckedUpdateWithoutInventoryTransactionItemsInput>
+}
+
+export type ItemUpdateWithoutInventoryTransactionItemsInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  unit?: Prisma.EnumUnitFieldUpdateOperationsInput | $Enums.Unit
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  category?: Prisma.CategoryUpdateOneRequiredWithoutItemsNestedInput
+  inventoryItems?: Prisma.InventoryItemUpdateManyWithoutItemNestedInput
+  parcelItems?: Prisma.ParcelItemUpdateManyWithoutItemNestedInput
+}
+
+export type ItemUncheckedUpdateWithoutInventoryTransactionItemsInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  categoryId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  unit?: Prisma.EnumUnitFieldUpdateOperationsInput | $Enums.Unit
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  inventoryItems?: Prisma.InventoryItemUncheckedUpdateManyWithoutItemNestedInput
+  parcelItems?: Prisma.ParcelItemUncheckedUpdateManyWithoutItemNestedInput
 }
 
 export type ItemCreateManyCategoryInput = {
@@ -668,6 +759,7 @@ export type ItemUpdateWithoutCategoryInput = {
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   inventoryItems?: Prisma.InventoryItemUpdateManyWithoutItemNestedInput
   parcelItems?: Prisma.ParcelItemUpdateManyWithoutItemNestedInput
+  inventoryTransactionItems?: Prisma.InventoryTransactionItemUpdateManyWithoutItemNestedInput
 }
 
 export type ItemUncheckedUpdateWithoutCategoryInput = {
@@ -678,6 +770,7 @@ export type ItemUncheckedUpdateWithoutCategoryInput = {
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   inventoryItems?: Prisma.InventoryItemUncheckedUpdateManyWithoutItemNestedInput
   parcelItems?: Prisma.ParcelItemUncheckedUpdateManyWithoutItemNestedInput
+  inventoryTransactionItems?: Prisma.InventoryTransactionItemUncheckedUpdateManyWithoutItemNestedInput
 }
 
 export type ItemUncheckedUpdateManyWithoutCategoryInput = {
@@ -696,11 +789,13 @@ export type ItemUncheckedUpdateManyWithoutCategoryInput = {
 export type ItemCountOutputType = {
   inventoryItems: number
   parcelItems: number
+  inventoryTransactionItems: number
 }
 
 export type ItemCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   inventoryItems?: boolean | ItemCountOutputTypeCountInventoryItemsArgs
   parcelItems?: boolean | ItemCountOutputTypeCountParcelItemsArgs
+  inventoryTransactionItems?: boolean | ItemCountOutputTypeCountInventoryTransactionItemsArgs
 }
 
 /**
@@ -727,6 +822,13 @@ export type ItemCountOutputTypeCountParcelItemsArgs<ExtArgs extends runtime.Type
   where?: Prisma.ParcelItemWhereInput
 }
 
+/**
+ * ItemCountOutputType without action
+ */
+export type ItemCountOutputTypeCountInventoryTransactionItemsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.InventoryTransactionItemWhereInput
+}
+
 
 export type ItemSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -738,6 +840,7 @@ export type ItemSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   category?: boolean | Prisma.CategoryDefaultArgs<ExtArgs>
   inventoryItems?: boolean | Prisma.Item$inventoryItemsArgs<ExtArgs>
   parcelItems?: boolean | Prisma.Item$parcelItemsArgs<ExtArgs>
+  inventoryTransactionItems?: boolean | Prisma.Item$inventoryTransactionItemsArgs<ExtArgs>
   _count?: boolean | Prisma.ItemCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["item"]>
 
@@ -775,6 +878,7 @@ export type ItemInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   category?: boolean | Prisma.CategoryDefaultArgs<ExtArgs>
   inventoryItems?: boolean | Prisma.Item$inventoryItemsArgs<ExtArgs>
   parcelItems?: boolean | Prisma.Item$parcelItemsArgs<ExtArgs>
+  inventoryTransactionItems?: boolean | Prisma.Item$inventoryTransactionItemsArgs<ExtArgs>
   _count?: boolean | Prisma.ItemCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type ItemIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -790,6 +894,7 @@ export type $ItemPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     category: Prisma.$CategoryPayload<ExtArgs>
     inventoryItems: Prisma.$InventoryItemPayload<ExtArgs>[]
     parcelItems: Prisma.$ParcelItemPayload<ExtArgs>[]
+    inventoryTransactionItems: Prisma.$InventoryTransactionItemPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: bigint
@@ -1195,6 +1300,7 @@ export interface Prisma__ItemClient<T, Null = never, ExtArgs extends runtime.Typ
   category<T extends Prisma.CategoryDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.CategoryDefaultArgs<ExtArgs>>): Prisma.Prisma__CategoryClient<runtime.Types.Result.GetResult<Prisma.$CategoryPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   inventoryItems<T extends Prisma.Item$inventoryItemsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Item$inventoryItemsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InventoryItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   parcelItems<T extends Prisma.Item$parcelItemsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Item$parcelItemsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ParcelItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  inventoryTransactionItems<T extends Prisma.Item$inventoryTransactionItemsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Item$inventoryTransactionItemsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InventoryTransactionItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1676,6 +1782,30 @@ export type Item$parcelItemsArgs<ExtArgs extends runtime.Types.Extensions.Intern
   take?: number
   skip?: number
   distinct?: Prisma.ParcelItemScalarFieldEnum | Prisma.ParcelItemScalarFieldEnum[]
+}
+
+/**
+ * Item.inventoryTransactionItems
+ */
+export type Item$inventoryTransactionItemsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the InventoryTransactionItem
+   */
+  select?: Prisma.InventoryTransactionItemSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the InventoryTransactionItem
+   */
+  omit?: Prisma.InventoryTransactionItemOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.InventoryTransactionItemInclude<ExtArgs> | null
+  where?: Prisma.InventoryTransactionItemWhereInput
+  orderBy?: Prisma.InventoryTransactionItemOrderByWithRelationInput | Prisma.InventoryTransactionItemOrderByWithRelationInput[]
+  cursor?: Prisma.InventoryTransactionItemWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.InventoryTransactionItemScalarFieldEnum | Prisma.InventoryTransactionItemScalarFieldEnum[]
 }
 
 /**
