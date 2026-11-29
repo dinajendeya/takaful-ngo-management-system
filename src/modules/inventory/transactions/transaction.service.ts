@@ -4,21 +4,7 @@ import * as inventoryRepository from "../inventories/inventory.repository.js";
 import * as donationRepository from "../../donation/donations/donation.repository.js";
 import type { CreateTransactionDto } from "./transaction.types.js";
 
-const validatePayload = (data: CreateTransactionDto) => {
-  const { transactionType, sourceInventoryId, destinationInventoryId, donationId, projectId } = data;
-
-  if (transactionType === "DONATION" && !donationId) throw new Error("Donation ID is required for DONATION type");
-  if (transactionType === "TRANSFER" && (!sourceInventoryId || !destinationInventoryId)) throw new Error("Both Source and Destination Inventories are required for TRANSFER");
-  if (transactionType === "PROJECT_ALLOCATION" && (!projectId || !sourceInventoryId)) throw new Error("Project and Source Inventory are required for PROJECT_ALLOCATION");
-  if (transactionType === "ADJUSTMENT" && !sourceInventoryId && !destinationInventoryId) throw new Error("At least one Inventory is required for ADJUSTMENT");
-  
-  if (transactionType !== "DONATION" && donationId) throw new Error("Donation ID is only valid for DONATION type");
-  if (transactionType !== "PROJECT_ALLOCATION" && projectId) throw new Error("Project ID is only valid for PROJECT_ALLOCATION type");
-  if (transactionType !== "TRANSFER" && sourceInventoryId && destinationInventoryId) throw new Error("Source and Destination are only valid for TRANSFER type");
-};
-
 export const create = async (data: CreateTransactionDto, createdById: string) => {
-  validatePayload(data);
 
   // 1. Verify Inventories exist
   if (data.sourceInventoryId && !(await inventoryRepository.findById(parseId(data.sourceInventoryId)))) {

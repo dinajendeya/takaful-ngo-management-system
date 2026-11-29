@@ -62,7 +62,7 @@ export const getInventoryItems = async (inventoryId: bigint) =>
   });
 
 export const getInventoryItem = async (inventoryId: bigint, itemId: bigint) =>
-  prisma.inventoryItem.findMany({
+  prisma.inventoryItem.findFirst({
     where: { 
       inventoryId, 
       item: { id: itemId} },
@@ -70,7 +70,7 @@ export const getInventoryItem = async (inventoryId: bigint, itemId: bigint) =>
   });
 
 export const getInventoryParcel = async (inventoryId: bigint, parcelId: bigint) =>
-  prisma.inventoryParcel.findMany({
+  prisma.inventoryParcel.findFirst({
     where: { 
       inventoryId, 
       parcelTemplate: { id: parcelId} },
