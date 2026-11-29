@@ -417,6 +417,9 @@ export const ModelName = {
   FamilyReceivedParcel: 'FamilyReceivedParcel',
   Donor: 'Donor',
   Donation: 'Donation',
+  DonationMonetary: 'DonationMonetary',
+  DonationItem: 'DonationItem',
+  DonationParcel: 'DonationParcel',
   InventoryTransaction: 'InventoryTransaction',
   InventoryTransactionItem: 'InventoryTransactionItem',
   InventoryTransactionParcel: 'InventoryTransactionParcel',
@@ -438,7 +441,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "branch" | "user" | "address" | "family" | "familyMember" | "familyAssessment" | "familyRequest" | "category" | "item" | "inventory" | "inventoryParcel" | "inventoryItem" | "parcelTemplate" | "parcelItem" | "project" | "projectParcel" | "distribution" | "familyReceivedParcel" | "donor" | "donation" | "inventoryTransaction" | "inventoryTransactionItem" | "inventoryTransactionParcel" | "financialAccount" | "expenseCategory" | "financialTransaction"
+    modelProps: "branch" | "user" | "address" | "family" | "familyMember" | "familyAssessment" | "familyRequest" | "category" | "item" | "inventory" | "inventoryParcel" | "inventoryItem" | "parcelTemplate" | "parcelItem" | "project" | "projectParcel" | "distribution" | "familyReceivedParcel" | "donor" | "donation" | "donationMonetary" | "donationItem" | "donationParcel" | "inventoryTransaction" | "inventoryTransactionItem" | "inventoryTransactionParcel" | "financialAccount" | "expenseCategory" | "financialTransaction"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1922,6 +1925,228 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    DonationMonetary: {
+      payload: Prisma.$DonationMonetaryPayload<ExtArgs>
+      fields: Prisma.DonationMonetaryFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.DonationMonetaryFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DonationMonetaryPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.DonationMonetaryFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DonationMonetaryPayload>
+        }
+        findFirst: {
+          args: Prisma.DonationMonetaryFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DonationMonetaryPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.DonationMonetaryFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DonationMonetaryPayload>
+        }
+        findMany: {
+          args: Prisma.DonationMonetaryFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DonationMonetaryPayload>[]
+        }
+        create: {
+          args: Prisma.DonationMonetaryCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DonationMonetaryPayload>
+        }
+        createMany: {
+          args: Prisma.DonationMonetaryCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.DonationMonetaryCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DonationMonetaryPayload>[]
+        }
+        delete: {
+          args: Prisma.DonationMonetaryDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DonationMonetaryPayload>
+        }
+        update: {
+          args: Prisma.DonationMonetaryUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DonationMonetaryPayload>
+        }
+        deleteMany: {
+          args: Prisma.DonationMonetaryDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.DonationMonetaryUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.DonationMonetaryUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DonationMonetaryPayload>[]
+        }
+        upsert: {
+          args: Prisma.DonationMonetaryUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DonationMonetaryPayload>
+        }
+        aggregate: {
+          args: Prisma.DonationMonetaryAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateDonationMonetary>
+        }
+        groupBy: {
+          args: Prisma.DonationMonetaryGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.DonationMonetaryGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.DonationMonetaryCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.DonationMonetaryCountAggregateOutputType> | number
+        }
+      }
+    }
+    DonationItem: {
+      payload: Prisma.$DonationItemPayload<ExtArgs>
+      fields: Prisma.DonationItemFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.DonationItemFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DonationItemPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.DonationItemFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DonationItemPayload>
+        }
+        findFirst: {
+          args: Prisma.DonationItemFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DonationItemPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.DonationItemFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DonationItemPayload>
+        }
+        findMany: {
+          args: Prisma.DonationItemFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DonationItemPayload>[]
+        }
+        create: {
+          args: Prisma.DonationItemCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DonationItemPayload>
+        }
+        createMany: {
+          args: Prisma.DonationItemCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.DonationItemCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DonationItemPayload>[]
+        }
+        delete: {
+          args: Prisma.DonationItemDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DonationItemPayload>
+        }
+        update: {
+          args: Prisma.DonationItemUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DonationItemPayload>
+        }
+        deleteMany: {
+          args: Prisma.DonationItemDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.DonationItemUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.DonationItemUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DonationItemPayload>[]
+        }
+        upsert: {
+          args: Prisma.DonationItemUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DonationItemPayload>
+        }
+        aggregate: {
+          args: Prisma.DonationItemAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateDonationItem>
+        }
+        groupBy: {
+          args: Prisma.DonationItemGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.DonationItemGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.DonationItemCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.DonationItemCountAggregateOutputType> | number
+        }
+      }
+    }
+    DonationParcel: {
+      payload: Prisma.$DonationParcelPayload<ExtArgs>
+      fields: Prisma.DonationParcelFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.DonationParcelFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DonationParcelPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.DonationParcelFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DonationParcelPayload>
+        }
+        findFirst: {
+          args: Prisma.DonationParcelFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DonationParcelPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.DonationParcelFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DonationParcelPayload>
+        }
+        findMany: {
+          args: Prisma.DonationParcelFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DonationParcelPayload>[]
+        }
+        create: {
+          args: Prisma.DonationParcelCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DonationParcelPayload>
+        }
+        createMany: {
+          args: Prisma.DonationParcelCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.DonationParcelCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DonationParcelPayload>[]
+        }
+        delete: {
+          args: Prisma.DonationParcelDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DonationParcelPayload>
+        }
+        update: {
+          args: Prisma.DonationParcelUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DonationParcelPayload>
+        }
+        deleteMany: {
+          args: Prisma.DonationParcelDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.DonationParcelUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.DonationParcelUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DonationParcelPayload>[]
+        }
+        upsert: {
+          args: Prisma.DonationParcelUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DonationParcelPayload>
+        }
+        aggregate: {
+          args: Prisma.DonationParcelAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateDonationParcel>
+        }
+        groupBy: {
+          args: Prisma.DonationParcelGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.DonationParcelGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.DonationParcelCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.DonationParcelCountAggregateOutputType> | number
+        }
+      }
+    }
     InventoryTransaction: {
       payload: Prisma.$InventoryTransactionPayload<ExtArgs>
       fields: Prisma.InventoryTransactionFieldRefs
@@ -2687,14 +2912,39 @@ export const DonationScalarFieldEnum = {
   donationType: 'donationType',
   projectId: 'projectId',
   status: 'status',
-  amount: 'amount',
-  currency: 'currency',
   createdAt: 'createdAt',
   receivedAt: 'receivedAt',
   note: 'note'
 } as const
 
 export type DonationScalarFieldEnum = (typeof DonationScalarFieldEnum)[keyof typeof DonationScalarFieldEnum]
+
+
+export const DonationMonetaryScalarFieldEnum = {
+  donationId: 'donationId',
+  amount: 'amount',
+  currency: 'currency'
+} as const
+
+export type DonationMonetaryScalarFieldEnum = (typeof DonationMonetaryScalarFieldEnum)[keyof typeof DonationMonetaryScalarFieldEnum]
+
+
+export const DonationItemScalarFieldEnum = {
+  donationId: 'donationId',
+  itemId: 'itemId',
+  quantity: 'quantity'
+} as const
+
+export type DonationItemScalarFieldEnum = (typeof DonationItemScalarFieldEnum)[keyof typeof DonationItemScalarFieldEnum]
+
+
+export const DonationParcelScalarFieldEnum = {
+  donationId: 'donationId',
+  parcelTemplateId: 'parcelTemplateId',
+  quantity: 'quantity'
+} as const
+
+export type DonationParcelScalarFieldEnum = (typeof DonationParcelScalarFieldEnum)[keyof typeof DonationParcelScalarFieldEnum]
 
 
 export const InventoryTransactionScalarFieldEnum = {
@@ -3370,6 +3620,9 @@ export type GlobalOmitConfig = {
   familyReceivedParcel?: Prisma.FamilyReceivedParcelOmit
   donor?: Prisma.DonorOmit
   donation?: Prisma.DonationOmit
+  donationMonetary?: Prisma.DonationMonetaryOmit
+  donationItem?: Prisma.DonationItemOmit
+  donationParcel?: Prisma.DonationParcelOmit
   inventoryTransaction?: Prisma.InventoryTransactionOmit
   inventoryTransactionItem?: Prisma.InventoryTransactionItemOmit
   inventoryTransactionParcel?: Prisma.InventoryTransactionParcelOmit

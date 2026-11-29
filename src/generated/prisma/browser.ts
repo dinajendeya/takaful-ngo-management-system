@@ -118,6 +118,21 @@ export type Donor = Prisma.DonorModel
  */
 export type Donation = Prisma.DonationModel
 /**
+ * Model DonationMonetary
+ * 
+ */
+export type DonationMonetary = Prisma.DonationMonetaryModel
+/**
+ * Model DonationItem
+ * 
+ */
+export type DonationItem = Prisma.DonationItemModel
+/**
+ * Model DonationParcel
+ * 
+ */
+export type DonationParcel = Prisma.DonationParcelModel
+/**
  * Model InventoryTransaction
  * 
  */

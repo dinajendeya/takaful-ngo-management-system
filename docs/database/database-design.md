@@ -595,22 +595,6 @@ UNIQUE(branch_id, name)
 | notes | TEXT | | |
 | created_at | TIMESTAMP | NOT NULL, DEFAULT NOW() | |
 
-**`donation_requests`**
-
-| Column | Type | Constraints | References |
-|---|---|---|---|
-| id | BIGSERIAL | PK | |
-| public_id | UUID | NOT NULL, UNIQUE, DEFAULT uuid_generate_v4() | |
-| donor_id | BIGINT | NOT NULL | donors(id) |
-| donation_type | donation_type | NOT NULL | |
-| project_id | BIGINT | | projects(id) |
-| note | TEXT | | |
-| status | request_status | NOT NULL, DEFAULT 'PENDING' | |
-| requested_at | TIMESTAMPTZ | NOT NULL, DEFAULT NOW() | |
-| reviewed_at | TIMESTAMPTZ | | |
-| reviewed_by | BIGINT | | users(id) |
-| rejection_reason | TEXT | | |
-
 **Review Consistency Constraint:**
 ```
 CHECK (
