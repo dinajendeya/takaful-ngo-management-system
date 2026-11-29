@@ -584,17 +584,19 @@ model DonorAccount {
   id              BigInt             @id @default(autoincrement())
   donorId         BigInt             @map("donor_id")
   totalDonated    Decimal            @default(0) @map("total_donated") @db.Decimal(15, 2)
-  currency        String             @default("USD") @db.VarChar(10)
+  currency        String             @db.VarChar(10)
   lastDonationAt  DateTime?          @map("last_donation_at")
   firstDonationAt DateTime?          @map("first_donation_at")
   donationCount   Int                @default(0) @map("donation_count")
   status          DonorAccountStatus @default(ACTIVE)
-  suspendedReason String?            @map("suspended_reason") @db.Text
+  suspendedReason String?            @map("flagged_reason") @db.Text
   createdAt       DateTime           @default(now()) @map("created_at")
   updatedAt       DateTime           @updatedAt @map("updated_at")
 
-  donor Donor @relation(fields: [donorId], references: [id], onDelete: Cascade)
+  donor              Donor              @relation(fields: [donorId], references: [id], onDelete: Cascade)
+  donationMonetaries DonationMonetary[]
 
+  @@unique([donorId, currency])
   @@index([donorId])
   @@map("donor_accounts")
 }
@@ -622,12 +624,15 @@ model Donation {
 }
 
 model DonationMonetary {
-  donationId BigInt  @id @map("donation_id")
-  amount     Decimal @db.Decimal(15, 2)
-  currency   String  @db.VarChar(10)
+  donationId     BigInt  @id @map("donation_id")
+  donorAccountId BigInt? @map("donor_account_id")
+  amount         Decimal @db.Decimal(15, 2)
+  currency       String  @db.VarChar(10)
 
-  donation Donation @relation(fields: [donationId], references: [id], onDelete: Cascade)
+  donation     Donation      @relation(fields: [donationId], references: [id], onDelete: Cascade)
+  donorAccount DonorAccount? @relation(fields: [donorAccountId], references: [id], onDelete: SetNull)
 
+  @@index([donorAccountId])
   @@map("donation_monetaries")
 }
 

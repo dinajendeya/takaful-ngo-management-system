@@ -407,6 +407,7 @@ export type DonationScalarFieldEnum = (typeof DonationScalarFieldEnum)[keyof typ
 
 export const DonationMonetaryScalarFieldEnum = {
   donationId: 'donationId',
+  donorAccountId: 'donorAccountId',
   amount: 'amount',
   currency: 'currency'
 } as const

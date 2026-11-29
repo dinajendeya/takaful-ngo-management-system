@@ -1,7 +1,10 @@
 import { prisma } from "../../../lib/prisma.js";
+import type { Prisma } from "../../../generated/prisma/client.js";
 
-export const findByEmail = async (email: string) =>
-  prisma.donor.findUnique({ where: { email } });
+type DbClient = Prisma.TransactionClient | typeof prisma;
+
+export const findByEmail = async (email: string, db: DbClient = prisma) =>
+  db.donor.findUnique({ where: { email } });
 
 export const findByRefreshToken = async (refreshToken: string) =>
   prisma.donor.findFirst({ where: { refreshToken } });
@@ -14,21 +17,16 @@ export const create = async (data: {
   contactPerson: string;
   phone: string;
   email: string;
-  donorType: string;
+  donorType: Prisma.DonorCreateInput["donorType"];
   passwordHash: string;
-}) =>
-  prisma.donor.create({
-    data: {
-      ...data,
-      donorType: data.donorType as any, // Prisma enum typing
-    },
-  });
+}, db: DbClient = prisma) => db.donor.create({ data });
 
 export const updateAuth = async (
   id: bigint,
-  data: { refreshToken?: string | null; passwordHash?: string }
+  data: { refreshToken?: string | null; passwordHash?: string },
+  db: DbClient = prisma,
 ) =>
-  prisma.donor.update({
+  db.donor.update({
     where: { id },
     data,
   });

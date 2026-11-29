@@ -4,22 +4,28 @@ import { hashPassword, verifyPassword } from "../../../common/utils/password.js"
 import { PrincipalType, type AuthUser } from "../../../common/types/auth-user.js";
 import { parseId } from "../../../common/utils/parseId.js";
 import type { DonorLoginDto, DonorRegisterDto } from "./donor-auth.type.js";
+import { prisma } from "../../../lib/prisma.js";
+import * as donorRepository from "../donors/donor.repository.js";
 
 const authUser = (id: bigint): AuthUser => ({ sub: id.toString(), principalType: PrincipalType.DONOR });
 
 export const register = async (data: DonorRegisterDto) => {
-  const existing = await donorAuthRepository.findByEmail(data.email);
-  if (existing) throw new Error("Email already registered");
-
   const passwordHash = await hashPassword(data.password);
-  const donor = await donorAuthRepository.create({ ...data, passwordHash });
+  const { currency, ...donorData } = data;
+  return prisma.$transaction(async (tx) => {
+    const existing = await donorAuthRepository.findByEmail(data.email, tx);
+    if (existing) throw new Error("Email already registered");
 
-  const user = authUser(donor.id);
-  const accessToken = signAccessToken(user);
-  const refreshToken = signRefreshToken(user);
-  await donorAuthRepository.updateAuth(donor.id, { refreshToken: hashRefreshToken(refreshToken) });
+    const donor = await donorAuthRepository.create({ ...donorData, passwordHash }, tx);
+    if (currency) await donorRepository.createAccount(donor.id, currency, tx);
 
-  return { accessToken, refreshToken };
+    const user = authUser(donor.id);
+    const accessToken = signAccessToken(user);
+    const refreshToken = signRefreshToken(user);
+    await donorAuthRepository.updateAuth(donor.id, { refreshToken: hashRefreshToken(refreshToken) }, tx);
+
+    return { accessToken, refreshToken };
+  });
 };
 
 export const login = async (data: DonorLoginDto) => {
