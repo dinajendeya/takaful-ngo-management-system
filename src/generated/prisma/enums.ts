@@ -202,15 +202,6 @@ export const DonorType = {
 export type DonorType = (typeof DonorType)[keyof typeof DonorType]
 
 
-export const DonationType = {
-  MONETARY: 'MONETARY',
-  ITEM: 'ITEM',
-  PARCEL: 'PARCEL'
-} as const
-
-export type DonationType = (typeof DonationType)[keyof typeof DonationType]
-
-
 export const DonationStatus = {
   PENDING: 'PENDING',
   RECEIVED: 'RECEIVED',

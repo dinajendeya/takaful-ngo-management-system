@@ -1,0 +1,162 @@
+$kind: http-request
+name: Create Inventory Transaction
+order: 1000
+method: POST
+url: '{{baseUrl}}/api/inventory-transactions'
+description: |-
+  ## Create Inventory Transaction
+
+  Records a stock movement in the inventory system. A transaction atomically adjusts stock levels across one or two inventories and can reference a donation, project, or be a manual correction.
+
+  ### Authorization
+  Requires a valid **Bearer JWT access token** in the `Authorization` header.
+  Allowed roles: **ADMIN**, **INVENTORY_MANAGER**
+
+  ### Transaction Types
+  The `transactionType` field determines which fields are required:
+
+  | Type                | Required Fields | Effect |
+  |---------------------|-----------------|--------|
+  | `DONATION`          | `donationId`, `destinationInventoryId` | Adds received donation stock into an inventory |
+  | `TRANSFER`          | `sourceInventoryId`, `destinationInventoryId` | Moves stock between two inventories |
+  | `PROJECT_ALLOCATION`| `projectId`, `sourceInventoryId` | Deducts stock from an inventory for a project |
+  | `ADJUSTMENT`        | At least one of `sourceInventoryId` or `destinationInventoryId` | Manual stock correction (increase or decrease) |
+
+  ### Request Body Fields
+  | Field                  | Type            | Required  | Description |
+  |------------------------|-----------------|-----------|-------------|
+  | transactionType        | enum            | ✅ Yes    | One of: `DONATION`, `TRANSFER`, `PROJECT_ALLOCATION`, `ADJUSTMENT` |
+  | items                  | array           | Conditional | List of item movements. At least one of `items` or `parcels` must be non-empty. |
+  | items[].itemId         | string (numeric)| ✅ if items| Numeric ID of the catalog item |
+  | items[].quantity       | number (> 0)    | ✅ if items| Quantity to move (supports decimals for weight-based items) |
+  | parcels                | array           | Conditional | List of parcel movements. At least one of `items` or `parcels` must be non-empty. |
+  | parcels[].parcelTemplateId | string (numeric) | ✅ if parcels | Numeric ID of the parcel template |
+  | parcels[].quantity     | integer (> 0)   | ✅ if parcels | Integer number of assembled parcels to move |
+  | notes                  | string          | ❌ No     | Free-text notes (max 5000 characters) |
+  | donationId             | string (numeric)| Conditional | Required for `DONATION` type. Donation must not already be processed. |
+  | sourceInventoryId      | string (numeric)| Conditional | Required for `TRANSFER`, `PROJECT_ALLOCATION`, and `ADJUSTMENT` (stock deduction) |
+  | destinationInventoryId | string (numeric)| Conditional | Required for `DONATION`, `TRANSFER`, and `ADJUSTMENT` (stock addition) |
+  | projectId              | string (numeric)| Conditional | Required for `PROJECT_ALLOCATION` |
+
+  ### Examples by Type
+
+  **TRANSFER** (body shown below):
+  ```json
+  {
+    "transactionType": "TRANSFER",
+    "sourceInventoryId": "1",
+    "destinationInventoryId": "2",
+    "items": [{ "itemId": "1", "quantity": 50 }],
+    "parcels": [],
+    "notes": "Inter-branch stock transfer"
+  }
+  ```
+
+  **DONATION** (stock received from a donor):
+  ```json
+  {
+    "transactionType": "DONATION",
+    "donationId": "{{donationPublicId}}",
+    "destinationInventoryId": "{{inventoryPublicId}}",
+    "items": [{ "itemId": "1", "quantity": 200 }],
+    "parcels": []
+  }
+  ```
+
+  **PROJECT_ALLOCATION** (stock allocated for distribution):
+  ```json
+  {
+    "transactionType": "PROJECT_ALLOCATION",
+    "projectId": "{{projectPublicId}}",
+    "sourceInventoryId": "{{inventoryPublicId}}",
+    "parcels": [{ "parcelTemplateId": "{{parcelTemplateId}}", "quantity": 10 }],
+    "items": []
+  }
+  ```
+
+  **ADJUSTMENT** (manual correction):
+  ```json
+  {
+    "transactionType": "ADJUSTMENT",
+    "destinationInventoryId": "{{inventoryPublicId}}",
+    "items": [{ "itemId": "{{catalogItemId}}", "quantity": 5 }],
+    "parcels": [],
+    "notes": "Manual stock count correction"
+  }
+  ```
+
+  ### Success Response `201 Created`
+  ```json
+  {
+    "success": true,
+    "data": {
+      "id": "1",
+      "transactionType": "TRANSFER",
+      "notes": "Inter-branch stock transfer",
+      "createdAt": "2024-01-01T00:00:00.000Z",
+      "sourceInventoryId": "1",
+      "destinationInventoryId": "2",
+      "createdBy": { "id": "1", "fullName": "Admin User" }
+    }
+  }
+  ```
+
+  ### Error Responses
+  - `400 Bad Request` — Validation failed, missing required conditional fields, or at least one item/parcel not provided
+  - `401 Unauthorized` — Missing or invalid access token
+  - `403 Forbidden` — Insufficient role
+  - `404 Not Found` — Referenced inventory, item, parcel template, donation, or project not found
+  - `409 Conflict` — Donation already processed, or insufficient stock in source inventory
+
+  ### Post-request Script
+  On success, `inventoryTransactionId` is automatically set to the new transaction's numeric `id`.
+auth:
+  type: bearer
+  credentials:
+    - key: token
+      value: '{{accessToken}}'
+headers:
+  - key: Content-Type
+    value: application/json
+  - key: Accept
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "transactionType": "TRANSFER",
+      "sourceInventoryId": "{{inventoryPublicId}}",
+      "destinationInventoryId": "{{inventoryPublicId}}",
+      "items": [
+        {
+          "itemId": "{{catalogItemId}}",
+          "quantity": 50
+        }
+      ],
+      "parcels": [],
+      "notes": "Inter-warehouse stock transfer"
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Status is 201", () => {
+          pm.response.to.have.status(201);
+      });
+      pm.test("Success is true", () => {
+          pm.expect(pm.response.json().success).to.eql(true);
+      });
+      pm.test("Transaction id is present", () => {
+          pm.expect(pm.response.json().data).to.have.property("id");
+      });
+      pm.test("Transaction type matches", () => {
+          pm.expect(pm.response.json().data.transactionType).to.eql("TRANSFER");
+      });
+      pm.test("Transaction has createdBy", () => {
+          pm.expect(pm.response.json().data).to.have.property("createdBy");
+      });
+
+      const data = pm.response.json().data;
+      if (data && data.id) {
+          pm.environment.set("inventoryTransactionId", data.id);
+      }

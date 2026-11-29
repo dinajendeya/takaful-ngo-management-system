@@ -1,0 +1,89 @@
+$kind: http-request
+name: Update Inventory
+order: 5000
+method: PATCH
+url: '{{baseUrl}}/api/inventories/{{inventoryPublicId}}'
+description: |-
+  ## Update Inventory
+
+  Partially updates an existing inventory's metadata. All fields are optional — only provided fields are changed. Note: `branchId` cannot be changed after creation.
+
+  ### Authorization
+  Requires a valid **Bearer JWT access token** in the `Authorization` header.
+  Allowed roles: **ADMIN**, **BRANCH_MANAGER**, **INVENTORY_MANAGER**
+
+  ### Branch Scoping
+  **BRANCH_MANAGER** can only update inventories within their own branch — returns `403 Forbidden` for other branches.
+
+  ### Path Parameters
+  | Parameter | Type            | Required | Description |
+  |-----------|-----------------|----------|-------------|
+  | id        | string (numeric)| ✅ Yes   | Numeric ID of the inventory to update. Stored in `inventoryPublicId`. |
+
+  ### Request Body Fields (all optional)
+  | Field    | Type   | Description |
+  |----------|--------|-------------|
+  | name     | string | New inventory name (1–150 characters). Must be unique within the branch. |
+  | location | string | Updated physical location description |
+
+  ### Success Response `200 OK`
+  ```json
+  {
+    "success": true,
+    "data": {
+      "id": "1",
+      "name": "Main Warehouse - Updated",
+      "branchId": "1",
+      "location": "Building B, First Floor",
+      "isActive": true,
+      "createdAt": "2024-01-01T00:00:00.000Z",
+      "updatedAt": "2024-01-02T00:00:00.000Z",
+      "branch": { "id": "1", "name": "Gaza City Branch" },
+      "createdBy": { "id": "1", "fullName": "Admin User" }
+    }
+  }
+  ```
+
+  ### Error Responses
+  - `400 Bad Request` — Validation failed (invalid field values)
+  - `401 Unauthorized` — Missing or invalid access token
+  - `403 Forbidden` — Insufficient role, or BRANCH_MANAGER accessing another branch's inventory
+  - `404 Not Found` — No inventory found with the given ID
+  - `409 Conflict` — Another inventory with the same name already exists in this branch
+auth:
+  type: bearer
+  credentials:
+    - key: token
+      value: '{{accessToken}}'
+headers:
+  - key: Content-Type
+    value: application/json
+  - key: Accept
+    value: application/json
+pathVariables:
+  - key: id
+    value: '{{inventoryPublicId}}'
+    description: 'Numeric ID of the inventory to update.'
+body:
+  type: json
+  content: |-
+    {
+      "name": "Main Warehouse - Updated",
+      "location": "Building B, First Floor, Gaza City"
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Status is 200", () => {
+          pm.response.to.have.status(200);
+      });
+      pm.test("Success is true", () => {
+          pm.expect(pm.response.json().success).to.eql(true);
+      });
+      pm.test("Inventory id is unchanged", () => {
+          pm.expect(pm.response.json().data.id).to.eql(pm.environment.get("inventoryPublicId"));
+      });
+      pm.test("Inventory name is updated", () => {
+          pm.expect(pm.response.json().data.name).to.eql("Main Warehouse - Updated");
+      });

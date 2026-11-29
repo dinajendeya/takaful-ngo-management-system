@@ -1,0 +1,69 @@
+$kind: http-request
+name: Get All Inventories
+order: 2000
+method: GET
+url: '{{baseUrl}}/api/inventories'
+description: |-
+  ## Get All Inventories
+
+  Retrieves a list of all active inventories. The result set is **automatically scoped by branch** for BRANCH_MANAGER users — they only see inventories belonging to their own branch. ADMIN users see all inventories across all branches.
+
+  ### Authorization
+  Requires a valid **Bearer JWT access token** in the `Authorization` header.
+  Allowed roles: **All authenticated users** (ADMIN, BRANCH_MANAGER, INVENTORY_MANAGER, FIELD_RESEARCHER, etc.)
+
+  ### Branch Scoping
+  - **ADMIN**: sees all inventories system-wide
+  - **BRANCH_MANAGER**: sees only inventories in their own branch (enforced server-side)
+  - Other roles: see all inventories
+
+  ### Success Response `200 OK`
+  ```json
+  {
+    "success": true,
+    "data": [
+      {
+        "id": "1",
+        "name": "Main Warehouse",
+        "branchId": "1",
+        "location": "Building A, Ground Floor",
+        "isActive": true,
+        "createdAt": "2024-01-01T00:00:00.000Z",
+        "updatedAt": "2024-01-01T00:00:00.000Z",
+        "branch": { "id": "1", "name": "Gaza City Branch" },
+        "createdBy": { "id": "1", "fullName": "Admin User" }
+      }
+    ]
+  }
+  ```
+
+  ### Error Responses
+  - `401 Unauthorized` — Missing or invalid access token
+auth:
+  type: bearer
+  credentials:
+    - key: token
+      value: '{{accessToken}}'
+headers:
+  - key: Accept
+    value: application/json
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Status is 200", () => {
+          pm.response.to.have.status(200);
+      });
+      pm.test("Success is true", () => {
+          pm.expect(pm.response.json().success).to.eql(true);
+      });
+      pm.test("Data is an array", () => {
+          pm.expect(pm.response.json().data).to.be.an("array");
+      });
+      pm.test("Each inventory has id, name and isActive", () => {
+          pm.response.json().data.forEach(inv => {
+              pm.expect(inv).to.have.property("id");
+              pm.expect(inv).to.have.property("name");
+              pm.expect(inv).to.have.property("isActive");
+          });
+      });

@@ -165,12 +165,6 @@ enum DonorType {
   GOVERNMENT
 }
 
-enum DonationType {
-  MONETARY
-  ITEM
-  PARCEL
-}
-
 enum DonationStatus {
   PENDING
   RECEIVED
@@ -582,7 +576,6 @@ model Donor {
 model Donation {
   id           BigInt         @id @default(autoincrement())
   donorId      BigInt         @map("donor_id")
-  donationType DonationType   @map("donation_type")
   projectId    BigInt?        @map("project_id")
   status       DonationStatus @default(PENDING)
   createdAt    DateTime       @default(now()) @map("created_at")

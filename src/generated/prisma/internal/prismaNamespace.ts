@@ -2909,7 +2909,6 @@ export type DonorScalarFieldEnum = (typeof DonorScalarFieldEnum)[keyof typeof Do
 export const DonationScalarFieldEnum = {
   id: 'id',
   donorId: 'donorId',
-  donationType: 'donationType',
   projectId: 'projectId',
   status: 'status',
   createdAt: 'createdAt',
@@ -3377,20 +3376,6 @@ export type EnumDonorTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$Prisma
  * Reference to a field of type 'DonorType[]'
  */
 export type ListEnumDonorTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DonorType[]'>
-    
-
-
-/**
- * Reference to a field of type 'DonationType'
- */
-export type EnumDonationTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DonationType'>
-    
-
-
-/**
- * Reference to a field of type 'DonationType[]'
- */
-export type ListEnumDonationTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DonationType[]'>
     
 
 

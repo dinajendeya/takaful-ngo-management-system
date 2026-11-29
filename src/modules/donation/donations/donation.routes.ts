@@ -1,0 +1,29 @@
+import { Router } from "express";
+import * as donationController from "./donation.controller.js";
+import { authenticate } from "../../../common/middlewares/authenticate.middleware.js";
+import { authorize } from "../../../common/middlewares/authorize.middleware.js";
+import { requirePrincipal } from "../../../common/middlewares/require-principle-type.middleware.js";
+import { UserRole } from "../../../generated/prisma/enums.js";
+import { PrincipalType } from "../../../common/types/auth-user.js";
+
+const router = Router();
+
+router.use(authenticate);
+
+// Donors can only create and see their own donations
+router.post("/", requirePrincipal(PrincipalType.DONOR), donationController.create);
+router.get("/my-donations", requirePrincipal(PrincipalType.DONOR), donationController.findMyDonations);
+
+// Only Admins, Finance Managers, and Inventory Managers can view all donations
+router.get(
+  "/", 
+  authorize(UserRole.ADMIN, UserRole.FINANCE_MANAGER, UserRole.INVENTORY_MANAGER), 
+  donationController.findAll
+);
+router.get(
+  "/:id", 
+  authorize(UserRole.ADMIN, UserRole.FINANCE_MANAGER, UserRole.INVENTORY_MANAGER), 
+  donationController.findOne
+);
+
+export default router;

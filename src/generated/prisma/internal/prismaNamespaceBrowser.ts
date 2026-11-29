@@ -377,7 +377,6 @@ export type DonorScalarFieldEnum = (typeof DonorScalarFieldEnum)[keyof typeof Do
 export const DonationScalarFieldEnum = {
   id: 'id',
   donorId: 'donorId',
-  donationType: 'donationType',
   projectId: 'projectId',
   status: 'status',
   createdAt: 'createdAt',
