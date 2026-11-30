@@ -7,7 +7,7 @@ type ItemParams = { id: string };
 
 export const create = async (req: Request, res: Response) => {
   const data = createItemSchema.parse(req.body);
-  const item = await itemService.create(data);
+  const item = await itemService.create(data, req.user!);
   return res.status(201).json({ success: true, data: serialize(item) });
 };
 
@@ -24,16 +24,16 @@ export const findOne = async (req: Request<ItemParams>, res: Response) => {
 
 export const update = async (req: Request<ItemParams>, res: Response) => {
   const data = updateItemSchema.parse(req.body);
-  const item = await itemService.update(req.params.id, data);
+  const item = await itemService.update(req.params.id, data, req.user!);
   return res.status(200).json({ success: true, data: serialize(item) });
 };
 
 export const remove = async (req: Request<ItemParams>, res: Response) => {
-  await itemService.softDelete(req.params.id);
+  await itemService.softDelete(req.params.id, req.user!);
   return res.status(204).send();
 };
 
 export const restore = async (req: Request<ItemParams>, res: Response) => {
-  const item = await itemService.restore(req.params.id);
+  const item = await itemService.restore(req.params.id, req.user!);
   return res.status(200).json({ success: true, data: serialize(item) });
 };

@@ -1,15 +1,30 @@
 import { parseId } from "../../../common/utils/parseId.js";
+import type { AuthUser } from "../../../common/types/auth-user.js";
+import { recordAudit } from "../../../common/utils/audit.js";
+import { AuditAction, AuditEntityType } from "../../../generated/prisma/enums.js";
+import { prisma } from "../../../lib/prisma.js";
 import * as categoryRepository from "./category.repository.js";
 import type { CreateCategoryDto, UpdateCategoryDto } from "./category.types.js";
 
-export const create = async (data: CreateCategoryDto) => {
+export const create = async (data: CreateCategoryDto, requestUser: AuthUser) => {
   if (await categoryRepository.findByName(data.name)) {
     throw new Error("A category with this name already exists");
   }
 
-  return categoryRepository.create({
-    name: data.name,
-    ...(data.description !== undefined && { description: data.description }),
+  const userId = parseId(requestUser.sub);
+  return prisma.$transaction(async (tx) => {
+    const category = await categoryRepository.create({
+      name: data.name,
+      ...(data.description !== undefined && { description: data.description }),
+    }, tx);
+    await recordAudit({
+      userId,
+      action: AuditAction.CREATE,
+      entityType: AuditEntityType.CATEGORY,
+      entityId: parseId(category.id.toString()),
+      newValues: { name: category.name },
+    }, tx);
+    return category;
   });
 };
 
@@ -23,7 +38,7 @@ export const getById = async (id: string) => {
   return category;
 };
 
-export const update = async (id: string, data: UpdateCategoryDto) => {
+export const update = async (id: string, data: UpdateCategoryDto, requestUser: AuthUser) => {
   const categoryId = parseId(id);
   const existing = await categoryRepository.findById(categoryId);
   if (!existing) throw new Error("Category not found");
@@ -35,20 +50,43 @@ export const update = async (id: string, data: UpdateCategoryDto) => {
     }
   }
 
-  return categoryRepository.update(categoryId, data);
+  const userId = parseId(requestUser.sub);
+  return prisma.$transaction(async (tx) => {
+    const oldCategory = await categoryRepository.findById(categoryId, tx);
+    if (!oldCategory) throw new Error("Category not found");
+    const updatedCategory = await categoryRepository.update(categoryId, data, tx);
+    await recordAudit({
+      userId,
+      action: AuditAction.UPDATE,
+      entityType: AuditEntityType.CATEGORY,
+      entityId: parseId(categoryId.toString()),
+      oldValues: { name: oldCategory.name },
+      newValues: { name: updatedCategory.name },
+    }, tx);
+    return updatedCategory;
+  });
 };
 
-export const softDelete = async (id: string) => {
+export const softDelete = async (id: string, requestUser: AuthUser) => {
   const categoryId = parseId(id);
-  
-  if (!(await categoryRepository.findById(categoryId))) {
-    throw new Error("Category not found");
-  }
+  const userId = parseId(requestUser.sub);
+  await prisma.$transaction(async (tx) => {
+    const category = await categoryRepository.findById(categoryId, tx);
+    if (!category) throw new Error("Category not found");
 
-  const itemCount = await categoryRepository.countItemsInCategory(categoryId);
-  if (itemCount > 0) {
-    throw new Error("Cannot delete a category that still has items. Move or delete its items first.");
-  }
+    const itemCount = await categoryRepository.countItemsInCategory(categoryId, tx);
+    if (itemCount > 0) {
+      throw new Error("Cannot delete a category that still has items. Move or delete its items first.");
+    }
 
-  await categoryRepository.softDelete(categoryId);
+    const deletedCategory = await categoryRepository.softDelete(categoryId, tx);
+    await recordAudit({
+      userId,
+      action: AuditAction.DELETE,
+      entityType: AuditEntityType.CATEGORY,
+      entityId: parseId(categoryId.toString()),
+      oldValues: { deletedAt: category.deletedAt?.toISOString() ?? null },
+      newValues: { deletedAt: deletedCategory.deletedAt?.toISOString() ?? null },
+    }, tx);
+  });
 };
