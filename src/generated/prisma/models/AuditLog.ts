@@ -42,7 +42,7 @@ export type AuditLogMinAggregateOutputType = {
   id: bigint | null
   userId: bigint | null
   action: $Enums.AuditAction | null
-  entityName: string | null
+  entityType: $Enums.AuditEntityType | null
   entityId: bigint | null
   ipAddress: string | null
   userAgent: string | null
@@ -53,7 +53,7 @@ export type AuditLogMaxAggregateOutputType = {
   id: bigint | null
   userId: bigint | null
   action: $Enums.AuditAction | null
-  entityName: string | null
+  entityType: $Enums.AuditEntityType | null
   entityId: bigint | null
   ipAddress: string | null
   userAgent: string | null
@@ -64,7 +64,7 @@ export type AuditLogCountAggregateOutputType = {
   id: number
   userId: number
   action: number
-  entityName: number
+  entityType: number
   entityId: number
   oldValues: number
   newValues: number
@@ -91,7 +91,7 @@ export type AuditLogMinAggregateInputType = {
   id?: true
   userId?: true
   action?: true
-  entityName?: true
+  entityType?: true
   entityId?: true
   ipAddress?: true
   userAgent?: true
@@ -102,7 +102,7 @@ export type AuditLogMaxAggregateInputType = {
   id?: true
   userId?: true
   action?: true
-  entityName?: true
+  entityType?: true
   entityId?: true
   ipAddress?: true
   userAgent?: true
@@ -113,7 +113,7 @@ export type AuditLogCountAggregateInputType = {
   id?: true
   userId?: true
   action?: true
-  entityName?: true
+  entityType?: true
   entityId?: true
   oldValues?: true
   newValues?: true
@@ -213,7 +213,7 @@ export type AuditLogGroupByOutputType = {
   id: bigint
   userId: bigint | null
   action: $Enums.AuditAction
-  entityName: string
+  entityType: $Enums.AuditEntityType
   entityId: bigint
   oldValues: runtime.JsonValue | null
   newValues: runtime.JsonValue | null
@@ -249,7 +249,7 @@ export type AuditLogWhereInput = {
   id?: Prisma.BigIntFilter<"AuditLog"> | bigint | number
   userId?: Prisma.BigIntNullableFilter<"AuditLog"> | bigint | number | null
   action?: Prisma.EnumAuditActionFilter<"AuditLog"> | $Enums.AuditAction
-  entityName?: Prisma.StringFilter<"AuditLog"> | string
+  entityType?: Prisma.EnumAuditEntityTypeFilter<"AuditLog"> | $Enums.AuditEntityType
   entityId?: Prisma.BigIntFilter<"AuditLog"> | bigint | number
   oldValues?: Prisma.JsonNullableFilter<"AuditLog">
   newValues?: Prisma.JsonNullableFilter<"AuditLog">
@@ -263,7 +263,7 @@ export type AuditLogOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrderInput | Prisma.SortOrder
   action?: Prisma.SortOrder
-  entityName?: Prisma.SortOrder
+  entityType?: Prisma.SortOrder
   entityId?: Prisma.SortOrder
   oldValues?: Prisma.SortOrderInput | Prisma.SortOrder
   newValues?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -280,7 +280,7 @@ export type AuditLogWhereUniqueInput = Prisma.AtLeast<{
   NOT?: Prisma.AuditLogWhereInput | Prisma.AuditLogWhereInput[]
   userId?: Prisma.BigIntNullableFilter<"AuditLog"> | bigint | number | null
   action?: Prisma.EnumAuditActionFilter<"AuditLog"> | $Enums.AuditAction
-  entityName?: Prisma.StringFilter<"AuditLog"> | string
+  entityType?: Prisma.EnumAuditEntityTypeFilter<"AuditLog"> | $Enums.AuditEntityType
   entityId?: Prisma.BigIntFilter<"AuditLog"> | bigint | number
   oldValues?: Prisma.JsonNullableFilter<"AuditLog">
   newValues?: Prisma.JsonNullableFilter<"AuditLog">
@@ -294,7 +294,7 @@ export type AuditLogOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrderInput | Prisma.SortOrder
   action?: Prisma.SortOrder
-  entityName?: Prisma.SortOrder
+  entityType?: Prisma.SortOrder
   entityId?: Prisma.SortOrder
   oldValues?: Prisma.SortOrderInput | Prisma.SortOrder
   newValues?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -315,7 +315,7 @@ export type AuditLogScalarWhereWithAggregatesInput = {
   id?: Prisma.BigIntWithAggregatesFilter<"AuditLog"> | bigint | number
   userId?: Prisma.BigIntNullableWithAggregatesFilter<"AuditLog"> | bigint | number | null
   action?: Prisma.EnumAuditActionWithAggregatesFilter<"AuditLog"> | $Enums.AuditAction
-  entityName?: Prisma.StringWithAggregatesFilter<"AuditLog"> | string
+  entityType?: Prisma.EnumAuditEntityTypeWithAggregatesFilter<"AuditLog"> | $Enums.AuditEntityType
   entityId?: Prisma.BigIntWithAggregatesFilter<"AuditLog"> | bigint | number
   oldValues?: Prisma.JsonNullableWithAggregatesFilter<"AuditLog">
   newValues?: Prisma.JsonNullableWithAggregatesFilter<"AuditLog">
@@ -327,7 +327,7 @@ export type AuditLogScalarWhereWithAggregatesInput = {
 export type AuditLogCreateInput = {
   id?: bigint | number
   action: $Enums.AuditAction
-  entityName: string
+  entityType: $Enums.AuditEntityType
   entityId: bigint | number
   oldValues?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   newValues?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -341,7 +341,7 @@ export type AuditLogUncheckedCreateInput = {
   id?: bigint | number
   userId?: bigint | number | null
   action: $Enums.AuditAction
-  entityName: string
+  entityType: $Enums.AuditEntityType
   entityId: bigint | number
   oldValues?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   newValues?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -353,7 +353,7 @@ export type AuditLogUncheckedCreateInput = {
 export type AuditLogUpdateInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   action?: Prisma.EnumAuditActionFieldUpdateOperationsInput | $Enums.AuditAction
-  entityName?: Prisma.StringFieldUpdateOperationsInput | string
+  entityType?: Prisma.EnumAuditEntityTypeFieldUpdateOperationsInput | $Enums.AuditEntityType
   entityId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   oldValues?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   newValues?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -367,7 +367,7 @@ export type AuditLogUncheckedUpdateInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   userId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   action?: Prisma.EnumAuditActionFieldUpdateOperationsInput | $Enums.AuditAction
-  entityName?: Prisma.StringFieldUpdateOperationsInput | string
+  entityType?: Prisma.EnumAuditEntityTypeFieldUpdateOperationsInput | $Enums.AuditEntityType
   entityId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   oldValues?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   newValues?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -380,7 +380,7 @@ export type AuditLogCreateManyInput = {
   id?: bigint | number
   userId?: bigint | number | null
   action: $Enums.AuditAction
-  entityName: string
+  entityType: $Enums.AuditEntityType
   entityId: bigint | number
   oldValues?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   newValues?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -392,7 +392,7 @@ export type AuditLogCreateManyInput = {
 export type AuditLogUpdateManyMutationInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   action?: Prisma.EnumAuditActionFieldUpdateOperationsInput | $Enums.AuditAction
-  entityName?: Prisma.StringFieldUpdateOperationsInput | string
+  entityType?: Prisma.EnumAuditEntityTypeFieldUpdateOperationsInput | $Enums.AuditEntityType
   entityId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   oldValues?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   newValues?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -405,7 +405,7 @@ export type AuditLogUncheckedUpdateManyInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   userId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   action?: Prisma.EnumAuditActionFieldUpdateOperationsInput | $Enums.AuditAction
-  entityName?: Prisma.StringFieldUpdateOperationsInput | string
+  entityType?: Prisma.EnumAuditEntityTypeFieldUpdateOperationsInput | $Enums.AuditEntityType
   entityId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   oldValues?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   newValues?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -428,7 +428,7 @@ export type AuditLogCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   action?: Prisma.SortOrder
-  entityName?: Prisma.SortOrder
+  entityType?: Prisma.SortOrder
   entityId?: Prisma.SortOrder
   oldValues?: Prisma.SortOrder
   newValues?: Prisma.SortOrder
@@ -447,7 +447,7 @@ export type AuditLogMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   action?: Prisma.SortOrder
-  entityName?: Prisma.SortOrder
+  entityType?: Prisma.SortOrder
   entityId?: Prisma.SortOrder
   ipAddress?: Prisma.SortOrder
   userAgent?: Prisma.SortOrder
@@ -458,7 +458,7 @@ export type AuditLogMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   action?: Prisma.SortOrder
-  entityName?: Prisma.SortOrder
+  entityType?: Prisma.SortOrder
   entityId?: Prisma.SortOrder
   ipAddress?: Prisma.SortOrder
   userAgent?: Prisma.SortOrder
@@ -517,10 +517,14 @@ export type EnumAuditActionFieldUpdateOperationsInput = {
   set?: $Enums.AuditAction
 }
 
+export type EnumAuditEntityTypeFieldUpdateOperationsInput = {
+  set?: $Enums.AuditEntityType
+}
+
 export type AuditLogCreateWithoutUserInput = {
   id?: bigint | number
   action: $Enums.AuditAction
-  entityName: string
+  entityType: $Enums.AuditEntityType
   entityId: bigint | number
   oldValues?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   newValues?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -532,7 +536,7 @@ export type AuditLogCreateWithoutUserInput = {
 export type AuditLogUncheckedCreateWithoutUserInput = {
   id?: bigint | number
   action: $Enums.AuditAction
-  entityName: string
+  entityType: $Enums.AuditEntityType
   entityId: bigint | number
   oldValues?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   newValues?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -574,7 +578,7 @@ export type AuditLogScalarWhereInput = {
   id?: Prisma.BigIntFilter<"AuditLog"> | bigint | number
   userId?: Prisma.BigIntNullableFilter<"AuditLog"> | bigint | number | null
   action?: Prisma.EnumAuditActionFilter<"AuditLog"> | $Enums.AuditAction
-  entityName?: Prisma.StringFilter<"AuditLog"> | string
+  entityType?: Prisma.EnumAuditEntityTypeFilter<"AuditLog"> | $Enums.AuditEntityType
   entityId?: Prisma.BigIntFilter<"AuditLog"> | bigint | number
   oldValues?: Prisma.JsonNullableFilter<"AuditLog">
   newValues?: Prisma.JsonNullableFilter<"AuditLog">
@@ -586,7 +590,7 @@ export type AuditLogScalarWhereInput = {
 export type AuditLogCreateManyUserInput = {
   id?: bigint | number
   action: $Enums.AuditAction
-  entityName: string
+  entityType: $Enums.AuditEntityType
   entityId: bigint | number
   oldValues?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   newValues?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -598,7 +602,7 @@ export type AuditLogCreateManyUserInput = {
 export type AuditLogUpdateWithoutUserInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   action?: Prisma.EnumAuditActionFieldUpdateOperationsInput | $Enums.AuditAction
-  entityName?: Prisma.StringFieldUpdateOperationsInput | string
+  entityType?: Prisma.EnumAuditEntityTypeFieldUpdateOperationsInput | $Enums.AuditEntityType
   entityId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   oldValues?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   newValues?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -610,7 +614,7 @@ export type AuditLogUpdateWithoutUserInput = {
 export type AuditLogUncheckedUpdateWithoutUserInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   action?: Prisma.EnumAuditActionFieldUpdateOperationsInput | $Enums.AuditAction
-  entityName?: Prisma.StringFieldUpdateOperationsInput | string
+  entityType?: Prisma.EnumAuditEntityTypeFieldUpdateOperationsInput | $Enums.AuditEntityType
   entityId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   oldValues?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   newValues?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -622,7 +626,7 @@ export type AuditLogUncheckedUpdateWithoutUserInput = {
 export type AuditLogUncheckedUpdateManyWithoutUserInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   action?: Prisma.EnumAuditActionFieldUpdateOperationsInput | $Enums.AuditAction
-  entityName?: Prisma.StringFieldUpdateOperationsInput | string
+  entityType?: Prisma.EnumAuditEntityTypeFieldUpdateOperationsInput | $Enums.AuditEntityType
   entityId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   oldValues?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   newValues?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -637,7 +641,7 @@ export type AuditLogSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   id?: boolean
   userId?: boolean
   action?: boolean
-  entityName?: boolean
+  entityType?: boolean
   entityId?: boolean
   oldValues?: boolean
   newValues?: boolean
@@ -651,7 +655,7 @@ export type AuditLogSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exte
   id?: boolean
   userId?: boolean
   action?: boolean
-  entityName?: boolean
+  entityType?: boolean
   entityId?: boolean
   oldValues?: boolean
   newValues?: boolean
@@ -665,7 +669,7 @@ export type AuditLogSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exte
   id?: boolean
   userId?: boolean
   action?: boolean
-  entityName?: boolean
+  entityType?: boolean
   entityId?: boolean
   oldValues?: boolean
   newValues?: boolean
@@ -679,7 +683,7 @@ export type AuditLogSelectScalar = {
   id?: boolean
   userId?: boolean
   action?: boolean
-  entityName?: boolean
+  entityType?: boolean
   entityId?: boolean
   oldValues?: boolean
   newValues?: boolean
@@ -688,7 +692,7 @@ export type AuditLogSelectScalar = {
   createdAt?: boolean
 }
 
-export type AuditLogOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "action" | "entityName" | "entityId" | "oldValues" | "newValues" | "ipAddress" | "userAgent" | "createdAt", ExtArgs["result"]["auditLog"]>
+export type AuditLogOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "action" | "entityType" | "entityId" | "oldValues" | "newValues" | "ipAddress" | "userAgent" | "createdAt", ExtArgs["result"]["auditLog"]>
 export type AuditLogInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.AuditLog$userArgs<ExtArgs>
 }
@@ -708,7 +712,7 @@ export type $AuditLogPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     id: bigint
     userId: bigint | null
     action: $Enums.AuditAction
-    entityName: string
+    entityType: $Enums.AuditEntityType
     entityId: bigint
     oldValues: runtime.JsonValue | null
     newValues: runtime.JsonValue | null
@@ -1142,7 +1146,7 @@ export interface AuditLogFieldRefs {
   readonly id: Prisma.FieldRef<"AuditLog", 'BigInt'>
   readonly userId: Prisma.FieldRef<"AuditLog", 'BigInt'>
   readonly action: Prisma.FieldRef<"AuditLog", 'AuditAction'>
-  readonly entityName: Prisma.FieldRef<"AuditLog", 'String'>
+  readonly entityType: Prisma.FieldRef<"AuditLog", 'AuditEntityType'>
   readonly entityId: Prisma.FieldRef<"AuditLog", 'BigInt'>
   readonly oldValues: Prisma.FieldRef<"AuditLog", 'Json'>
   readonly newValues: Prisma.FieldRef<"AuditLog", 'Json'>

@@ -13,4 +13,4 @@ SET "status" = CASE
     WHEN "available_quantity" > 0 THEN 'ACTIVE'
     WHEN "allocated_quantity" > 0 THEN 'PAUSED'
     ELSE 'PENDING'
-END;
+END::"ProjectParcelStatus";

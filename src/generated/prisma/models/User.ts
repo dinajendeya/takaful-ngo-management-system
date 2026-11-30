@@ -627,14 +627,14 @@ export type UserSumOrderByAggregateInput = {
   branchId?: Prisma.SortOrder
 }
 
-export type UserNullableScalarRelationFilter = {
-  is?: Prisma.UserWhereInput | null
-  isNot?: Prisma.UserWhereInput | null
-}
-
 export type UserScalarRelationFilter = {
   is?: Prisma.UserWhereInput
   isNot?: Prisma.UserWhereInput
+}
+
+export type UserNullableScalarRelationFilter = {
+  is?: Prisma.UserWhereInput | null
+  isNot?: Prisma.UserWhereInput | null
 }
 
 export type UserCreateNestedManyWithoutBranchInput = {
@@ -693,22 +693,6 @@ export type NullableBigIntFieldUpdateOperationsInput = {
   decrement?: bigint | number
   multiply?: bigint | number
   divide?: bigint | number
-}
-
-export type UserCreateNestedOneWithoutAuditLogsInput = {
-  create?: Prisma.XOR<Prisma.UserCreateWithoutAuditLogsInput, Prisma.UserUncheckedCreateWithoutAuditLogsInput>
-  connectOrCreate?: Prisma.UserCreateOrConnectWithoutAuditLogsInput
-  connect?: Prisma.UserWhereUniqueInput
-}
-
-export type UserUpdateOneWithoutAuditLogsNestedInput = {
-  create?: Prisma.XOR<Prisma.UserCreateWithoutAuditLogsInput, Prisma.UserUncheckedCreateWithoutAuditLogsInput>
-  connectOrCreate?: Prisma.UserCreateOrConnectWithoutAuditLogsInput
-  upsert?: Prisma.UserUpsertWithoutAuditLogsInput
-  disconnect?: Prisma.UserWhereInput | boolean
-  delete?: Prisma.UserWhereInput | boolean
-  connect?: Prisma.UserWhereUniqueInput
-  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutAuditLogsInput, Prisma.UserUpdateWithoutAuditLogsInput>, Prisma.UserUncheckedUpdateWithoutAuditLogsInput>
 }
 
 export type UserCreateNestedOneWithoutCreatedFamiliesInput = {
@@ -869,6 +853,22 @@ export type UserUpdateOneRequiredWithoutFinancialTransactionsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutFinancialTransactionsInput, Prisma.UserUpdateWithoutFinancialTransactionsInput>, Prisma.UserUncheckedUpdateWithoutFinancialTransactionsInput>
 }
 
+export type UserCreateNestedOneWithoutAuditLogsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutAuditLogsInput, Prisma.UserUncheckedCreateWithoutAuditLogsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutAuditLogsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneWithoutAuditLogsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutAuditLogsInput, Prisma.UserUncheckedCreateWithoutAuditLogsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutAuditLogsInput
+  upsert?: Prisma.UserUpsertWithoutAuditLogsInput
+  disconnect?: Prisma.UserWhereInput | boolean
+  delete?: Prisma.UserWhereInput | boolean
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutAuditLogsInput, Prisma.UserUpdateWithoutAuditLogsInput>, Prisma.UserUncheckedUpdateWithoutAuditLogsInput>
+}
+
 export type UserCreateWithoutBranchInput = {
   id?: bigint | number
   fullName: string
@@ -966,130 +966,6 @@ export type UserScalarWhereInput = {
   lastLoginAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"User"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"User"> | Date | string
-}
-
-export type UserCreateWithoutAuditLogsInput = {
-  id?: bigint | number
-  fullName: string
-  email: string
-  passwordHash: string
-  refreshToken?: string | null
-  role: $Enums.UserRole
-  phone?: string | null
-  isActive?: boolean
-  mustChangePassword?: boolean
-  lastLoginAt?: Date | string | null
-  createdAt?: Date | string
-  updatedAt?: Date | string
-  branch?: Prisma.BranchCreateNestedOneWithoutUsersInput
-  createdFamilies?: Prisma.FamilyCreateNestedManyWithoutCreatedByInput
-  verifiedFamilies?: Prisma.FamilyCreateNestedManyWithoutVerifiedByInput
-  createdFamilyMembers?: Prisma.FamilyMemberCreateNestedManyWithoutCreatedByInput
-  assessments?: Prisma.FamilyAssessmentCreateNestedManyWithoutAssessedByInput
-  reviewedFamilyRequests?: Prisma.FamilyRequestCreateNestedManyWithoutReviewedByInput
-  createdInventories?: Prisma.InventoryCreateNestedManyWithoutCreatedByInput
-  createdParcelTemplates?: Prisma.ParcelTemplateCreateNestedManyWithoutCreatedByInput
-  createdProjects?: Prisma.ProjectCreateNestedManyWithoutCreatedByInput
-  distributions?: Prisma.DistributionCreateNestedManyWithoutDistributedByInput
-  financialTransactions?: Prisma.FinancialTransactionCreateNestedManyWithoutCreatedByInput
-  inventoryTransactions?: Prisma.InventoryTransactionCreateNestedManyWithoutCreatedByInput
-}
-
-export type UserUncheckedCreateWithoutAuditLogsInput = {
-  id?: bigint | number
-  branchId?: bigint | number | null
-  fullName: string
-  email: string
-  passwordHash: string
-  refreshToken?: string | null
-  role: $Enums.UserRole
-  phone?: string | null
-  isActive?: boolean
-  mustChangePassword?: boolean
-  lastLoginAt?: Date | string | null
-  createdAt?: Date | string
-  updatedAt?: Date | string
-  createdFamilies?: Prisma.FamilyUncheckedCreateNestedManyWithoutCreatedByInput
-  verifiedFamilies?: Prisma.FamilyUncheckedCreateNestedManyWithoutVerifiedByInput
-  createdFamilyMembers?: Prisma.FamilyMemberUncheckedCreateNestedManyWithoutCreatedByInput
-  assessments?: Prisma.FamilyAssessmentUncheckedCreateNestedManyWithoutAssessedByInput
-  reviewedFamilyRequests?: Prisma.FamilyRequestUncheckedCreateNestedManyWithoutReviewedByInput
-  createdInventories?: Prisma.InventoryUncheckedCreateNestedManyWithoutCreatedByInput
-  createdParcelTemplates?: Prisma.ParcelTemplateUncheckedCreateNestedManyWithoutCreatedByInput
-  createdProjects?: Prisma.ProjectUncheckedCreateNestedManyWithoutCreatedByInput
-  distributions?: Prisma.DistributionUncheckedCreateNestedManyWithoutDistributedByInput
-  financialTransactions?: Prisma.FinancialTransactionUncheckedCreateNestedManyWithoutCreatedByInput
-  inventoryTransactions?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutCreatedByInput
-}
-
-export type UserCreateOrConnectWithoutAuditLogsInput = {
-  where: Prisma.UserWhereUniqueInput
-  create: Prisma.XOR<Prisma.UserCreateWithoutAuditLogsInput, Prisma.UserUncheckedCreateWithoutAuditLogsInput>
-}
-
-export type UserUpsertWithoutAuditLogsInput = {
-  update: Prisma.XOR<Prisma.UserUpdateWithoutAuditLogsInput, Prisma.UserUncheckedUpdateWithoutAuditLogsInput>
-  create: Prisma.XOR<Prisma.UserCreateWithoutAuditLogsInput, Prisma.UserUncheckedCreateWithoutAuditLogsInput>
-  where?: Prisma.UserWhereInput
-}
-
-export type UserUpdateToOneWithWhereWithoutAuditLogsInput = {
-  where?: Prisma.UserWhereInput
-  data: Prisma.XOR<Prisma.UserUpdateWithoutAuditLogsInput, Prisma.UserUncheckedUpdateWithoutAuditLogsInput>
-}
-
-export type UserUpdateWithoutAuditLogsInput = {
-  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  fullName?: Prisma.StringFieldUpdateOperationsInput | string
-  email?: Prisma.StringFieldUpdateOperationsInput | string
-  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
-  refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
-  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  branch?: Prisma.BranchUpdateOneWithoutUsersNestedInput
-  createdFamilies?: Prisma.FamilyUpdateManyWithoutCreatedByNestedInput
-  verifiedFamilies?: Prisma.FamilyUpdateManyWithoutVerifiedByNestedInput
-  createdFamilyMembers?: Prisma.FamilyMemberUpdateManyWithoutCreatedByNestedInput
-  assessments?: Prisma.FamilyAssessmentUpdateManyWithoutAssessedByNestedInput
-  reviewedFamilyRequests?: Prisma.FamilyRequestUpdateManyWithoutReviewedByNestedInput
-  createdInventories?: Prisma.InventoryUpdateManyWithoutCreatedByNestedInput
-  createdParcelTemplates?: Prisma.ParcelTemplateUpdateManyWithoutCreatedByNestedInput
-  createdProjects?: Prisma.ProjectUpdateManyWithoutCreatedByNestedInput
-  distributions?: Prisma.DistributionUpdateManyWithoutDistributedByNestedInput
-  financialTransactions?: Prisma.FinancialTransactionUpdateManyWithoutCreatedByNestedInput
-  inventoryTransactions?: Prisma.InventoryTransactionUpdateManyWithoutCreatedByNestedInput
-}
-
-export type UserUncheckedUpdateWithoutAuditLogsInput = {
-  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  branchId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
-  fullName?: Prisma.StringFieldUpdateOperationsInput | string
-  email?: Prisma.StringFieldUpdateOperationsInput | string
-  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
-  refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
-  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  createdFamilies?: Prisma.FamilyUncheckedUpdateManyWithoutCreatedByNestedInput
-  verifiedFamilies?: Prisma.FamilyUncheckedUpdateManyWithoutVerifiedByNestedInput
-  createdFamilyMembers?: Prisma.FamilyMemberUncheckedUpdateManyWithoutCreatedByNestedInput
-  assessments?: Prisma.FamilyAssessmentUncheckedUpdateManyWithoutAssessedByNestedInput
-  reviewedFamilyRequests?: Prisma.FamilyRequestUncheckedUpdateManyWithoutReviewedByNestedInput
-  createdInventories?: Prisma.InventoryUncheckedUpdateManyWithoutCreatedByNestedInput
-  createdParcelTemplates?: Prisma.ParcelTemplateUncheckedUpdateManyWithoutCreatedByNestedInput
-  createdProjects?: Prisma.ProjectUncheckedUpdateManyWithoutCreatedByNestedInput
-  distributions?: Prisma.DistributionUncheckedUpdateManyWithoutDistributedByNestedInput
-  financialTransactions?: Prisma.FinancialTransactionUncheckedUpdateManyWithoutCreatedByNestedInput
-  inventoryTransactions?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserCreateWithoutCreatedFamiliesInput = {
@@ -2454,6 +2330,130 @@ export type UserUncheckedUpdateWithoutFinancialTransactionsInput = {
   distributions?: Prisma.DistributionUncheckedUpdateManyWithoutDistributedByNestedInput
   inventoryTransactions?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutCreatedByNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserCreateWithoutAuditLogsInput = {
+  id?: bigint | number
+  fullName: string
+  email: string
+  passwordHash: string
+  refreshToken?: string | null
+  role: $Enums.UserRole
+  phone?: string | null
+  isActive?: boolean
+  mustChangePassword?: boolean
+  lastLoginAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  branch?: Prisma.BranchCreateNestedOneWithoutUsersInput
+  createdFamilies?: Prisma.FamilyCreateNestedManyWithoutCreatedByInput
+  verifiedFamilies?: Prisma.FamilyCreateNestedManyWithoutVerifiedByInput
+  createdFamilyMembers?: Prisma.FamilyMemberCreateNestedManyWithoutCreatedByInput
+  assessments?: Prisma.FamilyAssessmentCreateNestedManyWithoutAssessedByInput
+  reviewedFamilyRequests?: Prisma.FamilyRequestCreateNestedManyWithoutReviewedByInput
+  createdInventories?: Prisma.InventoryCreateNestedManyWithoutCreatedByInput
+  createdParcelTemplates?: Prisma.ParcelTemplateCreateNestedManyWithoutCreatedByInput
+  createdProjects?: Prisma.ProjectCreateNestedManyWithoutCreatedByInput
+  distributions?: Prisma.DistributionCreateNestedManyWithoutDistributedByInput
+  financialTransactions?: Prisma.FinancialTransactionCreateNestedManyWithoutCreatedByInput
+  inventoryTransactions?: Prisma.InventoryTransactionCreateNestedManyWithoutCreatedByInput
+}
+
+export type UserUncheckedCreateWithoutAuditLogsInput = {
+  id?: bigint | number
+  branchId?: bigint | number | null
+  fullName: string
+  email: string
+  passwordHash: string
+  refreshToken?: string | null
+  role: $Enums.UserRole
+  phone?: string | null
+  isActive?: boolean
+  mustChangePassword?: boolean
+  lastLoginAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  createdFamilies?: Prisma.FamilyUncheckedCreateNestedManyWithoutCreatedByInput
+  verifiedFamilies?: Prisma.FamilyUncheckedCreateNestedManyWithoutVerifiedByInput
+  createdFamilyMembers?: Prisma.FamilyMemberUncheckedCreateNestedManyWithoutCreatedByInput
+  assessments?: Prisma.FamilyAssessmentUncheckedCreateNestedManyWithoutAssessedByInput
+  reviewedFamilyRequests?: Prisma.FamilyRequestUncheckedCreateNestedManyWithoutReviewedByInput
+  createdInventories?: Prisma.InventoryUncheckedCreateNestedManyWithoutCreatedByInput
+  createdParcelTemplates?: Prisma.ParcelTemplateUncheckedCreateNestedManyWithoutCreatedByInput
+  createdProjects?: Prisma.ProjectUncheckedCreateNestedManyWithoutCreatedByInput
+  distributions?: Prisma.DistributionUncheckedCreateNestedManyWithoutDistributedByInput
+  financialTransactions?: Prisma.FinancialTransactionUncheckedCreateNestedManyWithoutCreatedByInput
+  inventoryTransactions?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutCreatedByInput
+}
+
+export type UserCreateOrConnectWithoutAuditLogsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutAuditLogsInput, Prisma.UserUncheckedCreateWithoutAuditLogsInput>
+}
+
+export type UserUpsertWithoutAuditLogsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutAuditLogsInput, Prisma.UserUncheckedUpdateWithoutAuditLogsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutAuditLogsInput, Prisma.UserUncheckedCreateWithoutAuditLogsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutAuditLogsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutAuditLogsInput, Prisma.UserUncheckedUpdateWithoutAuditLogsInput>
+}
+
+export type UserUpdateWithoutAuditLogsInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  fullName?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  branch?: Prisma.BranchUpdateOneWithoutUsersNestedInput
+  createdFamilies?: Prisma.FamilyUpdateManyWithoutCreatedByNestedInput
+  verifiedFamilies?: Prisma.FamilyUpdateManyWithoutVerifiedByNestedInput
+  createdFamilyMembers?: Prisma.FamilyMemberUpdateManyWithoutCreatedByNestedInput
+  assessments?: Prisma.FamilyAssessmentUpdateManyWithoutAssessedByNestedInput
+  reviewedFamilyRequests?: Prisma.FamilyRequestUpdateManyWithoutReviewedByNestedInput
+  createdInventories?: Prisma.InventoryUpdateManyWithoutCreatedByNestedInput
+  createdParcelTemplates?: Prisma.ParcelTemplateUpdateManyWithoutCreatedByNestedInput
+  createdProjects?: Prisma.ProjectUpdateManyWithoutCreatedByNestedInput
+  distributions?: Prisma.DistributionUpdateManyWithoutDistributedByNestedInput
+  financialTransactions?: Prisma.FinancialTransactionUpdateManyWithoutCreatedByNestedInput
+  inventoryTransactions?: Prisma.InventoryTransactionUpdateManyWithoutCreatedByNestedInput
+}
+
+export type UserUncheckedUpdateWithoutAuditLogsInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  branchId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  fullName?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdFamilies?: Prisma.FamilyUncheckedUpdateManyWithoutCreatedByNestedInput
+  verifiedFamilies?: Prisma.FamilyUncheckedUpdateManyWithoutVerifiedByNestedInput
+  createdFamilyMembers?: Prisma.FamilyMemberUncheckedUpdateManyWithoutCreatedByNestedInput
+  assessments?: Prisma.FamilyAssessmentUncheckedUpdateManyWithoutAssessedByNestedInput
+  reviewedFamilyRequests?: Prisma.FamilyRequestUncheckedUpdateManyWithoutReviewedByNestedInput
+  createdInventories?: Prisma.InventoryUncheckedUpdateManyWithoutCreatedByNestedInput
+  createdParcelTemplates?: Prisma.ParcelTemplateUncheckedUpdateManyWithoutCreatedByNestedInput
+  createdProjects?: Prisma.ProjectUncheckedUpdateManyWithoutCreatedByNestedInput
+  distributions?: Prisma.DistributionUncheckedUpdateManyWithoutDistributedByNestedInput
+  financialTransactions?: Prisma.FinancialTransactionUncheckedUpdateManyWithoutCreatedByNestedInput
+  inventoryTransactions?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserCreateManyBranchInput = {

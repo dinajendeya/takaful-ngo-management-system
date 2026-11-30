@@ -10,7 +10,6 @@
  */
 export type * from './models/Branch.js'
 export type * from './models/User.js'
-export type * from './models/AuditLog.js'
 export type * from './models/Address.js'
 export type * from './models/Family.js'
 export type * from './models/FamilyMember.js'
@@ -39,4 +38,5 @@ export type * from './models/InventoryTransactionParcel.js'
 export type * from './models/FinancialAccount.js'
 export type * from './models/ExpenseCategory.js'
 export type * from './models/FinancialTransaction.js'
+export type * from './models/AuditLog.js'
 export type * from './commonInputTypes.js'

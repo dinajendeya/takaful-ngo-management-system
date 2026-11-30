@@ -1,11 +1,11 @@
 import type { Prisma } from "../../generated/prisma/client.js";
-import type { AuditAction } from "../../generated/prisma/enums.js";
+import type { AuditAction, AuditEntityType } from "../../generated/prisma/enums.js";
 import { prisma } from "../../lib/prisma.js";
 
 export type AuditData = {
   userId: bigint;
   action: AuditAction;
-  entityName: string;
+  entityType: AuditEntityType;
   entityId: bigint;
   oldValues?: Prisma.InputJsonValue;
   newValues?: Prisma.InputJsonValue;
@@ -20,7 +20,7 @@ export const recordAudit = async (
       data: {
         userId: data.userId,
         action: data.action,
-        entityName: data.entityName,
+        entityType: data.entityType,
         entityId: data.entityId,
         ...(data.oldValues && { oldValues: data.oldValues }),
         ...(data.newValues && { newValues: data.newValues }),

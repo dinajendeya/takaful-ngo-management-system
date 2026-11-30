@@ -11,7 +11,9 @@ BEGIN
 END $$;
 
 ALTER TABLE "donor_accounts"
-ALTER COLUMN "currency" DROP DEFAULT,
+ALTER COLUMN "currency" DROP DEFAULT;
+
+ALTER TABLE "donor_accounts"
 RENAME COLUMN "suspended_reason" TO "flagged_reason";
 
 CREATE UNIQUE INDEX "donor_accounts_donor_id_currency_key"

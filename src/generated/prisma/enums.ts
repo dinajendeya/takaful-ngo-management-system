@@ -269,3 +269,28 @@ export const AuditAction = {
 } as const
 
 export type AuditAction = (typeof AuditAction)[keyof typeof AuditAction]
+
+
+export const AuditEntityType = {
+  USER: 'USER',
+  BRANCH: 'BRANCH',
+  FAMILY: 'FAMILY',
+  FAMILY_MEMBER: 'FAMILY_MEMBER',
+  FAMILY_REQUEST: 'FAMILY_REQUEST',
+  CATEGORY: 'CATEGORY',
+  ITEM: 'ITEM',
+  INVENTORY: 'INVENTORY',
+  INVENTORY_TRANSACTION: 'INVENTORY_TRANSACTION',
+  PARCEL: 'PARCEL',
+  PROJECT: 'PROJECT',
+  PROJECT_PARCEL: 'PROJECT_PARCEL',
+  DISTRIBUTION: 'DISTRIBUTION',
+  DONOR: 'DONOR',
+  DONOR_ACCOUNT: 'DONOR_ACCOUNT',
+  DONATION: 'DONATION',
+  FINANCIAL_ACCOUNT: 'FINANCIAL_ACCOUNT',
+  EXPENSE_CATEGORY: 'EXPENSE_CATEGORY',
+  FINANCIAL_TRANSACTION: 'FINANCIAL_TRANSACTION'
+} as const
+
+export type AuditEntityType = (typeof AuditEntityType)[keyof typeof AuditEntityType]
