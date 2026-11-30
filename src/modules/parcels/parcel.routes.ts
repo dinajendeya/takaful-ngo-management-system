@@ -1,8 +1,8 @@
 import { Router } from "express";
-import * as templateController from "./template.controller.js";
-import { authorize } from "../../../common/middlewares/authorize.middleware.js"; 
-import { authenticate } from "../../../common/middlewares/authenticate.middleware.js";
-import { UserRole } from "../../../generated/prisma/enums.js";
+import * as templateController from "./parcel.controller.js";
+import { authorize } from "../../common/middlewares/authorize.middleware.js"; 
+import { authenticate } from "../../common/middlewares/authenticate.middleware.js";
+import { UserRole } from "../../generated/prisma/enums.js";
 
 const router = Router();
 

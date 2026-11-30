@@ -640,6 +640,23 @@ export type EnumDonationStatusWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedEnumDonationStatusFilter<$PrismaModel>
 }
 
+export type EnumDonationDetailStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.DonationDetailStatus | Prisma.EnumDonationDetailStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.DonationDetailStatus[] | Prisma.ListEnumDonationDetailStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.DonationDetailStatus[] | Prisma.ListEnumDonationDetailStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumDonationDetailStatusFilter<$PrismaModel> | $Enums.DonationDetailStatus
+}
+
+export type EnumDonationDetailStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.DonationDetailStatus | Prisma.EnumDonationDetailStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.DonationDetailStatus[] | Prisma.ListEnumDonationDetailStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.DonationDetailStatus[] | Prisma.ListEnumDonationDetailStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumDonationDetailStatusWithAggregatesFilter<$PrismaModel> | $Enums.DonationDetailStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumDonationDetailStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumDonationDetailStatusFilter<$PrismaModel>
+}
+
 export type EnumInventoryTransactionTypeFilter<$PrismaModel = never> = {
   equals?: $Enums.InventoryTransactionType | Prisma.EnumInventoryTransactionTypeFieldRefInput<$PrismaModel>
   in?: $Enums.InventoryTransactionType[] | Prisma.ListEnumInventoryTransactionTypeFieldRefInput<$PrismaModel>
@@ -1295,6 +1312,23 @@ export type NestedEnumDonationStatusWithAggregatesFilter<$PrismaModel = never> =
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumDonationStatusFilter<$PrismaModel>
   _max?: Prisma.NestedEnumDonationStatusFilter<$PrismaModel>
+}
+
+export type NestedEnumDonationDetailStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.DonationDetailStatus | Prisma.EnumDonationDetailStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.DonationDetailStatus[] | Prisma.ListEnumDonationDetailStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.DonationDetailStatus[] | Prisma.ListEnumDonationDetailStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumDonationDetailStatusFilter<$PrismaModel> | $Enums.DonationDetailStatus
+}
+
+export type NestedEnumDonationDetailStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.DonationDetailStatus | Prisma.EnumDonationDetailStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.DonationDetailStatus[] | Prisma.ListEnumDonationDetailStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.DonationDetailStatus[] | Prisma.ListEnumDonationDetailStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumDonationDetailStatusWithAggregatesFilter<$PrismaModel> | $Enums.DonationDetailStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumDonationDetailStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumDonationDetailStatusFilter<$PrismaModel>
 }
 
 export type NestedEnumInventoryTransactionTypeFilter<$PrismaModel = never> = {

@@ -1,7 +1,11 @@
 import type { Request, Response } from "express";
 import * as donationService from "./donation.service.js";
 import { serialize } from "../../../common/utils/serializer.js";
-import { createDonationSchema } from "./donation.schema.js";
+import {
+  createDonationSchema,
+  receiveFinancialSchema,
+  receiveInventorySchema,
+} from "./donation.schema.js";
 import { DonationStatus } from "../../../generated/prisma/enums.js";
 
 type Params = { id: string, donorId?: string };
@@ -50,5 +54,22 @@ export const findFinancialDonations = async (req: Request, res: Response) => {
   const status = req.query.status as DonationStatus | undefined;
   const donations = await donationService.listFinancialDonations(status);
   return res.status(200).json({ success: true, data: serialize(donations) });
+};
+
+export const cancel = async (req: Request<Params>, res: Response) => {
+  const donation = await donationService.cancel(req.params.id, (req as any).user);
+  return res.status(200).json({ success: true, data: serialize(donation) });
+};
+
+export const receiveFinancial = async (req: Request<Params>, res: Response) => {
+  const data = receiveFinancialSchema.parse(req.body);
+  const donation = await donationService.receiveFinancial(req.params.id, data, (req as any).user);
+  return res.status(200).json({ success: true, data: serialize(donation) });
+};
+
+export const receiveInventory = async (req: Request<Params>, res: Response) => {
+  const data = receiveInventorySchema.parse(req.body);
+  const donation = await donationService.receiveInventory(req.params.id, data, (req as any).user);
+  return res.status(200).json({ success: true, data: serialize(donation) });
 };
 

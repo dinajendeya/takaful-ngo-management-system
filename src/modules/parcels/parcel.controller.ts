@@ -1,7 +1,7 @@
 import type { Request, Response } from "express";
-import * as templateService from "./template.service.js";
-import { serialize } from "../../../common/utils/serializer.js";
-import { createTemplateSchema, updateTemplateSchema } from "./template.schema.js";
+import * as templateService from "./parcel.service.js";
+import { serialize } from "../../common/utils/serializer.js";
+import { createTemplateSchema, updateTemplateSchema } from "./parcel.schema.js";
 
 type TemplateParams = { id: string };
 

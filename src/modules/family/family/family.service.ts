@@ -4,7 +4,7 @@ import { parseId } from "../../../common/utils/parseId.js";
 import { FamilyStatus, UserRole } from "../../../generated/prisma/enums.js";
 import { PrincipalType, type AuthUser } from "../../../common/types/auth-user.js";
 import * as userService from "../../auth/users/user.service.js";
-import * as branchService from "../../branches/services/branch.service.js";
+import * as branchService from "../../branches/branch.service.js";
 import * as familyRepository from "./family.repository.js";
 import { createEmployeeFamilySchema, updateFamilySchema } from "./family.schema.js";
 import type { CreateEmployeeFamilyDto, UpdateFamilyDto } from "./family.types.js";

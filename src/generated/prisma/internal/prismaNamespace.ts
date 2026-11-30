@@ -3013,8 +3013,9 @@ export type DonationScalarFieldEnum = (typeof DonationScalarFieldEnum)[keyof typ
 
 export const DonationMonetaryScalarFieldEnum = {
   donationId: 'donationId',
+  donorAccountId: 'donorAccountId',
   amount: 'amount',
-  currency: 'currency'
+  status: 'status'
 } as const
 
 export type DonationMonetaryScalarFieldEnum = (typeof DonationMonetaryScalarFieldEnum)[keyof typeof DonationMonetaryScalarFieldEnum]
@@ -3023,7 +3024,8 @@ export type DonationMonetaryScalarFieldEnum = (typeof DonationMonetaryScalarFiel
 export const DonationItemScalarFieldEnum = {
   donationId: 'donationId',
   itemId: 'itemId',
-  quantity: 'quantity'
+  quantity: 'quantity',
+  status: 'status'
 } as const
 
 export type DonationItemScalarFieldEnum = (typeof DonationItemScalarFieldEnum)[keyof typeof DonationItemScalarFieldEnum]
@@ -3032,7 +3034,8 @@ export type DonationItemScalarFieldEnum = (typeof DonationItemScalarFieldEnum)[k
 export const DonationParcelScalarFieldEnum = {
   donationId: 'donationId',
   parcelTemplateId: 'parcelTemplateId',
-  quantity: 'quantity'
+  quantity: 'quantity',
+  status: 'status'
 } as const
 
 export type DonationParcelScalarFieldEnum = (typeof DonationParcelScalarFieldEnum)[keyof typeof DonationParcelScalarFieldEnum]
@@ -3496,7 +3499,18 @@ export type EnumDonationStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$P
  * Reference to a field of type 'DonationStatus[]'
  */
 export type ListEnumDonationStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DonationStatus[]'>
-    
+
+
+/**
+ * Reference to a field of type 'DonationDetailStatus'
+ */
+export type EnumDonationDetailStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DonationDetailStatus'>
+
+
+/**
+ * Reference to a field of type 'DonationDetailStatus[]'
+ */
+export type ListEnumDonationDetailStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DonationDetailStatus[]'>
 
 
 /**

@@ -1,68 +1,408 @@
+import { DonationDetailStatus, DonationStatus, DonorAccountStatus, FinancialTransactionType, InventoryTransactionType, ProjectParcelStatus, ProjectStatus, UserRole } from "../../../generated/prisma/enums.js";
+import type { Prisma } from "../../../generated/prisma/client.js";
+import type { AuthUser } from "../../../common/types/auth-user.js";
+import { PrincipalType } from "../../../common/types/auth-user.js";
 import { parseId } from "../../../common/utils/parseId.js";
+import { prisma } from "../../../lib/prisma.js";
 import * as donationRepository from "./donation.repository.js";
-import * as projectRepository from "../../project/projects/project.repository.js";
-import * as itemRepository from "../../catalog/items/item.repository.js";
-import * as templateRepository from "../../parcel/templates/template.repository.js";
-import type { CreateDonationDto, CreateDonationData } from "./donation.types.js";
-import type { DonationStatus } from "../../../generated/prisma/enums.js";
+import type { CreateDonationDto, ReceiveFinancialDto, ReceiveInventoryDto } from "./donation.types.js";
 
-const validatePayload = async (data: CreateDonationDto) => {
-  if (data.projectId && !(await projectRepository.findById(parseId(data.projectId)))) {
-    throw new Error("Project not found");
+const requireRole = (requestUser: AuthUser, ...roles: UserRole[]) => {
+  if (!requestUser.role || !roles.includes(requestUser.role)) {
+    throw new Error("You are not authorized to perform this action");
   }
-  if (data.items) {
-    for (const i of data.items) {
-      if (!(await itemRepository.findById(parseId(i.itemId)))) {
-        throw new Error(`Item ID ${i.itemId} not found`);
-      }
-    }
-  }
-  if (data.parcels) {
-    for (const p of data.parcels) {
-      if (!(await templateRepository.findById(parseId(p.parcelTemplateId)))) {
-        throw new Error(`Parcel Template ID ${p.parcelTemplateId} not found`);
-      }
-    }
-  }
+};
+
+const recalculateDonationStatus = async (tx: Prisma.TransactionClient, donationId: bigint) => {
+  const [donation, monetary, items, parcels] = await Promise.all([
+    tx.donation.findUnique({
+      where: { id: donationId },
+      select: { id: true, receivedAt: true },
+    }),
+    tx.donationMonetary.findUnique({
+      where: { donationId },
+      select: { status: true },
+    }),
+    tx.donationItem.findMany({
+      where: { donationId },
+      select: { status: true },
+    }),
+    tx.donationParcel.findMany({
+      where: { donationId },
+      select: { status: true },
+    }),
+  ]);
+  if (!donation) throw new Error("Donation not found");
+
+  const statuses = [
+    ...(monetary ? [monetary.status] : []),
+    ...items.map((item) => item.status),
+    ...parcels.map((parcel) => parcel.status),
+  ];
+  const allCancelled = statuses.length > 0 && statuses.every((status) => status === DonationDetailStatus.CANCELLED);
+  const anyReceived = statuses.some((status) => status === DonationDetailStatus.RECEIVED);
+  const allProcessed = statuses.length > 0 && statuses.every((status) => status !== DonationDetailStatus.PENDING);
+  const nextStatus = allCancelled
+    ? DonationStatus.CANCELLED
+    : allProcessed && anyReceived
+      ? DonationStatus.RECEIVED
+      : anyReceived
+        ? DonationStatus.PARTIAL
+        : DonationStatus.PENDING;
+
+  return tx.donation.update({
+    where: { id: donationId },
+    data: {
+      status: nextStatus,
+      receivedAt: anyReceived ? donation.receivedAt ?? new Date() : null,
+    },
+  });
 };
 
 export const create = async (data: CreateDonationDto, donorId: string) => {
-  await validatePayload(data);
-
-  const createData: CreateDonationData = {
-    donorId: parseId(donorId),
-    ...(data.projectId && { projectId: parseId(data.projectId) }),
-    ...(data.note && { note: data.note }),
-    ...(data.monetary && { monetary: data.monetary }),
-    ...(data.items && { items: data.items.map(i => ({ itemId: parseId(i.itemId), quantity: i.quantity })) }),
-    ...(data.parcels && { parcels: data.parcels.map(p => ({ parcelTemplateId: parseId(p.parcelTemplateId), quantity: p.quantity })) }),
+  const parsedDonorId = parseId(donorId);
+  const createData = {
+    donorId: parsedDonorId,
+    ...(data.projectId !== undefined && { projectId: parseId(data.projectId) }),
+    ...(data.note !== undefined && { note: data.note }),
+    ...(data.monetary && {
+      monetary: {
+        amount: data.monetary.amount,
+        donorAccountId: parseId(data.monetary.donorAccountId),
+      },
+    }),
+    ...(data.items && {
+      items: data.items.map((item) => ({
+        itemId: parseId(item.itemId),
+        quantity: item.quantity,
+      })),
+    }),
+    ...(data.parcels && {
+      parcels: data.parcels.map((parcel) => ({
+        parcelTemplateId: parseId(parcel.parcelTemplateId),
+        quantity: parcel.quantity,
+      })),
+    }),
   };
-  return donationRepository.create(createData);
+
+  if (createData.monetary) {
+    const account = await prisma.donorAccount.findUnique({
+      where: { id: createData.monetary.donorAccountId },
+      select: { donorId: true, status: true },
+    });
+    if (!account || account.donorId !== parsedDonorId) {
+      throw new Error("You can only donate from your own accounts");
+    }
+    if (account.status !== DonorAccountStatus.ACTIVE) {
+      throw new Error("Only active donor accounts can be used for monetary donations");
+    }
+  }
+
+  return donationRepository.create(createData, prisma);
 };
 
-// 2. Visibility Logic
-// all donations for a specific donor (Donor or Admin view)
-export const listOneDonorDonations = async (donorId: string, status?: DonationStatus) => {
-  return donationRepository.findMany(parseId(donorId), status);
-};
+export const listOneDonorDonations = async (donorId: string, status?: DonationStatus) =>
+  donationRepository.findMany(parseId(donorId), status);
 
-export const listInventoryDonations = async (status?: DonationStatus) => {
-  // Only returns donations that HAVE items or parcels
-  return donationRepository.findManyForInventory(status);
-};
+export const listAllDonations = async (status?: DonationStatus) =>
+  donationRepository.findMany(undefined, status);
 
-export const listFinancialDonations = async (status?: DonationStatus) => {
-  // Only returns donations that HAVE a monetary pledge
-  return donationRepository.findManyForFinancial(status);
-};
+export const listInventoryDonations = async (status?: DonationStatus) =>
+  donationRepository.findManyForInventory(status);
 
-export const listAllDonations = async (status?: DonationStatus) => {
-  // Admin only - returns everything
-  return donationRepository.findMany(undefined, status);
-};
+export const listFinancialDonations = async (status?: DonationStatus) =>
+  donationRepository.findManyForFinancial(status);
 
 export const getById = async (id: string) => {
   const donation = await donationRepository.findById(parseId(id));
   if (!donation) throw new Error("Donation not found");
   return donation;
+};
+
+export const receiveFinancial = async (
+  donationId: string,
+  data: ReceiveFinancialDto,
+  requestUser: AuthUser,
+) => {
+  requireRole(requestUser, UserRole.ADMIN, UserRole.FINANCE_MANAGER);
+  const id = parseId(donationId);
+  const destinationAccountId = parseId(data.destinationAccountId);
+  return prisma.$transaction(async (tx) => {
+    const donation = await tx.donation.findUnique({
+      where: { id },
+      include: { monetary: { include: { donorAccount: true } } },
+    });
+    if (!donation) throw new Error("Donation not found");
+    if (!donation.monetary) throw new Error("This donation has no monetary pledge");
+    if (donation.monetary.status !== DonationDetailStatus.PENDING) {
+      throw new Error("The monetary pledge has already been processed");
+    }
+    if (donation.monetary.donorAccount.status !== DonorAccountStatus.ACTIVE) {
+      throw new Error("The donor account is not active");
+    }
+
+    const destinationAccount = await tx.financialAccount.findUnique({
+      where: { id: destinationAccountId },
+      select: { id: true, currency: true, isActive: true },
+    });
+    if (!destinationAccount || !destinationAccount.isActive) {
+      throw new Error("Active destination financial account not found");
+    }
+    if (destinationAccount.currency !== donation.monetary.donorAccount.currency) {
+      throw new Error("The destination account currency must match the donor account currency");
+    }
+
+    const detailUpdate = await tx.donationMonetary.updateMany({
+      where: { donationId: id, status: DonationDetailStatus.PENDING },
+      data: { status: DonationDetailStatus.RECEIVED },
+    });
+    if (detailUpdate.count !== 1) throw new Error("The monetary pledge has already been processed");
+
+    await tx.financialTransaction.create({
+      data: {
+        transactionType: FinancialTransactionType.DONATION,
+        amount: donation.monetary.amount,
+        currency: donation.monetary.donorAccount.currency,
+        destinationAccountId,
+        ...(donation.projectId !== null && { projectId: donation.projectId }),
+        donationId: id,
+        createdById: parseId(requestUser.sub),
+      },
+    });
+
+    const now = new Date();
+    await tx.donorAccount.update({
+      where: { id: donation.monetary.donorAccountId },
+      data: {
+        totalDonated: { increment: donation.monetary.amount },
+        donationCount: { increment: 1 },
+        lastDonationAt: now,
+        ...(donation.monetary.donorAccount.firstDonationAt === null && { firstDonationAt: now }),
+      },
+    });
+
+    await recalculateDonationStatus(tx, id);
+    return donationRepository.findById(id, tx);
+  });
+};
+
+export const receiveInventory = async (
+  donationId: string,
+  data: ReceiveInventoryDto,
+  requestUser: AuthUser,
+) => {
+  requireRole(requestUser, UserRole.ADMIN, UserRole.INVENTORY_MANAGER);
+  const id = parseId(donationId);
+  const destinationInventoryId = parseId(data.destinationInventoryId);
+  return prisma.$transaction(async (tx) => {
+    const donation = await tx.donation.findUnique({
+      where: { id },
+      include: { pledgedItems: true, pledgedParcels: true },
+    });
+    if (!donation) throw new Error("Donation not found");
+    if (donation.pledgedItems.length === 0 && donation.pledgedParcels.length === 0) {
+      throw new Error("This donation has no inventory pledges");
+    }
+    if (
+      donation.pledgedItems.some((item) => item.status !== DonationDetailStatus.PENDING)
+      || donation.pledgedParcels.some((parcel) => parcel.status !== DonationDetailStatus.PENDING)
+    ) {
+      throw new Error("All inventory pledges must be pending before they can be received");
+    }
+
+    const inventory = await tx.inventory.findUnique({
+      where: { id: destinationInventoryId },
+      select: { id: true, isActive: true },
+    });
+    if (!inventory || !inventory.isActive) throw new Error("Active destination inventory not found");
+
+    if (data.projectId && donation.projectId && parseId(data.projectId) !== donation.projectId) {
+      throw new Error("The selected project does not match the donation project");
+    }
+    const projectId = data.projectId
+      ? parseId(data.projectId)
+      : donation.projectId ?? undefined;
+    if (projectId !== undefined) {
+      const project = await tx.project.findUnique({
+        where: { id: projectId },
+        select: { id: true, status: true },
+      });
+      if (!project) throw new Error("Project not found");
+      if (project.status === ProjectStatus.CANCELLED || project.status === ProjectStatus.COMPLETED) {
+        throw new Error("Inventory cannot be allocated to a completed or cancelled project");
+      }
+
+      for (const parcel of donation.pledgedParcels) {
+        const projectParcel = await tx.projectParcel.findUnique({
+          where: {
+            projectId_parcelTemplateId: {
+              projectId,
+              parcelTemplateId: parcel.parcelTemplateId,
+            },
+          },
+        });
+        if (!projectParcel) throw new Error("A pledged parcel is not configured for the selected project");
+        if (
+          projectParcel.status === ProjectParcelStatus.CANCELLED
+          || projectParcel.status === ProjectParcelStatus.COMPLETED
+        ) {
+          throw new Error("A pledged parcel cannot receive inventory for the selected project");
+        }
+      }
+    }
+
+    const itemUpdate = donation.pledgedItems.length
+      ? await tx.donationItem.updateMany({
+          where: { donationId: id, status: DonationDetailStatus.PENDING },
+          data: { status: DonationDetailStatus.RECEIVED },
+        })
+      : { count: 0 };
+    const parcelUpdate = donation.pledgedParcels.length
+      ? await tx.donationParcel.updateMany({
+          where: { donationId: id, status: DonationDetailStatus.PENDING },
+          data: { status: DonationDetailStatus.RECEIVED },
+        })
+      : { count: 0 };
+    if (
+      itemUpdate.count !== donation.pledgedItems.length
+      || parcelUpdate.count !== donation.pledgedParcels.length
+    ) {
+      throw new Error("Inventory pledges have already been processed");
+    }
+
+    await tx.inventoryTransaction.create({
+      data: {
+        transactionType: InventoryTransactionType.DONATION,
+        donationId: id,
+        destinationInventoryId,
+        ...(projectId !== undefined && { projectId }),
+        createdById: parseId(requestUser.sub),
+        items: {
+          create: donation.pledgedItems.map((item) => ({
+            itemId: item.itemId,
+            quantity: item.quantity,
+          })),
+        },
+        parcels: {
+          create: donation.pledgedParcels.map((parcel) => ({
+            parcelTemplateId: parcel.parcelTemplateId,
+            quantity: parcel.quantity,
+          })),
+        },
+      },
+    });
+
+    for (const item of donation.pledgedItems) {
+      await tx.inventoryItem.upsert({
+        where: {
+          inventoryId_itemId: {
+            inventoryId: destinationInventoryId,
+            itemId: item.itemId,
+          },
+        },
+        create: {
+          inventoryId: destinationInventoryId,
+          itemId: item.itemId,
+          quantity: item.quantity,
+        },
+        update: { quantity: { increment: item.quantity } },
+      });
+    }
+
+    for (const parcel of donation.pledgedParcels) {
+      await tx.inventoryParcel.upsert({
+        where: {
+          inventoryId_parcelTemplateId: {
+            inventoryId: destinationInventoryId,
+            parcelTemplateId: parcel.parcelTemplateId,
+          },
+        },
+        create: {
+          inventoryId: destinationInventoryId,
+          parcelTemplateId: parcel.parcelTemplateId,
+          quantity: parcel.quantity,
+        },
+        update: { quantity: { increment: parcel.quantity } },
+      });
+      if (projectId !== undefined) {
+        const allocated = await tx.projectParcel.update({
+          where: {
+            projectId_parcelTemplateId: {
+              projectId,
+              parcelTemplateId: parcel.parcelTemplateId,
+            },
+          },
+          data: {
+            availableQuantity: { increment: parcel.quantity },
+          },
+        });
+        const nextParcelStatus = allocated.beneficiariesCount >= allocated.targetQuantity
+          ? ProjectParcelStatus.COMPLETED
+          : allocated.availableQuantity > 0
+            ? ProjectParcelStatus.ACTIVE
+            : ProjectParcelStatus.PAUSED;
+        await tx.projectParcel.update({
+          where: {
+            projectId_parcelTemplateId: {
+              projectId,
+              parcelTemplateId: parcel.parcelTemplateId,
+            },
+          },
+          data: { status: nextParcelStatus },
+        });
+      }
+    }
+
+    if (projectId !== undefined) {
+      await tx.project.update({
+        where: { id: projectId },
+        data: { status: ProjectStatus.ACTIVE },
+      });
+    }
+
+    await recalculateDonationStatus(tx, id);
+    return donationRepository.findByIdForInventory(id, tx);
+  });
+};
+
+export const cancel = async (donationId: string, requestUser: AuthUser) => {
+  if (requestUser.principalType !== PrincipalType.DONOR) {
+    throw new Error("Only the donor can cancel this donation");
+  }
+  const id = parseId(donationId);
+  const donorId = parseId(requestUser.sub);
+  return prisma.$transaction(async (tx) => {
+    const donation = await tx.donation.findUnique({
+      where: { id },
+      select: { donorId: true, status: true },
+    });
+    if (!donation) throw new Error("Donation not found");
+    if (donation.donorId !== donorId) throw new Error("You can only cancel your own donations");
+    if (donation.status !== DonationStatus.PENDING) {
+      throw new Error("Only pending donations can be cancelled");
+    }
+
+    const cancellation = await tx.donation.updateMany({
+      where: { id, donorId, status: DonationStatus.PENDING },
+      data: { status: DonationStatus.CANCELLED },
+    });
+    if (cancellation.count !== 1) {
+      throw new Error("Only pending donations can be cancelled");
+    }
+    await Promise.all([
+      tx.donationMonetary.updateMany({
+        where: { donationId: id, status: DonationDetailStatus.PENDING },
+        data: { status: DonationDetailStatus.CANCELLED },
+      }),
+      tx.donationItem.updateMany({
+        where: { donationId: id, status: DonationDetailStatus.PENDING },
+        data: { status: DonationDetailStatus.CANCELLED },
+      }),
+      tx.donationParcel.updateMany({
+        where: { donationId: id, status: DonationDetailStatus.PENDING },
+        data: { status: DonationDetailStatus.CANCELLED },
+      }),
+    ]);
+    return donationRepository.findById(id, tx);
+  });
 };

@@ -42,18 +42,21 @@ export type DonationParcelMinAggregateOutputType = {
   donationId: bigint | null
   parcelTemplateId: bigint | null
   quantity: number | null
+  status: $Enums.DonationDetailStatus | null
 }
 
 export type DonationParcelMaxAggregateOutputType = {
   donationId: bigint | null
   parcelTemplateId: bigint | null
   quantity: number | null
+  status: $Enums.DonationDetailStatus | null
 }
 
 export type DonationParcelCountAggregateOutputType = {
   donationId: number
   parcelTemplateId: number
   quantity: number
+  status: number
   _all: number
 }
 
@@ -74,18 +77,21 @@ export type DonationParcelMinAggregateInputType = {
   donationId?: true
   parcelTemplateId?: true
   quantity?: true
+  status?: true
 }
 
 export type DonationParcelMaxAggregateInputType = {
   donationId?: true
   parcelTemplateId?: true
   quantity?: true
+  status?: true
 }
 
 export type DonationParcelCountAggregateInputType = {
   donationId?: true
   parcelTemplateId?: true
   quantity?: true
+  status?: true
   _all?: true
 }
 
@@ -179,6 +185,7 @@ export type DonationParcelGroupByOutputType = {
   donationId: bigint
   parcelTemplateId: bigint
   quantity: number
+  status: $Enums.DonationDetailStatus
   _count: DonationParcelCountAggregateOutputType | null
   _avg: DonationParcelAvgAggregateOutputType | null
   _sum: DonationParcelSumAggregateOutputType | null
@@ -208,6 +215,7 @@ export type DonationParcelWhereInput = {
   donationId?: Prisma.BigIntFilter<"DonationParcel"> | bigint | number
   parcelTemplateId?: Prisma.BigIntFilter<"DonationParcel"> | bigint | number
   quantity?: Prisma.IntFilter<"DonationParcel"> | number
+  status?: Prisma.EnumDonationDetailStatusFilter<"DonationParcel"> | $Enums.DonationDetailStatus
   donation?: Prisma.XOR<Prisma.DonationScalarRelationFilter, Prisma.DonationWhereInput>
   parcelTemplate?: Prisma.XOR<Prisma.ParcelTemplateScalarRelationFilter, Prisma.ParcelTemplateWhereInput>
 }
@@ -216,6 +224,7 @@ export type DonationParcelOrderByWithRelationInput = {
   donationId?: Prisma.SortOrder
   parcelTemplateId?: Prisma.SortOrder
   quantity?: Prisma.SortOrder
+  status?: Prisma.SortOrder
   donation?: Prisma.DonationOrderByWithRelationInput
   parcelTemplate?: Prisma.ParcelTemplateOrderByWithRelationInput
 }
@@ -228,6 +237,7 @@ export type DonationParcelWhereUniqueInput = Prisma.AtLeast<{
   donationId?: Prisma.BigIntFilter<"DonationParcel"> | bigint | number
   parcelTemplateId?: Prisma.BigIntFilter<"DonationParcel"> | bigint | number
   quantity?: Prisma.IntFilter<"DonationParcel"> | number
+  status?: Prisma.EnumDonationDetailStatusFilter<"DonationParcel"> | $Enums.DonationDetailStatus
   donation?: Prisma.XOR<Prisma.DonationScalarRelationFilter, Prisma.DonationWhereInput>
   parcelTemplate?: Prisma.XOR<Prisma.ParcelTemplateScalarRelationFilter, Prisma.ParcelTemplateWhereInput>
 }, "donationId_parcelTemplateId">
@@ -236,6 +246,7 @@ export type DonationParcelOrderByWithAggregationInput = {
   donationId?: Prisma.SortOrder
   parcelTemplateId?: Prisma.SortOrder
   quantity?: Prisma.SortOrder
+  status?: Prisma.SortOrder
   _count?: Prisma.DonationParcelCountOrderByAggregateInput
   _avg?: Prisma.DonationParcelAvgOrderByAggregateInput
   _max?: Prisma.DonationParcelMaxOrderByAggregateInput
@@ -250,10 +261,12 @@ export type DonationParcelScalarWhereWithAggregatesInput = {
   donationId?: Prisma.BigIntWithAggregatesFilter<"DonationParcel"> | bigint | number
   parcelTemplateId?: Prisma.BigIntWithAggregatesFilter<"DonationParcel"> | bigint | number
   quantity?: Prisma.IntWithAggregatesFilter<"DonationParcel"> | number
+  status?: Prisma.EnumDonationDetailStatusWithAggregatesFilter<"DonationParcel"> | $Enums.DonationDetailStatus
 }
 
 export type DonationParcelCreateInput = {
   quantity: number
+  status?: $Enums.DonationDetailStatus
   donation: Prisma.DonationCreateNestedOneWithoutPledgedParcelsInput
   parcelTemplate: Prisma.ParcelTemplateCreateNestedOneWithoutPledgedDonationsInput
 }
@@ -262,10 +275,12 @@ export type DonationParcelUncheckedCreateInput = {
   donationId: bigint | number
   parcelTemplateId: bigint | number
   quantity: number
+  status?: $Enums.DonationDetailStatus
 }
 
 export type DonationParcelUpdateInput = {
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
+  status?: Prisma.EnumDonationDetailStatusFieldUpdateOperationsInput | $Enums.DonationDetailStatus
   donation?: Prisma.DonationUpdateOneRequiredWithoutPledgedParcelsNestedInput
   parcelTemplate?: Prisma.ParcelTemplateUpdateOneRequiredWithoutPledgedDonationsNestedInput
 }
@@ -274,22 +289,26 @@ export type DonationParcelUncheckedUpdateInput = {
   donationId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   parcelTemplateId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
+  status?: Prisma.EnumDonationDetailStatusFieldUpdateOperationsInput | $Enums.DonationDetailStatus
 }
 
 export type DonationParcelCreateManyInput = {
   donationId: bigint | number
   parcelTemplateId: bigint | number
   quantity: number
+  status?: $Enums.DonationDetailStatus
 }
 
 export type DonationParcelUpdateManyMutationInput = {
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
+  status?: Prisma.EnumDonationDetailStatusFieldUpdateOperationsInput | $Enums.DonationDetailStatus
 }
 
 export type DonationParcelUncheckedUpdateManyInput = {
   donationId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   parcelTemplateId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
+  status?: Prisma.EnumDonationDetailStatusFieldUpdateOperationsInput | $Enums.DonationDetailStatus
 }
 
 export type DonationParcelListRelationFilter = {
@@ -311,6 +330,7 @@ export type DonationParcelCountOrderByAggregateInput = {
   donationId?: Prisma.SortOrder
   parcelTemplateId?: Prisma.SortOrder
   quantity?: Prisma.SortOrder
+  status?: Prisma.SortOrder
 }
 
 export type DonationParcelAvgOrderByAggregateInput = {
@@ -323,12 +343,14 @@ export type DonationParcelMaxOrderByAggregateInput = {
   donationId?: Prisma.SortOrder
   parcelTemplateId?: Prisma.SortOrder
   quantity?: Prisma.SortOrder
+  status?: Prisma.SortOrder
 }
 
 export type DonationParcelMinOrderByAggregateInput = {
   donationId?: Prisma.SortOrder
   parcelTemplateId?: Prisma.SortOrder
   quantity?: Prisma.SortOrder
+  status?: Prisma.SortOrder
 }
 
 export type DonationParcelSumOrderByAggregateInput = {
@@ -423,12 +445,14 @@ export type DonationParcelUncheckedUpdateManyWithoutDonationNestedInput = {
 
 export type DonationParcelCreateWithoutParcelTemplateInput = {
   quantity: number
+  status?: $Enums.DonationDetailStatus
   donation: Prisma.DonationCreateNestedOneWithoutPledgedParcelsInput
 }
 
 export type DonationParcelUncheckedCreateWithoutParcelTemplateInput = {
   donationId: bigint | number
   quantity: number
+  status?: $Enums.DonationDetailStatus
 }
 
 export type DonationParcelCreateOrConnectWithoutParcelTemplateInput = {
@@ -464,16 +488,19 @@ export type DonationParcelScalarWhereInput = {
   donationId?: Prisma.BigIntFilter<"DonationParcel"> | bigint | number
   parcelTemplateId?: Prisma.BigIntFilter<"DonationParcel"> | bigint | number
   quantity?: Prisma.IntFilter<"DonationParcel"> | number
+  status?: Prisma.EnumDonationDetailStatusFilter<"DonationParcel"> | $Enums.DonationDetailStatus
 }
 
 export type DonationParcelCreateWithoutDonationInput = {
   quantity: number
+  status?: $Enums.DonationDetailStatus
   parcelTemplate: Prisma.ParcelTemplateCreateNestedOneWithoutPledgedDonationsInput
 }
 
 export type DonationParcelUncheckedCreateWithoutDonationInput = {
   parcelTemplateId: bigint | number
   quantity: number
+  status?: $Enums.DonationDetailStatus
 }
 
 export type DonationParcelCreateOrConnectWithoutDonationInput = {
@@ -505,41 +532,49 @@ export type DonationParcelUpdateManyWithWhereWithoutDonationInput = {
 export type DonationParcelCreateManyParcelTemplateInput = {
   donationId: bigint | number
   quantity: number
+  status?: $Enums.DonationDetailStatus
 }
 
 export type DonationParcelUpdateWithoutParcelTemplateInput = {
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
+  status?: Prisma.EnumDonationDetailStatusFieldUpdateOperationsInput | $Enums.DonationDetailStatus
   donation?: Prisma.DonationUpdateOneRequiredWithoutPledgedParcelsNestedInput
 }
 
 export type DonationParcelUncheckedUpdateWithoutParcelTemplateInput = {
   donationId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
+  status?: Prisma.EnumDonationDetailStatusFieldUpdateOperationsInput | $Enums.DonationDetailStatus
 }
 
 export type DonationParcelUncheckedUpdateManyWithoutParcelTemplateInput = {
   donationId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
+  status?: Prisma.EnumDonationDetailStatusFieldUpdateOperationsInput | $Enums.DonationDetailStatus
 }
 
 export type DonationParcelCreateManyDonationInput = {
   parcelTemplateId: bigint | number
   quantity: number
+  status?: $Enums.DonationDetailStatus
 }
 
 export type DonationParcelUpdateWithoutDonationInput = {
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
+  status?: Prisma.EnumDonationDetailStatusFieldUpdateOperationsInput | $Enums.DonationDetailStatus
   parcelTemplate?: Prisma.ParcelTemplateUpdateOneRequiredWithoutPledgedDonationsNestedInput
 }
 
 export type DonationParcelUncheckedUpdateWithoutDonationInput = {
   parcelTemplateId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
+  status?: Prisma.EnumDonationDetailStatusFieldUpdateOperationsInput | $Enums.DonationDetailStatus
 }
 
 export type DonationParcelUncheckedUpdateManyWithoutDonationInput = {
   parcelTemplateId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
+  status?: Prisma.EnumDonationDetailStatusFieldUpdateOperationsInput | $Enums.DonationDetailStatus
 }
 
 
@@ -548,6 +583,7 @@ export type DonationParcelSelect<ExtArgs extends runtime.Types.Extensions.Intern
   donationId?: boolean
   parcelTemplateId?: boolean
   quantity?: boolean
+  status?: boolean
   donation?: boolean | Prisma.DonationDefaultArgs<ExtArgs>
   parcelTemplate?: boolean | Prisma.ParcelTemplateDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["donationParcel"]>
@@ -556,6 +592,7 @@ export type DonationParcelSelectCreateManyAndReturn<ExtArgs extends runtime.Type
   donationId?: boolean
   parcelTemplateId?: boolean
   quantity?: boolean
+  status?: boolean
   donation?: boolean | Prisma.DonationDefaultArgs<ExtArgs>
   parcelTemplate?: boolean | Prisma.ParcelTemplateDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["donationParcel"]>
@@ -564,6 +601,7 @@ export type DonationParcelSelectUpdateManyAndReturn<ExtArgs extends runtime.Type
   donationId?: boolean
   parcelTemplateId?: boolean
   quantity?: boolean
+  status?: boolean
   donation?: boolean | Prisma.DonationDefaultArgs<ExtArgs>
   parcelTemplate?: boolean | Prisma.ParcelTemplateDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["donationParcel"]>
@@ -572,9 +610,10 @@ export type DonationParcelSelectScalar = {
   donationId?: boolean
   parcelTemplateId?: boolean
   quantity?: boolean
+  status?: boolean
 }
 
-export type DonationParcelOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"donationId" | "parcelTemplateId" | "quantity", ExtArgs["result"]["donationParcel"]>
+export type DonationParcelOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"donationId" | "parcelTemplateId" | "quantity" | "status", ExtArgs["result"]["donationParcel"]>
 export type DonationParcelInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   donation?: boolean | Prisma.DonationDefaultArgs<ExtArgs>
   parcelTemplate?: boolean | Prisma.ParcelTemplateDefaultArgs<ExtArgs>
@@ -598,6 +637,7 @@ export type $DonationParcelPayload<ExtArgs extends runtime.Types.Extensions.Inte
     donationId: bigint
     parcelTemplateId: bigint
     quantity: number
+    status: $Enums.DonationDetailStatus
   }, ExtArgs["result"]["donationParcel"]>
   composites: {}
 }
@@ -1026,6 +1066,7 @@ export interface DonationParcelFieldRefs {
   readonly donationId: Prisma.FieldRef<"DonationParcel", 'BigInt'>
   readonly parcelTemplateId: Prisma.FieldRef<"DonationParcel", 'BigInt'>
   readonly quantity: Prisma.FieldRef<"DonationParcel", 'Int'>
+  readonly status: Prisma.FieldRef<"DonationParcel", 'DonationDetailStatus'>
 }
     
 

@@ -42,18 +42,21 @@ export type DonationItemMinAggregateOutputType = {
   donationId: bigint | null
   itemId: bigint | null
   quantity: runtime.Decimal | null
+  status: $Enums.DonationDetailStatus | null
 }
 
 export type DonationItemMaxAggregateOutputType = {
   donationId: bigint | null
   itemId: bigint | null
   quantity: runtime.Decimal | null
+  status: $Enums.DonationDetailStatus | null
 }
 
 export type DonationItemCountAggregateOutputType = {
   donationId: number
   itemId: number
   quantity: number
+  status: number
   _all: number
 }
 
@@ -74,18 +77,21 @@ export type DonationItemMinAggregateInputType = {
   donationId?: true
   itemId?: true
   quantity?: true
+  status?: true
 }
 
 export type DonationItemMaxAggregateInputType = {
   donationId?: true
   itemId?: true
   quantity?: true
+  status?: true
 }
 
 export type DonationItemCountAggregateInputType = {
   donationId?: true
   itemId?: true
   quantity?: true
+  status?: true
   _all?: true
 }
 
@@ -179,6 +185,7 @@ export type DonationItemGroupByOutputType = {
   donationId: bigint
   itemId: bigint
   quantity: runtime.Decimal
+  status: $Enums.DonationDetailStatus
   _count: DonationItemCountAggregateOutputType | null
   _avg: DonationItemAvgAggregateOutputType | null
   _sum: DonationItemSumAggregateOutputType | null
@@ -208,6 +215,7 @@ export type DonationItemWhereInput = {
   donationId?: Prisma.BigIntFilter<"DonationItem"> | bigint | number
   itemId?: Prisma.BigIntFilter<"DonationItem"> | bigint | number
   quantity?: Prisma.DecimalFilter<"DonationItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  status?: Prisma.EnumDonationDetailStatusFilter<"DonationItem"> | $Enums.DonationDetailStatus
   donation?: Prisma.XOR<Prisma.DonationScalarRelationFilter, Prisma.DonationWhereInput>
   item?: Prisma.XOR<Prisma.ItemScalarRelationFilter, Prisma.ItemWhereInput>
 }
@@ -216,6 +224,7 @@ export type DonationItemOrderByWithRelationInput = {
   donationId?: Prisma.SortOrder
   itemId?: Prisma.SortOrder
   quantity?: Prisma.SortOrder
+  status?: Prisma.SortOrder
   donation?: Prisma.DonationOrderByWithRelationInput
   item?: Prisma.ItemOrderByWithRelationInput
 }
@@ -228,6 +237,7 @@ export type DonationItemWhereUniqueInput = Prisma.AtLeast<{
   donationId?: Prisma.BigIntFilter<"DonationItem"> | bigint | number
   itemId?: Prisma.BigIntFilter<"DonationItem"> | bigint | number
   quantity?: Prisma.DecimalFilter<"DonationItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  status?: Prisma.EnumDonationDetailStatusFilter<"DonationItem"> | $Enums.DonationDetailStatus
   donation?: Prisma.XOR<Prisma.DonationScalarRelationFilter, Prisma.DonationWhereInput>
   item?: Prisma.XOR<Prisma.ItemScalarRelationFilter, Prisma.ItemWhereInput>
 }, "donationId_itemId">
@@ -236,6 +246,7 @@ export type DonationItemOrderByWithAggregationInput = {
   donationId?: Prisma.SortOrder
   itemId?: Prisma.SortOrder
   quantity?: Prisma.SortOrder
+  status?: Prisma.SortOrder
   _count?: Prisma.DonationItemCountOrderByAggregateInput
   _avg?: Prisma.DonationItemAvgOrderByAggregateInput
   _max?: Prisma.DonationItemMaxOrderByAggregateInput
@@ -250,10 +261,12 @@ export type DonationItemScalarWhereWithAggregatesInput = {
   donationId?: Prisma.BigIntWithAggregatesFilter<"DonationItem"> | bigint | number
   itemId?: Prisma.BigIntWithAggregatesFilter<"DonationItem"> | bigint | number
   quantity?: Prisma.DecimalWithAggregatesFilter<"DonationItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  status?: Prisma.EnumDonationDetailStatusWithAggregatesFilter<"DonationItem"> | $Enums.DonationDetailStatus
 }
 
 export type DonationItemCreateInput = {
   quantity: runtime.Decimal | runtime.DecimalJsLike | number | string
+  status?: $Enums.DonationDetailStatus
   donation: Prisma.DonationCreateNestedOneWithoutPledgedItemsInput
   item: Prisma.ItemCreateNestedOneWithoutPledgedDonationsInput
 }
@@ -262,10 +275,12 @@ export type DonationItemUncheckedCreateInput = {
   donationId: bigint | number
   itemId: bigint | number
   quantity: runtime.Decimal | runtime.DecimalJsLike | number | string
+  status?: $Enums.DonationDetailStatus
 }
 
 export type DonationItemUpdateInput = {
   quantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  status?: Prisma.EnumDonationDetailStatusFieldUpdateOperationsInput | $Enums.DonationDetailStatus
   donation?: Prisma.DonationUpdateOneRequiredWithoutPledgedItemsNestedInput
   item?: Prisma.ItemUpdateOneRequiredWithoutPledgedDonationsNestedInput
 }
@@ -274,22 +289,26 @@ export type DonationItemUncheckedUpdateInput = {
   donationId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   itemId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   quantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  status?: Prisma.EnumDonationDetailStatusFieldUpdateOperationsInput | $Enums.DonationDetailStatus
 }
 
 export type DonationItemCreateManyInput = {
   donationId: bigint | number
   itemId: bigint | number
   quantity: runtime.Decimal | runtime.DecimalJsLike | number | string
+  status?: $Enums.DonationDetailStatus
 }
 
 export type DonationItemUpdateManyMutationInput = {
   quantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  status?: Prisma.EnumDonationDetailStatusFieldUpdateOperationsInput | $Enums.DonationDetailStatus
 }
 
 export type DonationItemUncheckedUpdateManyInput = {
   donationId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   itemId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   quantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  status?: Prisma.EnumDonationDetailStatusFieldUpdateOperationsInput | $Enums.DonationDetailStatus
 }
 
 export type DonationItemListRelationFilter = {
@@ -311,6 +330,7 @@ export type DonationItemCountOrderByAggregateInput = {
   donationId?: Prisma.SortOrder
   itemId?: Prisma.SortOrder
   quantity?: Prisma.SortOrder
+  status?: Prisma.SortOrder
 }
 
 export type DonationItemAvgOrderByAggregateInput = {
@@ -323,12 +343,14 @@ export type DonationItemMaxOrderByAggregateInput = {
   donationId?: Prisma.SortOrder
   itemId?: Prisma.SortOrder
   quantity?: Prisma.SortOrder
+  status?: Prisma.SortOrder
 }
 
 export type DonationItemMinOrderByAggregateInput = {
   donationId?: Prisma.SortOrder
   itemId?: Prisma.SortOrder
   quantity?: Prisma.SortOrder
+  status?: Prisma.SortOrder
 }
 
 export type DonationItemSumOrderByAggregateInput = {
@@ -423,12 +445,14 @@ export type DonationItemUncheckedUpdateManyWithoutDonationNestedInput = {
 
 export type DonationItemCreateWithoutItemInput = {
   quantity: runtime.Decimal | runtime.DecimalJsLike | number | string
+  status?: $Enums.DonationDetailStatus
   donation: Prisma.DonationCreateNestedOneWithoutPledgedItemsInput
 }
 
 export type DonationItemUncheckedCreateWithoutItemInput = {
   donationId: bigint | number
   quantity: runtime.Decimal | runtime.DecimalJsLike | number | string
+  status?: $Enums.DonationDetailStatus
 }
 
 export type DonationItemCreateOrConnectWithoutItemInput = {
@@ -464,16 +488,19 @@ export type DonationItemScalarWhereInput = {
   donationId?: Prisma.BigIntFilter<"DonationItem"> | bigint | number
   itemId?: Prisma.BigIntFilter<"DonationItem"> | bigint | number
   quantity?: Prisma.DecimalFilter<"DonationItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  status?: Prisma.EnumDonationDetailStatusFilter<"DonationItem"> | $Enums.DonationDetailStatus
 }
 
 export type DonationItemCreateWithoutDonationInput = {
   quantity: runtime.Decimal | runtime.DecimalJsLike | number | string
+  status?: $Enums.DonationDetailStatus
   item: Prisma.ItemCreateNestedOneWithoutPledgedDonationsInput
 }
 
 export type DonationItemUncheckedCreateWithoutDonationInput = {
   itemId: bigint | number
   quantity: runtime.Decimal | runtime.DecimalJsLike | number | string
+  status?: $Enums.DonationDetailStatus
 }
 
 export type DonationItemCreateOrConnectWithoutDonationInput = {
@@ -505,41 +532,49 @@ export type DonationItemUpdateManyWithWhereWithoutDonationInput = {
 export type DonationItemCreateManyItemInput = {
   donationId: bigint | number
   quantity: runtime.Decimal | runtime.DecimalJsLike | number | string
+  status?: $Enums.DonationDetailStatus
 }
 
 export type DonationItemUpdateWithoutItemInput = {
   quantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  status?: Prisma.EnumDonationDetailStatusFieldUpdateOperationsInput | $Enums.DonationDetailStatus
   donation?: Prisma.DonationUpdateOneRequiredWithoutPledgedItemsNestedInput
 }
 
 export type DonationItemUncheckedUpdateWithoutItemInput = {
   donationId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   quantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  status?: Prisma.EnumDonationDetailStatusFieldUpdateOperationsInput | $Enums.DonationDetailStatus
 }
 
 export type DonationItemUncheckedUpdateManyWithoutItemInput = {
   donationId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   quantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  status?: Prisma.EnumDonationDetailStatusFieldUpdateOperationsInput | $Enums.DonationDetailStatus
 }
 
 export type DonationItemCreateManyDonationInput = {
   itemId: bigint | number
   quantity: runtime.Decimal | runtime.DecimalJsLike | number | string
+  status?: $Enums.DonationDetailStatus
 }
 
 export type DonationItemUpdateWithoutDonationInput = {
   quantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  status?: Prisma.EnumDonationDetailStatusFieldUpdateOperationsInput | $Enums.DonationDetailStatus
   item?: Prisma.ItemUpdateOneRequiredWithoutPledgedDonationsNestedInput
 }
 
 export type DonationItemUncheckedUpdateWithoutDonationInput = {
   itemId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   quantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  status?: Prisma.EnumDonationDetailStatusFieldUpdateOperationsInput | $Enums.DonationDetailStatus
 }
 
 export type DonationItemUncheckedUpdateManyWithoutDonationInput = {
   itemId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   quantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  status?: Prisma.EnumDonationDetailStatusFieldUpdateOperationsInput | $Enums.DonationDetailStatus
 }
 
 
@@ -548,6 +583,7 @@ export type DonationItemSelect<ExtArgs extends runtime.Types.Extensions.Internal
   donationId?: boolean
   itemId?: boolean
   quantity?: boolean
+  status?: boolean
   donation?: boolean | Prisma.DonationDefaultArgs<ExtArgs>
   item?: boolean | Prisma.ItemDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["donationItem"]>
@@ -556,6 +592,7 @@ export type DonationItemSelectCreateManyAndReturn<ExtArgs extends runtime.Types.
   donationId?: boolean
   itemId?: boolean
   quantity?: boolean
+  status?: boolean
   donation?: boolean | Prisma.DonationDefaultArgs<ExtArgs>
   item?: boolean | Prisma.ItemDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["donationItem"]>
@@ -564,6 +601,7 @@ export type DonationItemSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.
   donationId?: boolean
   itemId?: boolean
   quantity?: boolean
+  status?: boolean
   donation?: boolean | Prisma.DonationDefaultArgs<ExtArgs>
   item?: boolean | Prisma.ItemDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["donationItem"]>
@@ -572,9 +610,10 @@ export type DonationItemSelectScalar = {
   donationId?: boolean
   itemId?: boolean
   quantity?: boolean
+  status?: boolean
 }
 
-export type DonationItemOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"donationId" | "itemId" | "quantity", ExtArgs["result"]["donationItem"]>
+export type DonationItemOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"donationId" | "itemId" | "quantity" | "status", ExtArgs["result"]["donationItem"]>
 export type DonationItemInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   donation?: boolean | Prisma.DonationDefaultArgs<ExtArgs>
   item?: boolean | Prisma.ItemDefaultArgs<ExtArgs>
@@ -598,6 +637,7 @@ export type $DonationItemPayload<ExtArgs extends runtime.Types.Extensions.Intern
     donationId: bigint
     itemId: bigint
     quantity: runtime.Decimal
+    status: $Enums.DonationDetailStatus
   }, ExtArgs["result"]["donationItem"]>
   composites: {}
 }
@@ -1026,6 +1066,7 @@ export interface DonationItemFieldRefs {
   readonly donationId: Prisma.FieldRef<"DonationItem", 'BigInt'>
   readonly itemId: Prisma.FieldRef<"DonationItem", 'BigInt'>
   readonly quantity: Prisma.FieldRef<"DonationItem", 'Decimal'>
+  readonly status: Prisma.FieldRef<"DonationItem", 'DonationDetailStatus'>
 }
     
 

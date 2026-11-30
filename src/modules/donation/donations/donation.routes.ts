@@ -13,6 +13,7 @@ router.use(authenticate);
 // Donor portal
 router.post("/", requirePrincipal(PrincipalType.DONOR), donationController.create);
 router.get("/my-donations", requirePrincipal(PrincipalType.DONOR), donationController.findMyDonations);
+router.patch("/:id/cancel", requirePrincipal(PrincipalType.DONOR), donationController.cancel);
 
 // Admin Portal
 router.get("/", authorize(UserRole.ADMIN), donationController.findAll);
@@ -24,5 +25,16 @@ router.get("/inventory/donations", authorize(UserRole.INVENTORY_MANAGER, UserRol
 
 // Finance Manager View
 router.get("/financial/donations", authorize(UserRole.FINANCE_MANAGER, UserRole.ADMIN), donationController.findFinancialDonations);
+
+router.patch(
+  "/:id/receive/financial",
+  authorize(UserRole.FINANCE_MANAGER, UserRole.ADMIN),
+  donationController.receiveFinancial,
+);
+router.patch(
+  "/:id/receive/inventory",
+  authorize(UserRole.INVENTORY_MANAGER, UserRole.ADMIN),
+  donationController.receiveInventory,
+);
 
 export default router;

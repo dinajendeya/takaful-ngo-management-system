@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { GazaGovernorate } from "../../../generated/prisma/enums.js";
+import { GazaGovernorate } from "../../generated/prisma/enums.js";
 
 export const createBranchSchema = z.object({
   name: z

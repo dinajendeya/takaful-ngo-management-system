@@ -9,7 +9,7 @@ import userRoutes from "./modules/auth/users/user.routes.js";
 import familyRoutes from "./modules/family/family.index.route.js";
 import categoryRoutes from "./modules/catalog/categories/category.routes.js";
 import itemRoutes from "./modules/catalog/items/item.routes.js";
-import templateRoutes from "./modules/parcel/templates/template.routes.js"
+import parcelRoutes from "./modules/parcels/parcel.routes.js"
 import inventoryRoutes from "./modules/inventory/inventories/inventory.routes.js"
 import inventoryTransactionRoutes from "./modules/inventory/transactions/transaction.routes.js"
 import projectRoutes from "./modules/project/projects/project.routes.js";
@@ -33,7 +33,7 @@ app.use("/api", familyRoutes);
 app.use("/api/branches", branchRoutes);
 app.use("/api/categories", categoryRoutes);
 app.use("/api/items", itemRoutes);
-app.use("/api/templates", templateRoutes);
+app.use("/api/templates", parcelRoutes);
 app.use("/api/inventories", inventoryRoutes);
 app.use("/api/inventory-transactions", inventoryTransactionRoutes);
 app.use("/api/projects", projectRoutes);
