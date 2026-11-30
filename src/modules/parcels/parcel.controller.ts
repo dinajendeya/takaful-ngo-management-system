@@ -7,8 +7,7 @@ type TemplateParams = { id: string };
 
 export const create = async (req: Request, res: Response) => {
   const data = createTemplateSchema.parse(req.body);
-  const userId = (req as any).user.id; 
-  const template = await templateService.create(data, userId);
+  const template = await templateService.create(data, req.user!);
   return res.status(201).json({ success: true, data: serialize(template) });
 };
 
@@ -24,11 +23,11 @@ export const findOne = async (req: Request<TemplateParams>, res: Response) => {
 
 export const update = async (req: Request<TemplateParams>, res: Response) => {
   const data = updateTemplateSchema.parse(req.body);
-  const template = await templateService.update(req.params.id, data);
+  const template = await templateService.update(req.params.id, data, req.user!);
   return res.status(200).json({ success: true, data: serialize(template) });
 };
 
 export const archive = async (req: Request<TemplateParams>, res: Response) => {
-  await templateService.archive(req.params.id);
+  await templateService.archive(req.params.id, req.user!);
   return res.status(204).send();
 };
