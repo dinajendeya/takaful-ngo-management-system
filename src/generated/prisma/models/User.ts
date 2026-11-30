@@ -45,6 +45,7 @@ export type UserMinAggregateOutputType = {
   refreshToken: string | null
   role: $Enums.UserRole | null
   phone: string | null
+  avatarUrl: string | null
   isActive: boolean | null
   mustChangePassword: boolean | null
   lastLoginAt: Date | null
@@ -61,6 +62,7 @@ export type UserMaxAggregateOutputType = {
   refreshToken: string | null
   role: $Enums.UserRole | null
   phone: string | null
+  avatarUrl: string | null
   isActive: boolean | null
   mustChangePassword: boolean | null
   lastLoginAt: Date | null
@@ -77,6 +79,7 @@ export type UserCountAggregateOutputType = {
   refreshToken: number
   role: number
   phone: number
+  avatarUrl: number
   isActive: number
   mustChangePassword: number
   lastLoginAt: number
@@ -105,6 +108,7 @@ export type UserMinAggregateInputType = {
   refreshToken?: true
   role?: true
   phone?: true
+  avatarUrl?: true
   isActive?: true
   mustChangePassword?: true
   lastLoginAt?: true
@@ -121,6 +125,7 @@ export type UserMaxAggregateInputType = {
   refreshToken?: true
   role?: true
   phone?: true
+  avatarUrl?: true
   isActive?: true
   mustChangePassword?: true
   lastLoginAt?: true
@@ -137,6 +142,7 @@ export type UserCountAggregateInputType = {
   refreshToken?: true
   role?: true
   phone?: true
+  avatarUrl?: true
   isActive?: true
   mustChangePassword?: true
   lastLoginAt?: true
@@ -240,6 +246,7 @@ export type UserGroupByOutputType = {
   refreshToken: string | null
   role: $Enums.UserRole
   phone: string | null
+  avatarUrl: string | null
   isActive: boolean
   mustChangePassword: boolean
   lastLoginAt: Date | null
@@ -279,6 +286,7 @@ export type UserWhereInput = {
   refreshToken?: Prisma.StringNullableFilter<"User"> | string | null
   role?: Prisma.EnumUserRoleFilter<"User"> | $Enums.UserRole
   phone?: Prisma.StringNullableFilter<"User"> | string | null
+  avatarUrl?: Prisma.StringNullableFilter<"User"> | string | null
   isActive?: Prisma.BoolFilter<"User"> | boolean
   mustChangePassword?: Prisma.BoolFilter<"User"> | boolean
   lastLoginAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
@@ -308,6 +316,7 @@ export type UserOrderByWithRelationInput = {
   refreshToken?: Prisma.SortOrderInput | Prisma.SortOrder
   role?: Prisma.SortOrder
   phone?: Prisma.SortOrderInput | Prisma.SortOrder
+  avatarUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   isActive?: Prisma.SortOrder
   mustChangePassword?: Prisma.SortOrder
   lastLoginAt?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -340,6 +349,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   passwordHash?: Prisma.StringFilter<"User"> | string
   role?: Prisma.EnumUserRoleFilter<"User"> | $Enums.UserRole
   phone?: Prisma.StringNullableFilter<"User"> | string | null
+  avatarUrl?: Prisma.StringNullableFilter<"User"> | string | null
   isActive?: Prisma.BoolFilter<"User"> | boolean
   mustChangePassword?: Prisma.BoolFilter<"User"> | boolean
   lastLoginAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
@@ -369,6 +379,7 @@ export type UserOrderByWithAggregationInput = {
   refreshToken?: Prisma.SortOrderInput | Prisma.SortOrder
   role?: Prisma.SortOrder
   phone?: Prisma.SortOrderInput | Prisma.SortOrder
+  avatarUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   isActive?: Prisma.SortOrder
   mustChangePassword?: Prisma.SortOrder
   lastLoginAt?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -393,6 +404,7 @@ export type UserScalarWhereWithAggregatesInput = {
   refreshToken?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
   role?: Prisma.EnumUserRoleWithAggregatesFilter<"User"> | $Enums.UserRole
   phone?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
+  avatarUrl?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
   isActive?: Prisma.BoolWithAggregatesFilter<"User"> | boolean
   mustChangePassword?: Prisma.BoolWithAggregatesFilter<"User"> | boolean
   lastLoginAt?: Prisma.DateTimeNullableWithAggregatesFilter<"User"> | Date | string | null
@@ -408,6 +420,7 @@ export type UserCreateInput = {
   refreshToken?: string | null
   role: $Enums.UserRole
   phone?: string | null
+  avatarUrl?: string | null
   isActive?: boolean
   mustChangePassword?: boolean
   lastLoginAt?: Date | string | null
@@ -437,6 +450,7 @@ export type UserUncheckedCreateInput = {
   refreshToken?: string | null
   role: $Enums.UserRole
   phone?: string | null
+  avatarUrl?: string | null
   isActive?: boolean
   mustChangePassword?: boolean
   lastLoginAt?: Date | string | null
@@ -464,6 +478,7 @@ export type UserUpdateInput = {
   refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -493,6 +508,7 @@ export type UserUncheckedUpdateInput = {
   refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -521,6 +537,7 @@ export type UserCreateManyInput = {
   refreshToken?: string | null
   role: $Enums.UserRole
   phone?: string | null
+  avatarUrl?: string | null
   isActive?: boolean
   mustChangePassword?: boolean
   lastLoginAt?: Date | string | null
@@ -536,6 +553,7 @@ export type UserUpdateManyMutationInput = {
   refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -552,6 +570,7 @@ export type UserUncheckedUpdateManyInput = {
   refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -578,6 +597,7 @@ export type UserCountOrderByAggregateInput = {
   refreshToken?: Prisma.SortOrder
   role?: Prisma.SortOrder
   phone?: Prisma.SortOrder
+  avatarUrl?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   mustChangePassword?: Prisma.SortOrder
   lastLoginAt?: Prisma.SortOrder
@@ -599,6 +619,7 @@ export type UserMaxOrderByAggregateInput = {
   refreshToken?: Prisma.SortOrder
   role?: Prisma.SortOrder
   phone?: Prisma.SortOrder
+  avatarUrl?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   mustChangePassword?: Prisma.SortOrder
   lastLoginAt?: Prisma.SortOrder
@@ -615,6 +636,7 @@ export type UserMinOrderByAggregateInput = {
   refreshToken?: Prisma.SortOrder
   role?: Prisma.SortOrder
   phone?: Prisma.SortOrder
+  avatarUrl?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   mustChangePassword?: Prisma.SortOrder
   lastLoginAt?: Prisma.SortOrder
@@ -877,6 +899,7 @@ export type UserCreateWithoutBranchInput = {
   refreshToken?: string | null
   role: $Enums.UserRole
   phone?: string | null
+  avatarUrl?: string | null
   isActive?: boolean
   mustChangePassword?: boolean
   lastLoginAt?: Date | string | null
@@ -904,6 +927,7 @@ export type UserUncheckedCreateWithoutBranchInput = {
   refreshToken?: string | null
   role: $Enums.UserRole
   phone?: string | null
+  avatarUrl?: string | null
   isActive?: boolean
   mustChangePassword?: boolean
   lastLoginAt?: Date | string | null
@@ -961,6 +985,7 @@ export type UserScalarWhereInput = {
   refreshToken?: Prisma.StringNullableFilter<"User"> | string | null
   role?: Prisma.EnumUserRoleFilter<"User"> | $Enums.UserRole
   phone?: Prisma.StringNullableFilter<"User"> | string | null
+  avatarUrl?: Prisma.StringNullableFilter<"User"> | string | null
   isActive?: Prisma.BoolFilter<"User"> | boolean
   mustChangePassword?: Prisma.BoolFilter<"User"> | boolean
   lastLoginAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
@@ -976,6 +1001,7 @@ export type UserCreateWithoutCreatedFamiliesInput = {
   refreshToken?: string | null
   role: $Enums.UserRole
   phone?: string | null
+  avatarUrl?: string | null
   isActive?: boolean
   mustChangePassword?: boolean
   lastLoginAt?: Date | string | null
@@ -1004,6 +1030,7 @@ export type UserUncheckedCreateWithoutCreatedFamiliesInput = {
   refreshToken?: string | null
   role: $Enums.UserRole
   phone?: string | null
+  avatarUrl?: string | null
   isActive?: boolean
   mustChangePassword?: boolean
   lastLoginAt?: Date | string | null
@@ -1035,6 +1062,7 @@ export type UserCreateWithoutVerifiedFamiliesInput = {
   refreshToken?: string | null
   role: $Enums.UserRole
   phone?: string | null
+  avatarUrl?: string | null
   isActive?: boolean
   mustChangePassword?: boolean
   lastLoginAt?: Date | string | null
@@ -1063,6 +1091,7 @@ export type UserUncheckedCreateWithoutVerifiedFamiliesInput = {
   refreshToken?: string | null
   role: $Enums.UserRole
   phone?: string | null
+  avatarUrl?: string | null
   isActive?: boolean
   mustChangePassword?: boolean
   lastLoginAt?: Date | string | null
@@ -1105,6 +1134,7 @@ export type UserUpdateWithoutCreatedFamiliesInput = {
   refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1133,6 +1163,7 @@ export type UserUncheckedUpdateWithoutCreatedFamiliesInput = {
   refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1170,6 +1201,7 @@ export type UserUpdateWithoutVerifiedFamiliesInput = {
   refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1198,6 +1230,7 @@ export type UserUncheckedUpdateWithoutVerifiedFamiliesInput = {
   refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1224,6 +1257,7 @@ export type UserCreateWithoutCreatedFamilyMembersInput = {
   refreshToken?: string | null
   role: $Enums.UserRole
   phone?: string | null
+  avatarUrl?: string | null
   isActive?: boolean
   mustChangePassword?: boolean
   lastLoginAt?: Date | string | null
@@ -1252,6 +1286,7 @@ export type UserUncheckedCreateWithoutCreatedFamilyMembersInput = {
   refreshToken?: string | null
   role: $Enums.UserRole
   phone?: string | null
+  avatarUrl?: string | null
   isActive?: boolean
   mustChangePassword?: boolean
   lastLoginAt?: Date | string | null
@@ -1294,6 +1329,7 @@ export type UserUpdateWithoutCreatedFamilyMembersInput = {
   refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1322,6 +1358,7 @@ export type UserUncheckedUpdateWithoutCreatedFamilyMembersInput = {
   refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1348,6 +1385,7 @@ export type UserCreateWithoutAssessmentsInput = {
   refreshToken?: string | null
   role: $Enums.UserRole
   phone?: string | null
+  avatarUrl?: string | null
   isActive?: boolean
   mustChangePassword?: boolean
   lastLoginAt?: Date | string | null
@@ -1376,6 +1414,7 @@ export type UserUncheckedCreateWithoutAssessmentsInput = {
   refreshToken?: string | null
   role: $Enums.UserRole
   phone?: string | null
+  avatarUrl?: string | null
   isActive?: boolean
   mustChangePassword?: boolean
   lastLoginAt?: Date | string | null
@@ -1418,6 +1457,7 @@ export type UserUpdateWithoutAssessmentsInput = {
   refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1446,6 +1486,7 @@ export type UserUncheckedUpdateWithoutAssessmentsInput = {
   refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1472,6 +1513,7 @@ export type UserCreateWithoutReviewedFamilyRequestsInput = {
   refreshToken?: string | null
   role: $Enums.UserRole
   phone?: string | null
+  avatarUrl?: string | null
   isActive?: boolean
   mustChangePassword?: boolean
   lastLoginAt?: Date | string | null
@@ -1500,6 +1542,7 @@ export type UserUncheckedCreateWithoutReviewedFamilyRequestsInput = {
   refreshToken?: string | null
   role: $Enums.UserRole
   phone?: string | null
+  avatarUrl?: string | null
   isActive?: boolean
   mustChangePassword?: boolean
   lastLoginAt?: Date | string | null
@@ -1542,6 +1585,7 @@ export type UserUpdateWithoutReviewedFamilyRequestsInput = {
   refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1570,6 +1614,7 @@ export type UserUncheckedUpdateWithoutReviewedFamilyRequestsInput = {
   refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1596,6 +1641,7 @@ export type UserCreateWithoutCreatedInventoriesInput = {
   refreshToken?: string | null
   role: $Enums.UserRole
   phone?: string | null
+  avatarUrl?: string | null
   isActive?: boolean
   mustChangePassword?: boolean
   lastLoginAt?: Date | string | null
@@ -1624,6 +1670,7 @@ export type UserUncheckedCreateWithoutCreatedInventoriesInput = {
   refreshToken?: string | null
   role: $Enums.UserRole
   phone?: string | null
+  avatarUrl?: string | null
   isActive?: boolean
   mustChangePassword?: boolean
   lastLoginAt?: Date | string | null
@@ -1666,6 +1713,7 @@ export type UserUpdateWithoutCreatedInventoriesInput = {
   refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1694,6 +1742,7 @@ export type UserUncheckedUpdateWithoutCreatedInventoriesInput = {
   refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1720,6 +1769,7 @@ export type UserCreateWithoutCreatedParcelTemplatesInput = {
   refreshToken?: string | null
   role: $Enums.UserRole
   phone?: string | null
+  avatarUrl?: string | null
   isActive?: boolean
   mustChangePassword?: boolean
   lastLoginAt?: Date | string | null
@@ -1748,6 +1798,7 @@ export type UserUncheckedCreateWithoutCreatedParcelTemplatesInput = {
   refreshToken?: string | null
   role: $Enums.UserRole
   phone?: string | null
+  avatarUrl?: string | null
   isActive?: boolean
   mustChangePassword?: boolean
   lastLoginAt?: Date | string | null
@@ -1790,6 +1841,7 @@ export type UserUpdateWithoutCreatedParcelTemplatesInput = {
   refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1818,6 +1870,7 @@ export type UserUncheckedUpdateWithoutCreatedParcelTemplatesInput = {
   refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1844,6 +1897,7 @@ export type UserCreateWithoutCreatedProjectsInput = {
   refreshToken?: string | null
   role: $Enums.UserRole
   phone?: string | null
+  avatarUrl?: string | null
   isActive?: boolean
   mustChangePassword?: boolean
   lastLoginAt?: Date | string | null
@@ -1872,6 +1926,7 @@ export type UserUncheckedCreateWithoutCreatedProjectsInput = {
   refreshToken?: string | null
   role: $Enums.UserRole
   phone?: string | null
+  avatarUrl?: string | null
   isActive?: boolean
   mustChangePassword?: boolean
   lastLoginAt?: Date | string | null
@@ -1914,6 +1969,7 @@ export type UserUpdateWithoutCreatedProjectsInput = {
   refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1942,6 +1998,7 @@ export type UserUncheckedUpdateWithoutCreatedProjectsInput = {
   refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1968,6 +2025,7 @@ export type UserCreateWithoutDistributionsInput = {
   refreshToken?: string | null
   role: $Enums.UserRole
   phone?: string | null
+  avatarUrl?: string | null
   isActive?: boolean
   mustChangePassword?: boolean
   lastLoginAt?: Date | string | null
@@ -1996,6 +2054,7 @@ export type UserUncheckedCreateWithoutDistributionsInput = {
   refreshToken?: string | null
   role: $Enums.UserRole
   phone?: string | null
+  avatarUrl?: string | null
   isActive?: boolean
   mustChangePassword?: boolean
   lastLoginAt?: Date | string | null
@@ -2038,6 +2097,7 @@ export type UserUpdateWithoutDistributionsInput = {
   refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2066,6 +2126,7 @@ export type UserUncheckedUpdateWithoutDistributionsInput = {
   refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2092,6 +2153,7 @@ export type UserCreateWithoutInventoryTransactionsInput = {
   refreshToken?: string | null
   role: $Enums.UserRole
   phone?: string | null
+  avatarUrl?: string | null
   isActive?: boolean
   mustChangePassword?: boolean
   lastLoginAt?: Date | string | null
@@ -2120,6 +2182,7 @@ export type UserUncheckedCreateWithoutInventoryTransactionsInput = {
   refreshToken?: string | null
   role: $Enums.UserRole
   phone?: string | null
+  avatarUrl?: string | null
   isActive?: boolean
   mustChangePassword?: boolean
   lastLoginAt?: Date | string | null
@@ -2162,6 +2225,7 @@ export type UserUpdateWithoutInventoryTransactionsInput = {
   refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2190,6 +2254,7 @@ export type UserUncheckedUpdateWithoutInventoryTransactionsInput = {
   refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2216,6 +2281,7 @@ export type UserCreateWithoutFinancialTransactionsInput = {
   refreshToken?: string | null
   role: $Enums.UserRole
   phone?: string | null
+  avatarUrl?: string | null
   isActive?: boolean
   mustChangePassword?: boolean
   lastLoginAt?: Date | string | null
@@ -2244,6 +2310,7 @@ export type UserUncheckedCreateWithoutFinancialTransactionsInput = {
   refreshToken?: string | null
   role: $Enums.UserRole
   phone?: string | null
+  avatarUrl?: string | null
   isActive?: boolean
   mustChangePassword?: boolean
   lastLoginAt?: Date | string | null
@@ -2286,6 +2353,7 @@ export type UserUpdateWithoutFinancialTransactionsInput = {
   refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2314,6 +2382,7 @@ export type UserUncheckedUpdateWithoutFinancialTransactionsInput = {
   refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2340,6 +2409,7 @@ export type UserCreateWithoutAuditLogsInput = {
   refreshToken?: string | null
   role: $Enums.UserRole
   phone?: string | null
+  avatarUrl?: string | null
   isActive?: boolean
   mustChangePassword?: boolean
   lastLoginAt?: Date | string | null
@@ -2368,6 +2438,7 @@ export type UserUncheckedCreateWithoutAuditLogsInput = {
   refreshToken?: string | null
   role: $Enums.UserRole
   phone?: string | null
+  avatarUrl?: string | null
   isActive?: boolean
   mustChangePassword?: boolean
   lastLoginAt?: Date | string | null
@@ -2410,6 +2481,7 @@ export type UserUpdateWithoutAuditLogsInput = {
   refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2438,6 +2510,7 @@ export type UserUncheckedUpdateWithoutAuditLogsInput = {
   refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2464,6 +2537,7 @@ export type UserCreateManyBranchInput = {
   refreshToken?: string | null
   role: $Enums.UserRole
   phone?: string | null
+  avatarUrl?: string | null
   isActive?: boolean
   mustChangePassword?: boolean
   lastLoginAt?: Date | string | null
@@ -2479,6 +2553,7 @@ export type UserUpdateWithoutBranchInput = {
   refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2506,6 +2581,7 @@ export type UserUncheckedUpdateWithoutBranchInput = {
   refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2533,6 +2609,7 @@ export type UserUncheckedUpdateManyWithoutBranchInput = {
   refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2679,6 +2756,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   refreshToken?: boolean
   role?: boolean
   phone?: boolean
+  avatarUrl?: boolean
   isActive?: boolean
   mustChangePassword?: boolean
   lastLoginAt?: boolean
@@ -2709,6 +2787,7 @@ export type UserSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   refreshToken?: boolean
   role?: boolean
   phone?: boolean
+  avatarUrl?: boolean
   isActive?: boolean
   mustChangePassword?: boolean
   lastLoginAt?: boolean
@@ -2726,6 +2805,7 @@ export type UserSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   refreshToken?: boolean
   role?: boolean
   phone?: boolean
+  avatarUrl?: boolean
   isActive?: boolean
   mustChangePassword?: boolean
   lastLoginAt?: boolean
@@ -2743,6 +2823,7 @@ export type UserSelectScalar = {
   refreshToken?: boolean
   role?: boolean
   phone?: boolean
+  avatarUrl?: boolean
   isActive?: boolean
   mustChangePassword?: boolean
   lastLoginAt?: boolean
@@ -2750,7 +2831,7 @@ export type UserSelectScalar = {
   updatedAt?: boolean
 }
 
-export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "branchId" | "fullName" | "email" | "passwordHash" | "refreshToken" | "role" | "phone" | "isActive" | "mustChangePassword" | "lastLoginAt" | "createdAt" | "updatedAt", ExtArgs["result"]["user"]>
+export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "branchId" | "fullName" | "email" | "passwordHash" | "refreshToken" | "role" | "phone" | "avatarUrl" | "isActive" | "mustChangePassword" | "lastLoginAt" | "createdAt" | "updatedAt", ExtArgs["result"]["user"]>
 export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   branch?: boolean | Prisma.User$branchArgs<ExtArgs>
   createdFamilies?: boolean | Prisma.User$createdFamiliesArgs<ExtArgs>
@@ -2800,6 +2881,7 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     refreshToken: string | null
     role: $Enums.UserRole
     phone: string | null
+    avatarUrl: string | null
     isActive: boolean
     mustChangePassword: boolean
     lastLoginAt: Date | null
@@ -3249,6 +3331,7 @@ export interface UserFieldRefs {
   readonly refreshToken: Prisma.FieldRef<"User", 'String'>
   readonly role: Prisma.FieldRef<"User", 'UserRole'>
   readonly phone: Prisma.FieldRef<"User", 'String'>
+  readonly avatarUrl: Prisma.FieldRef<"User", 'String'>
   readonly isActive: Prisma.FieldRef<"User", 'Boolean'>
   readonly mustChangePassword: Prisma.FieldRef<"User", 'Boolean'>
   readonly lastLoginAt: Prisma.FieldRef<"User", 'DateTime'>

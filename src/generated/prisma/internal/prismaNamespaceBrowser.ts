@@ -123,6 +123,7 @@ export const UserScalarFieldEnum = {
   refreshToken: 'refreshToken',
   role: 'role',
   phone: 'phone',
+  avatarUrl: 'avatarUrl',
   isActive: 'isActive',
   mustChangePassword: 'mustChangePassword',
   lastLoginAt: 'lastLoginAt',
