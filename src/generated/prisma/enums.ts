@@ -248,3 +248,24 @@ export const InventoryTransactionType = {
 } as const
 
 export type InventoryTransactionType = (typeof InventoryTransactionType)[keyof typeof InventoryTransactionType]
+
+
+export const AuditAction = {
+  LOGIN: 'LOGIN',
+  LOGIN_FAILED: 'LOGIN_FAILED',
+  LOGOUT: 'LOGOUT',
+  CREATE: 'CREATE',
+  UPDATE: 'UPDATE',
+  DELETE: 'DELETE',
+  VERIFY: 'VERIFY',
+  REJECT: 'REJECT',
+  APPROVE: 'APPROVE',
+  CANCEL: 'CANCEL',
+  SUSPEND: 'SUSPEND',
+  DISTRIBUTE: 'DISTRIBUTE',
+  RECEIVE: 'RECEIVE',
+  TRANSFER: 'TRANSFER',
+  PROCESS: 'PROCESS'
+} as const
+
+export type AuditAction = (typeof AuditAction)[keyof typeof AuditAction]

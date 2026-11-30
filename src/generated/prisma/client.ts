@@ -52,6 +52,11 @@ export type Branch = Prisma.BranchModel
  */
 export type User = Prisma.UserModel
 /**
+ * Model AuditLog
+ * 
+ */
+export type AuditLog = Prisma.AuditLogModel
+/**
  * Model Address
  * 
  */

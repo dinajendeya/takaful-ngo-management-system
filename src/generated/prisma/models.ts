@@ -10,6 +10,7 @@
  */
 export type * from './models/Branch.js'
 export type * from './models/User.js'
+export type * from './models/AuditLog.js'
 export type * from './models/Address.js'
 export type * from './models/Family.js'
 export type * from './models/FamilyMember.js'
