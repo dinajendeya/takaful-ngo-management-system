@@ -1,6 +1,6 @@
-import * as branchRepository from "../repositories/branch.repository.js";
-import { parseId } from "../../../common/utils/parseId.js";
-import type { CreateBranchDto, UpdateBranchDto } from "../schemas/branch.schema.js";
+import * as branchRepository from "./branch.repository.js";
+import { parseId } from "../../common/utils/parseId.js";
+import type { CreateBranchDto, UpdateBranchDto } from "./branch.schema.js";
 
 export const createBranch = async (data: CreateBranchDto) => {
   const existingBranch = await branchRepository.findByName(data.name);

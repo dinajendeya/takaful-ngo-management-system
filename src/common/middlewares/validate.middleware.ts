@@ -245,7 +245,7 @@ import { validate }
 from "../../common/middlewares/validate.middleware";
 
 import { createBranchSchema }
-from "./schemas/create-branch.schema";
+from "./branch.schema";
 
 
 Example:
@@ -260,7 +260,7 @@ After this file
 
 Your next file should be:
 
-src/modules/branches/repositories/branch.repository.ts
+src/modules/branches/branch.repository.ts
 
 
 Because the service will need it, and the controller will need the service. So the natural order is:

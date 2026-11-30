@@ -1,6 +1,6 @@
 import { parseId } from "../../../common/utils/parseId.js";
 import * as inventoryRepository from "./inventory.repository.js";
-import * as branchRepository from "../../branches/repositories/branch.repository.js";
+import * as branchRepository from "../../branches/branch.repository.js";
 import type { CreateInventoryDto, UpdateInventoryDto } from "./inventory.types.js";
 import { UserRole } from "../../../generated/prisma/enums.js";
 import type { AuthUser } from "../../../common/types/auth-user.js";

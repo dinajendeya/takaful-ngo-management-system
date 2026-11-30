@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { validate } from "../../common/middlewares/validate.middleware.js";
-import * as branchController from "./controllers/branch.controller.js";
-import { branchIdParamsSchema, createBranchSchema, updateBranchSchema } from "./schemas/branch.schema.js";
+import * as branchController from "./branch.controller.js";
+import { branchIdParamsSchema, createBranchSchema, updateBranchSchema } from "./branch.schema.js";
 
 const router = Router();
 

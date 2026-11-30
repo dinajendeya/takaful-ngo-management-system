@@ -1,6 +1,6 @@
 import type { Request, Response } from "express";
-import * as branchService from "../services/branch.service.js";
-import { serialize } from "../../../common/utils/serializer.js";
+import * as branchService from "./branch.service.js";
+import { serialize } from "../../common/utils/serializer.js";
 
 type BranchParams = { id: string };
 
