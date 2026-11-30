@@ -1,9 +1,11 @@
 import { parseId } from "../../../common/utils/parseId.js";
+import { recordAudit } from "../../../common/utils/audit.js";
 import * as inventoryRepository from "./inventory.repository.js";
 import * as branchRepository from "../../branches/branch.repository.js";
 import type { CreateInventoryDto, UpdateInventoryDto } from "./inventory.types.js";
-import { UserRole } from "../../../generated/prisma/enums.js";
+import { AuditAction, AuditEntityType, UserRole } from "../../../generated/prisma/enums.js";
 import type { AuthUser } from "../../../common/types/auth-user.js";
+import { prisma } from "../../../lib/prisma.js";
 
 export const create = async (data: CreateInventoryDto, requestUser: AuthUser) => {
   const branchId = parseId(data.branchId);
@@ -21,11 +23,25 @@ export const create = async (data: CreateInventoryDto, requestUser: AuthUser) =>
     throw new Error("An inventory with this name already exists in this branch");
   }
 
-  return inventoryRepository.create({
-    name: data.name,
-    branchId,
-    createdById: parseId(requestUser.sub),
-    ...(data.location !== undefined && { location: data.location }),
+  const userId = parseId(requestUser.sub);
+  return prisma.$transaction(async (tx) => {
+    const inventory = await inventoryRepository.create({
+      name: data.name,
+      branchId,
+      createdById: userId,
+      ...(data.location !== undefined && { location: data.location }),
+    }, tx);
+    await recordAudit({
+      userId,
+      action: AuditAction.CREATE,
+      entityType: AuditEntityType.INVENTORY,
+      entityId: parseId(inventory.id.toString()),
+      newValues: {
+        name: inventory.name,
+        branchId: inventory.branchId.toString(),
+      },
+    }, tx);
+    return inventory;
   });
 };
 
@@ -70,21 +86,33 @@ export const getStock = async (id: string, requestUser: AuthUser) => {
 
 export const update = async (id: string, data: UpdateInventoryDto, requestUser: AuthUser) => {
   const inventoryId = parseId(id);
-  const existing = await inventoryRepository.findById(inventoryId);
-  if (!existing) throw new Error("Inventory not found");
+  const oldInventory = await inventoryRepository.findById(inventoryId);
+  if (!oldInventory) throw new Error("Inventory not found");
 
-  if (requestUser.role === UserRole.BRANCH_MANAGER && existing.branchId.toString() !== requestUser.branchId) {
+  if (requestUser.role === UserRole.BRANCH_MANAGER && oldInventory.branchId.toString() !== requestUser.branchId) {
     throw new Error("Unauthorized to update this inventory");
   }
 
   if (data.name !== undefined) {
-    const duplicate = await inventoryRepository.findByNameAndBranch(existing.branchId, data.name);
+    const duplicate = await inventoryRepository.findByNameAndBranch(oldInventory.branchId, data.name);
     if (duplicate && duplicate.id !== inventoryId) {
       throw new Error("An inventory with this name already exists in this branch");
     }
   }
 
-  return inventoryRepository.update(inventoryId, data);
+  const userId = parseId(requestUser.sub);
+  return prisma.$transaction(async (tx) => {
+    const updatedInventory = await inventoryRepository.update(inventoryId, data, tx);
+    await recordAudit({
+      userId,
+      action: AuditAction.UPDATE,
+      entityType: AuditEntityType.INVENTORY,
+      entityId: parseId(inventoryId.toString()),
+      oldValues: { name: oldInventory.name, location: oldInventory.location },
+      newValues: { name: updatedInventory.name, location: updatedInventory.location },
+    }, tx);
+    return updatedInventory;
+  });
 };
 
 export const deactivate = async (id: string, requestUser: AuthUser) => {
@@ -96,5 +124,18 @@ export const deactivate = async (id: string, requestUser: AuthUser) => {
     throw new Error("Unauthorized to delete this inventory");
   }
 
-  await inventoryRepository.deactivate(inventoryId);
+  const userId = parseId(requestUser.sub);
+  await prisma.$transaction(async (tx) => {
+    const oldInventory = await inventoryRepository.findById(inventoryId, tx);
+    if (!oldInventory) throw new Error("Inventory not found");
+    const deactivatedInventory = await inventoryRepository.deactivate(inventoryId, tx);
+    await recordAudit({
+      userId,
+      action: AuditAction.DEACTIVATE,
+      entityType: AuditEntityType.INVENTORY,
+      entityId: parseId(inventoryId.toString()),
+      oldValues: { isActive: oldInventory.isActive },
+      newValues: { isActive: deactivatedInventory.isActive },
+    }, tx);
+  });
 };

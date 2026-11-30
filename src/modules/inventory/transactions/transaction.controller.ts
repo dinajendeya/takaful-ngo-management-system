@@ -7,7 +7,7 @@ type Params = { id: string };
 
 export const create = async (req: Request, res: Response) => {
   const data = createTransactionSchema.parse(req.body);
-  const transaction = await transactionService.create(data, (req as any).user.sub);
+  const transaction = await transactionService.create(data, req.user!.sub, req.user!);
   return res.status(201).json({ success: true, data: serialize(transaction) });
 };
 

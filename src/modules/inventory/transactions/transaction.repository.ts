@@ -1,4 +1,5 @@
 import { prisma } from "../../../lib/prisma.js";
+import type { Prisma } from "../../../generated/prisma/client.js";
 import type { CreateTransactionData } from "./transaction.types.js";
 
 const includeRelations = {
@@ -10,8 +11,7 @@ const includeRelations = {
   parcels: { include: { parcelTemplate: true } },
 };
 
-export const execute = async (data: CreateTransactionData) =>
-  prisma.$transaction(async (tx) => {
+const executeInTransaction = async (data: CreateTransactionData, tx: Prisma.TransactionClient) => {
     // 1. Create the ledger record
     const transaction = await tx.inventoryTransaction.create({
       data: {
@@ -91,8 +91,13 @@ export const execute = async (data: CreateTransactionData) =>
       });
     }
 
-    return transaction;
-  });
+  return transaction;
+};
+
+export const execute = async (data: CreateTransactionData, tx?: Prisma.TransactionClient) =>
+  tx
+    ? executeInTransaction(data, tx)
+    : prisma.$transaction((transaction) => executeInTransaction(data, transaction));
 
 export const findMany = async () =>
   prisma.inventoryTransaction.findMany({
