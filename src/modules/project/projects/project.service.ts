@@ -1,6 +1,6 @@
 import { parseId } from "../../../common/utils/parseId.js";
 import * as projectRepository from "./project.repository.js";
-import * as templateRepository from "../../parcel/templates/template.repository.js";
+import * as templateRepository from "../../parcels/parcel.repository.js";
 import type { CreateProjectDto, UpdateProjectDto } from "./project.types.js";
 import type { AuthUser } from "../../../common/types/auth-user.js";
 import { UserRole } from "../../../generated/prisma/enums.js";

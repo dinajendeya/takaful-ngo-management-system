@@ -1,6 +1,6 @@
 import type { z } from "zod";
-import type { createTemplateSchema, updateTemplateSchema } from "./template.schema.js";
-import type { ParcelTemplateStatus } from "../../../generated/prisma/enums.js";
+import type { createTemplateSchema, updateTemplateSchema } from "./parcel.schema.js";
+import type { ParcelTemplateStatus } from "../../generated/prisma/enums.js";
 
 export type CreateTemplateDto = z.infer<typeof createTemplateSchema>;
 export type UpdateTemplateDto = z.infer<typeof updateTemplateSchema>;

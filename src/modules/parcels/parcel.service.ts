@@ -1,7 +1,7 @@
-import { parseId } from "../../../common/utils/parseId.js";
-import * as templateRepository from "./template.repository.js";
-import * as itemRepository from "../../catalog/items/item.repository.js";
-import type { CreateTemplateDto, UpdateTemplateDto, CreateTemplateData, UpdateTemplateData } from "./template.types.js";
+import { parseId } from "../../common/utils/parseId.js";
+import * as templateRepository from "./parcel.repository.js";
+import * as itemRepository from "../catalog/items/item.repository.js";
+import type { CreateTemplateDto, UpdateTemplateDto, CreateTemplateData, UpdateTemplateData } from "./parcel.types.js";
 
 const validateItems = async (items: { itemId: string; quantity: number }[]) => {
   for (const item of items) {

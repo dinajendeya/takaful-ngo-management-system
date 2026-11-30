@@ -1,5 +1,5 @@
-import { prisma } from "../../../lib/prisma.js";
-import type { CreateTemplateData, UpdateTemplateData } from "./template.types.js";
+import { prisma } from "../../lib/prisma.js";
+import type { CreateTemplateData, UpdateTemplateData } from "./parcel.types.js";
 
 const includeItems = { parcelItems: { include: { item: true } } };
 
