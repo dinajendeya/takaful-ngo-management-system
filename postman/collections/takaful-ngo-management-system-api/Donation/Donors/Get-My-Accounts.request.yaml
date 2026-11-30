@@ -1,0 +1,39 @@
+$kind: http-request
+name: 'Get My Accounts'
+order: 1000
+method: GET
+url: '{{baseUrl}}/api/donors/me/accounts'
+description: |-
+  ## Get My Accounts
+
+  Donor portal: lists the donor's own accounts.
+
+  ### Authorization
+  Requires a **Bearer JWT** issued by **Donor Login** (`{{donorAccessToken}}`) - DONOR principal only.
+
+  ### Responses
+  - `200` - List of accounts
+  - `401` - Missing or invalid token
+  - `403` - Wrong principal type or role
+  - `404` - Resource not found
+
+auth:
+  type: bearer
+  credentials:
+    - key: token
+      value: '{{donorAccessToken}}'
+headers:
+  - key: Accept
+    value: application/json
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Status is 200", () => {
+          pm.response.to.have.status(200);
+      });
+      pm.test("Success is true", () => {
+          pm.expect(pm.response.json().success).to.eql(true);
+      });
+      const a = pm.response.json().data;
+      if (Array.isArray(a) && a[0] && a[0].id) { pm.environment.set("donorAccountId", String(a[0].id)); }

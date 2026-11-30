@@ -1,0 +1,47 @@
+$kind: http-request
+name: 'Donor Refresh Token'
+order: 3000
+method: POST
+url: '{{baseUrl}}/api/donorAuth/refresh'
+description: |-
+  ## Donor Refresh Token
+
+  Exchanges a refresh token for a new token pair.
+
+  ### Authorization
+  Public endpoint - no token required.
+
+  ### Request Body
+  | Field | Type | Required |
+  |---|---|---|
+  | refreshToken | string | yes |
+
+  ### Responses
+  - `200` - New tokens issued
+  - `400` - Missing refresh token
+  - `401` - Invalid or expired refresh token
+
+headers:
+  - key: Content-Type
+    value: application/json
+  - key: Accept
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "refreshToken": "{{donorRefreshToken}}"
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Status is 200", () => {
+          pm.response.to.have.status(200);
+      });
+      pm.test("Success is true", () => {
+          pm.expect(pm.response.json().success).to.eql(true);
+      });
+      const data = pm.response.json().data;
+      if (data && data.accessToken) { pm.environment.set("donorAccessToken", data.accessToken); }
+      if (data && data.refreshToken) { pm.environment.set("donorRefreshToken", data.refreshToken); }

@@ -1,0 +1,5 @@
+$kind: collection
+name: 'Donor-Auth'
+description: |-
+  Registration, login, refresh, logout, profile and password change for donors.
+order: 1000

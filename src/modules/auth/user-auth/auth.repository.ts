@@ -1,4 +1,7 @@
 import { prisma } from "../../../lib/prisma.js";
+import type { Prisma } from "../../../generated/prisma/client.js";
+
+type DbClient = Prisma.TransactionClient | typeof prisma;
 
 const authUserSelect = {
   id: true,
@@ -41,8 +44,12 @@ export const removeRefreshToken = async (id: bigint) =>
 export const findByIdWithPassword = async (id: bigint) =>
   prisma.user.findUnique({ where: { id }, select: { id: true, passwordHash: true } });
 
-export const updatePassword = async (id: bigint, passwordHash: string) =>
-  prisma.user.update({
+export const updatePassword = async (
+  id: bigint,
+  passwordHash: string,
+  tx: DbClient = prisma,
+) =>
+  tx.user.update({
     where: { id },
     data: { passwordHash, mustChangePassword: false, refreshToken: null },
     select: { id: true },

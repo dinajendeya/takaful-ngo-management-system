@@ -1,0 +1,58 @@
+$kind: http-request
+name: 'Close My Account'
+order: 3000
+method: PATCH
+url: '{{baseUrl}}/api/donors/me/accounts/:accountId'
+description: |-
+  ## Close My Account
+
+  Donor portal: closes one of the donor's own accounts.
+
+  ### Authorization
+  Requires a **Bearer JWT** issued by **Donor Login** (`{{donorAccessToken}}`) - DONOR principal only.
+
+  ### Request Body
+  | Field | Type | Required | Notes |
+  |---|---|---|---|
+  | status | string | yes | must be `CLOSED` |
+
+  ### Params / Query
+  - `accountId` (path) - donor account ID
+
+  ### Responses
+  - `200` - Account closed
+  - `400` - Validation error
+  - `401` - Missing or invalid token
+  - `403` - Wrong principal type or role
+  - `404` - Resource not found
+
+auth:
+  type: bearer
+  credentials:
+    - key: token
+      value: '{{donorAccessToken}}'
+headers:
+  - key: Content-Type
+    value: application/json
+  - key: Accept
+    value: application/json
+pathVariables:
+  - key: accountId
+    value: '{{donorAccountId}}'
+    description: 'Donor account ID (positive integer)'
+body:
+  type: json
+  content: |-
+    {
+      "status": "CLOSED"
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Status is 200", () => {
+          pm.response.to.have.status(200);
+      });
+      pm.test("Success is true", () => {
+          pm.expect(pm.response.json().success).to.eql(true);
+      });

@@ -1,0 +1,67 @@
+$kind: http-request
+name: 'Update Donor Account'
+order: 11000
+method: PATCH
+url: '{{baseUrl}}/api/donors/:id/accounts/:accountId'
+description: |-
+  ## Update Donor Account
+
+  Admin portal: change account status or flag it. Staff roles: **ADMIN**, **FINANCE_MANAGER**.
+
+
+  ### Authorization
+  Requires a **Bearer JWT** of a staff user (`{{accessToken}}`) with the roles listed above.
+
+  ### Request Body
+  | Field | Type | Notes |
+  |---|---|---|
+  | status | ACTIVE, SUSPENDED, CLOSED | optional |
+  | flagged | boolean | flagged=true requires SUSPENDED status |
+  | flaggedReason | string | max 5000 |
+
+  At least one field is required.
+
+  ### Params / Query
+  - `id`, `accountId` (path)
+
+  ### Responses
+  - `200` - Account updated
+  - `400` - Validation error
+  - `401` - Missing or invalid token
+  - `403` - Wrong principal type or role
+  - `404` - Resource not found
+
+auth:
+  type: bearer
+  credentials:
+    - key: token
+      value: '{{accessToken}}'
+headers:
+  - key: Content-Type
+    value: application/json
+  - key: Accept
+    value: application/json
+pathVariables:
+  - key: id
+    value: '{{donorPublicId}}'
+    description: 'Donor ID (positive integer)'
+  - key: accountId
+    value: '{{donorAccountId}}'
+    description: 'Donor account ID (positive integer)'
+body:
+  type: json
+  content: |-
+    {
+      "flagged": true,
+      "flaggedReason": "Suspicious activity"
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Status is 200", () => {
+          pm.response.to.have.status(200);
+      });
+      pm.test("Success is true", () => {
+          pm.expect(pm.response.json().success).to.eql(true);
+      });

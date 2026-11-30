@@ -202,6 +202,7 @@ enum AuditAction {
   LOGIN
   LOGIN_FAILED
   LOGOUT
+  CHANGE_PASSWORD
   CREATE
   UPDATE
   DELETE
@@ -210,6 +211,8 @@ enum AuditAction {
   APPROVE
   CANCEL
   SUSPEND
+  ACTIVATE
+  DEACTIVATE
   DISTRIBUTE
   RECEIVE
   TRANSFER
@@ -820,7 +823,7 @@ model AuditLog {
   userId     BigInt?         @map("user_id")
   action     AuditAction
   entityType AuditEntityType @map("entity_type")
-  entityId   BigInt          @map("entity_id")
+  entityId   BigInt?         @map("entity_id")
   oldValues  Json?           @map("old_values")
   newValues  Json?           @map("new_values")
   ipAddress  String?         @map("ip_address") @db.VarChar(100)

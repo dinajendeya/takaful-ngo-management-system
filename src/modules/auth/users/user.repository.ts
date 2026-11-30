@@ -15,6 +15,8 @@ const userSelect = {
   branch: { select: { id: true, name: true, governorate: true, address: true, phone: true } },
 } as const;
 
+type DbClient = Prisma.TransactionClient | typeof prisma;
+
 type CreateUserData = {
   fullName: string;
   email: string;
@@ -33,8 +35,8 @@ export const findByEmail = async (email: string) =>
 export const findMany = async () =>
   prisma.user.findMany({ select: userSelect, orderBy: { createdAt: "desc" } });
 
-export const create = async (data: CreateUserData) =>
-  prisma.user.create({
+export const create = async (data: CreateUserData, tx: DbClient = prisma) =>
+  tx.user.create({
     data: {
       fullName: data.fullName,
       email: data.email,
@@ -47,14 +49,17 @@ export const create = async (data: CreateUserData) =>
     select: userSelect,
   });
 
-export const updateProfile = async (id: bigint, data: Prisma.UserUncheckedUpdateInput) =>
-  prisma.user.update({ where: { id }, data, select: userSelect });
+export const updateProfile = async (
+  id: bigint,
+  data: Prisma.UserUncheckedUpdateInput,
+  tx: DbClient = prisma,
+) => tx.user.update({ where: { id }, data, select: userSelect });
 
-export const activate = async (id: bigint) =>
-  prisma.user.update({ where: { id }, data: { isActive: true }, select: userSelect });
+export const activate = async (id: bigint, tx: DbClient = prisma) =>
+  tx.user.update({ where: { id }, data: { isActive: true }, select: userSelect });
 
-export const deactivate = async (id: bigint) =>
-  prisma.user.update({
+export const deactivate = async (id: bigint, tx: DbClient = prisma) =>
+  tx.user.update({
     where: { id },
     data: { isActive: false, refreshToken: null },
     select: userSelect,

@@ -1,0 +1,51 @@
+$kind: http-request
+name: 'Create My Account'
+order: 2000
+method: POST
+url: '{{baseUrl}}/api/donors/me/accounts'
+description: |-
+  ## Create My Account
+
+  Donor portal: opens a new donor account in the given currency.
+
+  ### Authorization
+  Requires a **Bearer JWT** issued by **Donor Login** (`{{donorAccessToken}}`) - DONOR principal only.
+
+  ### Request Body
+  | Field | Type | Required | Notes |
+  |---|---|---|---|
+  | currency | string | yes | 3-letter code, upper-cased |
+
+  ### Responses
+  - `201` - Account created
+  - `400` - Validation error
+  - `401` - Missing or invalid token
+  - `403` - Wrong principal type or role
+  - `404` - Resource not found
+
+auth:
+  type: bearer
+  credentials:
+    - key: token
+      value: '{{donorAccessToken}}'
+headers:
+  - key: Content-Type
+    value: application/json
+  - key: Accept
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "currency": "USD"
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Status is 201", () => {
+          pm.response.to.have.status(201);
+      });
+      pm.test("Success is true", () => {
+          pm.expect(pm.response.json().success).to.eql(true);
+      });

@@ -1,0 +1,59 @@
+$kind: http-request
+name: 'Create Donor'
+order: 6000
+method: POST
+url: '{{baseUrl}}/api/donors'
+description: |-
+  ## Create Donor
+
+  Admin portal: creates a donor on their behalf. Staff roles: **ADMIN**, **FINANCE_MANAGER**.
+
+
+  ### Authorization
+  Requires a **Bearer JWT** of a staff user (`{{accessToken}}`) with the roles listed above.
+
+  ### Request Body
+  Same fields as **Donor Register**.
+
+  ### Responses
+  - `201` - Donor created
+  - `400` - Validation error
+  - `409` - Email exists
+  - `401` - Missing or invalid token
+  - `403` - Wrong principal type or role
+  - `404` - Resource not found
+
+auth:
+  type: bearer
+  credentials:
+    - key: token
+      value: '{{accessToken}}'
+headers:
+  - key: Content-Type
+    value: application/json
+  - key: Accept
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "name": "Green Future Co",
+      "contactPerson": "Lina Saleh",
+      "phone": "0599765432",
+      "email": "lina@greenfuture.com",
+      "password": "Strong@12345",
+      "donorType": "COMPANY",
+      "currency": "USD"
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Status is 201", () => {
+          pm.response.to.have.status(201);
+      });
+      pm.test("Success is true", () => {
+          pm.expect(pm.response.json().success).to.eql(true);
+      });
+      const d = pm.response.json().data;
+      if (d && d.publicId) { pm.environment.set("donorPublicId", d.publicId); }
