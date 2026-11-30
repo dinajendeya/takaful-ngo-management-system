@@ -1,0 +1,68 @@
+$kind: http-request
+name: 'Create Donation'
+order: 1000
+method: POST
+url: '{{baseUrl}}/api/donations'
+description: |-
+  ## Create Donation
+
+  Donor portal: creates a donation containing money, items and/or parcels.
+
+  ### Authorization
+  Requires a **Bearer JWT** issued by **Donor Login** (`{{donorAccessToken}}`) - DONOR principal only.
+
+  ### Request Body
+  `monetary`, `items` or `parcels` - at least one is required. `projectId` and `note` are optional.
+
+  ### Responses
+  - `201` - Donation created
+  - `400` - Validation error
+  - `401` - Missing or invalid token
+  - `403` - Wrong principal type or role
+  - `404` - Resource not found
+
+auth:
+  type: bearer
+  credentials:
+    - key: token
+      value: '{{donorAccessToken}}'
+headers:
+  - key: Content-Type
+    value: application/json
+  - key: Accept
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "projectId": "{{projectPublicId}}",
+      "note": "Ramadan support",
+      "monetary": {
+        "amount": 500,
+        "donorAccountId": "{{donorAccountId}}"
+      },
+      "items": [
+        {
+          "itemId": "{{itemPublicId}}",
+          "quantity": 10
+        }
+      ],
+      "parcels": [
+        {
+          "parcelTemplateId": "{{parcelTemplateId}}",
+          "quantity": 2
+        }
+      ]
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Status is 201", () => {
+          pm.response.to.have.status(201);
+      });
+      pm.test("Success is true", () => {
+          pm.expect(pm.response.json().success).to.eql(true);
+      });
+      const d = pm.response.json().data;
+      if (d && d.publicId) { pm.environment.set("donationPublicId", d.publicId); }

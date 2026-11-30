@@ -1,0 +1,53 @@
+$kind: http-request
+name: 'Donor Login'
+order: 2000
+method: POST
+url: '{{baseUrl}}/api/donorAuth/login'
+description: |-
+  ## Donor Login
+
+  Authenticates a donor and stores `donorAccessToken` and `donorRefreshToken` in the environment.
+
+  ### Authorization
+  Public endpoint - no token required.
+
+  ### Request Body
+  | Field | Type | Required |
+  |---|---|---|
+  | email | string | yes |
+  | password | string | yes |
+
+  ### Responses
+  - `200` - Returns accessToken and refreshToken
+  - `400` - Validation error
+  - `401` - Invalid credentials
+
+headers:
+  - key: Content-Type
+    value: application/json
+  - key: Accept
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "email": "omar@hope.org",
+      "password": "Strong@12345"
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Status is 200", () => {
+          pm.response.to.have.status(200);
+      });
+      pm.test("Success is true", () => {
+          pm.expect(pm.response.json().success).to.eql(true);
+      });
+      pm.test("Tokens are present", () => {
+          pm.expect(pm.response.json().data).to.have.property("accessToken");
+          pm.expect(pm.response.json().data).to.have.property("refreshToken");
+      });
+      const data = pm.response.json().data;
+      if (data && data.accessToken) { pm.environment.set("donorAccessToken", data.accessToken); }
+      if (data && data.refreshToken) { pm.environment.set("donorRefreshToken", data.refreshToken); }

@@ -1,0 +1,45 @@
+$kind: http-request
+name: 'Get My Donations'
+order: 2000
+method: GET
+url: '{{baseUrl}}/api/donations/my-donations'
+description: |-
+  ## Get My Donations
+
+  Donor portal: the donor's own donations.
+
+  ### Authorization
+  Requires a **Bearer JWT** issued by **Donor Login** (`{{donorAccessToken}}`) - DONOR principal only.
+
+  ### Params / Query
+  - `status` (query, optional) - PENDING, RECEIVED, CANCELLED, PARTIAL
+
+  ### Responses
+  - `200` - Donations
+  - `401` - Missing or invalid token
+  - `403` - Wrong principal type or role
+  - `404` - Resource not found
+
+auth:
+  type: bearer
+  credentials:
+    - key: token
+      value: '{{donorAccessToken}}'
+headers:
+  - key: Accept
+    value: application/json
+queryParams:
+  - key: status
+    value: 'PENDING'
+    description: 'PENDING, RECEIVED, CANCELLED or PARTIAL'
+    disabled: true
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Status is 200", () => {
+          pm.response.to.have.status(200);
+      });
+      pm.test("Success is true", () => {
+          pm.expect(pm.response.json().success).to.eql(true);
+      });

@@ -1,9 +1,11 @@
 import { prisma } from "../../../lib/prisma.js";
+import type { Prisma } from "../../../generated/prisma/client.js";
 import type { CreateItemData, UpdateItemData, ItemFilters} from "./item.types.js";
 
+type DbClient = Prisma.TransactionClient | typeof prisma;
 
-export const create = async (data: CreateItemData) =>
-  prisma.item.create({
+export const create = async (data: CreateItemData, tx: DbClient = prisma) =>
+  tx.item.create({
     data: {
       categoryId: data.categoryId,
       name: data.name,
@@ -33,8 +35,8 @@ export const count = async (filters: ItemFilters = {}) =>
     },
   });
 
-export const findById = async (id: bigint) =>
-  prisma.item.findUnique({ where: { id } });
+export const findById = async (id: bigint, tx: DbClient = prisma) =>
+  tx.item.findUnique({ where: { id } });
 
 export const findByIds = async (ids: bigint[]) =>
   prisma.item.findMany({ where: { id: { in: ids } } });
@@ -53,8 +55,8 @@ export const findByCategoryId = async (categoryId: bigint) =>
 export const exists = async (id: bigint) =>
   (await prisma.item.findUnique({ where: { id }, select: { id: true } })) !== null;
 
-export const update = async (id: bigint, data: UpdateItemData) =>
-  prisma.item.update({
+export const update = async (id: bigint, data: UpdateItemData, tx: DbClient = prisma) =>
+  tx.item.update({
     where: { id },
     data: {
       ...(data.categoryId !== undefined && { categoryId: data.categoryId }),
@@ -64,8 +66,8 @@ export const update = async (id: bigint, data: UpdateItemData) =>
     },
   });
 
-export const softDelete = async (id: bigint) =>
-  prisma.item.update({ where: { id }, data: { deletedAt: new Date() } });
+export const softDelete = async (id: bigint, tx: DbClient = prisma) =>
+  tx.item.update({ where: { id }, data: { deletedAt: new Date() } });
 
-export const restore = async (id: bigint) =>
-  prisma.item.update({ where: { id }, data: { deletedAt: null } });
+export const restore = async (id: bigint, tx: DbClient = prisma) =>
+  tx.item.update({ where: { id }, data: { deletedAt: null } });

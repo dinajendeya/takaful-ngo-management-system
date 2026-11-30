@@ -1,0 +1,48 @@
+$kind: http-request
+name: 'Get All Donors'
+order: 7000
+method: GET
+url: '{{baseUrl}}/api/donors?page=1&limit=20'
+description: |-
+  ## Get All Donors
+
+  Admin portal: paginated list of all donors. Staff roles: **ADMIN**, **FINANCE_MANAGER**.
+
+
+  ### Authorization
+  Requires a **Bearer JWT** of a staff user (`{{accessToken}}`) with the roles listed above.
+
+  ### Params / Query
+  - `page`, `limit` (query)
+
+  ### Responses
+  - `200` - Paginated donors
+  - `401` - Missing or invalid token
+  - `403` - Wrong principal type or role
+  - `404` - Resource not found
+
+auth:
+  type: bearer
+  credentials:
+    - key: token
+      value: '{{accessToken}}'
+headers:
+  - key: Accept
+    value: application/json
+queryParams:
+  - key: page
+    value: '1'
+    description: 'Page number (default 1)'
+  - key: limit
+    value: '20'
+    description: 'Page size (default 20)'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Status is 200", () => {
+          pm.response.to.have.status(200);
+      });
+      pm.test("Success is true", () => {
+          pm.expect(pm.response.json().success).to.eql(true);
+      });

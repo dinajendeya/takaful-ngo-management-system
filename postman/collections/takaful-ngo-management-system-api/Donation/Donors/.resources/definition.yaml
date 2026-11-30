@@ -1,0 +1,5 @@
+$kind: collection
+name: 'Donors'
+description: |-
+  Donor portal (own profile/accounts) and admin donor management.
+order: 2000

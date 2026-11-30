@@ -1,0 +1,4 @@
+$kind: collection
+name: User-Auth
+description: Login, registration, token refresh, current user retrieval and logout.
+order: 1000

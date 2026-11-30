@@ -1,0 +1,44 @@
+$kind: http-request
+name: 'Cancel Donation'
+order: 3000
+method: PATCH
+url: '{{baseUrl}}/api/donations/:id/cancel'
+description: |-
+  ## Cancel Donation
+
+  Donor portal: cancels a pending donation.
+
+  ### Authorization
+  Requires a **Bearer JWT** issued by **Donor Login** (`{{donorAccessToken}}`) - DONOR principal only.
+
+  ### Params / Query
+  - `id` (path)
+
+  ### Responses
+  - `200` - Cancelled
+  - `401` - Missing or invalid token
+  - `403` - Wrong principal type or role
+  - `404` - Resource not found
+
+auth:
+  type: bearer
+  credentials:
+    - key: token
+      value: '{{donorAccessToken}}'
+headers:
+  - key: Accept
+    value: application/json
+pathVariables:
+  - key: id
+    value: '{{donationPublicId}}'
+    description: 'Donation ID'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Status is 200", () => {
+          pm.response.to.have.status(200);
+      });
+      pm.test("Success is true", () => {
+          pm.expect(pm.response.json().success).to.eql(true);
+      });

@@ -1,0 +1,45 @@
+$kind: http-request
+name: 'Get Donor by ID'
+order: 8000
+method: GET
+url: '{{baseUrl}}/api/donors/:id'
+description: |-
+  ## Get Donor by ID
+
+  Admin portal: fetch a donor. Staff roles: **ADMIN**, **FINANCE_MANAGER**.
+
+
+  ### Authorization
+  Requires a **Bearer JWT** of a staff user (`{{accessToken}}`) with the roles listed above.
+
+  ### Params / Query
+  - `id` (path)
+
+  ### Responses
+  - `200` - Donor
+  - `401` - Missing or invalid token
+  - `403` - Wrong principal type or role
+  - `404` - Resource not found
+
+auth:
+  type: bearer
+  credentials:
+    - key: token
+      value: '{{accessToken}}'
+headers:
+  - key: Accept
+    value: application/json
+pathVariables:
+  - key: id
+    value: '{{donorPublicId}}'
+    description: 'Donor ID'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Status is 200", () => {
+          pm.response.to.have.status(200);
+      });
+      pm.test("Success is true", () => {
+          pm.expect(pm.response.json().success).to.eql(true);
+      });

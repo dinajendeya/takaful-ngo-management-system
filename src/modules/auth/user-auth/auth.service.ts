@@ -1,7 +1,10 @@
 import { PrincipalType, type AuthUser } from "../../../common/types/auth-user.js";
 import { hashRefreshToken, signAccessToken, signRefreshToken, verifyRefreshToken } from "../../../common/utils/jwt.js";
+import { recordAudit } from "../../../common/utils/audit.js";
 import { parseId } from "../../../common/utils/parseId.js";
 import { hashPassword, verifyPassword } from "../../../common/utils/password.js";
+import { AuditAction, AuditEntityType } from "../../../generated/prisma/enums.js";
+import { prisma } from "../../../lib/prisma.js";
 import * as authRepository from "./auth.repository.js";
 import type { ChangePasswordDto, LoginDto, RefreshDto } from "./auth.types.js";
 
@@ -17,8 +20,19 @@ const toAuthUser = (user: Pick<UserAuthRecord, "id" | "role" | "branchId" | "mus
 
 export const login = async (data: LoginDto) => {
   const user = await authRepository.findByEmail(data.email);
-  if (!user || !user.isActive || !(await verifyPassword(data.password, user.passwordHash))) {
-    throw new Error("Invalid email or password");
+  try {
+    if (!user || !user.isActive || !(await verifyPassword(data.password, user.passwordHash))) {
+      throw new Error("Invalid email or password");
+    }
+  } catch (error) {
+    await recordAudit({
+      userId: user?.id ?? null,
+      action: AuditAction.LOGIN_FAILED,
+      entityType: AuditEntityType.USER,
+      entityId: null,
+      newValues: { email: data.email },
+    });
+    throw error;
   }
 
   const authUser = toAuthUser(user);
@@ -28,6 +42,12 @@ export const login = async (data: LoginDto) => {
     throw new Error("Account is deactivated");
   }
   if (!(await authRepository.updateLastLoginAt(user.id))) throw new Error("Account is deactivated");
+  await recordAudit({
+    userId: user.id,
+    action: AuditAction.LOGIN,
+    entityType: AuditEntityType.USER,
+    entityId: user.id,
+  });
   return { accessToken, refreshToken, mustChangePassword: user.mustChangePassword };
 };
 
@@ -59,7 +79,14 @@ export const refresh = async (data: RefreshDto) => {
 };
 
 export const logout = async (id: string) => {
-  await authRepository.removeRefreshToken(parseId(id));
+  const userId = parseId(id);
+  await authRepository.removeRefreshToken(userId);
+  await recordAudit({
+    userId,
+    action: AuditAction.LOGOUT,
+    entityType: AuditEntityType.USER,
+    entityId: userId,
+  });
   return { message: "Logged out successfully" };
 };
 
@@ -70,7 +97,16 @@ export const changePassword = async (id: string, data: ChangePasswordDto) => {
     throw new Error("Current password is incorrect");
   }
 
-  await authRepository.updatePassword(user.id, await hashPassword(data.newPassword));
+  const passwordHash = await hashPassword(data.newPassword);
+  await prisma.$transaction(async (tx) => {
+    await authRepository.updatePassword(user.id, passwordHash, tx);
+    await recordAudit({
+      userId: user.id,
+      action: AuditAction.CHANGE_PASSWORD,
+      entityType: AuditEntityType.USER,
+      entityId: user.id,
+    }, tx);
+  });
   return { message: "Password changed successfully" };
 };
 

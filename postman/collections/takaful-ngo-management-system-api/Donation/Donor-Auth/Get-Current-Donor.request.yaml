@@ -1,0 +1,35 @@
+$kind: http-request
+name: 'Get Current Donor'
+order: 5000
+method: GET
+url: '{{baseUrl}}/api/donorAuth/me'
+description: |-
+  ## Get Current Donor
+
+  Returns the authenticated donor's identity.
+
+  ### Authorization
+  Requires a **Bearer JWT** issued by **Donor Login** (`{{donorAccessToken}}`) - DONOR principal only.
+
+  ### Responses
+  - `200` - Donor profile
+  - `401` - Missing or invalid token
+
+auth:
+  type: bearer
+  credentials:
+    - key: token
+      value: '{{donorAccessToken}}'
+headers:
+  - key: Accept
+    value: application/json
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Status is 200", () => {
+          pm.response.to.have.status(200);
+      });
+      pm.test("Success is true", () => {
+          pm.expect(pm.response.json().success).to.eql(true);
+      });

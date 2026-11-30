@@ -1,0 +1,5 @@
+$kind: collection
+name: Donation
+description: |-
+  Donor onboarding and authentication, donor/account management, and donations (money, items, parcels).
+order: 8000

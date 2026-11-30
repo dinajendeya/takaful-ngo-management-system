@@ -248,3 +248,52 @@ export const InventoryTransactionType = {
 } as const
 
 export type InventoryTransactionType = (typeof InventoryTransactionType)[keyof typeof InventoryTransactionType]
+
+
+export const AuditAction = {
+  LOGIN: 'LOGIN',
+  LOGIN_FAILED: 'LOGIN_FAILED',
+  LOGOUT: 'LOGOUT',
+  CHANGE_PASSWORD: 'CHANGE_PASSWORD',
+  CREATE: 'CREATE',
+  UPDATE: 'UPDATE',
+  DELETE: 'DELETE',
+  VERIFY: 'VERIFY',
+  REJECT: 'REJECT',
+  APPROVE: 'APPROVE',
+  CANCEL: 'CANCEL',
+  SUSPEND: 'SUSPEND',
+  ACTIVATE: 'ACTIVATE',
+  DEACTIVATE: 'DEACTIVATE',
+  DISTRIBUTE: 'DISTRIBUTE',
+  RECEIVE: 'RECEIVE',
+  TRANSFER: 'TRANSFER',
+  PROCESS: 'PROCESS'
+} as const
+
+export type AuditAction = (typeof AuditAction)[keyof typeof AuditAction]
+
+
+export const AuditEntityType = {
+  USER: 'USER',
+  BRANCH: 'BRANCH',
+  FAMILY: 'FAMILY',
+  FAMILY_MEMBER: 'FAMILY_MEMBER',
+  FAMILY_REQUEST: 'FAMILY_REQUEST',
+  CATEGORY: 'CATEGORY',
+  ITEM: 'ITEM',
+  INVENTORY: 'INVENTORY',
+  INVENTORY_TRANSACTION: 'INVENTORY_TRANSACTION',
+  PARCEL: 'PARCEL',
+  PROJECT: 'PROJECT',
+  PROJECT_PARCEL: 'PROJECT_PARCEL',
+  DISTRIBUTION: 'DISTRIBUTION',
+  DONOR: 'DONOR',
+  DONOR_ACCOUNT: 'DONOR_ACCOUNT',
+  DONATION: 'DONATION',
+  FINANCIAL_ACCOUNT: 'FINANCIAL_ACCOUNT',
+  EXPENSE_CATEGORY: 'EXPENSE_CATEGORY',
+  FINANCIAL_TRANSACTION: 'FINANCIAL_TRANSACTION'
+} as const
+
+export type AuditEntityType = (typeof AuditEntityType)[keyof typeof AuditEntityType]

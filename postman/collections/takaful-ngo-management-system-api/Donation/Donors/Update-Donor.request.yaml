@@ -1,0 +1,65 @@
+$kind: http-request
+name: 'Update Donor'
+order: 9000
+method: PATCH
+url: '{{baseUrl}}/api/donors/:id'
+description: |-
+  ## Update Donor
+
+  Admin portal: update donor profile, type and notes. Staff roles: **ADMIN**, **FINANCE_MANAGER**.
+
+
+  ### Authorization
+  Requires a **Bearer JWT** of a staff user (`{{accessToken}}`) with the roles listed above.
+
+  ### Request Body
+  | Field | Type | Required |
+  |---|---|---|
+  | name | string | no |
+  | contactPerson | string | no |
+  | phone | string | no |
+  | donorType | enum | no |
+  | notes | string | no (max 5000) |
+
+  ### Params / Query
+  - `id` (path)
+
+  ### Responses
+  - `200` - Donor updated
+  - `400` - Validation error
+  - `401` - Missing or invalid token
+  - `403` - Wrong principal type or role
+  - `404` - Resource not found
+
+auth:
+  type: bearer
+  credentials:
+    - key: token
+      value: '{{accessToken}}'
+headers:
+  - key: Content-Type
+    value: application/json
+  - key: Accept
+    value: application/json
+pathVariables:
+  - key: id
+    value: '{{donorPublicId}}'
+    description: 'Donor ID'
+body:
+  type: json
+  content: |-
+    {
+      "name": "Green Future Company",
+      "donorType": "COMPANY",
+      "notes": "Verified partner"
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Status is 200", () => {
+          pm.response.to.have.status(200);
+      });
+      pm.test("Success is true", () => {
+          pm.expect(pm.response.json().success).to.eql(true);
+      });

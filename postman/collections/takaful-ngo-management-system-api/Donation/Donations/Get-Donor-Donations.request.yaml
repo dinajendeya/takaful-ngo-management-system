@@ -1,0 +1,50 @@
+$kind: http-request
+name: 'Get Donor Donations'
+order: 5000
+method: GET
+url: '{{baseUrl}}/api/donations/donor/:donorId'
+description: |-
+  ## Get Donor Donations
+
+  Admin portal: donations of one donor. Role: **ADMIN**.
+
+  ### Authorization
+  Requires a **Bearer JWT** of a staff user (`{{accessToken}}`) with the roles listed above.
+
+  ### Params / Query
+  - `donorId` (path)
+  - `status` (query, optional) - PENDING, RECEIVED, CANCELLED, PARTIAL
+
+  ### Responses
+  - `200` - Donations
+  - `401` - Missing or invalid token
+  - `403` - Wrong principal type or role
+  - `404` - Resource not found
+
+auth:
+  type: bearer
+  credentials:
+    - key: token
+      value: '{{accessToken}}'
+headers:
+  - key: Accept
+    value: application/json
+queryParams:
+  - key: status
+    value: 'PENDING'
+    description: 'PENDING, RECEIVED, CANCELLED or PARTIAL'
+    disabled: true
+pathVariables:
+  - key: donorId
+    value: '{{donorPublicId}}'
+    description: 'Donor ID'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Status is 200", () => {
+          pm.response.to.have.status(200);
+      });
+      pm.test("Success is true", () => {
+          pm.expect(pm.response.json().success).to.eql(true);
+      });

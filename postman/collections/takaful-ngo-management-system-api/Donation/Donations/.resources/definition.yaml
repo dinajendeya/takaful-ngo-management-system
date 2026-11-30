@@ -1,0 +1,5 @@
+$kind: collection
+name: 'Donations'
+description: |-
+  Create, view, cancel and receive donations.
+order: 3000

@@ -167,3 +167,8 @@ export type ExpenseCategory = Prisma.ExpenseCategoryModel
  * 
  */
 export type FinancialTransaction = Prisma.FinancialTransactionModel
+/**
+ * Model AuditLog
+ * 
+ */
+export type AuditLog = Prisma.AuditLogModel

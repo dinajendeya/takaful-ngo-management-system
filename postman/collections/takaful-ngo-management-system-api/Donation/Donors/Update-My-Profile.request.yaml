@@ -1,0 +1,55 @@
+$kind: http-request
+name: 'Update My Profile'
+order: 5000
+method: PATCH
+url: '{{baseUrl}}/api/donors/me'
+description: |-
+  ## Update My Profile
+
+  Donor portal: updates name, contact person or phone.
+
+  ### Authorization
+  Requires a **Bearer JWT** issued by **Donor Login** (`{{donorAccessToken}}`) - DONOR principal only.
+
+  ### Request Body
+  | Field | Type | Required |
+  |---|---|---|
+  | name | string | no |
+  | contactPerson | string | no |
+  | phone | string | no |
+
+  ### Responses
+  - `200` - Profile updated
+  - `400` - Validation error
+  - `401` - Missing or invalid token
+  - `403` - Wrong principal type or role
+  - `404` - Resource not found
+
+auth:
+  type: bearer
+  credentials:
+    - key: token
+      value: '{{donorAccessToken}}'
+headers:
+  - key: Content-Type
+    value: application/json
+  - key: Accept
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "name": "Hope Foundation Intl",
+      "contactPerson": "Omar Khalil",
+      "phone": "0599123457"
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Status is 200", () => {
+          pm.response.to.have.status(200);
+      });
+      pm.test("Success is true", () => {
+          pm.expect(pm.response.json().success).to.eql(true);
+      });

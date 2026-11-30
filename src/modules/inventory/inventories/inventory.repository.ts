@@ -1,5 +1,8 @@
 import { prisma } from "../../../lib/prisma.js";
+import type { Prisma } from "../../../generated/prisma/client.js";
 import type { CreateInventoryData, UpdateInventoryData } from "./inventory.types.js";
+
+type DbClient = Prisma.TransactionClient | typeof prisma;
 
 const includeRelations = {
   branch: true,
@@ -7,8 +10,8 @@ const includeRelations = {
   inventoryParcels: { include: { parcelTemplate: true } },
 };
 
-export const create = async (data: CreateInventoryData) =>
-  prisma.inventory.create({
+export const create = async (data: CreateInventoryData, tx: DbClient = prisma) =>
+  tx.inventory.create({
     data: {
       name: data.name,
       branchId: data.branchId,
@@ -28,8 +31,8 @@ export const findMany = async (branchId?: bigint) =>
     orderBy: { createdAt: "desc" },
   });
 
-export const findById = async (id: bigint) =>
-  prisma.inventory.findUnique({
+export const findById = async (id: bigint, tx: DbClient = prisma) =>
+  tx.inventory.findUnique({
     where: { id },
     include: includeRelations,
   });
@@ -39,8 +42,8 @@ export const findByNameAndBranch = async (branchId: bigint, name: string) =>
     where: { branchId, name },
   });
 
-export const update = async (id: bigint, data: UpdateInventoryData) =>
-  prisma.inventory.update({
+export const update = async (id: bigint, data: UpdateInventoryData, tx: DbClient = prisma) =>
+  tx.inventory.update({
     where: { id },
     data: {
       ...(data.name !== undefined && { name: data.name }),
@@ -49,8 +52,8 @@ export const update = async (id: bigint, data: UpdateInventoryData) =>
     include: includeRelations,
   });
 
-export const deactivate = async (id: bigint) =>
-  prisma.inventory.update({
+export const deactivate = async (id: bigint, tx: DbClient = prisma) =>
+  tx.inventory.update({
     where: { id },
     data: { isActive: false },
   });

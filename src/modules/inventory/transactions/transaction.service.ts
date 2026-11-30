@@ -1,10 +1,24 @@
 import { parseId } from "../../../common/utils/parseId.js";
+import { recordAudit } from "../../../common/utils/audit.js";
 import * as transactionRepository from "./transaction.repository.js";
 import * as inventoryRepository from "../inventories/inventory.repository.js";
-import { InventoryTransactionType } from "../../../generated/prisma/enums.js";
+import { AuditAction, AuditEntityType, InventoryTransactionType } from "../../../generated/prisma/enums.js";
+import type { AuthUser } from "../../../common/types/auth-user.js";
+import { prisma } from "../../../lib/prisma.js";
 import type { CreateTransactionDto } from "./transaction.types.js";
 
-export const create = async (data: CreateTransactionDto, createdById: string) => {
+const transactionAuditActions: Record<InventoryTransactionType, AuditAction> = {
+  [InventoryTransactionType.DONATION]: AuditAction.RECEIVE,
+  [InventoryTransactionType.TRANSFER]: AuditAction.TRANSFER,
+  [InventoryTransactionType.PROJECT_ALLOCATION]: AuditAction.PROCESS,
+  [InventoryTransactionType.ADJUSTMENT]: AuditAction.PROCESS,
+};
+
+export const create = async (
+  data: CreateTransactionDto,
+  createdById: string,
+  requestUser: AuthUser,
+) => {
   if (data.transactionType === InventoryTransactionType.DONATION) {
     throw new Error("Use the donation receive endpoint to process donated inventory");
   }
@@ -34,8 +48,8 @@ export const create = async (data: CreateTransactionDto, createdById: string) =>
   }
 
   // 3. Execute Transaction
-  return transactionRepository.execute({
-    transactionType: data.transactionType as any,
+  const transactionData = {
+    transactionType: data.transactionType as InventoryTransactionType,
     ...(data.notes && { notes: data.notes }),
     ...(data.donationId && { donationId: parseId(data.donationId) }),
     ...(data.projectId && { projectId: parseId(data.projectId) }),
@@ -44,6 +58,22 @@ export const create = async (data: CreateTransactionDto, createdById: string) =>
     createdById: parseId(createdById),
     items: data.items.map((i) => ({ itemId: parseId(i.itemId), quantity: i.quantity })),
     parcels: data.parcels.map((p) => ({ parcelTemplateId: parseId(p.parcelTemplateId), quantity: p.quantity })),
+  };
+  const userId = parseId(requestUser.sub);
+  return prisma.$transaction(async (tx) => {
+    const createdTransaction = await transactionRepository.execute(transactionData, tx);
+    await recordAudit({
+      userId,
+      action: transactionAuditActions[createdTransaction.transactionType],
+      entityType: AuditEntityType.INVENTORY_TRANSACTION,
+      entityId: parseId(createdTransaction.id.toString()),
+      newValues: {
+        type: createdTransaction.transactionType,
+        sourceInventoryId: createdTransaction.sourceInventoryId?.toString() ?? null,
+        destinationInventoryId: createdTransaction.destinationInventoryId?.toString() ?? null,
+      },
+    }, tx);
+    return createdTransaction;
   });
 };
 

@@ -1,0 +1,58 @@
+$kind: http-request
+name: 'Donor Register'
+order: 1000
+method: POST
+url: '{{baseUrl}}/api/donorAuth/register'
+description: |-
+  ## Donor Register
+
+  Registers a new donor together with a default donor account.
+
+  ### Authorization
+  Public endpoint - no token required.
+
+  ### Request Body
+  | Field | Type | Required | Notes |
+  |---|---|---|---|
+  | name | string | yes | max 255 |
+  | contactPerson | string | yes | max 255 |
+  | phone | string | yes | 5-30 chars |
+  | email | string | yes | valid email |
+  | password | string | yes | min 8, upper, lower, digit |
+  | donorType | enum | yes | INDIVIDUAL, ORGANIZATION, COMPANY, NGO, GOVERNMENT |
+  | currency | string | no | 3-letter code |
+
+  ### Responses
+  - `201` - Donor registered
+  - `400` - Validation error
+  - `409` - Email already exists
+
+headers:
+  - key: Content-Type
+    value: application/json
+  - key: Accept
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "name": "Hope Foundation",
+      "contactPerson": "Omar Khalil",
+      "phone": "0599123456",
+      "email": "omar@hope.org",
+      "password": "Strong@12345",
+      "donorType": "ORGANIZATION",
+      "currency": "USD"
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Status is 201", () => {
+          pm.response.to.have.status(201);
+      });
+      pm.test("Success is true", () => {
+          pm.expect(pm.response.json().success).to.eql(true);
+      });
+      const d = pm.response.json().data;
+      if (d && d.publicId) { pm.environment.set("donorPublicId", d.publicId); }
