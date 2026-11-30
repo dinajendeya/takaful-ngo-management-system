@@ -19,7 +19,6 @@ export const create = async (data: CreateProjectData) =>
         create: data.parcels.map((p) => ({
           parcelTemplateId: p.parcelTemplateId,
           targetQuantity: p.targetQuantity,
-          allocatedQuantity: 0,
           availableQuantity: 0,
           status: "PENDING",
         })),
@@ -81,10 +80,8 @@ export const update = async (id: bigint, data: UpdateProjectData) =>
               ...(existing.beneficiariesCount >= parcel.targetQuantity
                 ? { status: "COMPLETED" as const }
                 : existing.availableQuantity > 0
-                  ? { status: "ACTIVE" as const }
-                  : existing.allocatedQuantity > 0
-                    ? { status: "PAUSED" as const }
-                    : { status: "PENDING" as const }),
+                  ? { status: "PAUSED" as const }
+                  : { status: "PENDING" as const }),
             },
           });
         } else {
@@ -94,7 +91,6 @@ export const update = async (id: bigint, data: UpdateProjectData) =>
               projectId: id,
               parcelTemplateId: parcel.parcelTemplateId,
               targetQuantity: parcel.targetQuantity,
-              allocatedQuantity: 0,
               availableQuantity: 0,
               status: "PENDING",
             },

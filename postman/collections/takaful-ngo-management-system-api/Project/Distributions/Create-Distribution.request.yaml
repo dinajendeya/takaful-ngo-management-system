@@ -22,10 +22,10 @@ description: |-
   ### Request Body Fields
   | Field           | Type            | Required | Description |
   |-----------------|-----------------|----------|-------------|
-  | familyId        | string (numeric)| ✅ Yes   | Numeric ID of the recipient family |
-  | projectId       | string (numeric)| ✅ Yes   | Numeric ID of the project. Use `{{projectPublicId}}` (set by Create Project) |
-  | parcelTemplateId| string (numeric)| ✅ Yes   | Numeric ID of the parcel template to distribute. Must be listed in the project. Use `{{parcelTemplateId}}` |
-  | notes           | string          | ❌ No    | Distribution notes (max 5000 characters) |
+  | familyId           | string (numeric)       | ✅ Yes   | Numeric ID of the recipient family |
+  | projectId          | string (numeric)       | ✅ Yes   | Numeric ID of the project. Use `{{projectPublicId}}` (set by Create Project) |
+  | parcelTemplateIds  | array of strings       | ✅ Yes   | Array of numeric parcel template IDs to distribute. Each must be listed in the project. At least one required. No duplicates allowed. |
+  | notes              | string                 | ❌ No    | Distribution notes (max 5000 characters) |
 
   ### Success Response `201 Created`
   ```json

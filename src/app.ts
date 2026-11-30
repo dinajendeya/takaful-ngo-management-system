@@ -11,6 +11,7 @@ import categoryRoutes from "./modules/catalog/categories/category.routes.js";
 import itemRoutes from "./modules/catalog/items/item.routes.js";
 import templateRoutes from "./modules/parcel/templates/template.routes.js"
 import inventoryRoutes from "./modules/inventory/inventories/inventory.routes.js"
+import inventoryTransactionRoutes from "./modules/inventory/transactions/transaction.routes.js"
 import projectRoutes from "./modules/project/projects/project.routes.js";
 import distributionRoutes from "./modules/project/distributions/distribution.routes.js";
 import donorAuthRoutes from "./modules/donation/donor-auth/donor-auth.routes.js";
@@ -34,6 +35,7 @@ app.use("/api/categories", categoryRoutes);
 app.use("/api/items", itemRoutes);
 app.use("/api/templates", templateRoutes);
 app.use("/api/inventories", inventoryRoutes);
+app.use("/api/inventory-transactions", inventoryTransactionRoutes);
 app.use("/api/projects", projectRoutes);
 app.use("/api/distributions", distributionRoutes);
 app.use("/api/donorAuth", donorAuthRoutes);

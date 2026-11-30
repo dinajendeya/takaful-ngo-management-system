@@ -1,0 +1,93 @@
+$kind: http-request
+name: Create Inventory
+order: 1000
+method: POST
+url: '{{baseUrl}}/api/inventories'
+description: |-
+  ## Create Inventory
+
+  Creates a new inventory store for a specific branch. Inventories hold stock of items and parcels that can be moved via inventory transactions.
+
+  ### Authorization
+  Requires a valid **Bearer JWT access token** in the `Authorization` header.
+  Allowed roles: **ADMIN**, **BRANCH_MANAGER**, **INVENTORY_MANAGER**
+
+  ### Branch Scoping
+  **BRANCH_MANAGER** can only create inventories for their **own branch**. Attempting to assign a different `branchId` returns `403 Forbidden`.
+
+  ### Request Body Fields
+  | Field    | Type            | Required | Description |
+  |----------|-----------------|----------|-------------|
+  | name     | string          | ✅ Yes   | Inventory name (1–150 characters). Must be unique within the branch. |
+  | branchId | string (numeric)| ✅ Yes   | Numeric ID of the branch this inventory belongs to |
+  | location | string          | ❌ No    | Physical location description (e.g. warehouse address or room number) |
+
+  ### Success Response `201 Created`
+  ```json
+  {
+    "success": true,
+    "data": {
+      "id": "1",
+      "name": "Main Warehouse",
+      "branchId": "1",
+      "location": "Building A, Ground Floor",
+      "isActive": true,
+      "createdAt": "2024-01-01T00:00:00.000Z",
+      "updatedAt": "2024-01-01T00:00:00.000Z",
+      "branch": { "id": "1", "name": "Gaza City Branch" },
+      "createdBy": { "id": "1", "fullName": "Admin User" }
+    }
+  }
+  ```
+
+  ### Error Responses
+  - `400 Bad Request` — Validation failed (missing required fields or non-numeric branchId)
+  - `401 Unauthorized` — Missing or invalid access token
+  - `403 Forbidden` — Insufficient role, or BRANCH_MANAGER trying to create for another branch
+  - `404 Not Found` — Branch not found
+  - `409 Conflict` — An inventory with the same name already exists in this branch
+
+  ### Post-request Script
+  On success, the `inventoryPublicId` environment variable is automatically set to the newly created inventory's numeric `id`.
+auth:
+  type: bearer
+  credentials:
+    - key: token
+      value: '{{accessToken}}'
+headers:
+  - key: Content-Type
+    value: application/json
+  - key: Accept
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "name": "Main Warehouse",
+      "branchId": "1",
+      "location": "Building A, Ground Floor, Gaza City"
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Status is 201", () => {
+          pm.response.to.have.status(201);
+      });
+      pm.test("Success is true", () => {
+          pm.expect(pm.response.json().success).to.eql(true);
+      });
+      pm.test("Inventory id is present", () => {
+          pm.expect(pm.response.json().data).to.have.property("id");
+      });
+      pm.test("Inventory name matches", () => {
+          pm.expect(pm.response.json().data.name).to.eql("Main Warehouse");
+      });
+      pm.test("Inventory isActive is true", () => {
+          pm.expect(pm.response.json().data.isActive).to.eql(true);
+      });
+
+      const data = pm.response.json().data;
+      if (data && data.id) {
+          pm.environment.set("inventoryPublicId", data.id);
+      }

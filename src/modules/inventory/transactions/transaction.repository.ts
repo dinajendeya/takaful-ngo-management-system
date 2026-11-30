@@ -1,0 +1,115 @@
+import { prisma } from "../../../lib/prisma.js";
+import type { CreateTransactionData } from "./transaction.types.js";
+
+const includeRelations = {
+  sourceInventory: true,
+  destinationInventory: true,
+  project: true,
+  donation: true,
+  items: { include: { item: true } },
+  parcels: { include: { parcelTemplate: true } },
+};
+
+export const execute = async (data: CreateTransactionData) =>
+  prisma.$transaction(async (tx) => {
+    // 1. Create the ledger record
+    const transaction = await tx.inventoryTransaction.create({
+      data: {
+        transactionType: data.transactionType,
+        ...(data.notes && { notes: data.notes }),
+        ...(data.donationId && { donationId: data.donationId }),
+        ...(data.projectId && { projectId: data.projectId }),
+        ...(data.sourceInventoryId && { sourceInventoryId: data.sourceInventoryId }),
+        ...(data.destinationInventoryId && { destinationInventoryId: data.destinationInventoryId }),
+        createdById: data.createdById,
+        items: {
+          create: data.items.map((i) => ({ itemId: i.itemId, quantity: i.quantity })),
+        },
+        parcels: {
+          create: data.parcels.map((p) => ({ parcelTemplateId: p.parcelTemplateId, quantity: p.quantity })),
+        },
+      },
+      include: includeRelations,
+    });
+
+    // 2. Handle DECREMENTS (Source)
+    if (data.sourceInventoryId) {
+      for (const item of data.items) {
+        await tx.inventoryItem.update({
+          where: { inventoryId_itemId: { inventoryId: data.sourceInventoryId, itemId: item.itemId } },
+          data: { quantity: { decrement: item.quantity } },
+        });
+      }
+      for (const parcel of data.parcels) {
+        await tx.inventoryParcel.update({
+          where: { inventoryId_parcelTemplateId: { inventoryId: data.sourceInventoryId, parcelTemplateId: parcel.parcelTemplateId } },
+          data: { quantity: { decrement: parcel.quantity } },
+        });
+      }
+    }
+
+    // 3. Handle INCREMENTS (Destination)
+    if (data.destinationInventoryId) {
+      for (const item of data.items) {
+        await tx.inventoryItem.upsert({
+          where: { inventoryId_itemId: { inventoryId: data.destinationInventoryId, itemId: item.itemId } },
+          update: { quantity: { increment: item.quantity } },
+          create: { inventoryId: data.destinationInventoryId, itemId: item.itemId, quantity: item.quantity },
+        });
+      }
+      for (const parcel of data.parcels) {
+        await tx.inventoryParcel.upsert({
+          where: { inventoryId_parcelTemplateId: { inventoryId: data.destinationInventoryId, parcelTemplateId: parcel.parcelTemplateId } },
+          update: { quantity: { increment: parcel.quantity } },
+          create: { inventoryId: data.destinationInventoryId, parcelTemplateId: parcel.parcelTemplateId, quantity: parcel.quantity },
+        });
+      }
+    }
+
+    // 4. Project Allocation Logic (Increment ProjectParcel)
+    if (data.transactionType === "PROJECT_ALLOCATION" && data.projectId) {
+      for (const parcel of data.parcels) {
+        await tx.projectParcel.upsert({
+          where: { projectId_parcelTemplateId: { projectId: data.projectId, parcelTemplateId: parcel.parcelTemplateId } },
+          update: {
+            availableQuantity: { increment: parcel.quantity },
+            status: "ACTIVE", // Wake it up if it was paused
+          },
+          create: {
+            projectId: data.projectId,
+            parcelTemplateId: parcel.parcelTemplateId,
+            targetQuantity: parcel.quantity,
+            availableQuantity: parcel.quantity,
+            status: "ACTIVE",
+          },
+        });
+      }
+      // Wake up the project if it was Draft or Paused
+      await tx.project.update({
+        where: { id: data.projectId },
+        data: { status: "ACTIVE" }
+      });
+    }
+
+    // 5. Donation Logic (Mark donation as RECEIVED)
+    if (data.transactionType === "DONATION" && data.donationId) {
+      await tx.donation.update({
+        where: { id: data.donationId },
+        data: { status: "RECEIVED", receivedAt: new Date() },
+      });
+    }
+
+    return transaction;
+  });
+
+export const findMany = async () =>
+  prisma.inventoryTransaction.findMany({
+    include: includeRelations,
+    orderBy: { createdAt: "desc" },
+  });
+
+export const findById = async (id: bigint) =>
+  prisma.inventoryTransaction.findUnique({
+    where: { id },
+    include: includeRelations,
+  });

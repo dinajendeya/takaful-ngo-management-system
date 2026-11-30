@@ -3,21 +3,10 @@ import * as transactionRepository from "./transaction.repository.js";
 import * as accountRepository from "../accounts/account.repository.js";
 import * as expenseRepository from "../expenses/expense.repository.js";
 import * as projectRepository from "../../project/projects/project.repository.js";
-import * as donationRepository from "../../donation/donations/donation.repository.js"; // Assuming exists
+import * as donationRepository from "../../donation/donations/donation.repository.js"; 
 import type { CreateTransactionDto } from "./transaction.type.js";
 
-// Validation to ensure the transaction payload makes sense
-const validatePayload = (data: CreateTransactionDto) => {
-  const { transactionType, sourceAccountId, destinationAccountId, projectId, expenseCategoryId, donationId } = data;
-
-  if (transactionType === "DONATION" && !donationId) throw new Error("Donation ID is required for DONATION type");
-  if (transactionType === "ALLOCATION" && (!projectId || !sourceAccountId)) throw new Error("Project ID and Source Account are required for ALLOCATION");
-  if (transactionType === "EXPENSE" && (!expenseCategoryId || !sourceAccountId)) throw new Error("Expense Category and Source Account are required for EXPENSE");
-  if (transactionType === "TRANSFER" && (!sourceAccountId || !destinationAccountId)) throw new Error("Both Source and Destination Accounts are required for TRANSFER");
-};
-
 export const create = async (data: CreateTransactionDto, createdById: string) => {
-  validatePayload(data);
 
   // Verify entities exist
   if (data.sourceAccountId && !(await accountRepository.findById(parseId(data.sourceAccountId)))) throw new Error("Source account not found");

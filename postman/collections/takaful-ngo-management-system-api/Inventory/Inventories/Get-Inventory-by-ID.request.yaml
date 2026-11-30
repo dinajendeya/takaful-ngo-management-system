@@ -1,0 +1,76 @@
+$kind: http-request
+name: Get Inventory by ID
+order: 3000
+method: GET
+url: '{{baseUrl}}/api/inventories/{{inventoryPublicId}}'
+description: |-
+  ## Get Inventory by ID
+
+  Retrieves the full details of a single inventory using its numeric ID, including branch and creator information.
+
+  ### Authorization
+  Requires a valid **Bearer JWT access token** in the `Authorization` header.
+  Allowed roles: **All authenticated users**
+
+  ### Branch Scoping
+  **BRANCH_MANAGER** users cannot access inventories from a different branch — the server returns `403 Forbidden`.
+
+  ### Path Parameters
+  | Parameter | Type            | Required | Description |
+  |-----------|-----------------|----------|-------------|
+  | id        | string (numeric)| ✅ Yes   | The inventory's numeric ID. Stored automatically in `inventoryPublicId` after creating an inventory. |
+
+  ### Success Response `200 OK`
+  ```json
+  {
+    "success": true,
+    "data": {
+      "id": "1",
+      "name": "Main Warehouse",
+      "branchId": "1",
+      "location": "Building A, Ground Floor",
+      "isActive": true,
+      "createdAt": "2024-01-01T00:00:00.000Z",
+      "updatedAt": "2024-01-01T00:00:00.000Z",
+      "branch": { "id": "1", "name": "Gaza City Branch" },
+      "createdBy": { "id": "1", "fullName": "Admin User" }
+    }
+  }
+  ```
+
+  ### Error Responses
+  - `400 Bad Request` — The provided ID is not a valid numeric string
+  - `401 Unauthorized` — Missing or invalid access token
+  - `403 Forbidden` — BRANCH_MANAGER attempting to access another branch's inventory
+  - `404 Not Found` — No inventory found with the given ID
+auth:
+  type: bearer
+  credentials:
+    - key: token
+      value: '{{accessToken}}'
+headers:
+  - key: Accept
+    value: application/json
+pathVariables:
+  - key: id
+    value: '{{inventoryPublicId}}'
+    description: 'Numeric ID of the inventory. Set automatically by the Create Inventory request.'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Status is 200", () => {
+          pm.response.to.have.status(200);
+      });
+      pm.test("Success is true", () => {
+          pm.expect(pm.response.json().success).to.eql(true);
+      });
+      pm.test("Inventory id matches", () => {
+          pm.expect(pm.response.json().data.id).to.eql(pm.environment.get("inventoryPublicId"));
+      });
+      pm.test("Inventory has branch object", () => {
+          pm.expect(pm.response.json().data.branch).to.be.an("object");
+      });
+      pm.test("Inventory has isActive field", () => {
+          pm.expect(pm.response.json().data).to.have.property("isActive");
+      });

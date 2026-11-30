@@ -1,0 +1,95 @@
+$kind: http-request
+name: Get Inventory Stock
+order: 4000
+method: GET
+url: '{{baseUrl}}/api/inventories/{{inventoryPublicId}}/stock'
+description: |-
+  ## Get Inventory Stock
+
+  Returns the current stock levels for a specific inventory — a full breakdown of all **items** (with quantities) and all **parcels** (assembled parcel templates with quantities) currently stored in that inventory.
+
+  ### Authorization
+  Requires a valid **Bearer JWT access token** in the `Authorization` header.
+  Allowed roles: **All authenticated users**
+
+  ### Branch Scoping
+  **BRANCH_MANAGER** users cannot access the stock of an inventory from a different branch — returns `403 Forbidden`.
+
+  ### Path Parameters
+  | Parameter | Type            | Required | Description |
+  |-----------|-----------------|----------|-------------|
+  | id        | string (numeric)| ✅ Yes   | Numeric ID of the inventory. Stored in `inventoryPublicId`. |
+
+  ### Success Response `200 OK`
+  ```json
+  {
+    "success": true,
+    "data": {
+      "items": [
+        {
+          "inventoryId": "1",
+          "itemId": "1",
+          "quantity": "250.000",
+          "lowStockThreshold": "50.000",
+          "updatedAt": "2024-01-10T00:00:00.000Z",
+          "notes": null,
+          "item": {
+            "id": "1",
+            "name": "Rice",
+            "unit": "KILOGRAM",
+            "description": "Long grain white rice"
+          }
+        }
+      ],
+      "parcels": [
+        {
+          "inventoryId": "1",
+          "parcelTemplateId": "1",
+          "quantity": 40,
+          "updatedAt": "2024-01-10T00:00:00.000Z",
+          "parcelTemplate": {
+            "id": "1",
+            "name": "Basic Food Parcel",
+            "status": "ACTIVE"
+          }
+        }
+      ]
+    }
+  }
+  ```
+
+  ### Error Responses
+  - `400 Bad Request` — The provided ID is not a valid numeric string
+  - `401 Unauthorized` — Missing or invalid access token
+  - `403 Forbidden` — BRANCH_MANAGER attempting to access another branch's inventory stock
+  - `404 Not Found` — No inventory found with the given ID
+auth:
+  type: bearer
+  credentials:
+    - key: token
+      value: '{{accessToken}}'
+headers:
+  - key: Accept
+    value: application/json
+pathVariables:
+  - key: id
+    value: '{{inventoryPublicId}}'
+    description: 'Numeric ID of the inventory to retrieve stock for.'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Status is 200", () => {
+          pm.response.to.have.status(200);
+      });
+      pm.test("Success is true", () => {
+          pm.expect(pm.response.json().success).to.eql(true);
+      });
+      pm.test("Data has items array", () => {
+          pm.expect(pm.response.json().data).to.have.property("items");
+          pm.expect(pm.response.json().data.items).to.be.an("array");
+      });
+      pm.test("Data has parcels array", () => {
+          pm.expect(pm.response.json().data).to.have.property("parcels");
+          pm.expect(pm.response.json().data.parcels).to.be.an("array");
+      });

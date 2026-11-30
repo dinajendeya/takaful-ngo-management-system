@@ -23,7 +23,9 @@ values:
   - key: distributionPublicId
     value: DST-000001
   - key: inventoryPublicId
-    value: INV-000001
+    value: '1'
+  - key: inventoryTransactionId
+    value: '1'
   - key: categoryId
     value: '1'
   - key: catalogItemId

@@ -1,0 +1,55 @@
+$kind: http-request
+name: Deactivate Inventory
+order: 6000
+method: DELETE
+url: '{{baseUrl}}/api/inventories/{{inventoryPublicId}}'
+description: |-
+  ## Deactivate Inventory
+
+  Soft-deactivates an inventory by setting its `isActive` flag to `false`. Deactivated inventories can no longer receive new stock transactions. Existing stock and transaction history are preserved.
+
+  ### Authorization
+  Requires a valid **Bearer JWT access token** in the `Authorization` header.
+  Allowed roles: **ADMIN**, **BRANCH_MANAGER** only (INVENTORY_MANAGER is not allowed)
+
+  ### Branch Scoping
+  **BRANCH_MANAGER** can only deactivate inventories within their own branch — returns `403 Forbidden` for other branches.
+
+  ### Path Parameters
+  | Parameter | Type            | Required | Description |
+  |-----------|-----------------|----------|-------------|
+  | id        | string (numeric)| ✅ Yes   | Numeric ID of the inventory to deactivate. Stored in `inventoryPublicId`. |
+
+  ### Request Body
+  No request body required.
+
+  ### Success Response `204 No Content`
+  Empty response body — no content is returned on successful deactivation.
+
+  ### Error Responses
+  - `400 Bad Request` — The provided ID is not a valid numeric string
+  - `401 Unauthorized` — Missing or invalid access token
+  - `403 Forbidden` — Insufficient role (INVENTORY_MANAGER cannot deactivate), or BRANCH_MANAGER accessing another branch
+  - `404 Not Found` — No inventory found with the given ID
+auth:
+  type: bearer
+  credentials:
+    - key: token
+      value: '{{accessToken}}'
+headers:
+  - key: Accept
+    value: application/json
+pathVariables:
+  - key: id
+    value: '{{inventoryPublicId}}'
+    description: 'Numeric ID of the inventory to deactivate.'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Status is 204", () => {
+          pm.response.to.have.status(204);
+      });
+      pm.test("Response body is empty", () => {
+          pm.expect(pm.response.text()).to.eql("");
+      });

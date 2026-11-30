@@ -44,12 +44,7 @@ description: |-
   ```
 
   ### Error Responses
-  - `401 Unauthorized` — Missing or invalid access token
-auth:
-  type: bearer
-  credentials:
-    - key: token
-      value: '{{accessToken}}'
+  None — this is a public endpoint, no authentication required.
 headers:
   - key: Accept
     value: application/json
