@@ -1,13 +1,15 @@
 import { parseId } from "../../../common/utils/parseId.js";
+import { recordAudit } from "../../../common/utils/audit.js";
 import { PrincipalType, type AuthUser } from "../../../common/types/auth-user.js";
-import { FamilyRequestStatus, UserRole } from "../../../generated/prisma/enums.js";
+import { AuditAction, AuditEntityType, FamilyRequestStatus, UserRole } from "../../../generated/prisma/enums.js";
+import { prisma } from "../../../lib/prisma.js";
 import { Relationship } from "../../../generated/prisma/enums.js";
 import * as userService from "../../auth/users/user.service.js";
 import * as familyMemberService from "../family-members/family-member.service.js";
 import * as familyService from "../family/family.service.js";
 import * as familyRequestRepository from "./family-request.repository.js";
 import { cancelFamilyRequestSchema, rejectFamilyRequestSchema, updatingFamilyRequestSchema } from "./family-request.schema.js";
-import type { CancelFamilyRequestDto, FamilyRequestChanges, RejectFamilyRequestDto, UpdatingFamilyRequestDto } from "./family-request.types.js";
+import type { CancelFamilyRequestDto, FamilyRequestApprovalData, FamilyRequestChanges, RejectFamilyRequestDto, UpdatingFamilyRequestDto } from "./family-request.types.js";
 import { buildUpdateFamilyChanges, createBeforeSnapshot, createUpdateSnapshot, serializeSnapshot, toFamilyRequestSnapshot } from "./family-request.mapper.js";
 
 const ensureReviewer = async (reviewerId: string) => {
@@ -42,18 +44,31 @@ export const createUpdateRequest = async (data: UpdatingFamilyRequestDto, actor:
   await familyMemberService.validateMemberChanges({ familyId: id, existingMembers: family.members, membersToCreate: payload.membersToCreate, membersToUpdate: payload.membersToUpdate, membersToDelete: payload.membersToDelete });
   const familyChanges = await buildUpdateFamilyChanges(payload.family);
   const after = createUpdateSnapshot(before, payload, familyChanges);
-  return familyRequestRepository.createFamilyRequest({
-    familyId: id,
-    title: payload.title,
-    beforeData: serializeSnapshot(before),
-    afterData: serializeSnapshot(after),
-    ...(payload.justification !== undefined && { justification: payload.justification }),
+  return prisma.$transaction(async (tx) => {
+    const request = await familyRequestRepository.createFamilyRequest({
+      familyId: id,
+      title: payload.title,
+      beforeData: serializeSnapshot(before),
+      afterData: serializeSnapshot(after),
+      ...(payload.justification !== undefined && { justification: payload.justification }),
+    }, tx);
+    await recordAudit({
+      userId: null,
+      action: AuditAction.CREATE,
+      entityType: AuditEntityType.FAMILY_REQUEST,
+      entityId: parseId(request.id.toString()),
+      newValues: { title: request.title, status: request.status },
+    }, tx);
+    return request;
   });
 };
 
 type FamilyRequestRecord = NonNullable<Awaited<ReturnType<typeof familyRequestRepository.findFamilyRequestById>>>;
 
-const approveUpdateRequest = async (request: FamilyRequestRecord, reviewer: NonNullable<Awaited<ReturnType<typeof userService.findUserById>>>) => {
+const prepareApprovalData = async (
+  request: FamilyRequestRecord,
+  reviewer: NonNullable<Awaited<ReturnType<typeof userService.findUserById>>>,
+): Promise<FamilyRequestApprovalData> => {
   const snapshot = toFamilyRequestSnapshot(request.afterData);
   const updateFamilyId = request.familyId;
   if (!updateFamilyId) throw new Error("Update request is missing its family");
@@ -102,7 +117,7 @@ const approveUpdateRequest = async (request: FamilyRequestRecord, reviewer: NonN
   }
 
   const { originalAddress, currentAddress, ...fields } = changes.family ?? {};
-  const result = await familyRequestRepository.approveFamilyRequest(request.id, {
+  return {
     familyId: updateFamilyId,
     reviewerId: reviewer.id,
     family: {
@@ -117,13 +132,7 @@ const approveUpdateRequest = async (request: FamilyRequestRecord, reviewer: NonN
       update: changes.membersToUpdate,
       delete: changes.membersToDelete,
     },
-  });
-  if ("error" in result) {
-    if (result.error === "family_not_found") throw new Error("Family no longer exists");
-    if (result.error === "member_not_found") throw new Error("Family member not found in this family");
-    throw new Error("Request is no longer pending");
-  }
-  return result.request;
+  };
 };
 
 export const approveRequest = async (requestId: string, reviewerId: string) => {
@@ -132,28 +141,90 @@ export const approveRequest = async (requestId: string, reviewerId: string) => {
   if (!request) throw new Error("Family request not found");
   if (request.status !== FamilyRequestStatus.PENDING) throw new Error("Only pending requests can be approved");
   ensureBranchAccess(reviewer, request.family.branchId);
-  return approveUpdateRequest(request, reviewer);
+  const approvalData = await prepareApprovalData(request, reviewer);
+  return prisma.$transaction(async (tx) => {
+    const result = await familyRequestRepository.approveFamilyRequest(request.id, approvalData, tx);
+    if ("error" in result) {
+      if (result.error === "family_not_found") throw new Error("Family no longer exists");
+      if (result.error === "member_not_found") throw new Error("Family member not found in this family");
+      throw new Error("Request is no longer pending");
+    }
+    if (!result.request) throw new Error("Family request not found");
+    const approvedRequest = result.request;
+    await recordAudit({
+      userId: parseId(reviewer.id.toString()),
+      action: AuditAction.APPROVE,
+      entityType: AuditEntityType.FAMILY_REQUEST,
+      entityId: parseId(approvedRequest.id.toString()),
+      oldValues: { status: request.status },
+      newValues: { status: approvedRequest.status },
+    }, tx);
+    return approvedRequest;
+  });
 };
 
 export const rejectRequest = async (requestId: string, reviewerId: string, data: RejectFamilyRequestDto) => {
   const reviewer = await ensureReviewer(reviewerId);
   const payload = rejectFamilyRequestSchema.parse(data);
   const id = parseId(requestId);
-  const request = await familyRequestRepository.findFamilyRequestById(id);
-  if (!request) throw new Error("Family request not found");
-  ensureBranchAccess(reviewer, request.family.branchId);
-  const result = await familyRequestRepository.rejectPendingFamilyRequest(id, reviewer.id, payload.rejectionReason);
-  if (result.count !== 1) throw new Error("Request not found or is no longer pending");
-  return familyRequestRepository.findFamilyRequestById(id);
+  return prisma.$transaction(async (tx) => {
+    const oldRequest = await familyRequestRepository.findFamilyRequestById(id, tx);
+    if (!oldRequest) throw new Error("Family request not found");
+    ensureBranchAccess(reviewer, oldRequest.family.branchId);
+    const result = await familyRequestRepository.rejectPendingFamilyRequest(
+      id,
+      reviewer.id,
+      payload.rejectionReason,
+      tx,
+    );
+    if (result.count !== 1) throw new Error("Request not found or is no longer pending");
+    const rejectedRequest = await familyRequestRepository.findFamilyRequestById(id, tx);
+    if (!rejectedRequest) throw new Error("Family request not found");
+    await recordAudit({
+      userId: parseId(reviewer.id.toString()),
+      action: AuditAction.REJECT,
+      entityType: AuditEntityType.FAMILY_REQUEST,
+      entityId: parseId(rejectedRequest.id.toString()),
+      oldValues: { status: oldRequest.status },
+      newValues: { status: rejectedRequest.status },
+    }, tx);
+    return rejectedRequest;
+  });
 };
 
 export const cancelRequest = async (requestId: string, actor: AuthUser, data: CancelFamilyRequestDto) => {
   if (actor.principalType !== PrincipalType.FAMILY) throw new Error("Forbidden");
   const payload = cancelFamilyRequestSchema.parse(data);
   const id = parseId(requestId);
-  const result = await familyRequestRepository.cancelPendingFamilyRequest(id, parseId(actor.sub), payload.reason);
-  if (result.count !== 1) throw new Error("Only pending requests can be cancelled");
-  return familyRequestRepository.findFamilyRequestById(id);
+  const familyId = parseId(actor.sub);
+  return prisma.$transaction(async (tx) => {
+    const oldRequest = await familyRequestRepository.findFamilyRequestById(id, tx);
+    if (
+      !oldRequest ||
+      oldRequest.familyId !== familyId ||
+      oldRequest.status !== FamilyRequestStatus.PENDING
+    ) {
+      throw new Error("Only pending requests can be cancelled");
+    }
+    const result = await familyRequestRepository.cancelPendingFamilyRequest(
+      id,
+      familyId,
+      payload.reason,
+      tx,
+    );
+    if (result.count !== 1) throw new Error("Only pending requests can be cancelled");
+    const cancelledRequest = await familyRequestRepository.findFamilyRequestById(id, tx);
+    if (!cancelledRequest) throw new Error("Family request not found");
+    await recordAudit({
+      userId: null,
+      action: AuditAction.CANCEL,
+      entityType: AuditEntityType.FAMILY_REQUEST,
+      entityId: parseId(cancelledRequest.id.toString()),
+      oldValues: { status: oldRequest.status },
+      newValues: { status: cancelledRequest.status },
+    }, tx);
+    return cancelledRequest;
+  });
 };
 
 export const getRequestById = async (requestId: string, actor: AuthUser) => {

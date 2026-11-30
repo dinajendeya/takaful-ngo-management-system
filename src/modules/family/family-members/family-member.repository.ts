@@ -20,8 +20,11 @@ export const createFamilyMember = async (
     },
   });
 
-export const findFamilyMemberById = async (id: bigint) =>
-  prisma.familyMember.findUnique({ where: { id } });
+export const findFamilyMemberById = async (
+  id: bigint,
+  tx: Prisma.TransactionClient | typeof prisma = prisma,
+) =>
+  tx.familyMember.findUnique({ where: { id } });
 
 export const findFamilyMemberByNationalId = async (nationalId: string) =>
   prisma.familyMember.findUnique({ where: { nationalId } });

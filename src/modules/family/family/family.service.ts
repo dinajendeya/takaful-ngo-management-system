@@ -1,8 +1,10 @@
 import { randomBytes } from "node:crypto";
 import { hashPassword } from "../../../common/utils/password.js";
+import { recordAudit } from "../../../common/utils/audit.js";
 import { parseId } from "../../../common/utils/parseId.js";
-import { FamilyStatus, UserRole } from "../../../generated/prisma/enums.js";
+import { AuditAction, AuditEntityType, FamilyStatus, UserRole } from "../../../generated/prisma/enums.js";
 import { PrincipalType, type AuthUser } from "../../../common/types/auth-user.js";
+import { prisma } from "../../../lib/prisma.js";
 import * as userService from "../../auth/users/user.service.js";
 import * as branchService from "../../branches/branch.service.js";
 import * as familyRepository from "./family.repository.js";
@@ -60,14 +62,29 @@ export const createFamily = async (data: CreateEmployeeFamilyDto, actor: AuthUse
   if (payload.emergencyPhone && await familyRepository.findFamilyByEmergencyPhone(payload.emergencyPhone)) throw new Error("Family with this emergency phone already exists");
   const temporaryPassword = randomBytes(9).toString("base64url");
   const passwordHash = await hashPassword(temporaryPassword);
-  const family = await familyRepository.createFamily({
-    branchId,
-    createdById: user.id,
-    passwordHash,
-    primaryPhone: payload.primaryPhone,
-    ...(payload.emergencyPhone !== undefined && { emergencyPhone: payload.emergencyPhone }),
-    originalAddress: payload.originalAddress,
-    currentAddress: payload.currentAddress,
+  const userId = parseId(actor.sub);
+  const family = await prisma.$transaction(async (tx) => {
+    const createdFamily = await familyRepository.createFamily({
+      branchId,
+      createdById: user.id,
+      passwordHash,
+      primaryPhone: payload.primaryPhone,
+      ...(payload.emergencyPhone !== undefined && { emergencyPhone: payload.emergencyPhone }),
+      originalAddress: payload.originalAddress,
+      currentAddress: payload.currentAddress,
+    }, tx);
+    await recordAudit({
+      userId,
+      action: AuditAction.CREATE,
+      entityType: AuditEntityType.FAMILY,
+      entityId: parseId(createdFamily.id.toString()),
+      newValues: {
+        publicId: createdFamily.publicId,
+        primaryPhone: createdFamily.primaryPhone,
+        branchId: createdFamily.branchId.toString(),
+      },
+    }, tx);
+    return createdFamily;
   });
   return { family, temporaryPassword };
 };
@@ -102,11 +119,32 @@ export const updateFamily = async (id: string, data: UpdateFamilyDto, actor: Aut
   }
   const { originalAddress, currentAddress, password, branchId, ...fields } = payload;
   const passwordHash = password ? await hashPassword(password) : undefined;
-  await familyRepository.updateFamilyAggregate(familyId, {
-    ...(Object.keys(fields).length || passwordHash || branchId ? { family: { ...fields, ...(passwordHash && { passwordHash }), ...(branchId && { branchId: parseId(branchId) }) } } : {}),
-    ...(originalAddress || currentAddress ? { addresses: { ...(originalAddress && { originalAddress }), ...(currentAddress && { currentAddress }) } } : {}),
+  const userId = parseId(actor.sub);
+  return prisma.$transaction(async (tx) => {
+    const oldFamily = await familyRepository.findFamilyWithEverything(familyId, tx);
+    if (!oldFamily) throw new Error("Family not found");
+    await familyRepository.updateFamilyAggregate(familyId, {
+      ...(Object.keys(fields).length || passwordHash || branchId ? { family: { ...fields, ...(passwordHash && { passwordHash }), ...(branchId && { branchId: parseId(branchId) }) } } : {}),
+      ...(originalAddress || currentAddress ? { addresses: { ...(originalAddress && { originalAddress }), ...(currentAddress && { currentAddress }) } } : {}),
+    }, tx);
+    const updatedFamily = await familyRepository.findFamilyById(familyId, tx);
+    if (!updatedFamily) throw new Error("Family not found");
+    await recordAudit({
+      userId,
+      action: AuditAction.UPDATE,
+      entityType: AuditEntityType.FAMILY,
+      entityId: parseId(familyId.toString()),
+      oldValues: {
+        primaryPhone: oldFamily.primaryPhone,
+        emergencyPhone: oldFamily.emergencyPhone,
+      },
+      newValues: {
+        primaryPhone: updatedFamily.primaryPhone,
+        emergencyPhone: updatedFamily.emergencyPhone,
+      },
+    }, tx);
+    return updatedFamily;
   });
-  return familyRepository.findFamilyById(familyId);
 };
 
 export const verifyFamily = async (familyId: string, verifiedById: string, actor: AuthUser) => {
@@ -115,21 +153,64 @@ export const verifyFamily = async (familyId: string, verifiedById: string, actor
   if (user.role !== UserRole.ADMIN && user.role !== UserRole.BRANCH_MANAGER) throw new Error("Forbidden");
   if (family.status === FamilyStatus.VERIFIED) throw new Error("Family is already verified");
   if (family.status === FamilyStatus.REJECTED) throw new Error("Rejected family cannot be verified");
-  return familyRepository.verifyFamily(family.id, parseId(verifiedById));
+  const userId = parseId(actor.sub);
+  return prisma.$transaction(async (tx) => {
+    const oldFamily = await familyRepository.findFamilyById(family.id, tx);
+    if (!oldFamily) throw new Error("Family not found");
+    if (oldFamily.status === FamilyStatus.VERIFIED) throw new Error("Family is already verified");
+    if (oldFamily.status === FamilyStatus.REJECTED) throw new Error("Rejected family cannot be verified");
+    const verifiedFamily = await familyRepository.verifyFamily(family.id, parseId(verifiedById), tx);
+    await recordAudit({
+      userId,
+      action: AuditAction.VERIFY,
+      entityType: AuditEntityType.FAMILY,
+      entityId: parseId(verifiedFamily.id.toString()),
+      oldValues: { status: oldFamily.status },
+      newValues: { status: verifiedFamily.status },
+    }, tx);
+    return verifiedFamily;
+  });
 };
 
 export const rejectFamily = async (familyId: string, verifiedById: string, actor: AuthUser) => {
   const family = await assertFamilyAccess(parseId(familyId), actor, true);
   const user = await getStaffActor(actor);
   if (user.role !== UserRole.ADMIN && user.role !== UserRole.BRANCH_MANAGER) throw new Error("Forbidden");
-  if (family.status === FamilyStatus.VERIFIED) throw new Error("Verified family cannot be rejected");
-  return familyRepository.rejectFamily(family.id, parseId(verifiedById));
+  const userId = parseId(actor.sub);
+  return prisma.$transaction(async (tx) => {
+    const oldFamily = await familyRepository.findFamilyById(family.id, tx);
+    if (!oldFamily) throw new Error("Family not found");
+    if (oldFamily.status === FamilyStatus.VERIFIED) throw new Error("Verified family cannot be rejected");
+    const rejectedFamily = await familyRepository.rejectFamily(family.id, parseId(verifiedById), tx);
+    await recordAudit({
+      userId,
+      action: AuditAction.REJECT,
+      entityType: AuditEntityType.FAMILY,
+      entityId: parseId(rejectedFamily.id.toString()),
+      oldValues: { status: oldFamily.status },
+      newValues: { status: rejectedFamily.status },
+    }, tx);
+    return rejectedFamily;
+  });
 };
 
 export const softDeleteFamily = async (familyId: string, actor: AuthUser) => {
   const user = await getStaffActor(actor);
   if (user.role !== UserRole.ADMIN) throw new Error("Forbidden");
-  const family = await familyRepository.findFamilyById(parseId(familyId));
-  if (!family) throw new Error("Family not found");
-  return familyRepository.softDeleteFamily(family.id);
+  const id = parseId(familyId);
+  const userId = parseId(actor.sub);
+  return prisma.$transaction(async (tx) => {
+    const family = await familyRepository.findFamilyById(id, tx);
+    if (!family) throw new Error("Family not found");
+    const deletedFamily = await familyRepository.softDeleteFamily(family.id, tx);
+    await recordAudit({
+      userId,
+      action: AuditAction.DELETE,
+      entityType: AuditEntityType.FAMILY,
+      entityId: parseId(deletedFamily.id.toString()),
+      oldValues: { deletedAt: family.deletedAt?.toISOString() ?? null },
+      newValues: { deletedAt: deletedFamily.deletedAt?.toISOString() ?? null },
+    }, tx);
+    return deletedFamily;
+  });
 };

@@ -1,4 +1,5 @@
 import { prisma } from "../../../lib/prisma.js";
+import type { Prisma } from "../../../generated/prisma/client.js";
 import type { CreateProjectData, UpdateProjectData } from "./project.types.js";
 import { ProjectParcelStatus, ProjectStatus } from "../../../generated/prisma/enums.js";
 
@@ -7,8 +8,11 @@ const includeRelations = {
   projectParcels: { include: { parcelTemplate: true } },
 };
 
-export const create = async (data: CreateProjectData) =>
-  prisma.project.create({
+export const create = async (
+  data: CreateProjectData,
+  tx: Prisma.TransactionClient | typeof prisma = prisma,
+) =>
+  tx.project.create({
     data: {
       name: data.name,
       ...(data.description !== undefined && { description: data.description }),
@@ -33,14 +37,20 @@ export const findMany = async () =>
     orderBy: { createdAt: "desc" },
   });
 
-export const findById = async (id: bigint) =>
-  prisma.project.findUnique({
+export const findById = async (
+  id: bigint,
+  tx: Prisma.TransactionClient | typeof prisma = prisma,
+) =>
+  tx.project.findUnique({
     where: { id },
     include: includeRelations,
   });
 
-export const update = async (id: bigint, data: UpdateProjectData) =>
-  prisma.$transaction(async (tx) => {
+const updateWithClient = async (
+  id: bigint,
+  data: UpdateProjectData,
+  tx: Prisma.TransactionClient | typeof prisma,
+) => {
     // 1. Update basic fields
     await tx.project.update({
       where: { id },
@@ -112,11 +122,24 @@ export const update = async (id: bigint, data: UpdateProjectData) =>
       });
     }
 
-    return tx.project.findUniqueOrThrow({ where: { id }, include: includeRelations });
-  });
+  return tx.project.findUniqueOrThrow({ where: { id }, include: includeRelations });
+};
 
-export const findParcel = async (projectId: bigint, parcelTemplateId: bigint) =>
-  prisma.projectParcel.findUnique({
+export const update = async (
+  id: bigint,
+  data: UpdateProjectData,
+  tx: Prisma.TransactionClient | typeof prisma = prisma,
+) =>
+  tx === prisma
+    ? prisma.$transaction((transactionClient) => updateWithClient(id, data, transactionClient))
+    : updateWithClient(id, data, tx);
+
+export const findParcel = async (
+  projectId: bigint,
+  parcelTemplateId: bigint,
+  tx: Prisma.TransactionClient | typeof prisma = prisma,
+) =>
+  tx.projectParcel.findUnique({
     where: { projectId_parcelTemplateId: { projectId, parcelTemplateId } },
     include: { project: true, parcelTemplate: true },
   });
@@ -141,8 +164,10 @@ export const evaluateProjectStatus = (statuses: ProjectParcelStatus[]): ProjectS
   return ProjectStatus.ACTIVE;
 };
 
-export const cancelProject = async (id: bigint) =>
-  prisma.$transaction(async (tx) => {
+const cancelProjectWithClient = async (
+  id: bigint,
+  tx: Prisma.TransactionClient | typeof prisma,
+) => {
     await tx.projectParcel.updateMany({
       where: { projectId: id },
       data: { status: ProjectParcelStatus.CANCELLED, availableQuantity: 0 },
@@ -152,14 +177,34 @@ export const cancelProject = async (id: bigint) =>
       data: { status: ProjectStatus.CANCELLED },
       include: includeRelations,
     });
-  });
+};
 
-export const cancelParcel = async (projectId: bigint, parcelTemplateId: bigint) =>
-  prisma.$transaction(async (tx) => {
+export const cancelProject = async (
+  id: bigint,
+  tx: Prisma.TransactionClient | typeof prisma = prisma,
+) =>
+  tx === prisma
+    ? prisma.$transaction((transactionClient) => cancelProjectWithClient(id, transactionClient))
+    : cancelProjectWithClient(id, tx);
+
+const cancelParcelWithClient = async (
+  projectId: bigint,
+  parcelTemplateId: bigint,
+  tx: Prisma.TransactionClient | typeof prisma,
+) => {
     await tx.projectParcel.update({
       where: { projectId_parcelTemplateId: { projectId, parcelTemplateId } },
       data: { status: ProjectParcelStatus.CANCELLED, availableQuantity: 0 },
-    });
+};
+
+export const cancelParcel = async (
+    projectId: bigint,
+    parcelTemplateId: bigint,
+    tx: Prisma.TransactionClient | typeof prisma = prisma,
+) =>
+    tx === prisma
+      ? prisma.$transaction((transactionClient) => cancelParcelWithClient(projectId, parcelTemplateId, transactionClient))
+      : cancelParcelWithClient(projectId, parcelTemplateId, tx);
     const parcels = await tx.projectParcel.findMany({ where: { projectId }, select: { status: true } });
     const projectStatus = evaluateProjectStatus(parcels.map((parcel) => parcel.status));
     return tx.project.update({

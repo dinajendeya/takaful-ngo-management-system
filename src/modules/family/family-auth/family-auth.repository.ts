@@ -26,8 +26,12 @@ export const findFamilyByIdForAuth = async (id: bigint) =>
 export const findFamilyPasswordStatus = async (id: bigint) =>
   prisma.family.findFirst({ where: { id, deletedAt: null }, select: { mustChangePassword: true } });
 
-export const updateFamilyAuth = async (id: bigint, data: Prisma.FamilyUncheckedUpdateInput) =>
-  prisma.family.update({ where: { id }, data, select: { id: true } });
+export const updateFamilyAuth = async (
+  id: bigint,
+  data: Prisma.FamilyUncheckedUpdateInput,
+  tx: Prisma.TransactionClient | typeof prisma = prisma,
+) =>
+  tx.family.update({ where: { id }, data, select: { id: true } });
 
 export const findFamilyByRefreshToken = async (refreshToken: string) =>
   prisma.family.findFirst({

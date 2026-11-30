@@ -25,23 +25,37 @@ export const transaction = <T>(
   callback: (tx: Prisma.TransactionClient) => Promise<T>,
 ) => prisma.$transaction(callback);
 
-export const createFamily = async (data: CreateFamilyData) =>
-  prisma.$transaction(async (tx) => {
-    const family = await tx.family.create({
-      data: {
-        publicId: `FAM-TMP-${randomUUID().slice(0, 8)}`,
-        passwordHash: data.passwordHash,
-        mustChangePassword: true,
-        primaryPhone: data.primaryPhone,
-        ...(data.emergencyPhone !== undefined && { emergencyPhone: data.emergencyPhone }),
-        branch: { connect: { id: data.branchId } },
-        createdBy: { connect: { id: data.createdById } },
-        originalAddress: { create: data.originalAddress },
-        currentAddress: { create: data.currentAddress },
-      },
-    });
-    return tx.family.update({ where: { id: family.id }, data: { publicId: `FAM-${family.id.toString().padStart(6, "0")}` }, include: familyInclude, omit: { passwordHash: true, refreshToken: true } });
+const createFamilyWithClient = async (
+  data: CreateFamilyData,
+  tx: Prisma.TransactionClient | typeof prisma,
+) => {
+  const family = await tx.family.create({
+    data: {
+      publicId: `FAM-TMP-${randomUUID().slice(0, 8)}`,
+      passwordHash: data.passwordHash,
+      mustChangePassword: true,
+      primaryPhone: data.primaryPhone,
+      ...(data.emergencyPhone !== undefined && { emergencyPhone: data.emergencyPhone }),
+      branch: { connect: { id: data.branchId } },
+      createdBy: { connect: { id: data.createdById } },
+      originalAddress: { create: data.originalAddress },
+      currentAddress: { create: data.currentAddress },
+    },
   });
+  return tx.family.update({
+    where: { id: family.id },
+    data: { publicId: `FAM-${family.id.toString().padStart(6, "0")}` },
+    include: familyInclude,
+    omit: { passwordHash: true, refreshToken: true },
+  });
+};
+
+export const createFamily = async (data: CreateFamilyData, tx?: Prisma.TransactionClient) =>
+  tx
+    ? createFamilyWithClient(data, tx)
+    : prisma.$transaction((transactionClient) =>
+        createFamilyWithClient(data, transactionClient),
+      );
 
 const createFamilyAggregateWithClient = async (
   tx: Prisma.TransactionClient | typeof prisma,
@@ -94,8 +108,11 @@ export const createFamilyAggregate = async (
         createFamilyAggregateWithClient(transactionClient, data),
       );
 
-export const findFamilyById = async (id: bigint) =>
-  prisma.family.findFirst({ where: { id, deletedAt: null }, include: familyInclude, omit: { passwordHash: true, refreshToken: true } });
+export const findFamilyById = async (
+  id: bigint,
+  tx: Prisma.TransactionClient | typeof prisma = prisma,
+) =>
+  tx.family.findFirst({ where: { id, deletedAt: null }, include: familyInclude, omit: { passwordHash: true, refreshToken: true } });
 
 export const findFamilyWithEverything = async (
   familyId: bigint,
@@ -163,8 +180,12 @@ export const updateFamilyPartial = async (
     data,
   });
 
-export const verifyFamily = async (id: bigint, verifiedById: bigint) =>
-  prisma.family.update({
+export const verifyFamily = async (
+  id: bigint,
+  verifiedById: bigint,
+  tx: Prisma.TransactionClient | typeof prisma = prisma,
+) =>
+  tx.family.update({
     where: { id },
     data: {
       status: FamilyStatus.VERIFIED,
@@ -175,8 +196,12 @@ export const verifyFamily = async (id: bigint, verifiedById: bigint) =>
     omit: { passwordHash: true, refreshToken: true },
   });
 
-export const rejectFamily = async (id: bigint, verifiedById: bigint) =>
-  prisma.family.update({
+export const rejectFamily = async (
+  id: bigint,
+  verifiedById: bigint,
+  tx: Prisma.TransactionClient | typeof prisma = prisma,
+) =>
+  tx.family.update({
     where: { id },
     data: {
       status: FamilyStatus.REJECTED,
@@ -187,8 +212,11 @@ export const rejectFamily = async (id: bigint, verifiedById: bigint) =>
     omit: { passwordHash: true, refreshToken: true },
   });
 
-export const softDeleteFamily = async (id: bigint) =>
-  prisma.family.update({ where: { id }, data: { deletedAt: new Date() }, omit: { passwordHash: true, refreshToken: true } });
+export const softDeleteFamily = async (
+  id: bigint,
+  tx: Prisma.TransactionClient | typeof prisma = prisma,
+) =>
+  tx.family.update({ where: { id }, data: { deletedAt: new Date() }, omit: { passwordHash: true, refreshToken: true } });
 
 const updateAssessmentByFamilyId = async (
   familyId: bigint,

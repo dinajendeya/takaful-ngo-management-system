@@ -85,10 +85,10 @@ export const getParcel = async (projectId: string, parcelTemplateId: string, act
   if (!parcel) throw new Error("Project parcel not found");
   return parcel;
 };
-
+/*
 export const cancelParcel = async (projectId: string, parcelTemplateId: string) => {
   const id = parseId(projectId);
   const templateId = parseId(parcelTemplateId);
   if (!(await projectRepository.findParcel(id, templateId))) throw new Error("Project parcel not found");
   return projectRepository.cancelParcel(id, templateId);
-};
+};*/
