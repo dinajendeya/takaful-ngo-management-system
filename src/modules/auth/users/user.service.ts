@@ -109,3 +109,23 @@ export const deactivateUser = async (id: string, actor: AuthUser) => {
     return updatedUser;
   });
 };
+
+export const updateAvatar = async (id: string, avatarUrl: string, actor: AuthUser) => {
+  const userId = parseId(id);
+
+  return prisma.$transaction(async (tx) => {
+    const oldUser = await userRepository.findById(userId);
+    if (!oldUser) throw new Error("User not found");
+
+    const user = await userRepository.updateAvatar(userId, avatarUrl, tx);
+
+    await recordAudit({
+      userId: parseId(actor.sub),
+      action: AuditAction.UPDATE,
+      entityType: AuditEntityType.USER,
+      entityId: userId,
+    }, tx);
+
+    return user;
+  });
+};

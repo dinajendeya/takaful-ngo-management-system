@@ -64,3 +64,13 @@ export const deactivate = async (id: bigint, tx: DbClient = prisma) =>
     data: { isActive: false, refreshToken: null },
     select: userSelect,
   });
+
+export const updateAvatar = (
+  id: bigint,
+  avatarUrl: string,
+  tx: Prisma.TransactionClient,
+) =>
+  tx.user.update({
+    where: { id },
+    data: { avatarUrl },
+  });
