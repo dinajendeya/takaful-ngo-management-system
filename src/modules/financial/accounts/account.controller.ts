@@ -7,7 +7,7 @@ type Params = { id: string };
 
 export const create = async (req: Request, res: Response) => {
   const data = createAccountSchema.parse(req.body);
-  const account = await accountService.create(data);
+  const account = await accountService.create(data, (req as any).user);
   return res.status(201).json({ success: true, data: serialize(account) });
 };
 
@@ -23,11 +23,11 @@ export const findOne = async (req: Request<Params>, res: Response) => {
 
 export const update = async (req: Request<Params>, res: Response) => {
   const data = updateAccountSchema.parse(req.body);
-  const account = await accountService.update(req.params.id, data);
+  const account = await accountService.update(req.params.id, data, (req as any).user);
   return res.status(200).json({ success: true, data: serialize(account) });
 };
 
 export const deactivate = async (req: Request<Params>, res: Response) => {
-  await accountService.deactivate(req.params.id);
+  await accountService.deactivate(req.params.id, (req as any).user);
   return res.status(204).send();
 };

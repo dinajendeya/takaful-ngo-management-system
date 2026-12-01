@@ -36,19 +36,7 @@ export const create = async (data: CreateProjectDto, requestUser: AuthUser) => {
       action: AuditAction.CREATE,
       entityType: AuditEntityType.PROJECT,
       entityId: parseId(createdProject.id.toString()),
-      newValues: {
-        name: createdProject.name,
-        status: createdProject.status,
-        startDate: createdProject.startDate.toISOString(),
-        endDate: createdProject.endDate?.toISOString() ?? null,
-        description: createdProject.description,
-        parcels: createdProject.projectParcels.map((parcel) => ({
-          parcelTemplateId: parcel.parcelTemplateId.toString(),
-          targetQuantity: parcel.targetQuantity,
-          availableQuantity: parcel.availableQuantity,
-          status: parcel.status,
-        })),
-      },
+      newValues: createdProject
     }, tx);
     return createdProject;
   });
@@ -146,11 +134,9 @@ export const cancelParcel = async (projectId: string, parcelTemplateId: string, 
       entityType: AuditEntityType.PROJECT_PARCEL,
       entityId: id,
       oldValues: {
-        parcelTemplateId: templateId.toString(),
         status: oldParcel.status,
       },
       newValues: {
-        parcelTemplateId: templateId.toString(),
         status: "CANCELLED",
       },
     }, tx);

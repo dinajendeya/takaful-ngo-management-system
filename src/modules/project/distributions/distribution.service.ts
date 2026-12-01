@@ -110,26 +110,12 @@ export const create = async (data: CreateDistributionDto, requestUser: AuthUser)
       entityId: parseId(distribution.id.toString()),
       oldValues: {
         projectStatus: project.status,
-        parcels: oldProjectParcels.map((parcel) => ({
-          parcelTemplateId: parcel.parcelTemplateId.toString(),
-          availableQuantity: parcel.availableQuantity,
-          beneficiariesCount: parcel.beneficiariesCount,
-          targetQuantity: parcel.targetQuantity,
-          status: parcel.status,
-        })),
+        projectParcels: oldProjectParcels,
       },
       newValues: {
-        familyId: createData.familyId.toString(),
-        projectId: createData.projectId.toString(),
-        parcelTemplateIds: data.parcelTemplateIds,
+        distribution: distribution,
         projectStatus,
-        parcels: newProjectParcels.map((parcel) => ({
-          parcelTemplateId: parcel.parcelTemplateId.toString(),
-          availableQuantity: parcel.availableQuantity,
-          beneficiariesCount: parcel.beneficiariesCount,
-          targetQuantity: parcel.targetQuantity,
-          status: parcel.status,
-        })),
+        projectParcels: newProjectParcels,
       },
     }, tx);
 
