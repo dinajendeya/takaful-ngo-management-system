@@ -22,7 +22,7 @@ export const create = async (data: CreateCategoryDto, requestUser: AuthUser) => 
       action: AuditAction.CREATE,
       entityType: AuditEntityType.CATEGORY,
       entityId: parseId(category.id.toString()),
-      newValues: { name: category.name },
+      newValues: category,
     }, tx);
     return category;
   });
@@ -60,8 +60,8 @@ export const update = async (id: string, data: UpdateCategoryDto, requestUser: A
       action: AuditAction.UPDATE,
       entityType: AuditEntityType.CATEGORY,
       entityId: parseId(categoryId.toString()),
-      oldValues: { name: oldCategory.name },
-      newValues: { name: updatedCategory.name },
+      oldValues: oldCategory,
+      newValues: updatedCategory,
     }, tx);
     return updatedCategory;
   });
@@ -85,7 +85,6 @@ export const softDelete = async (id: string, requestUser: AuthUser) => {
       action: AuditAction.DELETE,
       entityType: AuditEntityType.CATEGORY,
       entityId: parseId(categoryId.toString()),
-      oldValues: { deletedAt: category.deletedAt?.toISOString() ?? null },
       newValues: { deletedAt: deletedCategory.deletedAt?.toISOString() ?? null },
     }, tx);
   });

@@ -7,23 +7,6 @@ import * as templateRepository from "./parcel.repository.js";
 import * as itemRepository from "../catalog/items/item.repository.js";
 import type { CreateTemplateDto, UpdateTemplateDto, CreateTemplateData, UpdateTemplateData } from "./parcel.types.js";
 
-type ParcelItemForAudit =
-  NonNullable<Awaited<ReturnType<typeof templateRepository.findById>>>["parcelItems"][number];
-
-const toAuditItems = (items: ParcelItemForAudit[]) =>
-  items.map(({ itemId, quantity, item }) => ({
-    itemId: itemId.toString(),
-    quantity: quantity.toString(),
-    item: {
-      id: item.id.toString(),
-      categoryId: item.categoryId.toString(),
-      name: item.name,
-      unit: item.unit,
-      description: item.description,
-      deletedAt: item.deletedAt?.toISOString() ?? null,
-    },
-  }));
-
 const validateItems = async (items: { itemId: string; quantity: number }[]) => {
   for (const item of items) {
     const itemId = parseId(item.itemId);
@@ -58,10 +41,7 @@ export const create = async (data: CreateTemplateDto, requestUser: AuthUser) => 
       action: AuditAction.CREATE,
       entityType: AuditEntityType.PARCEL,
       entityId: parseId(createdParcel.id.toString()),
-      newValues: {
-        name: createdParcel.name,
-        items: toAuditItems(createdParcel.parcelItems),
-      },
+      newValues: createdParcel,
     }, tx);
     return createdParcel;
   });
@@ -112,17 +92,9 @@ export const update = async (id: string, data: UpdateTemplateDto, requestUser: A
       userId,
       action: AuditAction.UPDATE,
       entityType: AuditEntityType.PARCEL,
-      entityId: parseId(templateId.toString()),
-      oldValues: {
-        name: oldParcel.name,
-        status: oldParcel.status,
-        items: toAuditItems(oldParcel.parcelItems),
-      },
-      newValues: {
-        name: updatedParcel.name,
-        status: updatedParcel.status,
-        items: toAuditItems(updatedParcel.parcelItems),
-      },
+      entityId: templateId,
+      oldValues: oldParcel,
+      newValues: updatedParcel
     }, tx);
     return updatedParcel;
   });

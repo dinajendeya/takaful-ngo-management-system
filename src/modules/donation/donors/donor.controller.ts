@@ -22,14 +22,14 @@ export const getMyProfile = async (req: Request, res: Response) => {
 
 export const updateMyProfile = async (req: Request, res: Response) => {
   const data = updateDonorProfileSchema.parse(req.body);
-  const donor = await donorService.updateMyProfile((req as any).user.sub, data);
+  const donor = await donorService.updateMyProfile((req as any).user.sub, data, (req as any).user);
   return res.status(200).json({ success: true, data: serialize(donor) });
 };
 
 // Admin and Financial Manager Routes 
 export const adminCreateDonor = async (req: Request, res: Response) => {
   const data = adminCreateDonorSchema.parse(req.body);
-  const donor = await donorService.adminCreateDonor(data);
+  const donor = await donorService.adminCreateDonor(data, (req as any).user);
   return res.status(201).json({ success: true, data: serialize(donor) });
 };
 
@@ -47,7 +47,7 @@ export const getDonorById = async (req: Request<DonorParams>, res: Response) => 
 
 export const adminUpdateDonor = async (req: Request<DonorParams>, res: Response) => {
   const data = adminUpdateDonorSchema.parse(req.body);
-  const donor = await donorService.adminUpdateDonor(req.params.id, data);
+  const donor = await donorService.adminUpdateDonor(req.params.id, data, (req as any).user);
   return res.status(200).json({ success: true, data: serialize(donor) });
 };
 
@@ -58,14 +58,14 @@ export const listMyAccounts = async (req: Request, res: Response) => {
 
 export const createMyAccount = async (req: Request, res: Response) => {
   const { currency } = createDonorAccountSchema.parse(req.body);
-  const account = await donorService.createMyAccount((req as any).user.sub, currency);
+  const account = await donorService.createMyAccount((req as any).user.sub, currency, (req as any).user);
   return res.status(201).json({ success: true, data: serialize(account) });
 };
 
 export const closeMyAccount = async (req: Request<{ accountId: string }>, res: Response) => {
   accountIdParamsSchema.parse(req.params);
   closeDonorAccountSchema.parse(req.body);
-  const account = await donorService.updateMyAccount((req as any).user.sub, req.params.accountId);
+  const account = await donorService.updateMyAccount((req as any).user.sub, req.params.accountId, (req as any).user);
   return res.status(200).json({ success: true, data: serialize(account) });
 };
 
@@ -77,6 +77,6 @@ export const listAccountsForDonor = async (req: Request<DonorParams>, res: Respo
 export const updateDonorAccount = async (req: Request<{ id: string; accountId: string }>, res: Response) => {
   donorAccountParamsSchema.parse(req.params);
   const data = updateDonorAccountSchema.parse(req.body);
-  const account = await donorService.updateDonorAccount(req.params.id, req.params.accountId, data);
+  const account = await donorService.updateDonorAccount(req.params.id, req.params.accountId, data, (req as any).user);
   return res.status(200).json({ success: true, data: serialize(account) });
 };

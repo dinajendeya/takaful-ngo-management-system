@@ -57,7 +57,7 @@ export const createUpdateRequest = async (data: UpdatingFamilyRequestDto, actor:
       action: AuditAction.CREATE,
       entityType: AuditEntityType.FAMILY_REQUEST,
       entityId: parseId(request.id.toString()),
-      newValues: { title: request.title, status: request.status },
+      newValues: request,
     }, tx);
     return request;
   });

@@ -26,11 +26,12 @@ export const saveRefreshToken = async (id: bigint, refreshToken: string) =>
     data: { refreshToken },
   })).count === 1;
 
-export const updateLastLoginAt = async (id: bigint, lastLoginAt = new Date()) =>
-  (await prisma.user.updateMany({
+export const updateLastLoginAt = async (id: bigint) =>
+  await prisma.user.update({
     where: { id, isActive: true },
-    data: { lastLoginAt },
-  })).count === 1;
+    data: { lastLoginAt: new Date },
+    select: authUserSelect 
+  });
 
 export const rotateRefreshToken = async (id: bigint, currentToken: string, nextToken: string) =>
   (await prisma.user.updateMany({

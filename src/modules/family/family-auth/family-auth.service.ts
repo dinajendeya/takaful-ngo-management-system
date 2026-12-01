@@ -22,7 +22,7 @@ export const login = async (data: FamilyLoginDto) => {
       action: AuditAction.LOGIN_FAILED,
       entityType: AuditEntityType.FAMILY,
       entityId: null,
-      newValues: { publicId: data.publicId },
+      newValues: {message: `Failed login attempt for family ID ${family?.publicId} at ${new Date()}`},
     });
     throw error;
   }
@@ -35,6 +35,7 @@ export const login = async (data: FamilyLoginDto) => {
     action: AuditAction.LOGIN,
     entityType: AuditEntityType.FAMILY,
     entityId: parseId(family.id.toString()),
+    newValues: {message: `successful login attempt for family ID ${family?.publicId} at ${new Date()}`},
   });
   return { accessToken, refreshToken, mustChangePassword: family.mustChangePassword };
 };
@@ -59,7 +60,7 @@ export const logout = async (id: string) => {
     userId: null,
     action: AuditAction.LOGOUT,
     entityType: AuditEntityType.FAMILY,
-    entityId: parseId(familyId.toString()),
+    entityId: parseId(id),
   });
   return { message: "Logged out successfully" };
 };

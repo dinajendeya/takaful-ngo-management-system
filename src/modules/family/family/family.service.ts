@@ -78,11 +78,7 @@ export const createFamily = async (data: CreateEmployeeFamilyDto, actor: AuthUse
       action: AuditAction.CREATE,
       entityType: AuditEntityType.FAMILY,
       entityId: parseId(createdFamily.id.toString()),
-      newValues: {
-        publicId: createdFamily.publicId,
-        primaryPhone: createdFamily.primaryPhone,
-        branchId: createdFamily.branchId.toString(),
-      },
+      newValues: createdFamily,
     }, tx);
     return createdFamily;
   });
@@ -134,14 +130,8 @@ export const updateFamily = async (id: string, data: UpdateFamilyDto, actor: Aut
       action: AuditAction.UPDATE,
       entityType: AuditEntityType.FAMILY,
       entityId: parseId(familyId.toString()),
-      oldValues: {
-        primaryPhone: oldFamily.primaryPhone,
-        emergencyPhone: oldFamily.emergencyPhone,
-      },
-      newValues: {
-        primaryPhone: updatedFamily.primaryPhone,
-        emergencyPhone: updatedFamily.emergencyPhone,
-      },
+      oldValues: oldFamily,
+      newValues: updatedFamily
     }, tx);
     return updatedFamily;
   });

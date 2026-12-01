@@ -122,10 +122,7 @@ export const createFamilyMember = async (familyId: string, actor: AuthUser, data
       action: AuditAction.CREATE,
       entityType: AuditEntityType.FAMILY_MEMBER,
       entityId: parseId(member.id.toString()),
-      newValues: {
-        nationalId: member.nationalId,
-        relationship: member.relationship,
-      },
+      newValues: member,
     }, tx);
     return member;
   });
@@ -164,14 +161,8 @@ export const updateFamilyMemberDirect = async (familyId: string, id: string, dat
       action: AuditAction.UPDATE,
       entityType: AuditEntityType.FAMILY_MEMBER,
       entityId: parseId(updatedMember.id.toString()),
-      oldValues: {
-        relationship: oldMember.relationship,
-        nationalId: oldMember.nationalId,
-      },
-      newValues: {
-        relationship: updatedMember.relationship,
-        nationalId: updatedMember.nationalId,
-      },
+      oldValues: oldMember,
+      newValues: updatedMember,
     }, tx);
     return updatedMember;
   });
@@ -199,7 +190,8 @@ export const deleteFamilyMemberDirect = async (familyId: string, id: string, act
       action: AuditAction.DELETE,
       entityType: AuditEntityType.FAMILY_MEMBER,
       entityId: parseId(deletedMember.id.toString()),
-      oldValues: { nationalId: member.nationalId },
+      oldValues: deletedMember,
+      newValues: {message: `successful deleted of family member ${deletedMember.id}`}
     }, tx);
     return deletedMember;
   });

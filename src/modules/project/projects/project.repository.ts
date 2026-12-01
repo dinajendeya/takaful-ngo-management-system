@@ -192,24 +192,29 @@ const cancelParcelWithClient = async (
   parcelTemplateId: bigint,
   tx: Prisma.TransactionClient | typeof prisma,
 ) => {
-    await tx.projectParcel.update({
-      where: { projectId_parcelTemplateId: { projectId, parcelTemplateId } },
-      data: { status: ProjectParcelStatus.CANCELLED, availableQuantity: 0 },
+  await tx.projectParcel.update({
+    where: { projectId_parcelTemplateId: { projectId, parcelTemplateId } },
+    data: { status: ProjectParcelStatus.CANCELLED, availableQuantity: 0 },
+  });
+  const parcels = await tx.projectParcel.findMany({
+    where: { projectId },
+    select: { status: true },
+  });
+  const projectStatus = evaluateProjectStatus(parcels.map((parcel) => parcel.status));
+  return tx.project.update({
+    where: { id: projectId },
+    data: { status: projectStatus },
+    include: includeRelations,
+  });
 };
 
 export const cancelParcel = async (
-    projectId: bigint,
-    parcelTemplateId: bigint,
-    tx: Prisma.TransactionClient | typeof prisma = prisma,
+  projectId: bigint,
+  parcelTemplateId: bigint,
+  tx: Prisma.TransactionClient | typeof prisma = prisma,
 ) =>
-    tx === prisma
-      ? prisma.$transaction((transactionClient) => cancelParcelWithClient(projectId, parcelTemplateId, transactionClient))
-      : cancelParcelWithClient(projectId, parcelTemplateId, tx);
-    const parcels = await tx.projectParcel.findMany({ where: { projectId }, select: { status: true } });
-    const projectStatus = evaluateProjectStatus(parcels.map((parcel) => parcel.status));
-    return tx.project.update({
-      where: { id: projectId },
-      data: { status: projectStatus },
-      include: includeRelations,
-    });
-  });
+  tx === prisma
+    ? prisma.$transaction((transactionClient) =>
+        cancelParcelWithClient(projectId, parcelTemplateId, transactionClient),
+      )
+    : cancelParcelWithClient(projectId, parcelTemplateId, tx);

@@ -25,10 +25,7 @@ export const createAssessment = async (familyId: string, data: unknown, actor: A
       action: AuditAction.CREATE,
       entityType: AuditEntityType.FAMILY,
       entityId: parseId(id.toString()),
-      newValues: {
-        monthlyFamilyIncome: assessment.monthlyFamilyIncome.toString(),
-        housingType: assessment.housingType,
-      },
+      newValues: assessment,
     }, tx);
     return assessment;
   });
@@ -62,12 +59,8 @@ export const updateAssessment = async (familyId: string, data: unknown, actor: A
       action: AuditAction.UPDATE,
       entityType: AuditEntityType.FAMILY,
       entityId: parseId(id.toString()),
-      oldValues: {
-        monthlyFamilyIncome: oldAssessment.monthlyFamilyIncome.toString(),
-      },
-      newValues: {
-        monthlyFamilyIncome: updatedAssessment.monthlyFamilyIncome.toString(),
-      },
+      oldValues: oldAssessment,
+      newValues: updatedAssessment,
     }, tx);
     return updatedAssessment;
   });

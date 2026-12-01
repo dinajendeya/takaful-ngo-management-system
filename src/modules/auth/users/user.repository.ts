@@ -12,6 +12,7 @@ const userSelect = {
   lastLoginAt: true,
   createdAt: true,
   updatedAt: true,
+  avatarUrl: true,
   branch: { select: { id: true, name: true, governorate: true, address: true, phone: true } },
 } as const;
 

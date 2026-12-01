@@ -46,8 +46,12 @@ export const create = async (
   db: DbClient = prisma,
 ) => db.donor.create({ data, select: donorPublicFields });
 
-export const update = async (id: bigint, data: Prisma.DonorUpdateInput) =>
-  prisma.donor.update({ where: { id }, data, select: donorPublicFields });
+export const update = async (
+  id: bigint,
+  data: Prisma.DonorUpdateInput,
+  db: DbClient = prisma,
+) =>
+  db.donor.update({ where: { id }, data, select: donorPublicFields });
 
 export const findAccountById = async (id: bigint, db: DbClient = prisma) =>
   db.donorAccount.findUnique({ where: { id } });
@@ -64,4 +68,5 @@ export const createAccount = async (donorId: bigint, currency: string, db: DbCli
 export const updateAccount = async (
   id: bigint,
   data: { status?: DonorAccountStatus; suspendedReason?: string | null },
-) => prisma.donorAccount.update({ where: { id }, data });
+  db: DbClient = prisma,
+) => db.donorAccount.update({ where: { id }, data });

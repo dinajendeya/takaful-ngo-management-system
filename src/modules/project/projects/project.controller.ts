@@ -8,8 +8,7 @@ type ProjectParcelParams = { id: string; parcelId: string };
 
 export const create = async (req: Request, res: Response) => {
   const data = createProjectSchema.parse(req.body);
-  const userId = (req as any).user.sub;
-  const project = await projectService.create(data, userId);
+  const project = await projectService.create(data, (req as any).user);
   return res.status(201).json({ success: true, data: serialize(project) });
 };
 
@@ -25,12 +24,12 @@ export const findOne = async (req: Request<ProjectParams>, res: Response) => {
 
 export const update = async (req: Request<ProjectParams>, res: Response) => {
   const data = updateProjectSchema.parse(req.body);
-  const project = await projectService.update(req.params.id, data);
+  const project = await projectService.update(req.params.id, data, (req as any).user);
   return res.status(200).json({ success: true, data: serialize(project) });
 };
 
 export const cancel = async (req: Request<ProjectParams>, res: Response) => {
-  const project = await projectService.cancel(req.params.id);
+  const project = await projectService.cancel(req.params.id, (req as any).user);
   return res.status(200).json({ success: true, data: serialize(project) });
 };
 
@@ -40,6 +39,6 @@ export const getParcel = async (req: Request<ProjectParcelParams>, res: Response
 };
 
 export const cancelParcel = async (req: Request<ProjectParcelParams>, res: Response) => {
-  const project = await projectService.cancelParcel(req.params.id, req.params.parcelId);
+  const project = await projectService.cancelParcel(req.params.id, req.params.parcelId, (req as any).user);
   return res.status(200).json({ success: true, data: serialize(project) });
 };

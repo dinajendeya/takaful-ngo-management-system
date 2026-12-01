@@ -10,7 +10,7 @@ import { prisma } from "../../../lib/prisma.js";
 export const create = async (data: CreateInventoryDto, requestUser: AuthUser) => {
   const branchId = parseId(data.branchId);
   
-  // 🔒 SECURITY: Branch managers can only create inventories in THEIR branch
+  // SECURITY: Branch managers can only create inventories in THEIR branch
   if (requestUser.role === UserRole.BRANCH_MANAGER && requestUser.branchId !== data.branchId) {
     throw new Error("You can only create inventories for your own branch");
   }
@@ -36,17 +36,14 @@ export const create = async (data: CreateInventoryDto, requestUser: AuthUser) =>
       action: AuditAction.CREATE,
       entityType: AuditEntityType.INVENTORY,
       entityId: parseId(inventory.id.toString()),
-      newValues: {
-        name: inventory.name,
-        branchId: inventory.branchId.toString(),
-      },
+      newValues: inventory,
     }, tx);
     return inventory;
   });
 };
 
 export const list = async (requestUser: AuthUser) => {
-  // 🔒 SECURITY: If Branch Manager, force filter to their branch. Admin sees all.
+  // SECURITY: If Branch Manager, force filter to their branch. Admin sees all.
   const branchFilter = requestUser.role === UserRole.BRANCH_MANAGER && requestUser.branchId 
     ? parseId(requestUser.branchId) 
     : undefined;
@@ -58,7 +55,7 @@ export const getById = async (id: string, requestUser: AuthUser) => {
   const inventory = await inventoryRepository.findById(parseId(id));
   if (!inventory) throw new Error("Inventory not found");
 
-  // 🔒 SECURITY: Ensure Branch Manager can't view another branch's inventory by guessing the ID
+  // SECURITY: Ensure Branch Manager can't view another branch's inventory by guessing the ID
   if (requestUser.role === UserRole.BRANCH_MANAGER && inventory.branchId.toString() !== requestUser.branchId) {
     throw new Error("Unauthorized to access this inventory");
   }
@@ -108,8 +105,8 @@ export const update = async (id: string, data: UpdateInventoryDto, requestUser: 
       action: AuditAction.UPDATE,
       entityType: AuditEntityType.INVENTORY,
       entityId: parseId(inventoryId.toString()),
-      oldValues: { name: oldInventory.name, location: oldInventory.location },
-      newValues: { name: updatedInventory.name, location: updatedInventory.location },
+      oldValues: oldInventory,
+      newValues: updatedInventory,
     }, tx);
     return updatedInventory;
   });

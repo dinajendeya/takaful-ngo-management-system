@@ -3,7 +3,9 @@ import * as projectRepository from "./project.repository.js";
 import * as templateRepository from "../../parcels/parcel.repository.js";
 import type { CreateProjectDto, UpdateProjectDto } from "./project.types.js";
 import type { AuthUser } from "../../../common/types/auth-user.js";
-import { UserRole } from "../../../generated/prisma/enums.js";
+import { AuditAction, AuditEntityType, UserRole } from "../../../generated/prisma/enums.js";
+import { recordAudit } from "../../../common/utils/audit.js";
+import { prisma } from "../../../lib/prisma.js";
 
 const validateParcels = async (parcels: { parcelTemplateId: string }[]) => {
   for (const p of parcels) {
@@ -13,20 +15,42 @@ const validateParcels = async (parcels: { parcelTemplateId: string }[]) => {
   }
 };
 
-export const create = async (data: CreateProjectDto, createdById: string) => {
+export const create = async (data: CreateProjectDto, requestUser: AuthUser) => {
   await validateParcels(data.parcels);
 
-  return projectRepository.create({
-    name: data.name,
-    ...(data.description !== undefined && { description: data.description }),
-    startDate: data.startDate,
-    ...(data.endDate !== undefined && { endDate: data.endDate }),
-    createdById: parseId(createdById),
-    parcels: data.parcels.map((p) => ({
-      parcelTemplateId: parseId(p.parcelTemplateId),
-      targetQuantity: p.targetQuantity,
-      availableQuantity: p.targetQuantity, // On create, available = target
-    })),
+  return prisma.$transaction(async (tx) => {
+    const createdProject = await projectRepository.create({
+      name: data.name,
+      ...(data.description !== undefined && { description: data.description }),
+      startDate: data.startDate,
+      ...(data.endDate !== undefined && { endDate: data.endDate }),
+      createdById: parseId(requestUser.sub),
+      parcels: data.parcels.map((p) => ({
+        parcelTemplateId: parseId(p.parcelTemplateId),
+        targetQuantity: p.targetQuantity,
+        availableQuantity: p.targetQuantity,
+      })),
+    }, tx);
+    await recordAudit({
+      userId: parseId(requestUser.sub),
+      action: AuditAction.CREATE,
+      entityType: AuditEntityType.PROJECT,
+      entityId: parseId(createdProject.id.toString()),
+      newValues: {
+        name: createdProject.name,
+        status: createdProject.status,
+        startDate: createdProject.startDate.toISOString(),
+        endDate: createdProject.endDate?.toISOString() ?? null,
+        description: createdProject.description,
+        parcels: createdProject.projectParcels.map((parcel) => ({
+          parcelTemplateId: parcel.parcelTemplateId.toString(),
+          targetQuantity: parcel.targetQuantity,
+          availableQuantity: parcel.availableQuantity,
+          status: parcel.status,
+        })),
+      },
+    }, tx);
+    return createdProject;
   });
 };
 
@@ -40,9 +64,10 @@ export const getById = async (id: string) => {
   return project;
 };
 
-export const update = async (id: string, data: UpdateProjectDto) => {
+export const update = async (id: string, data: UpdateProjectDto, requestUser: AuthUser) => {
   const projectId = parseId(id);
-  if (!(await projectRepository.findById(projectId))) {
+  const oldProject = await projectRepository.findById(projectId);
+  if (!oldProject) {
     throw new Error("Project not found");
   }
 
@@ -50,26 +75,49 @@ export const update = async (id: string, data: UpdateProjectDto) => {
     await validateParcels(data.parcels);
   }
 
-  return projectRepository.update(projectId, {
-    ...(data.name !== undefined && { name: data.name }),
-    ...(data.description !== undefined && { description: data.description }),
-    ...(data.startDate !== undefined && { startDate: data.startDate }),
-    ...(data.endDate !== undefined && { endDate: data.endDate }),
-    ...(data.status !== undefined && { status: data.status }),
-    ...(data.parcels && {
-      parcels: data.parcels.map((p) => ({
-        parcelTemplateId: parseId(p.parcelTemplateId),
-        targetQuantity: p.targetQuantity,
-        availableQuantity: 0, // The repo handles the math
-      })),
-    }),
+  return prisma.$transaction(async (tx) => {
+    const updatedProject = await projectRepository.update(projectId, {
+      ...(data.name !== undefined && { name: data.name }),
+      ...(data.description !== undefined && { description: data.description }),
+      ...(data.startDate !== undefined && { startDate: data.startDate }),
+      ...(data.endDate !== undefined && { endDate: data.endDate }),
+      ...(data.status !== undefined && { status: data.status }),
+      ...(data.parcels && {
+        parcels: data.parcels.map((p) => ({
+          parcelTemplateId: parseId(p.parcelTemplateId),
+          targetQuantity: p.targetQuantity,
+          availableQuantity: 0,
+        })),
+      }),
+    }, tx);
+    await recordAudit({
+      userId: parseId(requestUser.sub),
+      action: AuditAction.UPDATE,
+      entityType: AuditEntityType.PROJECT,
+      entityId: projectId,
+      oldValues: oldProject,
+      newValues: updatedProject
+    }, tx);
+    return updatedProject;
   });
 };
 
-export const cancel = async (id: string) => {
+export const cancel = async (id: string, requestUser: AuthUser) => {
   const projectId = parseId(id);
-  if (!(await projectRepository.findById(projectId))) throw new Error("Project not found");
-  return projectRepository.cancelProject(projectId);
+  const oldProject = await projectRepository.findById(projectId);
+  if (!oldProject) throw new Error("Project not found");
+  return prisma.$transaction(async (tx) => {
+    const cancelledProject = await projectRepository.cancelProject(projectId, tx);
+    await recordAudit({
+      userId: parseId(requestUser.sub),
+      action: AuditAction.CANCEL,
+      entityType: AuditEntityType.PROJECT,
+      entityId: projectId,
+      oldValues: { status: oldProject.status },
+      newValues: { status: cancelledProject.status },
+    }, tx);
+    return cancelledProject;
+  });
 };
 
 export const getParcel = async (projectId: string, parcelTemplateId: string, actor: AuthUser) => {
@@ -85,10 +133,27 @@ export const getParcel = async (projectId: string, parcelTemplateId: string, act
   if (!parcel) throw new Error("Project parcel not found");
   return parcel;
 };
-/*
-export const cancelParcel = async (projectId: string, parcelTemplateId: string) => {
+export const cancelParcel = async (projectId: string, parcelTemplateId: string, requestUser: AuthUser) => {
   const id = parseId(projectId);
   const templateId = parseId(parcelTemplateId);
-  if (!(await projectRepository.findParcel(id, templateId))) throw new Error("Project parcel not found");
-  return projectRepository.cancelParcel(id, templateId);
-};*/
+  const oldParcel = await projectRepository.findParcel(id, templateId);
+  if (!oldParcel) throw new Error("Project parcel not found");
+  return prisma.$transaction(async (tx) => {
+    const updatedProject = await projectRepository.cancelParcel(id, templateId, tx);
+    await recordAudit({
+      userId: parseId(requestUser.sub),
+      action: AuditAction.CANCEL,
+      entityType: AuditEntityType.PROJECT_PARCEL,
+      entityId: id,
+      oldValues: {
+        parcelTemplateId: templateId.toString(),
+        status: oldParcel.status,
+      },
+      newValues: {
+        parcelTemplateId: templateId.toString(),
+        status: "CANCELLED",
+      },
+    }, tx);
+    return updatedProject;
+  });
+};
