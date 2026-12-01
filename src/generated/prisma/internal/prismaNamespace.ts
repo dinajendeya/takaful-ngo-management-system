@@ -3227,7 +3227,6 @@ export type DonorAccountScalarFieldEnum = (typeof DonorAccountScalarFieldEnum)[k
 export const DonationScalarFieldEnum = {
   id: 'id',
   donorId: 'donorId',
-  projectId: 'projectId',
   projectFundId: 'projectFundId',
   status: 'status',
   createdAt: 'createdAt',
@@ -3331,7 +3330,6 @@ export const FinancialTransactionScalarFieldEnum = {
   createdAt: 'createdAt',
   sourceAccountId: 'sourceAccountId',
   destinationAccountId: 'destinationAccountId',
-  projectId: 'projectId',
   expenseCategoryId: 'expenseCategoryId',
   donationId: 'donationId',
   projectFundId: 'projectFundId',
@@ -3361,7 +3359,6 @@ export const ProjectExpenseScalarFieldEnum = {
   category: 'category',
   amount: 'amount',
   description: 'description',
-  transactionId: 'transactionId',
   createdAt: 'createdAt',
   createdById: 'createdById'
 } as const

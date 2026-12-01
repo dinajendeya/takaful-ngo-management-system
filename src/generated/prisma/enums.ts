@@ -191,14 +191,6 @@ export const ProjectParcelStatus = {
 export type ProjectParcelStatus = (typeof ProjectParcelStatus)[keyof typeof ProjectParcelStatus]
 
 
-export const ProjectFundSource = {
-  DONATION: 'DONATION',
-  INTERNAL_ALLOCATION: 'INTERNAL_ALLOCATION'
-} as const
-
-export type ProjectFundSource = (typeof ProjectFundSource)[keyof typeof ProjectFundSource]
-
-
 export const ProjectExpenseCategory = {
   DIRECT_AID: 'DIRECT_AID',
   PROCUREMENT: 'PROCUREMENT',
