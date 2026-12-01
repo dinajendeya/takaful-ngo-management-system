@@ -191,6 +191,27 @@ export const ProjectParcelStatus = {
 export type ProjectParcelStatus = (typeof ProjectParcelStatus)[keyof typeof ProjectParcelStatus]
 
 
+export const ProjectFundSource = {
+  DONATION: 'DONATION',
+  INTERNAL_ALLOCATION: 'INTERNAL_ALLOCATION'
+} as const
+
+export type ProjectFundSource = (typeof ProjectFundSource)[keyof typeof ProjectFundSource]
+
+
+export const ProjectExpenseCategory = {
+  DIRECT_AID: 'DIRECT_AID',
+  PROCUREMENT: 'PROCUREMENT',
+  LOGISTICS: 'LOGISTICS',
+  OPERATIONS: 'OPERATIONS',
+  VOLUNTEERS: 'VOLUNTEERS',
+  EMERGENCY: 'EMERGENCY',
+  OTHER: 'OTHER'
+} as const
+
+export type ProjectExpenseCategory = (typeof ProjectExpenseCategory)[keyof typeof ProjectExpenseCategory]
+
+
 export const DonorType = {
   INDIVIDUAL: 'INDIVIDUAL',
   ORGANIZATION: 'ORGANIZATION',

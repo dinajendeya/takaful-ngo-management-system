@@ -303,6 +303,7 @@ export type UserWhereInput = {
   createdProjects?: Prisma.ProjectListRelationFilter
   distributions?: Prisma.DistributionListRelationFilter
   financialTransactions?: Prisma.FinancialTransactionListRelationFilter
+  createdProjectExpenses?: Prisma.ProjectExpenseListRelationFilter
   inventoryTransactions?: Prisma.InventoryTransactionListRelationFilter
   auditLogs?: Prisma.AuditLogListRelationFilter
 }
@@ -333,6 +334,7 @@ export type UserOrderByWithRelationInput = {
   createdProjects?: Prisma.ProjectOrderByRelationAggregateInput
   distributions?: Prisma.DistributionOrderByRelationAggregateInput
   financialTransactions?: Prisma.FinancialTransactionOrderByRelationAggregateInput
+  createdProjectExpenses?: Prisma.ProjectExpenseOrderByRelationAggregateInput
   inventoryTransactions?: Prisma.InventoryTransactionOrderByRelationAggregateInput
   auditLogs?: Prisma.AuditLogOrderByRelationAggregateInput
 }
@@ -366,6 +368,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   createdProjects?: Prisma.ProjectListRelationFilter
   distributions?: Prisma.DistributionListRelationFilter
   financialTransactions?: Prisma.FinancialTransactionListRelationFilter
+  createdProjectExpenses?: Prisma.ProjectExpenseListRelationFilter
   inventoryTransactions?: Prisma.InventoryTransactionListRelationFilter
   auditLogs?: Prisma.AuditLogListRelationFilter
 }, "id" | "email" | "refreshToken">
@@ -437,6 +440,7 @@ export type UserCreateInput = {
   createdProjects?: Prisma.ProjectCreateNestedManyWithoutCreatedByInput
   distributions?: Prisma.DistributionCreateNestedManyWithoutDistributedByInput
   financialTransactions?: Prisma.FinancialTransactionCreateNestedManyWithoutCreatedByInput
+  createdProjectExpenses?: Prisma.ProjectExpenseCreateNestedManyWithoutCreatedByInput
   inventoryTransactions?: Prisma.InventoryTransactionCreateNestedManyWithoutCreatedByInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput
 }
@@ -466,6 +470,7 @@ export type UserUncheckedCreateInput = {
   createdProjects?: Prisma.ProjectUncheckedCreateNestedManyWithoutCreatedByInput
   distributions?: Prisma.DistributionUncheckedCreateNestedManyWithoutDistributedByInput
   financialTransactions?: Prisma.FinancialTransactionUncheckedCreateNestedManyWithoutCreatedByInput
+  createdProjectExpenses?: Prisma.ProjectExpenseUncheckedCreateNestedManyWithoutCreatedByInput
   inventoryTransactions?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutCreatedByInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
 }
@@ -495,6 +500,7 @@ export type UserUpdateInput = {
   createdProjects?: Prisma.ProjectUpdateManyWithoutCreatedByNestedInput
   distributions?: Prisma.DistributionUpdateManyWithoutDistributedByNestedInput
   financialTransactions?: Prisma.FinancialTransactionUpdateManyWithoutCreatedByNestedInput
+  createdProjectExpenses?: Prisma.ProjectExpenseUpdateManyWithoutCreatedByNestedInput
   inventoryTransactions?: Prisma.InventoryTransactionUpdateManyWithoutCreatedByNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
 }
@@ -524,6 +530,7 @@ export type UserUncheckedUpdateInput = {
   createdProjects?: Prisma.ProjectUncheckedUpdateManyWithoutCreatedByNestedInput
   distributions?: Prisma.DistributionUncheckedUpdateManyWithoutDistributedByNestedInput
   financialTransactions?: Prisma.FinancialTransactionUncheckedUpdateManyWithoutCreatedByNestedInput
+  createdProjectExpenses?: Prisma.ProjectExpenseUncheckedUpdateManyWithoutCreatedByNestedInput
   inventoryTransactions?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutCreatedByNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
 }
@@ -875,6 +882,20 @@ export type UserUpdateOneRequiredWithoutFinancialTransactionsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutFinancialTransactionsInput, Prisma.UserUpdateWithoutFinancialTransactionsInput>, Prisma.UserUncheckedUpdateWithoutFinancialTransactionsInput>
 }
 
+export type UserCreateNestedOneWithoutCreatedProjectExpensesInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutCreatedProjectExpensesInput, Prisma.UserUncheckedCreateWithoutCreatedProjectExpensesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutCreatedProjectExpensesInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutCreatedProjectExpensesNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutCreatedProjectExpensesInput, Prisma.UserUncheckedCreateWithoutCreatedProjectExpensesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutCreatedProjectExpensesInput
+  upsert?: Prisma.UserUpsertWithoutCreatedProjectExpensesInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutCreatedProjectExpensesInput, Prisma.UserUpdateWithoutCreatedProjectExpensesInput>, Prisma.UserUncheckedUpdateWithoutCreatedProjectExpensesInput>
+}
+
 export type UserCreateNestedOneWithoutAuditLogsInput = {
   create?: Prisma.XOR<Prisma.UserCreateWithoutAuditLogsInput, Prisma.UserUncheckedCreateWithoutAuditLogsInput>
   connectOrCreate?: Prisma.UserCreateOrConnectWithoutAuditLogsInput
@@ -915,6 +936,7 @@ export type UserCreateWithoutBranchInput = {
   createdProjects?: Prisma.ProjectCreateNestedManyWithoutCreatedByInput
   distributions?: Prisma.DistributionCreateNestedManyWithoutDistributedByInput
   financialTransactions?: Prisma.FinancialTransactionCreateNestedManyWithoutCreatedByInput
+  createdProjectExpenses?: Prisma.ProjectExpenseCreateNestedManyWithoutCreatedByInput
   inventoryTransactions?: Prisma.InventoryTransactionCreateNestedManyWithoutCreatedByInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput
 }
@@ -943,6 +965,7 @@ export type UserUncheckedCreateWithoutBranchInput = {
   createdProjects?: Prisma.ProjectUncheckedCreateNestedManyWithoutCreatedByInput
   distributions?: Prisma.DistributionUncheckedCreateNestedManyWithoutDistributedByInput
   financialTransactions?: Prisma.FinancialTransactionUncheckedCreateNestedManyWithoutCreatedByInput
+  createdProjectExpenses?: Prisma.ProjectExpenseUncheckedCreateNestedManyWithoutCreatedByInput
   inventoryTransactions?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutCreatedByInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
 }
@@ -1017,6 +1040,7 @@ export type UserCreateWithoutCreatedFamiliesInput = {
   createdProjects?: Prisma.ProjectCreateNestedManyWithoutCreatedByInput
   distributions?: Prisma.DistributionCreateNestedManyWithoutDistributedByInput
   financialTransactions?: Prisma.FinancialTransactionCreateNestedManyWithoutCreatedByInput
+  createdProjectExpenses?: Prisma.ProjectExpenseCreateNestedManyWithoutCreatedByInput
   inventoryTransactions?: Prisma.InventoryTransactionCreateNestedManyWithoutCreatedByInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput
 }
@@ -1045,6 +1069,7 @@ export type UserUncheckedCreateWithoutCreatedFamiliesInput = {
   createdProjects?: Prisma.ProjectUncheckedCreateNestedManyWithoutCreatedByInput
   distributions?: Prisma.DistributionUncheckedCreateNestedManyWithoutDistributedByInput
   financialTransactions?: Prisma.FinancialTransactionUncheckedCreateNestedManyWithoutCreatedByInput
+  createdProjectExpenses?: Prisma.ProjectExpenseUncheckedCreateNestedManyWithoutCreatedByInput
   inventoryTransactions?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutCreatedByInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
 }
@@ -1078,6 +1103,7 @@ export type UserCreateWithoutVerifiedFamiliesInput = {
   createdProjects?: Prisma.ProjectCreateNestedManyWithoutCreatedByInput
   distributions?: Prisma.DistributionCreateNestedManyWithoutDistributedByInput
   financialTransactions?: Prisma.FinancialTransactionCreateNestedManyWithoutCreatedByInput
+  createdProjectExpenses?: Prisma.ProjectExpenseCreateNestedManyWithoutCreatedByInput
   inventoryTransactions?: Prisma.InventoryTransactionCreateNestedManyWithoutCreatedByInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput
 }
@@ -1106,6 +1132,7 @@ export type UserUncheckedCreateWithoutVerifiedFamiliesInput = {
   createdProjects?: Prisma.ProjectUncheckedCreateNestedManyWithoutCreatedByInput
   distributions?: Prisma.DistributionUncheckedCreateNestedManyWithoutDistributedByInput
   financialTransactions?: Prisma.FinancialTransactionUncheckedCreateNestedManyWithoutCreatedByInput
+  createdProjectExpenses?: Prisma.ProjectExpenseUncheckedCreateNestedManyWithoutCreatedByInput
   inventoryTransactions?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutCreatedByInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
 }
@@ -1150,6 +1177,7 @@ export type UserUpdateWithoutCreatedFamiliesInput = {
   createdProjects?: Prisma.ProjectUpdateManyWithoutCreatedByNestedInput
   distributions?: Prisma.DistributionUpdateManyWithoutDistributedByNestedInput
   financialTransactions?: Prisma.FinancialTransactionUpdateManyWithoutCreatedByNestedInput
+  createdProjectExpenses?: Prisma.ProjectExpenseUpdateManyWithoutCreatedByNestedInput
   inventoryTransactions?: Prisma.InventoryTransactionUpdateManyWithoutCreatedByNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
 }
@@ -1178,6 +1206,7 @@ export type UserUncheckedUpdateWithoutCreatedFamiliesInput = {
   createdProjects?: Prisma.ProjectUncheckedUpdateManyWithoutCreatedByNestedInput
   distributions?: Prisma.DistributionUncheckedUpdateManyWithoutDistributedByNestedInput
   financialTransactions?: Prisma.FinancialTransactionUncheckedUpdateManyWithoutCreatedByNestedInput
+  createdProjectExpenses?: Prisma.ProjectExpenseUncheckedUpdateManyWithoutCreatedByNestedInput
   inventoryTransactions?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutCreatedByNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
 }
@@ -1217,6 +1246,7 @@ export type UserUpdateWithoutVerifiedFamiliesInput = {
   createdProjects?: Prisma.ProjectUpdateManyWithoutCreatedByNestedInput
   distributions?: Prisma.DistributionUpdateManyWithoutDistributedByNestedInput
   financialTransactions?: Prisma.FinancialTransactionUpdateManyWithoutCreatedByNestedInput
+  createdProjectExpenses?: Prisma.ProjectExpenseUpdateManyWithoutCreatedByNestedInput
   inventoryTransactions?: Prisma.InventoryTransactionUpdateManyWithoutCreatedByNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
 }
@@ -1245,6 +1275,7 @@ export type UserUncheckedUpdateWithoutVerifiedFamiliesInput = {
   createdProjects?: Prisma.ProjectUncheckedUpdateManyWithoutCreatedByNestedInput
   distributions?: Prisma.DistributionUncheckedUpdateManyWithoutDistributedByNestedInput
   financialTransactions?: Prisma.FinancialTransactionUncheckedUpdateManyWithoutCreatedByNestedInput
+  createdProjectExpenses?: Prisma.ProjectExpenseUncheckedUpdateManyWithoutCreatedByNestedInput
   inventoryTransactions?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutCreatedByNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
 }
@@ -1273,6 +1304,7 @@ export type UserCreateWithoutCreatedFamilyMembersInput = {
   createdProjects?: Prisma.ProjectCreateNestedManyWithoutCreatedByInput
   distributions?: Prisma.DistributionCreateNestedManyWithoutDistributedByInput
   financialTransactions?: Prisma.FinancialTransactionCreateNestedManyWithoutCreatedByInput
+  createdProjectExpenses?: Prisma.ProjectExpenseCreateNestedManyWithoutCreatedByInput
   inventoryTransactions?: Prisma.InventoryTransactionCreateNestedManyWithoutCreatedByInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput
 }
@@ -1301,6 +1333,7 @@ export type UserUncheckedCreateWithoutCreatedFamilyMembersInput = {
   createdProjects?: Prisma.ProjectUncheckedCreateNestedManyWithoutCreatedByInput
   distributions?: Prisma.DistributionUncheckedCreateNestedManyWithoutDistributedByInput
   financialTransactions?: Prisma.FinancialTransactionUncheckedCreateNestedManyWithoutCreatedByInput
+  createdProjectExpenses?: Prisma.ProjectExpenseUncheckedCreateNestedManyWithoutCreatedByInput
   inventoryTransactions?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutCreatedByInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
 }
@@ -1345,6 +1378,7 @@ export type UserUpdateWithoutCreatedFamilyMembersInput = {
   createdProjects?: Prisma.ProjectUpdateManyWithoutCreatedByNestedInput
   distributions?: Prisma.DistributionUpdateManyWithoutDistributedByNestedInput
   financialTransactions?: Prisma.FinancialTransactionUpdateManyWithoutCreatedByNestedInput
+  createdProjectExpenses?: Prisma.ProjectExpenseUpdateManyWithoutCreatedByNestedInput
   inventoryTransactions?: Prisma.InventoryTransactionUpdateManyWithoutCreatedByNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
 }
@@ -1373,6 +1407,7 @@ export type UserUncheckedUpdateWithoutCreatedFamilyMembersInput = {
   createdProjects?: Prisma.ProjectUncheckedUpdateManyWithoutCreatedByNestedInput
   distributions?: Prisma.DistributionUncheckedUpdateManyWithoutDistributedByNestedInput
   financialTransactions?: Prisma.FinancialTransactionUncheckedUpdateManyWithoutCreatedByNestedInput
+  createdProjectExpenses?: Prisma.ProjectExpenseUncheckedUpdateManyWithoutCreatedByNestedInput
   inventoryTransactions?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutCreatedByNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
 }
@@ -1401,6 +1436,7 @@ export type UserCreateWithoutAssessmentsInput = {
   createdProjects?: Prisma.ProjectCreateNestedManyWithoutCreatedByInput
   distributions?: Prisma.DistributionCreateNestedManyWithoutDistributedByInput
   financialTransactions?: Prisma.FinancialTransactionCreateNestedManyWithoutCreatedByInput
+  createdProjectExpenses?: Prisma.ProjectExpenseCreateNestedManyWithoutCreatedByInput
   inventoryTransactions?: Prisma.InventoryTransactionCreateNestedManyWithoutCreatedByInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput
 }
@@ -1429,6 +1465,7 @@ export type UserUncheckedCreateWithoutAssessmentsInput = {
   createdProjects?: Prisma.ProjectUncheckedCreateNestedManyWithoutCreatedByInput
   distributions?: Prisma.DistributionUncheckedCreateNestedManyWithoutDistributedByInput
   financialTransactions?: Prisma.FinancialTransactionUncheckedCreateNestedManyWithoutCreatedByInput
+  createdProjectExpenses?: Prisma.ProjectExpenseUncheckedCreateNestedManyWithoutCreatedByInput
   inventoryTransactions?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutCreatedByInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
 }
@@ -1473,6 +1510,7 @@ export type UserUpdateWithoutAssessmentsInput = {
   createdProjects?: Prisma.ProjectUpdateManyWithoutCreatedByNestedInput
   distributions?: Prisma.DistributionUpdateManyWithoutDistributedByNestedInput
   financialTransactions?: Prisma.FinancialTransactionUpdateManyWithoutCreatedByNestedInput
+  createdProjectExpenses?: Prisma.ProjectExpenseUpdateManyWithoutCreatedByNestedInput
   inventoryTransactions?: Prisma.InventoryTransactionUpdateManyWithoutCreatedByNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
 }
@@ -1501,6 +1539,7 @@ export type UserUncheckedUpdateWithoutAssessmentsInput = {
   createdProjects?: Prisma.ProjectUncheckedUpdateManyWithoutCreatedByNestedInput
   distributions?: Prisma.DistributionUncheckedUpdateManyWithoutDistributedByNestedInput
   financialTransactions?: Prisma.FinancialTransactionUncheckedUpdateManyWithoutCreatedByNestedInput
+  createdProjectExpenses?: Prisma.ProjectExpenseUncheckedUpdateManyWithoutCreatedByNestedInput
   inventoryTransactions?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutCreatedByNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
 }
@@ -1529,6 +1568,7 @@ export type UserCreateWithoutReviewedFamilyRequestsInput = {
   createdProjects?: Prisma.ProjectCreateNestedManyWithoutCreatedByInput
   distributions?: Prisma.DistributionCreateNestedManyWithoutDistributedByInput
   financialTransactions?: Prisma.FinancialTransactionCreateNestedManyWithoutCreatedByInput
+  createdProjectExpenses?: Prisma.ProjectExpenseCreateNestedManyWithoutCreatedByInput
   inventoryTransactions?: Prisma.InventoryTransactionCreateNestedManyWithoutCreatedByInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput
 }
@@ -1557,6 +1597,7 @@ export type UserUncheckedCreateWithoutReviewedFamilyRequestsInput = {
   createdProjects?: Prisma.ProjectUncheckedCreateNestedManyWithoutCreatedByInput
   distributions?: Prisma.DistributionUncheckedCreateNestedManyWithoutDistributedByInput
   financialTransactions?: Prisma.FinancialTransactionUncheckedCreateNestedManyWithoutCreatedByInput
+  createdProjectExpenses?: Prisma.ProjectExpenseUncheckedCreateNestedManyWithoutCreatedByInput
   inventoryTransactions?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutCreatedByInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
 }
@@ -1601,6 +1642,7 @@ export type UserUpdateWithoutReviewedFamilyRequestsInput = {
   createdProjects?: Prisma.ProjectUpdateManyWithoutCreatedByNestedInput
   distributions?: Prisma.DistributionUpdateManyWithoutDistributedByNestedInput
   financialTransactions?: Prisma.FinancialTransactionUpdateManyWithoutCreatedByNestedInput
+  createdProjectExpenses?: Prisma.ProjectExpenseUpdateManyWithoutCreatedByNestedInput
   inventoryTransactions?: Prisma.InventoryTransactionUpdateManyWithoutCreatedByNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
 }
@@ -1629,6 +1671,7 @@ export type UserUncheckedUpdateWithoutReviewedFamilyRequestsInput = {
   createdProjects?: Prisma.ProjectUncheckedUpdateManyWithoutCreatedByNestedInput
   distributions?: Prisma.DistributionUncheckedUpdateManyWithoutDistributedByNestedInput
   financialTransactions?: Prisma.FinancialTransactionUncheckedUpdateManyWithoutCreatedByNestedInput
+  createdProjectExpenses?: Prisma.ProjectExpenseUncheckedUpdateManyWithoutCreatedByNestedInput
   inventoryTransactions?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutCreatedByNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
 }
@@ -1657,6 +1700,7 @@ export type UserCreateWithoutCreatedInventoriesInput = {
   createdProjects?: Prisma.ProjectCreateNestedManyWithoutCreatedByInput
   distributions?: Prisma.DistributionCreateNestedManyWithoutDistributedByInput
   financialTransactions?: Prisma.FinancialTransactionCreateNestedManyWithoutCreatedByInput
+  createdProjectExpenses?: Prisma.ProjectExpenseCreateNestedManyWithoutCreatedByInput
   inventoryTransactions?: Prisma.InventoryTransactionCreateNestedManyWithoutCreatedByInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput
 }
@@ -1685,6 +1729,7 @@ export type UserUncheckedCreateWithoutCreatedInventoriesInput = {
   createdProjects?: Prisma.ProjectUncheckedCreateNestedManyWithoutCreatedByInput
   distributions?: Prisma.DistributionUncheckedCreateNestedManyWithoutDistributedByInput
   financialTransactions?: Prisma.FinancialTransactionUncheckedCreateNestedManyWithoutCreatedByInput
+  createdProjectExpenses?: Prisma.ProjectExpenseUncheckedCreateNestedManyWithoutCreatedByInput
   inventoryTransactions?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutCreatedByInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
 }
@@ -1729,6 +1774,7 @@ export type UserUpdateWithoutCreatedInventoriesInput = {
   createdProjects?: Prisma.ProjectUpdateManyWithoutCreatedByNestedInput
   distributions?: Prisma.DistributionUpdateManyWithoutDistributedByNestedInput
   financialTransactions?: Prisma.FinancialTransactionUpdateManyWithoutCreatedByNestedInput
+  createdProjectExpenses?: Prisma.ProjectExpenseUpdateManyWithoutCreatedByNestedInput
   inventoryTransactions?: Prisma.InventoryTransactionUpdateManyWithoutCreatedByNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
 }
@@ -1757,6 +1803,7 @@ export type UserUncheckedUpdateWithoutCreatedInventoriesInput = {
   createdProjects?: Prisma.ProjectUncheckedUpdateManyWithoutCreatedByNestedInput
   distributions?: Prisma.DistributionUncheckedUpdateManyWithoutDistributedByNestedInput
   financialTransactions?: Prisma.FinancialTransactionUncheckedUpdateManyWithoutCreatedByNestedInput
+  createdProjectExpenses?: Prisma.ProjectExpenseUncheckedUpdateManyWithoutCreatedByNestedInput
   inventoryTransactions?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutCreatedByNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
 }
@@ -1785,6 +1832,7 @@ export type UserCreateWithoutCreatedParcelTemplatesInput = {
   createdProjects?: Prisma.ProjectCreateNestedManyWithoutCreatedByInput
   distributions?: Prisma.DistributionCreateNestedManyWithoutDistributedByInput
   financialTransactions?: Prisma.FinancialTransactionCreateNestedManyWithoutCreatedByInput
+  createdProjectExpenses?: Prisma.ProjectExpenseCreateNestedManyWithoutCreatedByInput
   inventoryTransactions?: Prisma.InventoryTransactionCreateNestedManyWithoutCreatedByInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput
 }
@@ -1813,6 +1861,7 @@ export type UserUncheckedCreateWithoutCreatedParcelTemplatesInput = {
   createdProjects?: Prisma.ProjectUncheckedCreateNestedManyWithoutCreatedByInput
   distributions?: Prisma.DistributionUncheckedCreateNestedManyWithoutDistributedByInput
   financialTransactions?: Prisma.FinancialTransactionUncheckedCreateNestedManyWithoutCreatedByInput
+  createdProjectExpenses?: Prisma.ProjectExpenseUncheckedCreateNestedManyWithoutCreatedByInput
   inventoryTransactions?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutCreatedByInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
 }
@@ -1857,6 +1906,7 @@ export type UserUpdateWithoutCreatedParcelTemplatesInput = {
   createdProjects?: Prisma.ProjectUpdateManyWithoutCreatedByNestedInput
   distributions?: Prisma.DistributionUpdateManyWithoutDistributedByNestedInput
   financialTransactions?: Prisma.FinancialTransactionUpdateManyWithoutCreatedByNestedInput
+  createdProjectExpenses?: Prisma.ProjectExpenseUpdateManyWithoutCreatedByNestedInput
   inventoryTransactions?: Prisma.InventoryTransactionUpdateManyWithoutCreatedByNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
 }
@@ -1885,6 +1935,7 @@ export type UserUncheckedUpdateWithoutCreatedParcelTemplatesInput = {
   createdProjects?: Prisma.ProjectUncheckedUpdateManyWithoutCreatedByNestedInput
   distributions?: Prisma.DistributionUncheckedUpdateManyWithoutDistributedByNestedInput
   financialTransactions?: Prisma.FinancialTransactionUncheckedUpdateManyWithoutCreatedByNestedInput
+  createdProjectExpenses?: Prisma.ProjectExpenseUncheckedUpdateManyWithoutCreatedByNestedInput
   inventoryTransactions?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutCreatedByNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
 }
@@ -1913,6 +1964,7 @@ export type UserCreateWithoutCreatedProjectsInput = {
   createdParcelTemplates?: Prisma.ParcelTemplateCreateNestedManyWithoutCreatedByInput
   distributions?: Prisma.DistributionCreateNestedManyWithoutDistributedByInput
   financialTransactions?: Prisma.FinancialTransactionCreateNestedManyWithoutCreatedByInput
+  createdProjectExpenses?: Prisma.ProjectExpenseCreateNestedManyWithoutCreatedByInput
   inventoryTransactions?: Prisma.InventoryTransactionCreateNestedManyWithoutCreatedByInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput
 }
@@ -1941,6 +1993,7 @@ export type UserUncheckedCreateWithoutCreatedProjectsInput = {
   createdParcelTemplates?: Prisma.ParcelTemplateUncheckedCreateNestedManyWithoutCreatedByInput
   distributions?: Prisma.DistributionUncheckedCreateNestedManyWithoutDistributedByInput
   financialTransactions?: Prisma.FinancialTransactionUncheckedCreateNestedManyWithoutCreatedByInput
+  createdProjectExpenses?: Prisma.ProjectExpenseUncheckedCreateNestedManyWithoutCreatedByInput
   inventoryTransactions?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutCreatedByInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
 }
@@ -1985,6 +2038,7 @@ export type UserUpdateWithoutCreatedProjectsInput = {
   createdParcelTemplates?: Prisma.ParcelTemplateUpdateManyWithoutCreatedByNestedInput
   distributions?: Prisma.DistributionUpdateManyWithoutDistributedByNestedInput
   financialTransactions?: Prisma.FinancialTransactionUpdateManyWithoutCreatedByNestedInput
+  createdProjectExpenses?: Prisma.ProjectExpenseUpdateManyWithoutCreatedByNestedInput
   inventoryTransactions?: Prisma.InventoryTransactionUpdateManyWithoutCreatedByNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
 }
@@ -2013,6 +2067,7 @@ export type UserUncheckedUpdateWithoutCreatedProjectsInput = {
   createdParcelTemplates?: Prisma.ParcelTemplateUncheckedUpdateManyWithoutCreatedByNestedInput
   distributions?: Prisma.DistributionUncheckedUpdateManyWithoutDistributedByNestedInput
   financialTransactions?: Prisma.FinancialTransactionUncheckedUpdateManyWithoutCreatedByNestedInput
+  createdProjectExpenses?: Prisma.ProjectExpenseUncheckedUpdateManyWithoutCreatedByNestedInput
   inventoryTransactions?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutCreatedByNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
 }
@@ -2041,6 +2096,7 @@ export type UserCreateWithoutDistributionsInput = {
   createdParcelTemplates?: Prisma.ParcelTemplateCreateNestedManyWithoutCreatedByInput
   createdProjects?: Prisma.ProjectCreateNestedManyWithoutCreatedByInput
   financialTransactions?: Prisma.FinancialTransactionCreateNestedManyWithoutCreatedByInput
+  createdProjectExpenses?: Prisma.ProjectExpenseCreateNestedManyWithoutCreatedByInput
   inventoryTransactions?: Prisma.InventoryTransactionCreateNestedManyWithoutCreatedByInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput
 }
@@ -2069,6 +2125,7 @@ export type UserUncheckedCreateWithoutDistributionsInput = {
   createdParcelTemplates?: Prisma.ParcelTemplateUncheckedCreateNestedManyWithoutCreatedByInput
   createdProjects?: Prisma.ProjectUncheckedCreateNestedManyWithoutCreatedByInput
   financialTransactions?: Prisma.FinancialTransactionUncheckedCreateNestedManyWithoutCreatedByInput
+  createdProjectExpenses?: Prisma.ProjectExpenseUncheckedCreateNestedManyWithoutCreatedByInput
   inventoryTransactions?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutCreatedByInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
 }
@@ -2113,6 +2170,7 @@ export type UserUpdateWithoutDistributionsInput = {
   createdParcelTemplates?: Prisma.ParcelTemplateUpdateManyWithoutCreatedByNestedInput
   createdProjects?: Prisma.ProjectUpdateManyWithoutCreatedByNestedInput
   financialTransactions?: Prisma.FinancialTransactionUpdateManyWithoutCreatedByNestedInput
+  createdProjectExpenses?: Prisma.ProjectExpenseUpdateManyWithoutCreatedByNestedInput
   inventoryTransactions?: Prisma.InventoryTransactionUpdateManyWithoutCreatedByNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
 }
@@ -2141,6 +2199,7 @@ export type UserUncheckedUpdateWithoutDistributionsInput = {
   createdParcelTemplates?: Prisma.ParcelTemplateUncheckedUpdateManyWithoutCreatedByNestedInput
   createdProjects?: Prisma.ProjectUncheckedUpdateManyWithoutCreatedByNestedInput
   financialTransactions?: Prisma.FinancialTransactionUncheckedUpdateManyWithoutCreatedByNestedInput
+  createdProjectExpenses?: Prisma.ProjectExpenseUncheckedUpdateManyWithoutCreatedByNestedInput
   inventoryTransactions?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutCreatedByNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
 }
@@ -2170,6 +2229,7 @@ export type UserCreateWithoutInventoryTransactionsInput = {
   createdProjects?: Prisma.ProjectCreateNestedManyWithoutCreatedByInput
   distributions?: Prisma.DistributionCreateNestedManyWithoutDistributedByInput
   financialTransactions?: Prisma.FinancialTransactionCreateNestedManyWithoutCreatedByInput
+  createdProjectExpenses?: Prisma.ProjectExpenseCreateNestedManyWithoutCreatedByInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput
 }
 
@@ -2198,6 +2258,7 @@ export type UserUncheckedCreateWithoutInventoryTransactionsInput = {
   createdProjects?: Prisma.ProjectUncheckedCreateNestedManyWithoutCreatedByInput
   distributions?: Prisma.DistributionUncheckedCreateNestedManyWithoutDistributedByInput
   financialTransactions?: Prisma.FinancialTransactionUncheckedCreateNestedManyWithoutCreatedByInput
+  createdProjectExpenses?: Prisma.ProjectExpenseUncheckedCreateNestedManyWithoutCreatedByInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -2242,6 +2303,7 @@ export type UserUpdateWithoutInventoryTransactionsInput = {
   createdProjects?: Prisma.ProjectUpdateManyWithoutCreatedByNestedInput
   distributions?: Prisma.DistributionUpdateManyWithoutDistributedByNestedInput
   financialTransactions?: Prisma.FinancialTransactionUpdateManyWithoutCreatedByNestedInput
+  createdProjectExpenses?: Prisma.ProjectExpenseUpdateManyWithoutCreatedByNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
 }
 
@@ -2270,6 +2332,7 @@ export type UserUncheckedUpdateWithoutInventoryTransactionsInput = {
   createdProjects?: Prisma.ProjectUncheckedUpdateManyWithoutCreatedByNestedInput
   distributions?: Prisma.DistributionUncheckedUpdateManyWithoutDistributedByNestedInput
   financialTransactions?: Prisma.FinancialTransactionUncheckedUpdateManyWithoutCreatedByNestedInput
+  createdProjectExpenses?: Prisma.ProjectExpenseUncheckedUpdateManyWithoutCreatedByNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -2297,6 +2360,7 @@ export type UserCreateWithoutFinancialTransactionsInput = {
   createdParcelTemplates?: Prisma.ParcelTemplateCreateNestedManyWithoutCreatedByInput
   createdProjects?: Prisma.ProjectCreateNestedManyWithoutCreatedByInput
   distributions?: Prisma.DistributionCreateNestedManyWithoutDistributedByInput
+  createdProjectExpenses?: Prisma.ProjectExpenseCreateNestedManyWithoutCreatedByInput
   inventoryTransactions?: Prisma.InventoryTransactionCreateNestedManyWithoutCreatedByInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput
 }
@@ -2325,6 +2389,7 @@ export type UserUncheckedCreateWithoutFinancialTransactionsInput = {
   createdParcelTemplates?: Prisma.ParcelTemplateUncheckedCreateNestedManyWithoutCreatedByInput
   createdProjects?: Prisma.ProjectUncheckedCreateNestedManyWithoutCreatedByInput
   distributions?: Prisma.DistributionUncheckedCreateNestedManyWithoutDistributedByInput
+  createdProjectExpenses?: Prisma.ProjectExpenseUncheckedCreateNestedManyWithoutCreatedByInput
   inventoryTransactions?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutCreatedByInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
 }
@@ -2369,6 +2434,7 @@ export type UserUpdateWithoutFinancialTransactionsInput = {
   createdParcelTemplates?: Prisma.ParcelTemplateUpdateManyWithoutCreatedByNestedInput
   createdProjects?: Prisma.ProjectUpdateManyWithoutCreatedByNestedInput
   distributions?: Prisma.DistributionUpdateManyWithoutDistributedByNestedInput
+  createdProjectExpenses?: Prisma.ProjectExpenseUpdateManyWithoutCreatedByNestedInput
   inventoryTransactions?: Prisma.InventoryTransactionUpdateManyWithoutCreatedByNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
 }
@@ -2397,6 +2463,139 @@ export type UserUncheckedUpdateWithoutFinancialTransactionsInput = {
   createdParcelTemplates?: Prisma.ParcelTemplateUncheckedUpdateManyWithoutCreatedByNestedInput
   createdProjects?: Prisma.ProjectUncheckedUpdateManyWithoutCreatedByNestedInput
   distributions?: Prisma.DistributionUncheckedUpdateManyWithoutDistributedByNestedInput
+  createdProjectExpenses?: Prisma.ProjectExpenseUncheckedUpdateManyWithoutCreatedByNestedInput
+  inventoryTransactions?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutCreatedByNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserCreateWithoutCreatedProjectExpensesInput = {
+  id?: bigint | number
+  fullName: string
+  email: string
+  passwordHash: string
+  refreshToken?: string | null
+  role: $Enums.UserRole
+  phone?: string | null
+  avatarUrl?: string | null
+  isActive?: boolean
+  mustChangePassword?: boolean
+  lastLoginAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  branch?: Prisma.BranchCreateNestedOneWithoutUsersInput
+  createdFamilies?: Prisma.FamilyCreateNestedManyWithoutCreatedByInput
+  verifiedFamilies?: Prisma.FamilyCreateNestedManyWithoutVerifiedByInput
+  createdFamilyMembers?: Prisma.FamilyMemberCreateNestedManyWithoutCreatedByInput
+  assessments?: Prisma.FamilyAssessmentCreateNestedManyWithoutAssessedByInput
+  reviewedFamilyRequests?: Prisma.FamilyRequestCreateNestedManyWithoutReviewedByInput
+  createdInventories?: Prisma.InventoryCreateNestedManyWithoutCreatedByInput
+  createdParcelTemplates?: Prisma.ParcelTemplateCreateNestedManyWithoutCreatedByInput
+  createdProjects?: Prisma.ProjectCreateNestedManyWithoutCreatedByInput
+  distributions?: Prisma.DistributionCreateNestedManyWithoutDistributedByInput
+  financialTransactions?: Prisma.FinancialTransactionCreateNestedManyWithoutCreatedByInput
+  inventoryTransactions?: Prisma.InventoryTransactionCreateNestedManyWithoutCreatedByInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutCreatedProjectExpensesInput = {
+  id?: bigint | number
+  branchId?: bigint | number | null
+  fullName: string
+  email: string
+  passwordHash: string
+  refreshToken?: string | null
+  role: $Enums.UserRole
+  phone?: string | null
+  avatarUrl?: string | null
+  isActive?: boolean
+  mustChangePassword?: boolean
+  lastLoginAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  createdFamilies?: Prisma.FamilyUncheckedCreateNestedManyWithoutCreatedByInput
+  verifiedFamilies?: Prisma.FamilyUncheckedCreateNestedManyWithoutVerifiedByInput
+  createdFamilyMembers?: Prisma.FamilyMemberUncheckedCreateNestedManyWithoutCreatedByInput
+  assessments?: Prisma.FamilyAssessmentUncheckedCreateNestedManyWithoutAssessedByInput
+  reviewedFamilyRequests?: Prisma.FamilyRequestUncheckedCreateNestedManyWithoutReviewedByInput
+  createdInventories?: Prisma.InventoryUncheckedCreateNestedManyWithoutCreatedByInput
+  createdParcelTemplates?: Prisma.ParcelTemplateUncheckedCreateNestedManyWithoutCreatedByInput
+  createdProjects?: Prisma.ProjectUncheckedCreateNestedManyWithoutCreatedByInput
+  distributions?: Prisma.DistributionUncheckedCreateNestedManyWithoutDistributedByInput
+  financialTransactions?: Prisma.FinancialTransactionUncheckedCreateNestedManyWithoutCreatedByInput
+  inventoryTransactions?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutCreatedByInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutCreatedProjectExpensesInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutCreatedProjectExpensesInput, Prisma.UserUncheckedCreateWithoutCreatedProjectExpensesInput>
+}
+
+export type UserUpsertWithoutCreatedProjectExpensesInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutCreatedProjectExpensesInput, Prisma.UserUncheckedUpdateWithoutCreatedProjectExpensesInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutCreatedProjectExpensesInput, Prisma.UserUncheckedCreateWithoutCreatedProjectExpensesInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutCreatedProjectExpensesInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutCreatedProjectExpensesInput, Prisma.UserUncheckedUpdateWithoutCreatedProjectExpensesInput>
+}
+
+export type UserUpdateWithoutCreatedProjectExpensesInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  fullName?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  branch?: Prisma.BranchUpdateOneWithoutUsersNestedInput
+  createdFamilies?: Prisma.FamilyUpdateManyWithoutCreatedByNestedInput
+  verifiedFamilies?: Prisma.FamilyUpdateManyWithoutVerifiedByNestedInput
+  createdFamilyMembers?: Prisma.FamilyMemberUpdateManyWithoutCreatedByNestedInput
+  assessments?: Prisma.FamilyAssessmentUpdateManyWithoutAssessedByNestedInput
+  reviewedFamilyRequests?: Prisma.FamilyRequestUpdateManyWithoutReviewedByNestedInput
+  createdInventories?: Prisma.InventoryUpdateManyWithoutCreatedByNestedInput
+  createdParcelTemplates?: Prisma.ParcelTemplateUpdateManyWithoutCreatedByNestedInput
+  createdProjects?: Prisma.ProjectUpdateManyWithoutCreatedByNestedInput
+  distributions?: Prisma.DistributionUpdateManyWithoutDistributedByNestedInput
+  financialTransactions?: Prisma.FinancialTransactionUpdateManyWithoutCreatedByNestedInput
+  inventoryTransactions?: Prisma.InventoryTransactionUpdateManyWithoutCreatedByNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutCreatedProjectExpensesInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  branchId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  fullName?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdFamilies?: Prisma.FamilyUncheckedUpdateManyWithoutCreatedByNestedInput
+  verifiedFamilies?: Prisma.FamilyUncheckedUpdateManyWithoutVerifiedByNestedInput
+  createdFamilyMembers?: Prisma.FamilyMemberUncheckedUpdateManyWithoutCreatedByNestedInput
+  assessments?: Prisma.FamilyAssessmentUncheckedUpdateManyWithoutAssessedByNestedInput
+  reviewedFamilyRequests?: Prisma.FamilyRequestUncheckedUpdateManyWithoutReviewedByNestedInput
+  createdInventories?: Prisma.InventoryUncheckedUpdateManyWithoutCreatedByNestedInput
+  createdParcelTemplates?: Prisma.ParcelTemplateUncheckedUpdateManyWithoutCreatedByNestedInput
+  createdProjects?: Prisma.ProjectUncheckedUpdateManyWithoutCreatedByNestedInput
+  distributions?: Prisma.DistributionUncheckedUpdateManyWithoutDistributedByNestedInput
+  financialTransactions?: Prisma.FinancialTransactionUncheckedUpdateManyWithoutCreatedByNestedInput
   inventoryTransactions?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutCreatedByNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
 }
@@ -2426,6 +2625,7 @@ export type UserCreateWithoutAuditLogsInput = {
   createdProjects?: Prisma.ProjectCreateNestedManyWithoutCreatedByInput
   distributions?: Prisma.DistributionCreateNestedManyWithoutDistributedByInput
   financialTransactions?: Prisma.FinancialTransactionCreateNestedManyWithoutCreatedByInput
+  createdProjectExpenses?: Prisma.ProjectExpenseCreateNestedManyWithoutCreatedByInput
   inventoryTransactions?: Prisma.InventoryTransactionCreateNestedManyWithoutCreatedByInput
 }
 
@@ -2454,6 +2654,7 @@ export type UserUncheckedCreateWithoutAuditLogsInput = {
   createdProjects?: Prisma.ProjectUncheckedCreateNestedManyWithoutCreatedByInput
   distributions?: Prisma.DistributionUncheckedCreateNestedManyWithoutDistributedByInput
   financialTransactions?: Prisma.FinancialTransactionUncheckedCreateNestedManyWithoutCreatedByInput
+  createdProjectExpenses?: Prisma.ProjectExpenseUncheckedCreateNestedManyWithoutCreatedByInput
   inventoryTransactions?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
@@ -2498,6 +2699,7 @@ export type UserUpdateWithoutAuditLogsInput = {
   createdProjects?: Prisma.ProjectUpdateManyWithoutCreatedByNestedInput
   distributions?: Prisma.DistributionUpdateManyWithoutDistributedByNestedInput
   financialTransactions?: Prisma.FinancialTransactionUpdateManyWithoutCreatedByNestedInput
+  createdProjectExpenses?: Prisma.ProjectExpenseUpdateManyWithoutCreatedByNestedInput
   inventoryTransactions?: Prisma.InventoryTransactionUpdateManyWithoutCreatedByNestedInput
 }
 
@@ -2526,6 +2728,7 @@ export type UserUncheckedUpdateWithoutAuditLogsInput = {
   createdProjects?: Prisma.ProjectUncheckedUpdateManyWithoutCreatedByNestedInput
   distributions?: Prisma.DistributionUncheckedUpdateManyWithoutDistributedByNestedInput
   financialTransactions?: Prisma.FinancialTransactionUncheckedUpdateManyWithoutCreatedByNestedInput
+  createdProjectExpenses?: Prisma.ProjectExpenseUncheckedUpdateManyWithoutCreatedByNestedInput
   inventoryTransactions?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
@@ -2569,6 +2772,7 @@ export type UserUpdateWithoutBranchInput = {
   createdProjects?: Prisma.ProjectUpdateManyWithoutCreatedByNestedInput
   distributions?: Prisma.DistributionUpdateManyWithoutDistributedByNestedInput
   financialTransactions?: Prisma.FinancialTransactionUpdateManyWithoutCreatedByNestedInput
+  createdProjectExpenses?: Prisma.ProjectExpenseUpdateManyWithoutCreatedByNestedInput
   inventoryTransactions?: Prisma.InventoryTransactionUpdateManyWithoutCreatedByNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
 }
@@ -2597,6 +2801,7 @@ export type UserUncheckedUpdateWithoutBranchInput = {
   createdProjects?: Prisma.ProjectUncheckedUpdateManyWithoutCreatedByNestedInput
   distributions?: Prisma.DistributionUncheckedUpdateManyWithoutDistributedByNestedInput
   financialTransactions?: Prisma.FinancialTransactionUncheckedUpdateManyWithoutCreatedByNestedInput
+  createdProjectExpenses?: Prisma.ProjectExpenseUncheckedUpdateManyWithoutCreatedByNestedInput
   inventoryTransactions?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutCreatedByNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
 }
@@ -2633,6 +2838,7 @@ export type UserCountOutputType = {
   createdProjects: number
   distributions: number
   financialTransactions: number
+  createdProjectExpenses: number
   inventoryTransactions: number
   auditLogs: number
 }
@@ -2648,6 +2854,7 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   createdProjects?: boolean | UserCountOutputTypeCountCreatedProjectsArgs
   distributions?: boolean | UserCountOutputTypeCountDistributionsArgs
   financialTransactions?: boolean | UserCountOutputTypeCountFinancialTransactionsArgs
+  createdProjectExpenses?: boolean | UserCountOutputTypeCountCreatedProjectExpensesArgs
   inventoryTransactions?: boolean | UserCountOutputTypeCountInventoryTransactionsArgs
   auditLogs?: boolean | UserCountOutputTypeCountAuditLogsArgs
 }
@@ -2735,6 +2942,13 @@ export type UserCountOutputTypeCountFinancialTransactionsArgs<ExtArgs extends ru
 /**
  * UserCountOutputType without action
  */
+export type UserCountOutputTypeCountCreatedProjectExpensesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ProjectExpenseWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
 export type UserCountOutputTypeCountInventoryTransactionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.InventoryTransactionWhereInput
 }
@@ -2773,6 +2987,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   createdProjects?: boolean | Prisma.User$createdProjectsArgs<ExtArgs>
   distributions?: boolean | Prisma.User$distributionsArgs<ExtArgs>
   financialTransactions?: boolean | Prisma.User$financialTransactionsArgs<ExtArgs>
+  createdProjectExpenses?: boolean | Prisma.User$createdProjectExpensesArgs<ExtArgs>
   inventoryTransactions?: boolean | Prisma.User$inventoryTransactionsArgs<ExtArgs>
   auditLogs?: boolean | Prisma.User$auditLogsArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
@@ -2844,6 +3059,7 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   createdProjects?: boolean | Prisma.User$createdProjectsArgs<ExtArgs>
   distributions?: boolean | Prisma.User$distributionsArgs<ExtArgs>
   financialTransactions?: boolean | Prisma.User$financialTransactionsArgs<ExtArgs>
+  createdProjectExpenses?: boolean | Prisma.User$createdProjectExpensesArgs<ExtArgs>
   inventoryTransactions?: boolean | Prisma.User$inventoryTransactionsArgs<ExtArgs>
   auditLogs?: boolean | Prisma.User$auditLogsArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
@@ -2869,6 +3085,7 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     createdProjects: Prisma.$ProjectPayload<ExtArgs>[]
     distributions: Prisma.$DistributionPayload<ExtArgs>[]
     financialTransactions: Prisma.$FinancialTransactionPayload<ExtArgs>[]
+    createdProjectExpenses: Prisma.$ProjectExpensePayload<ExtArgs>[]
     inventoryTransactions: Prisma.$InventoryTransactionPayload<ExtArgs>[]
     auditLogs: Prisma.$AuditLogPayload<ExtArgs>[]
   }
@@ -3292,6 +3509,7 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   createdProjects<T extends Prisma.User$createdProjectsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$createdProjectsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProjectPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   distributions<T extends Prisma.User$distributionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$distributionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DistributionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   financialTransactions<T extends Prisma.User$financialTransactionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$financialTransactionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$FinancialTransactionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  createdProjectExpenses<T extends Prisma.User$createdProjectExpensesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$createdProjectExpensesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProjectExpensePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   inventoryTransactions<T extends Prisma.User$inventoryTransactionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$inventoryTransactionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InventoryTransactionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   auditLogs<T extends Prisma.User$auditLogsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$auditLogsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AuditLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
@@ -3994,6 +4212,30 @@ export type User$financialTransactionsArgs<ExtArgs extends runtime.Types.Extensi
   take?: number
   skip?: number
   distinct?: Prisma.FinancialTransactionScalarFieldEnum | Prisma.FinancialTransactionScalarFieldEnum[]
+}
+
+/**
+ * User.createdProjectExpenses
+ */
+export type User$createdProjectExpensesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ProjectExpense
+   */
+  select?: Prisma.ProjectExpenseSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ProjectExpense
+   */
+  omit?: Prisma.ProjectExpenseOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ProjectExpenseInclude<ExtArgs> | null
+  where?: Prisma.ProjectExpenseWhereInput
+  orderBy?: Prisma.ProjectExpenseOrderByWithRelationInput | Prisma.ProjectExpenseOrderByWithRelationInput[]
+  cursor?: Prisma.ProjectExpenseWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ProjectExpenseScalarFieldEnum | Prisma.ProjectExpenseScalarFieldEnum[]
 }
 
 /**

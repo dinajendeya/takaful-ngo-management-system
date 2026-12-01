@@ -8,6 +8,7 @@ import { prisma } from "../../../lib/prisma.js";
 import * as donorRepository from "../donors/donor.repository.js";
 import { recordAudit } from "../../../common/utils/audit.js";
 import { AuditAction, AuditEntityType } from "../../../generated/prisma/enums.js";
+import { email } from "zod";
 
 const authUser = (id: bigint): AuthUser => ({ sub: id.toString(), principalType: PrincipalType.DONOR });
 
@@ -45,7 +46,7 @@ export const login = async (data: DonorLoginDto) => {
       action: AuditAction.LOGIN_FAILED,
       entityType: AuditEntityType.DONOR,
       entityId: BigInt(0),
-      newValues: { email: data.email, reason: "Invalid credentials" },
+    newValues: {message: `successful login for donor of emial ${email}`},
     });
     throw new Error("Invalid email or password");
   }
@@ -59,7 +60,7 @@ export const login = async (data: DonorLoginDto) => {
     action: AuditAction.LOGIN,
     entityType: AuditEntityType.DONOR,
     entityId: donor.id,
-    newValues: donor,
+    newValues: {message: `successful login for donor of email ${donor.id}`},
   });
 
   return { accessToken, refreshToken };
@@ -86,13 +87,15 @@ export const refresh = async (token: string) => {
 export const logout = async (id: string) => {
   const donorId = parseId(id);
   await donorAuthRepository.updateAuth(donorId, { refreshToken: null });
+  const loggedOut = { message: "Logged out successfully" };
   await recordAudit({
     userId: donorId,
     action: AuditAction.LOGOUT,
     entityType: AuditEntityType.DONOR,
     entityId: donorId,
+    newValues: loggedOut
   });
-  return { message: "Logged out successfully" };
+  return loggedOut;
 };
 
 export const me = async (id: string) => {
@@ -111,8 +114,7 @@ export const changePassword = async (id: string, currentPassword: string, newPas
   const oldDonor = await donorAuthRepository.findById(donor.id);
   if (!oldDonor) throw new Error("Donor not found");
   await prisma.$transaction(async (tx) => {
-    const updatedDonor = await donorAuthRepository.updateAuth(
-      donor.id,
+    await donorAuthRepository.updateAuth( donor.id, 
       { passwordHash: await hashPassword(newPassword) },
       tx,
     );
@@ -121,8 +123,7 @@ export const changePassword = async (id: string, currentPassword: string, newPas
       action: AuditAction.CHANGE_PASSWORD,
       entityType: AuditEntityType.DONOR,
       entityId: donor.id,
-      oldValues: oldDonor,
-      newValues: updatedDonor,
+      newValues: { message: `Password changed successfully for donor ${id}` },
     }, tx);
   });
   return { message: "Password changed successfully" };
