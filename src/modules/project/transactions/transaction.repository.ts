@@ -1,33 +1,33 @@
 import { prisma } from "../../../lib/prisma.js";
 import type { Prisma } from "../../../generated/prisma/client.js";
-import type { ProjectFundFilters } from "./fund.types.js";
+import type { ProjectTransactionFilters } from "./transaction.types.js";
 
 const includeRelations = {
   project: { select: { id: true, name: true, status: true } },
-  _count: { select: { expenses: true, donations: true, transactions: true } },
+  _count: { select: { expenses: true, donations: true, financialTransactions: true } },
 };
 
 export const findById = async (
   id: bigint,
   tx: Prisma.TransactionClient | typeof prisma = prisma,
 ) =>
-  tx.projectFund.findUnique({
+  tx.projectTransaction.findUnique({
     where: { id },
     include: {
       project: true,
       expenses: { include: { createdBy: true }, orderBy: { createdAt: "desc" } },
       donations: { include: { donor: true }, orderBy: { createdAt: "desc" } },
-      transactions: { orderBy: { createdAt: "desc" } },
+      financialTransactions: { orderBy: { createdAt: "desc" } },
     },
   });
 
-const buildWhere = (filters: ProjectFundFilters): Prisma.ProjectFundWhereInput => ({
+const buildWhere = (filters: ProjectTransactionFilters): Prisma.ProjectTransactionWhereInput => ({
   ...(filters.projectId && { projectId: filters.projectId }),
   ...(filters.currency && { currency: filters.currency }),
 });
 
-export const findMany = async (filters: ProjectFundFilters, skip: number, take: number) =>
-  prisma.projectFund.findMany({
+export const findMany = async (filters: ProjectTransactionFilters, skip: number, take: number) =>
+  prisma.projectTransaction.findMany({
     where: buildWhere(filters),
     include: includeRelations,
     skip,
@@ -35,15 +35,15 @@ export const findMany = async (filters: ProjectFundFilters, skip: number, take: 
     orderBy: { updatedAt: "desc" },
   });
 
-export const count = async (filters: ProjectFundFilters) =>
-  prisma.projectFund.count({ where: buildWhere(filters) });
+export const count = async (filters: ProjectTransactionFilters) =>
+  prisma.projectTransaction.count({ where: buildWhere(filters) });
 
 export const updateBalance = async (
   id: bigint,
   data: { Received?: number; Spent?: number; balance: number },
   tx: Prisma.TransactionClient | typeof prisma = prisma,
 ) => {
-  return tx.projectFund.update({
+  return tx.projectTransaction.update({
     where: { id },
     data: {
       ...(data.Received !== undefined && { totalReceived: { increment: data.Received } }),

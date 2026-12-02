@@ -81,7 +81,7 @@ export const ModelName = {
   FinancialAccount: 'FinancialAccount',
   ExpenseCategory: 'ExpenseCategory',
   FinancialTransaction: 'FinancialTransaction',
-  ProjectFund: 'ProjectFund',
+  ProjectTransaction: 'ProjectTransaction',
   ProjectExpense: 'ProjectExpense',
   AuditLog: 'AuditLog'
 } as const
@@ -399,7 +399,8 @@ export type DonorAccountScalarFieldEnum = (typeof DonorAccountScalarFieldEnum)[k
 export const DonationScalarFieldEnum = {
   id: 'id',
   donorId: 'donorId',
-  projectFundId: 'projectFundId',
+  projectId: 'projectId',
+  projectTransactionId: 'projectTransactionId',
   status: 'status',
   createdAt: 'createdAt',
   receivedAt: 'receivedAt',
@@ -504,14 +505,15 @@ export const FinancialTransactionScalarFieldEnum = {
   destinationAccountId: 'destinationAccountId',
   expenseCategoryId: 'expenseCategoryId',
   donationId: 'donationId',
-  projectFundId: 'projectFundId',
+  projectId: 'projectId',
+  projectTransactionId: 'projectTransactionId',
   createdById: 'createdById'
 } as const
 
 export type FinancialTransactionScalarFieldEnum = (typeof FinancialTransactionScalarFieldEnum)[keyof typeof FinancialTransactionScalarFieldEnum]
 
 
-export const ProjectFundScalarFieldEnum = {
+export const ProjectTransactionScalarFieldEnum = {
   id: 'id',
   projectId: 'projectId',
   currency: 'currency',
@@ -522,12 +524,12 @@ export const ProjectFundScalarFieldEnum = {
   updatedAt: 'updatedAt'
 } as const
 
-export type ProjectFundScalarFieldEnum = (typeof ProjectFundScalarFieldEnum)[keyof typeof ProjectFundScalarFieldEnum]
+export type ProjectTransactionScalarFieldEnum = (typeof ProjectTransactionScalarFieldEnum)[keyof typeof ProjectTransactionScalarFieldEnum]
 
 
 export const ProjectExpenseScalarFieldEnum = {
   id: 'id',
-  projectFundId: 'projectFundId',
+  projectTransactionId: 'projectTransactionId',
   category: 'category',
   amount: 'amount',
   description: 'description',

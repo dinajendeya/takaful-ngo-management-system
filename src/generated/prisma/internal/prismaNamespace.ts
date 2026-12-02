@@ -427,7 +427,7 @@ export const ModelName = {
   FinancialAccount: 'FinancialAccount',
   ExpenseCategory: 'ExpenseCategory',
   FinancialTransaction: 'FinancialTransaction',
-  ProjectFund: 'ProjectFund',
+  ProjectTransaction: 'ProjectTransaction',
   ProjectExpense: 'ProjectExpense',
   AuditLog: 'AuditLog'
 } as const
@@ -445,7 +445,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "branch" | "user" | "address" | "family" | "familyMember" | "familyAssessment" | "familyRequest" | "category" | "item" | "inventory" | "inventoryParcel" | "inventoryItem" | "parcelTemplate" | "parcelItem" | "project" | "projectParcel" | "distribution" | "familyReceivedParcel" | "donor" | "donorAccount" | "donation" | "donationMonetary" | "donationItem" | "donationParcel" | "inventoryTransaction" | "inventoryTransactionItem" | "inventoryTransactionParcel" | "financialAccount" | "expenseCategory" | "financialTransaction" | "projectFund" | "projectExpense" | "auditLog"
+    modelProps: "branch" | "user" | "address" | "family" | "familyMember" | "familyAssessment" | "familyRequest" | "category" | "item" | "inventory" | "inventoryParcel" | "inventoryItem" | "parcelTemplate" | "parcelItem" | "project" | "projectParcel" | "distribution" | "familyReceivedParcel" | "donor" | "donorAccount" | "donation" | "donationMonetary" | "donationItem" | "donationParcel" | "inventoryTransaction" | "inventoryTransactionItem" | "inventoryTransactionParcel" | "financialAccount" | "expenseCategory" | "financialTransaction" | "projectTransaction" | "projectExpense" | "auditLog"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -2669,77 +2669,77 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
-    ProjectFund: {
-      payload: Prisma.$ProjectFundPayload<ExtArgs>
-      fields: Prisma.ProjectFundFieldRefs
+    ProjectTransaction: {
+      payload: Prisma.$ProjectTransactionPayload<ExtArgs>
+      fields: Prisma.ProjectTransactionFieldRefs
       operations: {
         findUnique: {
-          args: Prisma.ProjectFundFindUniqueArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProjectFundPayload> | null
+          args: Prisma.ProjectTransactionFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProjectTransactionPayload> | null
         }
         findUniqueOrThrow: {
-          args: Prisma.ProjectFundFindUniqueOrThrowArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProjectFundPayload>
+          args: Prisma.ProjectTransactionFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProjectTransactionPayload>
         }
         findFirst: {
-          args: Prisma.ProjectFundFindFirstArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProjectFundPayload> | null
+          args: Prisma.ProjectTransactionFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProjectTransactionPayload> | null
         }
         findFirstOrThrow: {
-          args: Prisma.ProjectFundFindFirstOrThrowArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProjectFundPayload>
+          args: Prisma.ProjectTransactionFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProjectTransactionPayload>
         }
         findMany: {
-          args: Prisma.ProjectFundFindManyArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProjectFundPayload>[]
+          args: Prisma.ProjectTransactionFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProjectTransactionPayload>[]
         }
         create: {
-          args: Prisma.ProjectFundCreateArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProjectFundPayload>
+          args: Prisma.ProjectTransactionCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProjectTransactionPayload>
         }
         createMany: {
-          args: Prisma.ProjectFundCreateManyArgs<ExtArgs>
+          args: Prisma.ProjectTransactionCreateManyArgs<ExtArgs>
           result: BatchPayload
         }
         createManyAndReturn: {
-          args: Prisma.ProjectFundCreateManyAndReturnArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProjectFundPayload>[]
+          args: Prisma.ProjectTransactionCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProjectTransactionPayload>[]
         }
         delete: {
-          args: Prisma.ProjectFundDeleteArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProjectFundPayload>
+          args: Prisma.ProjectTransactionDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProjectTransactionPayload>
         }
         update: {
-          args: Prisma.ProjectFundUpdateArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProjectFundPayload>
+          args: Prisma.ProjectTransactionUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProjectTransactionPayload>
         }
         deleteMany: {
-          args: Prisma.ProjectFundDeleteManyArgs<ExtArgs>
+          args: Prisma.ProjectTransactionDeleteManyArgs<ExtArgs>
           result: BatchPayload
         }
         updateMany: {
-          args: Prisma.ProjectFundUpdateManyArgs<ExtArgs>
+          args: Prisma.ProjectTransactionUpdateManyArgs<ExtArgs>
           result: BatchPayload
         }
         updateManyAndReturn: {
-          args: Prisma.ProjectFundUpdateManyAndReturnArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProjectFundPayload>[]
+          args: Prisma.ProjectTransactionUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProjectTransactionPayload>[]
         }
         upsert: {
-          args: Prisma.ProjectFundUpsertArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProjectFundPayload>
+          args: Prisma.ProjectTransactionUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProjectTransactionPayload>
         }
         aggregate: {
-          args: Prisma.ProjectFundAggregateArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.AggregateProjectFund>
+          args: Prisma.ProjectTransactionAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateProjectTransaction>
         }
         groupBy: {
-          args: Prisma.ProjectFundGroupByArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.ProjectFundGroupByOutputType>[]
+          args: Prisma.ProjectTransactionGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ProjectTransactionGroupByOutputType>[]
         }
         count: {
-          args: Prisma.ProjectFundCountArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.ProjectFundCountAggregateOutputType> | number
+          args: Prisma.ProjectTransactionCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ProjectTransactionCountAggregateOutputType> | number
         }
       }
     }
@@ -3227,7 +3227,8 @@ export type DonorAccountScalarFieldEnum = (typeof DonorAccountScalarFieldEnum)[k
 export const DonationScalarFieldEnum = {
   id: 'id',
   donorId: 'donorId',
-  projectFundId: 'projectFundId',
+  projectId: 'projectId',
+  projectTransactionId: 'projectTransactionId',
   status: 'status',
   createdAt: 'createdAt',
   receivedAt: 'receivedAt',
@@ -3332,14 +3333,15 @@ export const FinancialTransactionScalarFieldEnum = {
   destinationAccountId: 'destinationAccountId',
   expenseCategoryId: 'expenseCategoryId',
   donationId: 'donationId',
-  projectFundId: 'projectFundId',
+  projectId: 'projectId',
+  projectTransactionId: 'projectTransactionId',
   createdById: 'createdById'
 } as const
 
 export type FinancialTransactionScalarFieldEnum = (typeof FinancialTransactionScalarFieldEnum)[keyof typeof FinancialTransactionScalarFieldEnum]
 
 
-export const ProjectFundScalarFieldEnum = {
+export const ProjectTransactionScalarFieldEnum = {
   id: 'id',
   projectId: 'projectId',
   currency: 'currency',
@@ -3350,12 +3352,12 @@ export const ProjectFundScalarFieldEnum = {
   updatedAt: 'updatedAt'
 } as const
 
-export type ProjectFundScalarFieldEnum = (typeof ProjectFundScalarFieldEnum)[keyof typeof ProjectFundScalarFieldEnum]
+export type ProjectTransactionScalarFieldEnum = (typeof ProjectTransactionScalarFieldEnum)[keyof typeof ProjectTransactionScalarFieldEnum]
 
 
 export const ProjectExpenseScalarFieldEnum = {
   id: 'id',
-  projectFundId: 'projectFundId',
+  projectTransactionId: 'projectTransactionId',
   category: 'category',
   amount: 'amount',
   description: 'description',
@@ -4057,7 +4059,7 @@ export type GlobalOmitConfig = {
   financialAccount?: Prisma.FinancialAccountOmit
   expenseCategory?: Prisma.ExpenseCategoryOmit
   financialTransaction?: Prisma.FinancialTransactionOmit
-  projectFund?: Prisma.ProjectFundOmit
+  projectTransaction?: Prisma.ProjectTransactionOmit
   projectExpense?: Prisma.ProjectExpenseOmit
   auditLog?: Prisma.AuditLogOmit
 }

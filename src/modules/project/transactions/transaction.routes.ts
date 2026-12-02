@@ -1,5 +1,5 @@
 import { Router } from "express";
-import * as fundController from "./fund.controller.js";
+import * as transactionController from "./transaction.controller.js";
 import { authenticate } from "../../../common/middlewares/authenticate.middleware.js";
 import { authorize } from "../../../common/middlewares/authorize.middleware.js";
 import { UserRole } from "../../../generated/prisma/enums.js";
@@ -8,20 +8,19 @@ const router = Router();
 
 router.use(authenticate);
 
-// View funds (Admins, Finance Managers, and Project Managers)
+// View project transactions (Admins, Finance Managers, and Project Managers)
 router.get(
   "/",
   authorize(UserRole.ADMIN, UserRole.FINANCE_MANAGER, UserRole.BRANCH_MANAGER),
-  fundController.findAll
+  transactionController.findAll
 );
 
 router.get(
   "/:id",
   authorize(UserRole.ADMIN, UserRole.FINANCE_MANAGER, UserRole.BRANCH_MANAGER),
-  fundController.findOne
+  transactionController.findOne
 );
 
-// Note: There are no POST/PATCH routes for ProjectFund.
-// Funds are created and modified automatically by Donations and Financial Allocations.
+// Project transactions are managed through donations, financial allocations, and expenses.
 
 export default router;

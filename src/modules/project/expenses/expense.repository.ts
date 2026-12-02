@@ -3,7 +3,7 @@ import type { Prisma } from "../../../generated/prisma/client.js";
 import type { CreateProjectExpenseData, ProjectExpenseFilters } from "./expense.types.js";
 
 const includeRelations = {
-  projectFund: { include: { project: true } },
+  projectTransaction: { include: { project: true } },
   createdBy: { select: { id: true, fullName: true } },
 };
 
@@ -17,7 +17,7 @@ export const create = async (
   });
 
 const buildWhere = (filters: ProjectExpenseFilters): Prisma.ProjectExpenseWhereInput => ({
-  ...(filters.projectFundId && { projectFundId: filters.projectFundId }),
+  ...(filters.projectTransactionId && { projectTransactionId: filters.projectTransactionId }),
   ...(filters.category && { category: filters.category }),
 });
 
