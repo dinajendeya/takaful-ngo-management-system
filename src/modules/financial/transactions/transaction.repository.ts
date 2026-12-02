@@ -9,6 +9,7 @@ const includeRelations = {
   sourceAccount: true,
   destinationAccount: true,
   project: true,
+  projectTransaction: { include: { project: true } },
   expenseCategory: true,
   donation: true,
   createdBy: { select: { id: true, fullName: true } },
@@ -36,6 +37,20 @@ export const findMany = async (filters: TransactionFilters, skip: number, take: 
 
 export const count = async (filters: TransactionFilters) =>
   prisma.financialTransaction.count({ where: buildWhere(filters) });
+
+export const hasAccountTransactions = async (
+  accountId: bigint,
+  tx: DbClient = prisma,
+) =>
+  (await tx.financialTransaction.findFirst({
+    where: {
+      OR: [
+        { sourceAccountId: accountId },
+        { destinationAccountId: accountId },
+      ],
+    },
+    select: { id: true },
+  })) !== null;
 
 export const findById = async (id: bigint) =>
   prisma.financialTransaction.findUnique({

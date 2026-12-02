@@ -1,5 +1,6 @@
 import { parseId } from "../../../common/utils/parseId.js";
 import * as accountRepository from "./account.repository.js";
+import * as transactionRepository from "../transactions/transaction.repository.js";
 import type { CreateAccountDto, ListAccountsQuery, UpdateAccountDto } from "./account.type.js";
 import type { AuthUser } from "../../../common/types/auth-user.js";
 import { recordAudit } from "../../../common/utils/audit.js";
@@ -42,6 +43,12 @@ export const update = async (id: string, data: UpdateAccountDto, requestUser: Au
   return prisma.$transaction(async (tx) => {
     const oldAccount = await accountRepository.findById(accountId, tx);
     if (!oldAccount) throw new Error("Financial Account not found");
+    if (data.currency !== undefined && data.currency !== oldAccount.currency) {
+      const hasTransactions = await transactionRepository.hasAccountTransactions(accountId, tx);
+      if (hasTransactions) {
+        throw new Error("An account's currency cannot be changed after it has financial transactions");
+      }
+    }
     const updatedAccount = await accountRepository.update(accountId, data, tx);
     await recordAudit({
       userId: parseId(requestUser.sub),

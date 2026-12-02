@@ -3304,6 +3304,9 @@ export const FinancialAccountScalarFieldEnum = {
   id: 'id',
   name: 'name',
   currency: 'currency',
+  balance: 'balance',
+  totalReceived: 'totalReceived',
+  totalSpent: 'totalSpent',
   description: 'description',
   isActive: 'isActive',
   createdAt: 'createdAt'

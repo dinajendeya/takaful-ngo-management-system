@@ -23,6 +23,53 @@ export const findById = async (
     },
   });
 
+export const findForPosting = async (
+  id: bigint,
+  tx: Prisma.TransactionClient | typeof prisma = prisma,
+) =>
+  tx.projectTransaction.findUnique({
+    where: { id },
+    select: {
+      id: true,
+      projectId: true,
+      currency: true,
+      totalReceived: true,
+      totalSpent: true,
+      balance: true,
+      createdAt: true,
+      updatedAt: true,
+    },
+  });
+
+export const findByProjectCurrency = async (
+  projectId: bigint,
+  currency: string,
+  tx: Prisma.TransactionClient | typeof prisma = prisma,
+) =>
+  tx.projectTransaction.findUnique({
+    where: { projectId_currency: { projectId, currency } },
+  });
+
+export const recordDonationReceipt = async (
+  projectId: bigint,
+  currency: string,
+  amount: Prisma.Decimal | number,
+  tx: Prisma.TransactionClient | typeof prisma = prisma,
+) =>
+  tx.projectTransaction.upsert({
+    where: { projectId_currency: { projectId, currency } },
+    create: {
+      projectId,
+      currency,
+      totalReceived: amount,
+      balance: amount,
+    },
+    update: {
+      totalReceived: { increment: amount },
+      balance: { increment: amount },
+    },
+  });
+
 const buildWhere = (filters: ProjectTransactionFilters): Prisma.ProjectTransactionWhereInput => ({
   ...(filters.projectId && { projectId: filters.projectId }),
   ...(filters.currency && { currency: filters.currency }),

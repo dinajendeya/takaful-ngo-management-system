@@ -28,16 +28,25 @@ export type AggregateFinancialAccount = {
 
 export type FinancialAccountAvgAggregateOutputType = {
   id: number | null
+  balance: runtime.Decimal | null
+  totalReceived: runtime.Decimal | null
+  totalSpent: runtime.Decimal | null
 }
 
 export type FinancialAccountSumAggregateOutputType = {
   id: bigint | null
+  balance: runtime.Decimal | null
+  totalReceived: runtime.Decimal | null
+  totalSpent: runtime.Decimal | null
 }
 
 export type FinancialAccountMinAggregateOutputType = {
   id: bigint | null
   name: string | null
   currency: string | null
+  balance: runtime.Decimal | null
+  totalReceived: runtime.Decimal | null
+  totalSpent: runtime.Decimal | null
   description: string | null
   isActive: boolean | null
   createdAt: Date | null
@@ -47,6 +56,9 @@ export type FinancialAccountMaxAggregateOutputType = {
   id: bigint | null
   name: string | null
   currency: string | null
+  balance: runtime.Decimal | null
+  totalReceived: runtime.Decimal | null
+  totalSpent: runtime.Decimal | null
   description: string | null
   isActive: boolean | null
   createdAt: Date | null
@@ -56,6 +68,9 @@ export type FinancialAccountCountAggregateOutputType = {
   id: number
   name: number
   currency: number
+  balance: number
+  totalReceived: number
+  totalSpent: number
   description: number
   isActive: number
   createdAt: number
@@ -65,16 +80,25 @@ export type FinancialAccountCountAggregateOutputType = {
 
 export type FinancialAccountAvgAggregateInputType = {
   id?: true
+  balance?: true
+  totalReceived?: true
+  totalSpent?: true
 }
 
 export type FinancialAccountSumAggregateInputType = {
   id?: true
+  balance?: true
+  totalReceived?: true
+  totalSpent?: true
 }
 
 export type FinancialAccountMinAggregateInputType = {
   id?: true
   name?: true
   currency?: true
+  balance?: true
+  totalReceived?: true
+  totalSpent?: true
   description?: true
   isActive?: true
   createdAt?: true
@@ -84,6 +108,9 @@ export type FinancialAccountMaxAggregateInputType = {
   id?: true
   name?: true
   currency?: true
+  balance?: true
+  totalReceived?: true
+  totalSpent?: true
   description?: true
   isActive?: true
   createdAt?: true
@@ -93,6 +120,9 @@ export type FinancialAccountCountAggregateInputType = {
   id?: true
   name?: true
   currency?: true
+  balance?: true
+  totalReceived?: true
+  totalSpent?: true
   description?: true
   isActive?: true
   createdAt?: true
@@ -189,6 +219,9 @@ export type FinancialAccountGroupByOutputType = {
   id: bigint
   name: string
   currency: string
+  balance: runtime.Decimal
+  totalReceived: runtime.Decimal
+  totalSpent: runtime.Decimal
   description: string | null
   isActive: boolean
   createdAt: Date
@@ -221,6 +254,9 @@ export type FinancialAccountWhereInput = {
   id?: Prisma.BigIntFilter<"FinancialAccount"> | bigint | number
   name?: Prisma.StringFilter<"FinancialAccount"> | string
   currency?: Prisma.StringFilter<"FinancialAccount"> | string
+  balance?: Prisma.DecimalFilter<"FinancialAccount"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  totalReceived?: Prisma.DecimalFilter<"FinancialAccount"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  totalSpent?: Prisma.DecimalFilter<"FinancialAccount"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   description?: Prisma.StringNullableFilter<"FinancialAccount"> | string | null
   isActive?: Prisma.BoolFilter<"FinancialAccount"> | boolean
   createdAt?: Prisma.DateTimeFilter<"FinancialAccount"> | Date | string
@@ -232,6 +268,9 @@ export type FinancialAccountOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
   currency?: Prisma.SortOrder
+  balance?: Prisma.SortOrder
+  totalReceived?: Prisma.SortOrder
+  totalSpent?: Prisma.SortOrder
   description?: Prisma.SortOrderInput | Prisma.SortOrder
   isActive?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -246,6 +285,9 @@ export type FinancialAccountWhereUniqueInput = Prisma.AtLeast<{
   NOT?: Prisma.FinancialAccountWhereInput | Prisma.FinancialAccountWhereInput[]
   name?: Prisma.StringFilter<"FinancialAccount"> | string
   currency?: Prisma.StringFilter<"FinancialAccount"> | string
+  balance?: Prisma.DecimalFilter<"FinancialAccount"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  totalReceived?: Prisma.DecimalFilter<"FinancialAccount"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  totalSpent?: Prisma.DecimalFilter<"FinancialAccount"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   description?: Prisma.StringNullableFilter<"FinancialAccount"> | string | null
   isActive?: Prisma.BoolFilter<"FinancialAccount"> | boolean
   createdAt?: Prisma.DateTimeFilter<"FinancialAccount"> | Date | string
@@ -257,6 +299,9 @@ export type FinancialAccountOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
   currency?: Prisma.SortOrder
+  balance?: Prisma.SortOrder
+  totalReceived?: Prisma.SortOrder
+  totalSpent?: Prisma.SortOrder
   description?: Prisma.SortOrderInput | Prisma.SortOrder
   isActive?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -274,6 +319,9 @@ export type FinancialAccountScalarWhereWithAggregatesInput = {
   id?: Prisma.BigIntWithAggregatesFilter<"FinancialAccount"> | bigint | number
   name?: Prisma.StringWithAggregatesFilter<"FinancialAccount"> | string
   currency?: Prisma.StringWithAggregatesFilter<"FinancialAccount"> | string
+  balance?: Prisma.DecimalWithAggregatesFilter<"FinancialAccount"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  totalReceived?: Prisma.DecimalWithAggregatesFilter<"FinancialAccount"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  totalSpent?: Prisma.DecimalWithAggregatesFilter<"FinancialAccount"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   description?: Prisma.StringNullableWithAggregatesFilter<"FinancialAccount"> | string | null
   isActive?: Prisma.BoolWithAggregatesFilter<"FinancialAccount"> | boolean
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"FinancialAccount"> | Date | string
@@ -283,6 +331,9 @@ export type FinancialAccountCreateInput = {
   id?: bigint | number
   name: string
   currency?: string
+  balance?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  totalReceived?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  totalSpent?: runtime.Decimal | runtime.DecimalJsLike | number | string
   description?: string | null
   isActive?: boolean
   createdAt?: Date | string
@@ -294,6 +345,9 @@ export type FinancialAccountUncheckedCreateInput = {
   id?: bigint | number
   name: string
   currency?: string
+  balance?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  totalReceived?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  totalSpent?: runtime.Decimal | runtime.DecimalJsLike | number | string
   description?: string | null
   isActive?: boolean
   createdAt?: Date | string
@@ -305,6 +359,9 @@ export type FinancialAccountUpdateInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   name?: Prisma.StringFieldUpdateOperationsInput | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  balance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  totalReceived?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  totalSpent?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -316,6 +373,9 @@ export type FinancialAccountUncheckedUpdateInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   name?: Prisma.StringFieldUpdateOperationsInput | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  balance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  totalReceived?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  totalSpent?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -327,6 +387,9 @@ export type FinancialAccountCreateManyInput = {
   id?: bigint | number
   name: string
   currency?: string
+  balance?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  totalReceived?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  totalSpent?: runtime.Decimal | runtime.DecimalJsLike | number | string
   description?: string | null
   isActive?: boolean
   createdAt?: Date | string
@@ -336,6 +399,9 @@ export type FinancialAccountUpdateManyMutationInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   name?: Prisma.StringFieldUpdateOperationsInput | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  balance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  totalReceived?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  totalSpent?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -345,6 +411,9 @@ export type FinancialAccountUncheckedUpdateManyInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   name?: Prisma.StringFieldUpdateOperationsInput | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  balance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  totalReceived?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  totalSpent?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -354,6 +423,9 @@ export type FinancialAccountCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
   currency?: Prisma.SortOrder
+  balance?: Prisma.SortOrder
+  totalReceived?: Prisma.SortOrder
+  totalSpent?: Prisma.SortOrder
   description?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -361,12 +433,18 @@ export type FinancialAccountCountOrderByAggregateInput = {
 
 export type FinancialAccountAvgOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  balance?: Prisma.SortOrder
+  totalReceived?: Prisma.SortOrder
+  totalSpent?: Prisma.SortOrder
 }
 
 export type FinancialAccountMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
   currency?: Prisma.SortOrder
+  balance?: Prisma.SortOrder
+  totalReceived?: Prisma.SortOrder
+  totalSpent?: Prisma.SortOrder
   description?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -376,6 +454,9 @@ export type FinancialAccountMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
   currency?: Prisma.SortOrder
+  balance?: Prisma.SortOrder
+  totalReceived?: Prisma.SortOrder
+  totalSpent?: Prisma.SortOrder
   description?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -383,6 +464,9 @@ export type FinancialAccountMinOrderByAggregateInput = {
 
 export type FinancialAccountSumOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  balance?: Prisma.SortOrder
+  totalReceived?: Prisma.SortOrder
+  totalSpent?: Prisma.SortOrder
 }
 
 export type FinancialAccountNullableScalarRelationFilter = {
@@ -426,6 +510,9 @@ export type FinancialAccountCreateWithoutSourceTransactionsInput = {
   id?: bigint | number
   name: string
   currency?: string
+  balance?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  totalReceived?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  totalSpent?: runtime.Decimal | runtime.DecimalJsLike | number | string
   description?: string | null
   isActive?: boolean
   createdAt?: Date | string
@@ -436,6 +523,9 @@ export type FinancialAccountUncheckedCreateWithoutSourceTransactionsInput = {
   id?: bigint | number
   name: string
   currency?: string
+  balance?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  totalReceived?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  totalSpent?: runtime.Decimal | runtime.DecimalJsLike | number | string
   description?: string | null
   isActive?: boolean
   createdAt?: Date | string
@@ -451,6 +541,9 @@ export type FinancialAccountCreateWithoutDestinationTransactionsInput = {
   id?: bigint | number
   name: string
   currency?: string
+  balance?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  totalReceived?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  totalSpent?: runtime.Decimal | runtime.DecimalJsLike | number | string
   description?: string | null
   isActive?: boolean
   createdAt?: Date | string
@@ -461,6 +554,9 @@ export type FinancialAccountUncheckedCreateWithoutDestinationTransactionsInput =
   id?: bigint | number
   name: string
   currency?: string
+  balance?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  totalReceived?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  totalSpent?: runtime.Decimal | runtime.DecimalJsLike | number | string
   description?: string | null
   isActive?: boolean
   createdAt?: Date | string
@@ -487,6 +583,9 @@ export type FinancialAccountUpdateWithoutSourceTransactionsInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   name?: Prisma.StringFieldUpdateOperationsInput | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  balance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  totalReceived?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  totalSpent?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -497,6 +596,9 @@ export type FinancialAccountUncheckedUpdateWithoutSourceTransactionsInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   name?: Prisma.StringFieldUpdateOperationsInput | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  balance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  totalReceived?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  totalSpent?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -518,6 +620,9 @@ export type FinancialAccountUpdateWithoutDestinationTransactionsInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   name?: Prisma.StringFieldUpdateOperationsInput | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  balance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  totalReceived?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  totalSpent?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -528,6 +633,9 @@ export type FinancialAccountUncheckedUpdateWithoutDestinationTransactionsInput =
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   name?: Prisma.StringFieldUpdateOperationsInput | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  balance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  totalReceived?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  totalSpent?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -578,6 +686,9 @@ export type FinancialAccountSelect<ExtArgs extends runtime.Types.Extensions.Inte
   id?: boolean
   name?: boolean
   currency?: boolean
+  balance?: boolean
+  totalReceived?: boolean
+  totalSpent?: boolean
   description?: boolean
   isActive?: boolean
   createdAt?: boolean
@@ -590,6 +701,9 @@ export type FinancialAccountSelectCreateManyAndReturn<ExtArgs extends runtime.Ty
   id?: boolean
   name?: boolean
   currency?: boolean
+  balance?: boolean
+  totalReceived?: boolean
+  totalSpent?: boolean
   description?: boolean
   isActive?: boolean
   createdAt?: boolean
@@ -599,6 +713,9 @@ export type FinancialAccountSelectUpdateManyAndReturn<ExtArgs extends runtime.Ty
   id?: boolean
   name?: boolean
   currency?: boolean
+  balance?: boolean
+  totalReceived?: boolean
+  totalSpent?: boolean
   description?: boolean
   isActive?: boolean
   createdAt?: boolean
@@ -608,12 +725,15 @@ export type FinancialAccountSelectScalar = {
   id?: boolean
   name?: boolean
   currency?: boolean
+  balance?: boolean
+  totalReceived?: boolean
+  totalSpent?: boolean
   description?: boolean
   isActive?: boolean
   createdAt?: boolean
 }
 
-export type FinancialAccountOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "currency" | "description" | "isActive" | "createdAt", ExtArgs["result"]["financialAccount"]>
+export type FinancialAccountOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "currency" | "balance" | "totalReceived" | "totalSpent" | "description" | "isActive" | "createdAt", ExtArgs["result"]["financialAccount"]>
 export type FinancialAccountInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   sourceTransactions?: boolean | Prisma.FinancialAccount$sourceTransactionsArgs<ExtArgs>
   destinationTransactions?: boolean | Prisma.FinancialAccount$destinationTransactionsArgs<ExtArgs>
@@ -632,6 +752,9 @@ export type $FinancialAccountPayload<ExtArgs extends runtime.Types.Extensions.In
     id: bigint
     name: string
     currency: string
+    balance: runtime.Decimal
+    totalReceived: runtime.Decimal
+    totalSpent: runtime.Decimal
     description: string | null
     isActive: boolean
     createdAt: Date
@@ -1063,6 +1186,9 @@ export interface FinancialAccountFieldRefs {
   readonly id: Prisma.FieldRef<"FinancialAccount", 'BigInt'>
   readonly name: Prisma.FieldRef<"FinancialAccount", 'String'>
   readonly currency: Prisma.FieldRef<"FinancialAccount", 'String'>
+  readonly balance: Prisma.FieldRef<"FinancialAccount", 'Decimal'>
+  readonly totalReceived: Prisma.FieldRef<"FinancialAccount", 'Decimal'>
+  readonly totalSpent: Prisma.FieldRef<"FinancialAccount", 'Decimal'>
   readonly description: Prisma.FieldRef<"FinancialAccount", 'String'>
   readonly isActive: Prisma.FieldRef<"FinancialAccount", 'Boolean'>
   readonly createdAt: Prisma.FieldRef<"FinancialAccount", 'DateTime'>
