@@ -31,9 +31,9 @@ export type FinancialTransactionAvgAggregateOutputType = {
   amount: runtime.Decimal | null
   sourceAccountId: number | null
   destinationAccountId: number | null
-  projectId: number | null
   expenseCategoryId: number | null
   donationId: number | null
+  projectFundId: number | null
   createdById: number | null
 }
 
@@ -42,9 +42,9 @@ export type FinancialTransactionSumAggregateOutputType = {
   amount: runtime.Decimal | null
   sourceAccountId: bigint | null
   destinationAccountId: bigint | null
-  projectId: bigint | null
   expenseCategoryId: bigint | null
   donationId: bigint | null
+  projectFundId: bigint | null
   createdById: bigint | null
 }
 
@@ -57,9 +57,9 @@ export type FinancialTransactionMinAggregateOutputType = {
   createdAt: Date | null
   sourceAccountId: bigint | null
   destinationAccountId: bigint | null
-  projectId: bigint | null
   expenseCategoryId: bigint | null
   donationId: bigint | null
+  projectFundId: bigint | null
   createdById: bigint | null
 }
 
@@ -72,9 +72,9 @@ export type FinancialTransactionMaxAggregateOutputType = {
   createdAt: Date | null
   sourceAccountId: bigint | null
   destinationAccountId: bigint | null
-  projectId: bigint | null
   expenseCategoryId: bigint | null
   donationId: bigint | null
+  projectFundId: bigint | null
   createdById: bigint | null
 }
 
@@ -87,9 +87,9 @@ export type FinancialTransactionCountAggregateOutputType = {
   createdAt: number
   sourceAccountId: number
   destinationAccountId: number
-  projectId: number
   expenseCategoryId: number
   donationId: number
+  projectFundId: number
   createdById: number
   _all: number
 }
@@ -100,9 +100,9 @@ export type FinancialTransactionAvgAggregateInputType = {
   amount?: true
   sourceAccountId?: true
   destinationAccountId?: true
-  projectId?: true
   expenseCategoryId?: true
   donationId?: true
+  projectFundId?: true
   createdById?: true
 }
 
@@ -111,9 +111,9 @@ export type FinancialTransactionSumAggregateInputType = {
   amount?: true
   sourceAccountId?: true
   destinationAccountId?: true
-  projectId?: true
   expenseCategoryId?: true
   donationId?: true
+  projectFundId?: true
   createdById?: true
 }
 
@@ -126,9 +126,9 @@ export type FinancialTransactionMinAggregateInputType = {
   createdAt?: true
   sourceAccountId?: true
   destinationAccountId?: true
-  projectId?: true
   expenseCategoryId?: true
   donationId?: true
+  projectFundId?: true
   createdById?: true
 }
 
@@ -141,9 +141,9 @@ export type FinancialTransactionMaxAggregateInputType = {
   createdAt?: true
   sourceAccountId?: true
   destinationAccountId?: true
-  projectId?: true
   expenseCategoryId?: true
   donationId?: true
+  projectFundId?: true
   createdById?: true
 }
 
@@ -156,9 +156,9 @@ export type FinancialTransactionCountAggregateInputType = {
   createdAt?: true
   sourceAccountId?: true
   destinationAccountId?: true
-  projectId?: true
   expenseCategoryId?: true
   donationId?: true
+  projectFundId?: true
   createdById?: true
   _all?: true
 }
@@ -258,9 +258,9 @@ export type FinancialTransactionGroupByOutputType = {
   createdAt: Date
   sourceAccountId: bigint | null
   destinationAccountId: bigint | null
-  projectId: bigint | null
   expenseCategoryId: bigint | null
   donationId: bigint | null
+  projectFundId: bigint | null
   createdById: bigint
   _count: FinancialTransactionCountAggregateOutputType | null
   _avg: FinancialTransactionAvgAggregateOutputType | null
@@ -296,15 +296,15 @@ export type FinancialTransactionWhereInput = {
   createdAt?: Prisma.DateTimeFilter<"FinancialTransaction"> | Date | string
   sourceAccountId?: Prisma.BigIntNullableFilter<"FinancialTransaction"> | bigint | number | null
   destinationAccountId?: Prisma.BigIntNullableFilter<"FinancialTransaction"> | bigint | number | null
-  projectId?: Prisma.BigIntNullableFilter<"FinancialTransaction"> | bigint | number | null
   expenseCategoryId?: Prisma.BigIntNullableFilter<"FinancialTransaction"> | bigint | number | null
   donationId?: Prisma.BigIntNullableFilter<"FinancialTransaction"> | bigint | number | null
+  projectFundId?: Prisma.BigIntNullableFilter<"FinancialTransaction"> | bigint | number | null
   createdById?: Prisma.BigIntFilter<"FinancialTransaction"> | bigint | number
   sourceAccount?: Prisma.XOR<Prisma.FinancialAccountNullableScalarRelationFilter, Prisma.FinancialAccountWhereInput> | null
   destinationAccount?: Prisma.XOR<Prisma.FinancialAccountNullableScalarRelationFilter, Prisma.FinancialAccountWhereInput> | null
-  project?: Prisma.XOR<Prisma.ProjectNullableScalarRelationFilter, Prisma.ProjectWhereInput> | null
   expenseCategory?: Prisma.XOR<Prisma.ExpenseCategoryNullableScalarRelationFilter, Prisma.ExpenseCategoryWhereInput> | null
   donation?: Prisma.XOR<Prisma.DonationNullableScalarRelationFilter, Prisma.DonationWhereInput> | null
+  projectFund?: Prisma.XOR<Prisma.ProjectFundNullableScalarRelationFilter, Prisma.ProjectFundWhereInput> | null
   createdBy?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
 }
 
@@ -317,15 +317,15 @@ export type FinancialTransactionOrderByWithRelationInput = {
   createdAt?: Prisma.SortOrder
   sourceAccountId?: Prisma.SortOrderInput | Prisma.SortOrder
   destinationAccountId?: Prisma.SortOrderInput | Prisma.SortOrder
-  projectId?: Prisma.SortOrderInput | Prisma.SortOrder
   expenseCategoryId?: Prisma.SortOrderInput | Prisma.SortOrder
   donationId?: Prisma.SortOrderInput | Prisma.SortOrder
+  projectFundId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdById?: Prisma.SortOrder
   sourceAccount?: Prisma.FinancialAccountOrderByWithRelationInput
   destinationAccount?: Prisma.FinancialAccountOrderByWithRelationInput
-  project?: Prisma.ProjectOrderByWithRelationInput
   expenseCategory?: Prisma.ExpenseCategoryOrderByWithRelationInput
   donation?: Prisma.DonationOrderByWithRelationInput
+  projectFund?: Prisma.ProjectFundOrderByWithRelationInput
   createdBy?: Prisma.UserOrderByWithRelationInput
 }
 
@@ -342,14 +342,14 @@ export type FinancialTransactionWhereUniqueInput = Prisma.AtLeast<{
   createdAt?: Prisma.DateTimeFilter<"FinancialTransaction"> | Date | string
   sourceAccountId?: Prisma.BigIntNullableFilter<"FinancialTransaction"> | bigint | number | null
   destinationAccountId?: Prisma.BigIntNullableFilter<"FinancialTransaction"> | bigint | number | null
-  projectId?: Prisma.BigIntNullableFilter<"FinancialTransaction"> | bigint | number | null
   expenseCategoryId?: Prisma.BigIntNullableFilter<"FinancialTransaction"> | bigint | number | null
+  projectFundId?: Prisma.BigIntNullableFilter<"FinancialTransaction"> | bigint | number | null
   createdById?: Prisma.BigIntFilter<"FinancialTransaction"> | bigint | number
   sourceAccount?: Prisma.XOR<Prisma.FinancialAccountNullableScalarRelationFilter, Prisma.FinancialAccountWhereInput> | null
   destinationAccount?: Prisma.XOR<Prisma.FinancialAccountNullableScalarRelationFilter, Prisma.FinancialAccountWhereInput> | null
-  project?: Prisma.XOR<Prisma.ProjectNullableScalarRelationFilter, Prisma.ProjectWhereInput> | null
   expenseCategory?: Prisma.XOR<Prisma.ExpenseCategoryNullableScalarRelationFilter, Prisma.ExpenseCategoryWhereInput> | null
   donation?: Prisma.XOR<Prisma.DonationNullableScalarRelationFilter, Prisma.DonationWhereInput> | null
+  projectFund?: Prisma.XOR<Prisma.ProjectFundNullableScalarRelationFilter, Prisma.ProjectFundWhereInput> | null
   createdBy?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
 }, "id" | "donationId">
 
@@ -362,9 +362,9 @@ export type FinancialTransactionOrderByWithAggregationInput = {
   createdAt?: Prisma.SortOrder
   sourceAccountId?: Prisma.SortOrderInput | Prisma.SortOrder
   destinationAccountId?: Prisma.SortOrderInput | Prisma.SortOrder
-  projectId?: Prisma.SortOrderInput | Prisma.SortOrder
   expenseCategoryId?: Prisma.SortOrderInput | Prisma.SortOrder
   donationId?: Prisma.SortOrderInput | Prisma.SortOrder
+  projectFundId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdById?: Prisma.SortOrder
   _count?: Prisma.FinancialTransactionCountOrderByAggregateInput
   _avg?: Prisma.FinancialTransactionAvgOrderByAggregateInput
@@ -385,9 +385,9 @@ export type FinancialTransactionScalarWhereWithAggregatesInput = {
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"FinancialTransaction"> | Date | string
   sourceAccountId?: Prisma.BigIntNullableWithAggregatesFilter<"FinancialTransaction"> | bigint | number | null
   destinationAccountId?: Prisma.BigIntNullableWithAggregatesFilter<"FinancialTransaction"> | bigint | number | null
-  projectId?: Prisma.BigIntNullableWithAggregatesFilter<"FinancialTransaction"> | bigint | number | null
   expenseCategoryId?: Prisma.BigIntNullableWithAggregatesFilter<"FinancialTransaction"> | bigint | number | null
   donationId?: Prisma.BigIntNullableWithAggregatesFilter<"FinancialTransaction"> | bigint | number | null
+  projectFundId?: Prisma.BigIntNullableWithAggregatesFilter<"FinancialTransaction"> | bigint | number | null
   createdById?: Prisma.BigIntWithAggregatesFilter<"FinancialTransaction"> | bigint | number
 }
 
@@ -400,9 +400,9 @@ export type FinancialTransactionCreateInput = {
   createdAt?: Date | string
   sourceAccount?: Prisma.FinancialAccountCreateNestedOneWithoutSourceTransactionsInput
   destinationAccount?: Prisma.FinancialAccountCreateNestedOneWithoutDestinationTransactionsInput
-  project?: Prisma.ProjectCreateNestedOneWithoutFinancialTransactionsInput
   expenseCategory?: Prisma.ExpenseCategoryCreateNestedOneWithoutTransactionsInput
   donation?: Prisma.DonationCreateNestedOneWithoutFinancialTransactionInput
+  projectFund?: Prisma.ProjectFundCreateNestedOneWithoutTransactionInput
   createdBy: Prisma.UserCreateNestedOneWithoutFinancialTransactionsInput
 }
 
@@ -415,9 +415,9 @@ export type FinancialTransactionUncheckedCreateInput = {
   createdAt?: Date | string
   sourceAccountId?: bigint | number | null
   destinationAccountId?: bigint | number | null
-  projectId?: bigint | number | null
   expenseCategoryId?: bigint | number | null
   donationId?: bigint | number | null
+  projectFundId?: bigint | number | null
   createdById: bigint | number
 }
 
@@ -430,9 +430,9 @@ export type FinancialTransactionUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sourceAccount?: Prisma.FinancialAccountUpdateOneWithoutSourceTransactionsNestedInput
   destinationAccount?: Prisma.FinancialAccountUpdateOneWithoutDestinationTransactionsNestedInput
-  project?: Prisma.ProjectUpdateOneWithoutFinancialTransactionsNestedInput
   expenseCategory?: Prisma.ExpenseCategoryUpdateOneWithoutTransactionsNestedInput
   donation?: Prisma.DonationUpdateOneWithoutFinancialTransactionNestedInput
+  projectFund?: Prisma.ProjectFundUpdateOneWithoutTransactionNestedInput
   createdBy?: Prisma.UserUpdateOneRequiredWithoutFinancialTransactionsNestedInput
 }
 
@@ -445,9 +445,9 @@ export type FinancialTransactionUncheckedUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sourceAccountId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   destinationAccountId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
-  projectId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   expenseCategoryId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   donationId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  projectFundId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   createdById?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
 }
 
@@ -460,9 +460,9 @@ export type FinancialTransactionCreateManyInput = {
   createdAt?: Date | string
   sourceAccountId?: bigint | number | null
   destinationAccountId?: bigint | number | null
-  projectId?: bigint | number | null
   expenseCategoryId?: bigint | number | null
   donationId?: bigint | number | null
+  projectFundId?: bigint | number | null
   createdById: bigint | number
 }
 
@@ -484,9 +484,9 @@ export type FinancialTransactionUncheckedUpdateManyInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sourceAccountId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   destinationAccountId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
-  projectId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   expenseCategoryId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   donationId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  projectFundId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   createdById?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
 }
 
@@ -514,9 +514,9 @@ export type FinancialTransactionCountOrderByAggregateInput = {
   createdAt?: Prisma.SortOrder
   sourceAccountId?: Prisma.SortOrder
   destinationAccountId?: Prisma.SortOrder
-  projectId?: Prisma.SortOrder
   expenseCategoryId?: Prisma.SortOrder
   donationId?: Prisma.SortOrder
+  projectFundId?: Prisma.SortOrder
   createdById?: Prisma.SortOrder
 }
 
@@ -525,9 +525,9 @@ export type FinancialTransactionAvgOrderByAggregateInput = {
   amount?: Prisma.SortOrder
   sourceAccountId?: Prisma.SortOrder
   destinationAccountId?: Prisma.SortOrder
-  projectId?: Prisma.SortOrder
   expenseCategoryId?: Prisma.SortOrder
   donationId?: Prisma.SortOrder
+  projectFundId?: Prisma.SortOrder
   createdById?: Prisma.SortOrder
 }
 
@@ -540,9 +540,9 @@ export type FinancialTransactionMaxOrderByAggregateInput = {
   createdAt?: Prisma.SortOrder
   sourceAccountId?: Prisma.SortOrder
   destinationAccountId?: Prisma.SortOrder
-  projectId?: Prisma.SortOrder
   expenseCategoryId?: Prisma.SortOrder
   donationId?: Prisma.SortOrder
+  projectFundId?: Prisma.SortOrder
   createdById?: Prisma.SortOrder
 }
 
@@ -555,9 +555,9 @@ export type FinancialTransactionMinOrderByAggregateInput = {
   createdAt?: Prisma.SortOrder
   sourceAccountId?: Prisma.SortOrder
   destinationAccountId?: Prisma.SortOrder
-  projectId?: Prisma.SortOrder
   expenseCategoryId?: Prisma.SortOrder
   donationId?: Prisma.SortOrder
+  projectFundId?: Prisma.SortOrder
   createdById?: Prisma.SortOrder
 }
 
@@ -566,9 +566,9 @@ export type FinancialTransactionSumOrderByAggregateInput = {
   amount?: Prisma.SortOrder
   sourceAccountId?: Prisma.SortOrder
   destinationAccountId?: Prisma.SortOrder
-  projectId?: Prisma.SortOrder
   expenseCategoryId?: Prisma.SortOrder
   donationId?: Prisma.SortOrder
+  projectFundId?: Prisma.SortOrder
   createdById?: Prisma.SortOrder
 }
 
@@ -611,48 +611,6 @@ export type FinancialTransactionUncheckedUpdateManyWithoutCreatedByNestedInput =
   connect?: Prisma.FinancialTransactionWhereUniqueInput | Prisma.FinancialTransactionWhereUniqueInput[]
   update?: Prisma.FinancialTransactionUpdateWithWhereUniqueWithoutCreatedByInput | Prisma.FinancialTransactionUpdateWithWhereUniqueWithoutCreatedByInput[]
   updateMany?: Prisma.FinancialTransactionUpdateManyWithWhereWithoutCreatedByInput | Prisma.FinancialTransactionUpdateManyWithWhereWithoutCreatedByInput[]
-  deleteMany?: Prisma.FinancialTransactionScalarWhereInput | Prisma.FinancialTransactionScalarWhereInput[]
-}
-
-export type FinancialTransactionCreateNestedManyWithoutProjectInput = {
-  create?: Prisma.XOR<Prisma.FinancialTransactionCreateWithoutProjectInput, Prisma.FinancialTransactionUncheckedCreateWithoutProjectInput> | Prisma.FinancialTransactionCreateWithoutProjectInput[] | Prisma.FinancialTransactionUncheckedCreateWithoutProjectInput[]
-  connectOrCreate?: Prisma.FinancialTransactionCreateOrConnectWithoutProjectInput | Prisma.FinancialTransactionCreateOrConnectWithoutProjectInput[]
-  createMany?: Prisma.FinancialTransactionCreateManyProjectInputEnvelope
-  connect?: Prisma.FinancialTransactionWhereUniqueInput | Prisma.FinancialTransactionWhereUniqueInput[]
-}
-
-export type FinancialTransactionUncheckedCreateNestedManyWithoutProjectInput = {
-  create?: Prisma.XOR<Prisma.FinancialTransactionCreateWithoutProjectInput, Prisma.FinancialTransactionUncheckedCreateWithoutProjectInput> | Prisma.FinancialTransactionCreateWithoutProjectInput[] | Prisma.FinancialTransactionUncheckedCreateWithoutProjectInput[]
-  connectOrCreate?: Prisma.FinancialTransactionCreateOrConnectWithoutProjectInput | Prisma.FinancialTransactionCreateOrConnectWithoutProjectInput[]
-  createMany?: Prisma.FinancialTransactionCreateManyProjectInputEnvelope
-  connect?: Prisma.FinancialTransactionWhereUniqueInput | Prisma.FinancialTransactionWhereUniqueInput[]
-}
-
-export type FinancialTransactionUpdateManyWithoutProjectNestedInput = {
-  create?: Prisma.XOR<Prisma.FinancialTransactionCreateWithoutProjectInput, Prisma.FinancialTransactionUncheckedCreateWithoutProjectInput> | Prisma.FinancialTransactionCreateWithoutProjectInput[] | Prisma.FinancialTransactionUncheckedCreateWithoutProjectInput[]
-  connectOrCreate?: Prisma.FinancialTransactionCreateOrConnectWithoutProjectInput | Prisma.FinancialTransactionCreateOrConnectWithoutProjectInput[]
-  upsert?: Prisma.FinancialTransactionUpsertWithWhereUniqueWithoutProjectInput | Prisma.FinancialTransactionUpsertWithWhereUniqueWithoutProjectInput[]
-  createMany?: Prisma.FinancialTransactionCreateManyProjectInputEnvelope
-  set?: Prisma.FinancialTransactionWhereUniqueInput | Prisma.FinancialTransactionWhereUniqueInput[]
-  disconnect?: Prisma.FinancialTransactionWhereUniqueInput | Prisma.FinancialTransactionWhereUniqueInput[]
-  delete?: Prisma.FinancialTransactionWhereUniqueInput | Prisma.FinancialTransactionWhereUniqueInput[]
-  connect?: Prisma.FinancialTransactionWhereUniqueInput | Prisma.FinancialTransactionWhereUniqueInput[]
-  update?: Prisma.FinancialTransactionUpdateWithWhereUniqueWithoutProjectInput | Prisma.FinancialTransactionUpdateWithWhereUniqueWithoutProjectInput[]
-  updateMany?: Prisma.FinancialTransactionUpdateManyWithWhereWithoutProjectInput | Prisma.FinancialTransactionUpdateManyWithWhereWithoutProjectInput[]
-  deleteMany?: Prisma.FinancialTransactionScalarWhereInput | Prisma.FinancialTransactionScalarWhereInput[]
-}
-
-export type FinancialTransactionUncheckedUpdateManyWithoutProjectNestedInput = {
-  create?: Prisma.XOR<Prisma.FinancialTransactionCreateWithoutProjectInput, Prisma.FinancialTransactionUncheckedCreateWithoutProjectInput> | Prisma.FinancialTransactionCreateWithoutProjectInput[] | Prisma.FinancialTransactionUncheckedCreateWithoutProjectInput[]
-  connectOrCreate?: Prisma.FinancialTransactionCreateOrConnectWithoutProjectInput | Prisma.FinancialTransactionCreateOrConnectWithoutProjectInput[]
-  upsert?: Prisma.FinancialTransactionUpsertWithWhereUniqueWithoutProjectInput | Prisma.FinancialTransactionUpsertWithWhereUniqueWithoutProjectInput[]
-  createMany?: Prisma.FinancialTransactionCreateManyProjectInputEnvelope
-  set?: Prisma.FinancialTransactionWhereUniqueInput | Prisma.FinancialTransactionWhereUniqueInput[]
-  disconnect?: Prisma.FinancialTransactionWhereUniqueInput | Prisma.FinancialTransactionWhereUniqueInput[]
-  delete?: Prisma.FinancialTransactionWhereUniqueInput | Prisma.FinancialTransactionWhereUniqueInput[]
-  connect?: Prisma.FinancialTransactionWhereUniqueInput | Prisma.FinancialTransactionWhereUniqueInput[]
-  update?: Prisma.FinancialTransactionUpdateWithWhereUniqueWithoutProjectInput | Prisma.FinancialTransactionUpdateWithWhereUniqueWithoutProjectInput[]
-  updateMany?: Prisma.FinancialTransactionUpdateManyWithWhereWithoutProjectInput | Prisma.FinancialTransactionUpdateManyWithWhereWithoutProjectInput[]
   deleteMany?: Prisma.FinancialTransactionScalarWhereInput | Prisma.FinancialTransactionScalarWhereInput[]
 }
 
@@ -818,6 +776,48 @@ export type EnumFinancialTransactionTypeFieldUpdateOperationsInput = {
   set?: $Enums.FinancialTransactionType
 }
 
+export type FinancialTransactionCreateNestedManyWithoutProjectFundInput = {
+  create?: Prisma.XOR<Prisma.FinancialTransactionCreateWithoutProjectFundInput, Prisma.FinancialTransactionUncheckedCreateWithoutProjectFundInput> | Prisma.FinancialTransactionCreateWithoutProjectFundInput[] | Prisma.FinancialTransactionUncheckedCreateWithoutProjectFundInput[]
+  connectOrCreate?: Prisma.FinancialTransactionCreateOrConnectWithoutProjectFundInput | Prisma.FinancialTransactionCreateOrConnectWithoutProjectFundInput[]
+  createMany?: Prisma.FinancialTransactionCreateManyProjectFundInputEnvelope
+  connect?: Prisma.FinancialTransactionWhereUniqueInput | Prisma.FinancialTransactionWhereUniqueInput[]
+}
+
+export type FinancialTransactionUncheckedCreateNestedManyWithoutProjectFundInput = {
+  create?: Prisma.XOR<Prisma.FinancialTransactionCreateWithoutProjectFundInput, Prisma.FinancialTransactionUncheckedCreateWithoutProjectFundInput> | Prisma.FinancialTransactionCreateWithoutProjectFundInput[] | Prisma.FinancialTransactionUncheckedCreateWithoutProjectFundInput[]
+  connectOrCreate?: Prisma.FinancialTransactionCreateOrConnectWithoutProjectFundInput | Prisma.FinancialTransactionCreateOrConnectWithoutProjectFundInput[]
+  createMany?: Prisma.FinancialTransactionCreateManyProjectFundInputEnvelope
+  connect?: Prisma.FinancialTransactionWhereUniqueInput | Prisma.FinancialTransactionWhereUniqueInput[]
+}
+
+export type FinancialTransactionUpdateManyWithoutProjectFundNestedInput = {
+  create?: Prisma.XOR<Prisma.FinancialTransactionCreateWithoutProjectFundInput, Prisma.FinancialTransactionUncheckedCreateWithoutProjectFundInput> | Prisma.FinancialTransactionCreateWithoutProjectFundInput[] | Prisma.FinancialTransactionUncheckedCreateWithoutProjectFundInput[]
+  connectOrCreate?: Prisma.FinancialTransactionCreateOrConnectWithoutProjectFundInput | Prisma.FinancialTransactionCreateOrConnectWithoutProjectFundInput[]
+  upsert?: Prisma.FinancialTransactionUpsertWithWhereUniqueWithoutProjectFundInput | Prisma.FinancialTransactionUpsertWithWhereUniqueWithoutProjectFundInput[]
+  createMany?: Prisma.FinancialTransactionCreateManyProjectFundInputEnvelope
+  set?: Prisma.FinancialTransactionWhereUniqueInput | Prisma.FinancialTransactionWhereUniqueInput[]
+  disconnect?: Prisma.FinancialTransactionWhereUniqueInput | Prisma.FinancialTransactionWhereUniqueInput[]
+  delete?: Prisma.FinancialTransactionWhereUniqueInput | Prisma.FinancialTransactionWhereUniqueInput[]
+  connect?: Prisma.FinancialTransactionWhereUniqueInput | Prisma.FinancialTransactionWhereUniqueInput[]
+  update?: Prisma.FinancialTransactionUpdateWithWhereUniqueWithoutProjectFundInput | Prisma.FinancialTransactionUpdateWithWhereUniqueWithoutProjectFundInput[]
+  updateMany?: Prisma.FinancialTransactionUpdateManyWithWhereWithoutProjectFundInput | Prisma.FinancialTransactionUpdateManyWithWhereWithoutProjectFundInput[]
+  deleteMany?: Prisma.FinancialTransactionScalarWhereInput | Prisma.FinancialTransactionScalarWhereInput[]
+}
+
+export type FinancialTransactionUncheckedUpdateManyWithoutProjectFundNestedInput = {
+  create?: Prisma.XOR<Prisma.FinancialTransactionCreateWithoutProjectFundInput, Prisma.FinancialTransactionUncheckedCreateWithoutProjectFundInput> | Prisma.FinancialTransactionCreateWithoutProjectFundInput[] | Prisma.FinancialTransactionUncheckedCreateWithoutProjectFundInput[]
+  connectOrCreate?: Prisma.FinancialTransactionCreateOrConnectWithoutProjectFundInput | Prisma.FinancialTransactionCreateOrConnectWithoutProjectFundInput[]
+  upsert?: Prisma.FinancialTransactionUpsertWithWhereUniqueWithoutProjectFundInput | Prisma.FinancialTransactionUpsertWithWhereUniqueWithoutProjectFundInput[]
+  createMany?: Prisma.FinancialTransactionCreateManyProjectFundInputEnvelope
+  set?: Prisma.FinancialTransactionWhereUniqueInput | Prisma.FinancialTransactionWhereUniqueInput[]
+  disconnect?: Prisma.FinancialTransactionWhereUniqueInput | Prisma.FinancialTransactionWhereUniqueInput[]
+  delete?: Prisma.FinancialTransactionWhereUniqueInput | Prisma.FinancialTransactionWhereUniqueInput[]
+  connect?: Prisma.FinancialTransactionWhereUniqueInput | Prisma.FinancialTransactionWhereUniqueInput[]
+  update?: Prisma.FinancialTransactionUpdateWithWhereUniqueWithoutProjectFundInput | Prisma.FinancialTransactionUpdateWithWhereUniqueWithoutProjectFundInput[]
+  updateMany?: Prisma.FinancialTransactionUpdateManyWithWhereWithoutProjectFundInput | Prisma.FinancialTransactionUpdateManyWithWhereWithoutProjectFundInput[]
+  deleteMany?: Prisma.FinancialTransactionScalarWhereInput | Prisma.FinancialTransactionScalarWhereInput[]
+}
+
 export type FinancialTransactionCreateWithoutCreatedByInput = {
   id?: bigint | number
   transactionType: $Enums.FinancialTransactionType
@@ -827,9 +827,9 @@ export type FinancialTransactionCreateWithoutCreatedByInput = {
   createdAt?: Date | string
   sourceAccount?: Prisma.FinancialAccountCreateNestedOneWithoutSourceTransactionsInput
   destinationAccount?: Prisma.FinancialAccountCreateNestedOneWithoutDestinationTransactionsInput
-  project?: Prisma.ProjectCreateNestedOneWithoutFinancialTransactionsInput
   expenseCategory?: Prisma.ExpenseCategoryCreateNestedOneWithoutTransactionsInput
   donation?: Prisma.DonationCreateNestedOneWithoutFinancialTransactionInput
+  projectFund?: Prisma.ProjectFundCreateNestedOneWithoutTransactionInput
 }
 
 export type FinancialTransactionUncheckedCreateWithoutCreatedByInput = {
@@ -841,9 +841,9 @@ export type FinancialTransactionUncheckedCreateWithoutCreatedByInput = {
   createdAt?: Date | string
   sourceAccountId?: bigint | number | null
   destinationAccountId?: bigint | number | null
-  projectId?: bigint | number | null
   expenseCategoryId?: bigint | number | null
   donationId?: bigint | number | null
+  projectFundId?: bigint | number | null
 }
 
 export type FinancialTransactionCreateOrConnectWithoutCreatedByInput = {
@@ -884,64 +884,10 @@ export type FinancialTransactionScalarWhereInput = {
   createdAt?: Prisma.DateTimeFilter<"FinancialTransaction"> | Date | string
   sourceAccountId?: Prisma.BigIntNullableFilter<"FinancialTransaction"> | bigint | number | null
   destinationAccountId?: Prisma.BigIntNullableFilter<"FinancialTransaction"> | bigint | number | null
-  projectId?: Prisma.BigIntNullableFilter<"FinancialTransaction"> | bigint | number | null
   expenseCategoryId?: Prisma.BigIntNullableFilter<"FinancialTransaction"> | bigint | number | null
   donationId?: Prisma.BigIntNullableFilter<"FinancialTransaction"> | bigint | number | null
+  projectFundId?: Prisma.BigIntNullableFilter<"FinancialTransaction"> | bigint | number | null
   createdById?: Prisma.BigIntFilter<"FinancialTransaction"> | bigint | number
-}
-
-export type FinancialTransactionCreateWithoutProjectInput = {
-  id?: bigint | number
-  transactionType: $Enums.FinancialTransactionType
-  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
-  currency?: string
-  notes?: string | null
-  createdAt?: Date | string
-  sourceAccount?: Prisma.FinancialAccountCreateNestedOneWithoutSourceTransactionsInput
-  destinationAccount?: Prisma.FinancialAccountCreateNestedOneWithoutDestinationTransactionsInput
-  expenseCategory?: Prisma.ExpenseCategoryCreateNestedOneWithoutTransactionsInput
-  donation?: Prisma.DonationCreateNestedOneWithoutFinancialTransactionInput
-  createdBy: Prisma.UserCreateNestedOneWithoutFinancialTransactionsInput
-}
-
-export type FinancialTransactionUncheckedCreateWithoutProjectInput = {
-  id?: bigint | number
-  transactionType: $Enums.FinancialTransactionType
-  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
-  currency?: string
-  notes?: string | null
-  createdAt?: Date | string
-  sourceAccountId?: bigint | number | null
-  destinationAccountId?: bigint | number | null
-  expenseCategoryId?: bigint | number | null
-  donationId?: bigint | number | null
-  createdById: bigint | number
-}
-
-export type FinancialTransactionCreateOrConnectWithoutProjectInput = {
-  where: Prisma.FinancialTransactionWhereUniqueInput
-  create: Prisma.XOR<Prisma.FinancialTransactionCreateWithoutProjectInput, Prisma.FinancialTransactionUncheckedCreateWithoutProjectInput>
-}
-
-export type FinancialTransactionCreateManyProjectInputEnvelope = {
-  data: Prisma.FinancialTransactionCreateManyProjectInput | Prisma.FinancialTransactionCreateManyProjectInput[]
-  skipDuplicates?: boolean
-}
-
-export type FinancialTransactionUpsertWithWhereUniqueWithoutProjectInput = {
-  where: Prisma.FinancialTransactionWhereUniqueInput
-  update: Prisma.XOR<Prisma.FinancialTransactionUpdateWithoutProjectInput, Prisma.FinancialTransactionUncheckedUpdateWithoutProjectInput>
-  create: Prisma.XOR<Prisma.FinancialTransactionCreateWithoutProjectInput, Prisma.FinancialTransactionUncheckedCreateWithoutProjectInput>
-}
-
-export type FinancialTransactionUpdateWithWhereUniqueWithoutProjectInput = {
-  where: Prisma.FinancialTransactionWhereUniqueInput
-  data: Prisma.XOR<Prisma.FinancialTransactionUpdateWithoutProjectInput, Prisma.FinancialTransactionUncheckedUpdateWithoutProjectInput>
-}
-
-export type FinancialTransactionUpdateManyWithWhereWithoutProjectInput = {
-  where: Prisma.FinancialTransactionScalarWhereInput
-  data: Prisma.XOR<Prisma.FinancialTransactionUpdateManyMutationInput, Prisma.FinancialTransactionUncheckedUpdateManyWithoutProjectInput>
 }
 
 export type FinancialTransactionCreateWithoutDonationInput = {
@@ -953,8 +899,8 @@ export type FinancialTransactionCreateWithoutDonationInput = {
   createdAt?: Date | string
   sourceAccount?: Prisma.FinancialAccountCreateNestedOneWithoutSourceTransactionsInput
   destinationAccount?: Prisma.FinancialAccountCreateNestedOneWithoutDestinationTransactionsInput
-  project?: Prisma.ProjectCreateNestedOneWithoutFinancialTransactionsInput
   expenseCategory?: Prisma.ExpenseCategoryCreateNestedOneWithoutTransactionsInput
+  projectFund?: Prisma.ProjectFundCreateNestedOneWithoutTransactionInput
   createdBy: Prisma.UserCreateNestedOneWithoutFinancialTransactionsInput
 }
 
@@ -967,8 +913,8 @@ export type FinancialTransactionUncheckedCreateWithoutDonationInput = {
   createdAt?: Date | string
   sourceAccountId?: bigint | number | null
   destinationAccountId?: bigint | number | null
-  projectId?: bigint | number | null
   expenseCategoryId?: bigint | number | null
+  projectFundId?: bigint | number | null
   createdById: bigint | number
 }
 
@@ -997,8 +943,8 @@ export type FinancialTransactionUpdateWithoutDonationInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sourceAccount?: Prisma.FinancialAccountUpdateOneWithoutSourceTransactionsNestedInput
   destinationAccount?: Prisma.FinancialAccountUpdateOneWithoutDestinationTransactionsNestedInput
-  project?: Prisma.ProjectUpdateOneWithoutFinancialTransactionsNestedInput
   expenseCategory?: Prisma.ExpenseCategoryUpdateOneWithoutTransactionsNestedInput
+  projectFund?: Prisma.ProjectFundUpdateOneWithoutTransactionNestedInput
   createdBy?: Prisma.UserUpdateOneRequiredWithoutFinancialTransactionsNestedInput
 }
 
@@ -1011,8 +957,8 @@ export type FinancialTransactionUncheckedUpdateWithoutDonationInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sourceAccountId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   destinationAccountId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
-  projectId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   expenseCategoryId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  projectFundId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   createdById?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
 }
 
@@ -1024,9 +970,9 @@ export type FinancialTransactionCreateWithoutSourceAccountInput = {
   notes?: string | null
   createdAt?: Date | string
   destinationAccount?: Prisma.FinancialAccountCreateNestedOneWithoutDestinationTransactionsInput
-  project?: Prisma.ProjectCreateNestedOneWithoutFinancialTransactionsInput
   expenseCategory?: Prisma.ExpenseCategoryCreateNestedOneWithoutTransactionsInput
   donation?: Prisma.DonationCreateNestedOneWithoutFinancialTransactionInput
+  projectFund?: Prisma.ProjectFundCreateNestedOneWithoutTransactionInput
   createdBy: Prisma.UserCreateNestedOneWithoutFinancialTransactionsInput
 }
 
@@ -1038,9 +984,9 @@ export type FinancialTransactionUncheckedCreateWithoutSourceAccountInput = {
   notes?: string | null
   createdAt?: Date | string
   destinationAccountId?: bigint | number | null
-  projectId?: bigint | number | null
   expenseCategoryId?: bigint | number | null
   donationId?: bigint | number | null
+  projectFundId?: bigint | number | null
   createdById: bigint | number
 }
 
@@ -1062,9 +1008,9 @@ export type FinancialTransactionCreateWithoutDestinationAccountInput = {
   notes?: string | null
   createdAt?: Date | string
   sourceAccount?: Prisma.FinancialAccountCreateNestedOneWithoutSourceTransactionsInput
-  project?: Prisma.ProjectCreateNestedOneWithoutFinancialTransactionsInput
   expenseCategory?: Prisma.ExpenseCategoryCreateNestedOneWithoutTransactionsInput
   donation?: Prisma.DonationCreateNestedOneWithoutFinancialTransactionInput
+  projectFund?: Prisma.ProjectFundCreateNestedOneWithoutTransactionInput
   createdBy: Prisma.UserCreateNestedOneWithoutFinancialTransactionsInput
 }
 
@@ -1076,9 +1022,9 @@ export type FinancialTransactionUncheckedCreateWithoutDestinationAccountInput = 
   notes?: string | null
   createdAt?: Date | string
   sourceAccountId?: bigint | number | null
-  projectId?: bigint | number | null
   expenseCategoryId?: bigint | number | null
   donationId?: bigint | number | null
+  projectFundId?: bigint | number | null
   createdById: bigint | number
 }
 
@@ -1133,8 +1079,8 @@ export type FinancialTransactionCreateWithoutExpenseCategoryInput = {
   createdAt?: Date | string
   sourceAccount?: Prisma.FinancialAccountCreateNestedOneWithoutSourceTransactionsInput
   destinationAccount?: Prisma.FinancialAccountCreateNestedOneWithoutDestinationTransactionsInput
-  project?: Prisma.ProjectCreateNestedOneWithoutFinancialTransactionsInput
   donation?: Prisma.DonationCreateNestedOneWithoutFinancialTransactionInput
+  projectFund?: Prisma.ProjectFundCreateNestedOneWithoutTransactionInput
   createdBy: Prisma.UserCreateNestedOneWithoutFinancialTransactionsInput
 }
 
@@ -1147,8 +1093,8 @@ export type FinancialTransactionUncheckedCreateWithoutExpenseCategoryInput = {
   createdAt?: Date | string
   sourceAccountId?: bigint | number | null
   destinationAccountId?: bigint | number | null
-  projectId?: bigint | number | null
   donationId?: bigint | number | null
+  projectFundId?: bigint | number | null
   createdById: bigint | number
 }
 
@@ -1178,6 +1124,60 @@ export type FinancialTransactionUpdateManyWithWhereWithoutExpenseCategoryInput =
   data: Prisma.XOR<Prisma.FinancialTransactionUpdateManyMutationInput, Prisma.FinancialTransactionUncheckedUpdateManyWithoutExpenseCategoryInput>
 }
 
+export type FinancialTransactionCreateWithoutProjectFundInput = {
+  id?: bigint | number
+  transactionType: $Enums.FinancialTransactionType
+  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  currency?: string
+  notes?: string | null
+  createdAt?: Date | string
+  sourceAccount?: Prisma.FinancialAccountCreateNestedOneWithoutSourceTransactionsInput
+  destinationAccount?: Prisma.FinancialAccountCreateNestedOneWithoutDestinationTransactionsInput
+  expenseCategory?: Prisma.ExpenseCategoryCreateNestedOneWithoutTransactionsInput
+  donation?: Prisma.DonationCreateNestedOneWithoutFinancialTransactionInput
+  createdBy: Prisma.UserCreateNestedOneWithoutFinancialTransactionsInput
+}
+
+export type FinancialTransactionUncheckedCreateWithoutProjectFundInput = {
+  id?: bigint | number
+  transactionType: $Enums.FinancialTransactionType
+  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  currency?: string
+  notes?: string | null
+  createdAt?: Date | string
+  sourceAccountId?: bigint | number | null
+  destinationAccountId?: bigint | number | null
+  expenseCategoryId?: bigint | number | null
+  donationId?: bigint | number | null
+  createdById: bigint | number
+}
+
+export type FinancialTransactionCreateOrConnectWithoutProjectFundInput = {
+  where: Prisma.FinancialTransactionWhereUniqueInput
+  create: Prisma.XOR<Prisma.FinancialTransactionCreateWithoutProjectFundInput, Prisma.FinancialTransactionUncheckedCreateWithoutProjectFundInput>
+}
+
+export type FinancialTransactionCreateManyProjectFundInputEnvelope = {
+  data: Prisma.FinancialTransactionCreateManyProjectFundInput | Prisma.FinancialTransactionCreateManyProjectFundInput[]
+  skipDuplicates?: boolean
+}
+
+export type FinancialTransactionUpsertWithWhereUniqueWithoutProjectFundInput = {
+  where: Prisma.FinancialTransactionWhereUniqueInput
+  update: Prisma.XOR<Prisma.FinancialTransactionUpdateWithoutProjectFundInput, Prisma.FinancialTransactionUncheckedUpdateWithoutProjectFundInput>
+  create: Prisma.XOR<Prisma.FinancialTransactionCreateWithoutProjectFundInput, Prisma.FinancialTransactionUncheckedCreateWithoutProjectFundInput>
+}
+
+export type FinancialTransactionUpdateWithWhereUniqueWithoutProjectFundInput = {
+  where: Prisma.FinancialTransactionWhereUniqueInput
+  data: Prisma.XOR<Prisma.FinancialTransactionUpdateWithoutProjectFundInput, Prisma.FinancialTransactionUncheckedUpdateWithoutProjectFundInput>
+}
+
+export type FinancialTransactionUpdateManyWithWhereWithoutProjectFundInput = {
+  where: Prisma.FinancialTransactionScalarWhereInput
+  data: Prisma.XOR<Prisma.FinancialTransactionUpdateManyMutationInput, Prisma.FinancialTransactionUncheckedUpdateManyWithoutProjectFundInput>
+}
+
 export type FinancialTransactionCreateManyCreatedByInput = {
   id?: bigint | number
   transactionType: $Enums.FinancialTransactionType
@@ -1187,9 +1187,9 @@ export type FinancialTransactionCreateManyCreatedByInput = {
   createdAt?: Date | string
   sourceAccountId?: bigint | number | null
   destinationAccountId?: bigint | number | null
-  projectId?: bigint | number | null
   expenseCategoryId?: bigint | number | null
   donationId?: bigint | number | null
+  projectFundId?: bigint | number | null
 }
 
 export type FinancialTransactionUpdateWithoutCreatedByInput = {
@@ -1201,9 +1201,9 @@ export type FinancialTransactionUpdateWithoutCreatedByInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sourceAccount?: Prisma.FinancialAccountUpdateOneWithoutSourceTransactionsNestedInput
   destinationAccount?: Prisma.FinancialAccountUpdateOneWithoutDestinationTransactionsNestedInput
-  project?: Prisma.ProjectUpdateOneWithoutFinancialTransactionsNestedInput
   expenseCategory?: Prisma.ExpenseCategoryUpdateOneWithoutTransactionsNestedInput
   donation?: Prisma.DonationUpdateOneWithoutFinancialTransactionNestedInput
+  projectFund?: Prisma.ProjectFundUpdateOneWithoutTransactionNestedInput
 }
 
 export type FinancialTransactionUncheckedUpdateWithoutCreatedByInput = {
@@ -1215,9 +1215,9 @@ export type FinancialTransactionUncheckedUpdateWithoutCreatedByInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sourceAccountId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   destinationAccountId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
-  projectId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   expenseCategoryId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   donationId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  projectFundId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
 }
 
 export type FinancialTransactionUncheckedUpdateManyWithoutCreatedByInput = {
@@ -1229,65 +1229,9 @@ export type FinancialTransactionUncheckedUpdateManyWithoutCreatedByInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sourceAccountId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   destinationAccountId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
-  projectId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   expenseCategoryId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   donationId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
-}
-
-export type FinancialTransactionCreateManyProjectInput = {
-  id?: bigint | number
-  transactionType: $Enums.FinancialTransactionType
-  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
-  currency?: string
-  notes?: string | null
-  createdAt?: Date | string
-  sourceAccountId?: bigint | number | null
-  destinationAccountId?: bigint | number | null
-  expenseCategoryId?: bigint | number | null
-  donationId?: bigint | number | null
-  createdById: bigint | number
-}
-
-export type FinancialTransactionUpdateWithoutProjectInput = {
-  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  transactionType?: Prisma.EnumFinancialTransactionTypeFieldUpdateOperationsInput | $Enums.FinancialTransactionType
-  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
-  currency?: Prisma.StringFieldUpdateOperationsInput | string
-  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  sourceAccount?: Prisma.FinancialAccountUpdateOneWithoutSourceTransactionsNestedInput
-  destinationAccount?: Prisma.FinancialAccountUpdateOneWithoutDestinationTransactionsNestedInput
-  expenseCategory?: Prisma.ExpenseCategoryUpdateOneWithoutTransactionsNestedInput
-  donation?: Prisma.DonationUpdateOneWithoutFinancialTransactionNestedInput
-  createdBy?: Prisma.UserUpdateOneRequiredWithoutFinancialTransactionsNestedInput
-}
-
-export type FinancialTransactionUncheckedUpdateWithoutProjectInput = {
-  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  transactionType?: Prisma.EnumFinancialTransactionTypeFieldUpdateOperationsInput | $Enums.FinancialTransactionType
-  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
-  currency?: Prisma.StringFieldUpdateOperationsInput | string
-  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  sourceAccountId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
-  destinationAccountId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
-  expenseCategoryId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
-  donationId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
-  createdById?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-}
-
-export type FinancialTransactionUncheckedUpdateManyWithoutProjectInput = {
-  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  transactionType?: Prisma.EnumFinancialTransactionTypeFieldUpdateOperationsInput | $Enums.FinancialTransactionType
-  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
-  currency?: Prisma.StringFieldUpdateOperationsInput | string
-  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  sourceAccountId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
-  destinationAccountId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
-  expenseCategoryId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
-  donationId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
-  createdById?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  projectFundId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
 }
 
 export type FinancialTransactionCreateManySourceAccountInput = {
@@ -1298,9 +1242,9 @@ export type FinancialTransactionCreateManySourceAccountInput = {
   notes?: string | null
   createdAt?: Date | string
   destinationAccountId?: bigint | number | null
-  projectId?: bigint | number | null
   expenseCategoryId?: bigint | number | null
   donationId?: bigint | number | null
+  projectFundId?: bigint | number | null
   createdById: bigint | number
 }
 
@@ -1312,9 +1256,9 @@ export type FinancialTransactionCreateManyDestinationAccountInput = {
   notes?: string | null
   createdAt?: Date | string
   sourceAccountId?: bigint | number | null
-  projectId?: bigint | number | null
   expenseCategoryId?: bigint | number | null
   donationId?: bigint | number | null
+  projectFundId?: bigint | number | null
   createdById: bigint | number
 }
 
@@ -1326,9 +1270,9 @@ export type FinancialTransactionUpdateWithoutSourceAccountInput = {
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   destinationAccount?: Prisma.FinancialAccountUpdateOneWithoutDestinationTransactionsNestedInput
-  project?: Prisma.ProjectUpdateOneWithoutFinancialTransactionsNestedInput
   expenseCategory?: Prisma.ExpenseCategoryUpdateOneWithoutTransactionsNestedInput
   donation?: Prisma.DonationUpdateOneWithoutFinancialTransactionNestedInput
+  projectFund?: Prisma.ProjectFundUpdateOneWithoutTransactionNestedInput
   createdBy?: Prisma.UserUpdateOneRequiredWithoutFinancialTransactionsNestedInput
 }
 
@@ -1340,9 +1284,9 @@ export type FinancialTransactionUncheckedUpdateWithoutSourceAccountInput = {
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   destinationAccountId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
-  projectId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   expenseCategoryId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   donationId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  projectFundId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   createdById?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
 }
 
@@ -1354,9 +1298,9 @@ export type FinancialTransactionUncheckedUpdateManyWithoutSourceAccountInput = {
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   destinationAccountId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
-  projectId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   expenseCategoryId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   donationId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  projectFundId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   createdById?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
 }
 
@@ -1368,9 +1312,9 @@ export type FinancialTransactionUpdateWithoutDestinationAccountInput = {
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sourceAccount?: Prisma.FinancialAccountUpdateOneWithoutSourceTransactionsNestedInput
-  project?: Prisma.ProjectUpdateOneWithoutFinancialTransactionsNestedInput
   expenseCategory?: Prisma.ExpenseCategoryUpdateOneWithoutTransactionsNestedInput
   donation?: Prisma.DonationUpdateOneWithoutFinancialTransactionNestedInput
+  projectFund?: Prisma.ProjectFundUpdateOneWithoutTransactionNestedInput
   createdBy?: Prisma.UserUpdateOneRequiredWithoutFinancialTransactionsNestedInput
 }
 
@@ -1382,9 +1326,9 @@ export type FinancialTransactionUncheckedUpdateWithoutDestinationAccountInput = 
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sourceAccountId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
-  projectId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   expenseCategoryId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   donationId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  projectFundId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   createdById?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
 }
 
@@ -1396,9 +1340,9 @@ export type FinancialTransactionUncheckedUpdateManyWithoutDestinationAccountInpu
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sourceAccountId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
-  projectId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   expenseCategoryId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   donationId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  projectFundId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   createdById?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
 }
 
@@ -1411,8 +1355,8 @@ export type FinancialTransactionCreateManyExpenseCategoryInput = {
   createdAt?: Date | string
   sourceAccountId?: bigint | number | null
   destinationAccountId?: bigint | number | null
-  projectId?: bigint | number | null
   donationId?: bigint | number | null
+  projectFundId?: bigint | number | null
   createdById: bigint | number
 }
 
@@ -1425,8 +1369,8 @@ export type FinancialTransactionUpdateWithoutExpenseCategoryInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sourceAccount?: Prisma.FinancialAccountUpdateOneWithoutSourceTransactionsNestedInput
   destinationAccount?: Prisma.FinancialAccountUpdateOneWithoutDestinationTransactionsNestedInput
-  project?: Prisma.ProjectUpdateOneWithoutFinancialTransactionsNestedInput
   donation?: Prisma.DonationUpdateOneWithoutFinancialTransactionNestedInput
+  projectFund?: Prisma.ProjectFundUpdateOneWithoutTransactionNestedInput
   createdBy?: Prisma.UserUpdateOneRequiredWithoutFinancialTransactionsNestedInput
 }
 
@@ -1439,8 +1383,8 @@ export type FinancialTransactionUncheckedUpdateWithoutExpenseCategoryInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sourceAccountId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   destinationAccountId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
-  projectId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   donationId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  projectFundId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   createdById?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
 }
 
@@ -1453,7 +1397,63 @@ export type FinancialTransactionUncheckedUpdateManyWithoutExpenseCategoryInput =
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sourceAccountId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   destinationAccountId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
-  projectId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  donationId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  projectFundId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  createdById?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+}
+
+export type FinancialTransactionCreateManyProjectFundInput = {
+  id?: bigint | number
+  transactionType: $Enums.FinancialTransactionType
+  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  currency?: string
+  notes?: string | null
+  createdAt?: Date | string
+  sourceAccountId?: bigint | number | null
+  destinationAccountId?: bigint | number | null
+  expenseCategoryId?: bigint | number | null
+  donationId?: bigint | number | null
+  createdById: bigint | number
+}
+
+export type FinancialTransactionUpdateWithoutProjectFundInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  transactionType?: Prisma.EnumFinancialTransactionTypeFieldUpdateOperationsInput | $Enums.FinancialTransactionType
+  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sourceAccount?: Prisma.FinancialAccountUpdateOneWithoutSourceTransactionsNestedInput
+  destinationAccount?: Prisma.FinancialAccountUpdateOneWithoutDestinationTransactionsNestedInput
+  expenseCategory?: Prisma.ExpenseCategoryUpdateOneWithoutTransactionsNestedInput
+  donation?: Prisma.DonationUpdateOneWithoutFinancialTransactionNestedInput
+  createdBy?: Prisma.UserUpdateOneRequiredWithoutFinancialTransactionsNestedInput
+}
+
+export type FinancialTransactionUncheckedUpdateWithoutProjectFundInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  transactionType?: Prisma.EnumFinancialTransactionTypeFieldUpdateOperationsInput | $Enums.FinancialTransactionType
+  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sourceAccountId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  destinationAccountId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  expenseCategoryId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  donationId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  createdById?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+}
+
+export type FinancialTransactionUncheckedUpdateManyWithoutProjectFundInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  transactionType?: Prisma.EnumFinancialTransactionTypeFieldUpdateOperationsInput | $Enums.FinancialTransactionType
+  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sourceAccountId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  destinationAccountId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  expenseCategoryId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   donationId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   createdById?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
 }
@@ -1469,15 +1469,15 @@ export type FinancialTransactionSelect<ExtArgs extends runtime.Types.Extensions.
   createdAt?: boolean
   sourceAccountId?: boolean
   destinationAccountId?: boolean
-  projectId?: boolean
   expenseCategoryId?: boolean
   donationId?: boolean
+  projectFundId?: boolean
   createdById?: boolean
   sourceAccount?: boolean | Prisma.FinancialTransaction$sourceAccountArgs<ExtArgs>
   destinationAccount?: boolean | Prisma.FinancialTransaction$destinationAccountArgs<ExtArgs>
-  project?: boolean | Prisma.FinancialTransaction$projectArgs<ExtArgs>
   expenseCategory?: boolean | Prisma.FinancialTransaction$expenseCategoryArgs<ExtArgs>
   donation?: boolean | Prisma.FinancialTransaction$donationArgs<ExtArgs>
+  projectFund?: boolean | Prisma.FinancialTransaction$projectFundArgs<ExtArgs>
   createdBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["financialTransaction"]>
 
@@ -1490,15 +1490,15 @@ export type FinancialTransactionSelectCreateManyAndReturn<ExtArgs extends runtim
   createdAt?: boolean
   sourceAccountId?: boolean
   destinationAccountId?: boolean
-  projectId?: boolean
   expenseCategoryId?: boolean
   donationId?: boolean
+  projectFundId?: boolean
   createdById?: boolean
   sourceAccount?: boolean | Prisma.FinancialTransaction$sourceAccountArgs<ExtArgs>
   destinationAccount?: boolean | Prisma.FinancialTransaction$destinationAccountArgs<ExtArgs>
-  project?: boolean | Prisma.FinancialTransaction$projectArgs<ExtArgs>
   expenseCategory?: boolean | Prisma.FinancialTransaction$expenseCategoryArgs<ExtArgs>
   donation?: boolean | Prisma.FinancialTransaction$donationArgs<ExtArgs>
+  projectFund?: boolean | Prisma.FinancialTransaction$projectFundArgs<ExtArgs>
   createdBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["financialTransaction"]>
 
@@ -1511,15 +1511,15 @@ export type FinancialTransactionSelectUpdateManyAndReturn<ExtArgs extends runtim
   createdAt?: boolean
   sourceAccountId?: boolean
   destinationAccountId?: boolean
-  projectId?: boolean
   expenseCategoryId?: boolean
   donationId?: boolean
+  projectFundId?: boolean
   createdById?: boolean
   sourceAccount?: boolean | Prisma.FinancialTransaction$sourceAccountArgs<ExtArgs>
   destinationAccount?: boolean | Prisma.FinancialTransaction$destinationAccountArgs<ExtArgs>
-  project?: boolean | Prisma.FinancialTransaction$projectArgs<ExtArgs>
   expenseCategory?: boolean | Prisma.FinancialTransaction$expenseCategoryArgs<ExtArgs>
   donation?: boolean | Prisma.FinancialTransaction$donationArgs<ExtArgs>
+  projectFund?: boolean | Prisma.FinancialTransaction$projectFundArgs<ExtArgs>
   createdBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["financialTransaction"]>
 
@@ -1532,35 +1532,35 @@ export type FinancialTransactionSelectScalar = {
   createdAt?: boolean
   sourceAccountId?: boolean
   destinationAccountId?: boolean
-  projectId?: boolean
   expenseCategoryId?: boolean
   donationId?: boolean
+  projectFundId?: boolean
   createdById?: boolean
 }
 
-export type FinancialTransactionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "transactionType" | "amount" | "currency" | "notes" | "createdAt" | "sourceAccountId" | "destinationAccountId" | "projectId" | "expenseCategoryId" | "donationId" | "createdById", ExtArgs["result"]["financialTransaction"]>
+export type FinancialTransactionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "transactionType" | "amount" | "currency" | "notes" | "createdAt" | "sourceAccountId" | "destinationAccountId" | "expenseCategoryId" | "donationId" | "projectFundId" | "createdById", ExtArgs["result"]["financialTransaction"]>
 export type FinancialTransactionInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   sourceAccount?: boolean | Prisma.FinancialTransaction$sourceAccountArgs<ExtArgs>
   destinationAccount?: boolean | Prisma.FinancialTransaction$destinationAccountArgs<ExtArgs>
-  project?: boolean | Prisma.FinancialTransaction$projectArgs<ExtArgs>
   expenseCategory?: boolean | Prisma.FinancialTransaction$expenseCategoryArgs<ExtArgs>
   donation?: boolean | Prisma.FinancialTransaction$donationArgs<ExtArgs>
+  projectFund?: boolean | Prisma.FinancialTransaction$projectFundArgs<ExtArgs>
   createdBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }
 export type FinancialTransactionIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   sourceAccount?: boolean | Prisma.FinancialTransaction$sourceAccountArgs<ExtArgs>
   destinationAccount?: boolean | Prisma.FinancialTransaction$destinationAccountArgs<ExtArgs>
-  project?: boolean | Prisma.FinancialTransaction$projectArgs<ExtArgs>
   expenseCategory?: boolean | Prisma.FinancialTransaction$expenseCategoryArgs<ExtArgs>
   donation?: boolean | Prisma.FinancialTransaction$donationArgs<ExtArgs>
+  projectFund?: boolean | Prisma.FinancialTransaction$projectFundArgs<ExtArgs>
   createdBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }
 export type FinancialTransactionIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   sourceAccount?: boolean | Prisma.FinancialTransaction$sourceAccountArgs<ExtArgs>
   destinationAccount?: boolean | Prisma.FinancialTransaction$destinationAccountArgs<ExtArgs>
-  project?: boolean | Prisma.FinancialTransaction$projectArgs<ExtArgs>
   expenseCategory?: boolean | Prisma.FinancialTransaction$expenseCategoryArgs<ExtArgs>
   donation?: boolean | Prisma.FinancialTransaction$donationArgs<ExtArgs>
+  projectFund?: boolean | Prisma.FinancialTransaction$projectFundArgs<ExtArgs>
   createdBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }
 
@@ -1569,9 +1569,9 @@ export type $FinancialTransactionPayload<ExtArgs extends runtime.Types.Extension
   objects: {
     sourceAccount: Prisma.$FinancialAccountPayload<ExtArgs> | null
     destinationAccount: Prisma.$FinancialAccountPayload<ExtArgs> | null
-    project: Prisma.$ProjectPayload<ExtArgs> | null
     expenseCategory: Prisma.$ExpenseCategoryPayload<ExtArgs> | null
     donation: Prisma.$DonationPayload<ExtArgs> | null
+    projectFund: Prisma.$ProjectFundPayload<ExtArgs> | null
     createdBy: Prisma.$UserPayload<ExtArgs>
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
@@ -1583,9 +1583,9 @@ export type $FinancialTransactionPayload<ExtArgs extends runtime.Types.Extension
     createdAt: Date
     sourceAccountId: bigint | null
     destinationAccountId: bigint | null
-    projectId: bigint | null
     expenseCategoryId: bigint | null
     donationId: bigint | null
+    projectFundId: bigint | null
     createdById: bigint
   }, ExtArgs["result"]["financialTransaction"]>
   composites: {}
@@ -1983,9 +1983,9 @@ export interface Prisma__FinancialTransactionClient<T, Null = never, ExtArgs ext
   readonly [Symbol.toStringTag]: "PrismaPromise"
   sourceAccount<T extends Prisma.FinancialTransaction$sourceAccountArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.FinancialTransaction$sourceAccountArgs<ExtArgs>>): Prisma.Prisma__FinancialAccountClient<runtime.Types.Result.GetResult<Prisma.$FinancialAccountPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   destinationAccount<T extends Prisma.FinancialTransaction$destinationAccountArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.FinancialTransaction$destinationAccountArgs<ExtArgs>>): Prisma.Prisma__FinancialAccountClient<runtime.Types.Result.GetResult<Prisma.$FinancialAccountPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
-  project<T extends Prisma.FinancialTransaction$projectArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.FinancialTransaction$projectArgs<ExtArgs>>): Prisma.Prisma__ProjectClient<runtime.Types.Result.GetResult<Prisma.$ProjectPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   expenseCategory<T extends Prisma.FinancialTransaction$expenseCategoryArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.FinancialTransaction$expenseCategoryArgs<ExtArgs>>): Prisma.Prisma__ExpenseCategoryClient<runtime.Types.Result.GetResult<Prisma.$ExpenseCategoryPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   donation<T extends Prisma.FinancialTransaction$donationArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.FinancialTransaction$donationArgs<ExtArgs>>): Prisma.Prisma__DonationClient<runtime.Types.Result.GetResult<Prisma.$DonationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  projectFund<T extends Prisma.FinancialTransaction$projectFundArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.FinancialTransaction$projectFundArgs<ExtArgs>>): Prisma.Prisma__ProjectFundClient<runtime.Types.Result.GetResult<Prisma.$ProjectFundPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   createdBy<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -2024,9 +2024,9 @@ export interface FinancialTransactionFieldRefs {
   readonly createdAt: Prisma.FieldRef<"FinancialTransaction", 'DateTime'>
   readonly sourceAccountId: Prisma.FieldRef<"FinancialTransaction", 'BigInt'>
   readonly destinationAccountId: Prisma.FieldRef<"FinancialTransaction", 'BigInt'>
-  readonly projectId: Prisma.FieldRef<"FinancialTransaction", 'BigInt'>
   readonly expenseCategoryId: Prisma.FieldRef<"FinancialTransaction", 'BigInt'>
   readonly donationId: Prisma.FieldRef<"FinancialTransaction", 'BigInt'>
+  readonly projectFundId: Prisma.FieldRef<"FinancialTransaction", 'BigInt'>
   readonly createdById: Prisma.FieldRef<"FinancialTransaction", 'BigInt'>
 }
     
@@ -2467,25 +2467,6 @@ export type FinancialTransaction$destinationAccountArgs<ExtArgs extends runtime.
 }
 
 /**
- * FinancialTransaction.project
- */
-export type FinancialTransaction$projectArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  /**
-   * Select specific fields to fetch from the Project
-   */
-  select?: Prisma.ProjectSelect<ExtArgs> | null
-  /**
-   * Omit specific fields from the Project
-   */
-  omit?: Prisma.ProjectOmit<ExtArgs> | null
-  /**
-   * Choose, which related nodes to fetch as well
-   */
-  include?: Prisma.ProjectInclude<ExtArgs> | null
-  where?: Prisma.ProjectWhereInput
-}
-
-/**
  * FinancialTransaction.expenseCategory
  */
 export type FinancialTransaction$expenseCategoryArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2521,6 +2502,25 @@ export type FinancialTransaction$donationArgs<ExtArgs extends runtime.Types.Exte
    */
   include?: Prisma.DonationInclude<ExtArgs> | null
   where?: Prisma.DonationWhereInput
+}
+
+/**
+ * FinancialTransaction.projectFund
+ */
+export type FinancialTransaction$projectFundArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ProjectFund
+   */
+  select?: Prisma.ProjectFundSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ProjectFund
+   */
+  omit?: Prisma.ProjectFundOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ProjectFundInclude<ExtArgs> | null
+  where?: Prisma.ProjectFundWhereInput
 }
 
 /**

@@ -12,8 +12,10 @@ type CreateFamilyRequestData = {
   justification?: string;
 };
 
-export const createFamilyRequest = async (data: CreateFamilyRequestData) =>
-  prisma.familyRequest.create({ data });
+export const createFamilyRequest = async (
+  data: CreateFamilyRequestData,
+  tx: Prisma.TransactionClient | typeof prisma = prisma,
+) => tx.familyRequest.create({ data });
 
 export const findFamilyRequestById = async (id: bigint, tx: Prisma.TransactionClient | typeof prisma = prisma) =>
   tx.familyRequest.findUnique({
@@ -60,8 +62,11 @@ export const findFamilyRequestsByFamilyId = async (familyId: bigint, page = 1, l
   return { items, total, page, limit, pages: Math.ceil(total / limit) };
 };
 
-export const approveFamilyRequest = async (id: bigint, data: FamilyRequestApprovalData) =>
-  prisma.$transaction(async (tx) => {
+const approveFamilyRequestWithClient = async (
+  id: bigint,
+  data: FamilyRequestApprovalData,
+  tx: Prisma.TransactionClient,
+) => {
     const family = await tx.family.findFirst({
       where: { id: data.familyId, deletedAt: null },
       select: { originalAddressId: true, currentAddressId: true },
@@ -135,17 +140,38 @@ export const approveFamilyRequest = async (id: bigint, data: FamilyRequestApprov
       });
     }
 
-    return { request: await findFamilyRequestById(id, tx) };
-  });
+  return { request: await findFamilyRequestById(id, tx) };
+};
 
-export const rejectPendingFamilyRequest = async (id: bigint, reviewerId: bigint, rejectionReason: string) =>
-  prisma.familyRequest.updateMany({
+export const approveFamilyRequest = async (
+  id: bigint,
+  data: FamilyRequestApprovalData,
+  tx?: Prisma.TransactionClient,
+) =>
+  tx
+    ? approveFamilyRequestWithClient(id, data, tx)
+    : prisma.$transaction((transactionClient) =>
+        approveFamilyRequestWithClient(id, data, transactionClient),
+      );
+
+export const rejectPendingFamilyRequest = async (
+  id: bigint,
+  reviewerId: bigint,
+  rejectionReason: string,
+  tx: Prisma.TransactionClient | typeof prisma = prisma,
+) =>
+  tx.familyRequest.updateMany({
     where: { id, status: FamilyRequestStatus.PENDING },
     data: { status: FamilyRequestStatus.REJECTED, reviewedById: reviewerId, reviewedAt: new Date(), rejectionReason },
   });
 
-export const cancelPendingFamilyRequest = async (id: bigint, familyId: bigint, reason?: string) =>
-  prisma.familyRequest.updateMany({
+export const cancelPendingFamilyRequest = async (
+  id: bigint,
+  familyId: bigint,
+  reason?: string,
+  tx: Prisma.TransactionClient | typeof prisma = prisma,
+) =>
+  tx.familyRequest.updateMany({
     where: { id, familyId, status: FamilyRequestStatus.PENDING },
     data: { status: FamilyRequestStatus.CANCELLED, ...(reason !== undefined && { cancellationReason: reason }) },
   });

@@ -20,34 +20,39 @@ const toAuthUser = (user: Pick<UserAuthRecord, "id" | "role" | "branchId" | "mus
 
 export const login = async (data: LoginDto) => {
   const user = await authRepository.findByEmail(data.email);
-  try {
-    if (!user || !user.isActive || !(await verifyPassword(data.password, user.passwordHash))) {
-      throw new Error("Invalid email or password");
-    }
-  } catch (error) {
+  
+  if (!user || !user.isActive || !(await verifyPassword(data.password, user.passwordHash))) {
+    // Log failed attempt without a user context to help detect brute-force attacks.
     await recordAudit({
-      userId: user?.id ?? null,
+      userId: null,
       action: AuditAction.LOGIN_FAILED,
       entityType: AuditEntityType.USER,
-      entityId: null,
-      newValues: { email: data.email },
+      entityId: BigInt(0),
+      newValues: {message: `Failed login attempt for user of email ${data.email} at ${new Date()}`},
     });
-    throw error;
+    throw new Error("Invalid email or password");
   }
 
   const authUser = toAuthUser(user);
   const accessToken = signAccessToken(authUser);
   const refreshToken = signRefreshToken(authUser);
+  
   if (!(await authRepository.saveRefreshToken(user.id, hashRefreshToken(refreshToken)))) {
     throw new Error("Account is deactivated");
   }
-  if (!(await authRepository.updateLastLoginAt(user.id))) throw new Error("Account is deactivated");
+  
+  const updatedUser = await authRepository.updateLastLoginAt(user.id);
+  if (!updatedUser) throw new Error("Account is deactivated");
+
+  // Log the full updated user object.
   await recordAudit({
-    userId: user.id,
+    userId: updatedUser.id,
     action: AuditAction.LOGIN,
     entityType: AuditEntityType.USER,
-    entityId: user.id,
+    entityId: updatedUser.id,
+    newValues: {message: `successful login attempt for user of email ${data.email} at ${new Date()}`},
   });
+
   return { accessToken, refreshToken, mustChangePassword: user.mustChangePassword };
 };
 
@@ -61,15 +66,19 @@ export const refresh = async (data: RefreshDto) => {
 
   const tokenHash = hashRefreshToken(data.refreshToken);
   const user = await authRepository.findByRefreshToken(tokenHash);
+  
   if (!user || !user.isActive || user.id.toString() !== tokenUser.sub || tokenUser.principalType !== PrincipalType.USER) {
     throw new Error("Invalid refresh token");
   }
 
   const authUser = toAuthUser(user);
   const nextRefreshToken = signRefreshToken(authUser);
+  
   if (!(await authRepository.rotateRefreshToken(user.id, tokenHash, hashRefreshToken(nextRefreshToken)))) {
     throw new Error("Invalid refresh token");
   }
+
+  // Token refreshes are intentionally not audited to prevent database bloat.
 
   return {
     accessToken: signAccessToken(authUser),
@@ -81,12 +90,16 @@ export const refresh = async (data: RefreshDto) => {
 export const logout = async (id: string) => {
   const userId = parseId(id);
   await authRepository.removeRefreshToken(userId);
+  
   await recordAudit({
     userId,
     action: AuditAction.LOGOUT,
     entityType: AuditEntityType.USER,
     entityId: userId,
+    oldValues: { sessionActive: true },
+    newValues: { sessionActive: false },
   });
+  
   return { message: "Logged out successfully" };
 };
 
@@ -98,16 +111,21 @@ export const changePassword = async (id: string, data: ChangePasswordDto) => {
   }
 
   const passwordHash = await hashPassword(data.newPassword);
-  await prisma.$transaction(async (tx) => {
+  
+  return prisma.$transaction(async (tx) => {
     await authRepository.updatePassword(user.id, passwordHash, tx);
+    
     await recordAudit({
       userId: user.id,
       action: AuditAction.CHANGE_PASSWORD,
       entityType: AuditEntityType.USER,
       entityId: user.id,
+      oldValues: user,
+      newValues:  ` User of Id ${user.id} has chnaged his password successfully`
     }, tx);
+    
+    return { message: "Password changed successfully" };
   });
-  return { message: "Password changed successfully" };
 };
 
 export const getPasswordChangeStatus = async (id: string) =>

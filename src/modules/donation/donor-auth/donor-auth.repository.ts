@@ -9,8 +9,8 @@ export const findByEmail = async (email: string, db: DbClient = prisma) =>
 export const findByRefreshToken = async (refreshToken: string) =>
   prisma.donor.findFirst({ where: { refreshToken } });
 
-export const findById = async (id: bigint) =>
-  prisma.donor.findUnique({ where: { id } });
+export const findById = async (id: bigint, db: DbClient = prisma) =>
+  db.donor.findUnique({ where: { id } });
 
 export const create = async (data: {
   name: string;

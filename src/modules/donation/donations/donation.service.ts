@@ -1,9 +1,10 @@
-import { DonationDetailStatus, DonationStatus, DonorAccountStatus, FinancialTransactionType, InventoryTransactionType, ProjectParcelStatus, ProjectStatus, UserRole } from "../../../generated/prisma/enums.js";
+import { AuditAction, AuditEntityType, DonationDetailStatus, DonationStatus, DonorAccountStatus, FinancialTransactionType, InventoryTransactionType, ProjectParcelStatus, ProjectStatus, UserRole } from "../../../generated/prisma/enums.js";
 import type { Prisma } from "../../../generated/prisma/client.js";
 import type { AuthUser } from "../../../common/types/auth-user.js";
 import { PrincipalType } from "../../../common/types/auth-user.js";
 import { parseId } from "../../../common/utils/parseId.js";
 import { prisma } from "../../../lib/prisma.js";
+import { recordAudit } from "../../../common/utils/audit.js";
 import * as donationRepository from "./donation.repository.js";
 import type { CreateDonationDto, ReceiveFinancialDto, ReceiveInventoryDto } from "./donation.types.js";
 
@@ -98,7 +99,17 @@ export const create = async (data: CreateDonationDto, donorId: string) => {
     }
   }
 
-  return donationRepository.create(createData, prisma);
+  return prisma.$transaction(async (tx) => {
+    const donation = await donationRepository.create(createData, tx);
+    await recordAudit({
+      userId: parsedDonorId,
+      action: AuditAction.CREATE,
+      entityType: AuditEntityType.DONATION,
+      entityId: donation.id,
+      newValues: donation,
+    }, tx);
+    return donation;
+  });
 };
 
 export const listOneDonorDonations = async (donorId: string, status?: DonationStatus) =>
@@ -128,6 +139,7 @@ export const receiveFinancial = async (
   const id = parseId(donationId);
   const destinationAccountId = parseId(data.destinationAccountId);
   return prisma.$transaction(async (tx) => {
+    const oldDonation = await donationRepository.findById(id, tx);
     const donation = await tx.donation.findUnique({
       where: { id },
       include: { monetary: { include: { donorAccount: true } } },
@@ -182,7 +194,17 @@ export const receiveFinancial = async (
     });
 
     await recalculateDonationStatus(tx, id);
-    return donationRepository.findById(id, tx);
+    const updatedDonation = await donationRepository.findById(id, tx);
+    if (!oldDonation || !updatedDonation) throw new Error("Donation not found");
+    await recordAudit({
+      userId: parseId(requestUser.sub),
+      action: AuditAction.RECEIVE,
+      entityType: AuditEntityType.DONATION,
+      entityId: id,
+      oldValues: oldDonation,
+      newValues: updatedDonation,
+    }, tx);
+    return updatedDonation;
   });
 };
 
@@ -195,6 +217,7 @@ export const receiveInventory = async (
   const id = parseId(donationId);
   const destinationInventoryId = parseId(data.destinationInventoryId);
   return prisma.$transaction(async (tx) => {
+    const oldDonation = await donationRepository.findById(id, tx);
     const donation = await tx.donation.findUnique({
       where: { id },
       include: { pledgedItems: true, pledgedParcels: true },
@@ -361,7 +384,17 @@ export const receiveInventory = async (
     }
 
     await recalculateDonationStatus(tx, id);
-    return donationRepository.findByIdForInventory(id, tx);
+    const updatedDonation = await donationRepository.findByIdForInventory(id, tx);
+    if (!oldDonation || !updatedDonation) throw new Error("Donation not found");
+    await recordAudit({
+      userId: parseId(requestUser.sub),
+      action: AuditAction.RECEIVE,
+      entityType: AuditEntityType.DONATION,
+      entityId: id,
+      oldValues: oldDonation,
+      newValues: updatedDonation,
+    }, tx);
+    return updatedDonation;
   });
 };
 
@@ -372,10 +405,9 @@ export const cancel = async (donationId: string, requestUser: AuthUser) => {
   const id = parseId(donationId);
   const donorId = parseId(requestUser.sub);
   return prisma.$transaction(async (tx) => {
-    const donation = await tx.donation.findUnique({
-      where: { id },
-      select: { donorId: true, status: true },
-    });
+    const oldDonation = await donationRepository.findById(id, tx);
+    if (!oldDonation) throw new Error("Donation not found");
+    const donation = oldDonation;
     if (!donation) throw new Error("Donation not found");
     if (donation.donorId !== donorId) throw new Error("You can only cancel your own donations");
     if (donation.status !== DonationStatus.PENDING) {
@@ -403,6 +435,16 @@ export const cancel = async (donationId: string, requestUser: AuthUser) => {
         data: { status: DonationDetailStatus.CANCELLED },
       }),
     ]);
-    return donationRepository.findById(id, tx);
+    const updatedDonation = await donationRepository.findById(id, tx);
+    if (!updatedDonation) throw new Error("Donation not found");
+    await recordAudit({
+      userId: donorId,
+      action: AuditAction.CANCEL,
+      entityType: AuditEntityType.DONATION,
+      entityId: id,
+      oldValues: oldDonation,
+      newValues: updatedDonation,
+    }, tx);
+    return updatedDonation;
   });
 };

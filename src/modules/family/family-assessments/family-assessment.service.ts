@@ -1,5 +1,8 @@
 import { parseId } from "../../../common/utils/parseId.js";
+import { recordAudit } from "../../../common/utils/audit.js";
 import { PrincipalType, type AuthUser } from "../../../common/types/auth-user.js";
+import { AuditAction, AuditEntityType } from "../../../generated/prisma/enums.js";
+import { prisma } from "../../../lib/prisma.js";
 import * as assessmentRepository from "./family-assessment.repository.js";
 import { createAssessmentSchema, updateAssessmentSchema } from "./family-assessment.schema.js";
 import { assertFamilyAccess } from "../family/family.service.js";
@@ -10,7 +13,22 @@ export const createAssessment = async (familyId: string, data: unknown, actor: A
   if (actor.principalType !== PrincipalType.USER) throw new Error("Forbidden");
   if (await assessmentRepository.findAssessmentByFamilyId(id)) throw new Error("Family assessment already exists");
   const payload = createAssessmentSchema.parse(data);
-  return assessmentRepository.createAssessment({ ...payload, assessedById: parseId(actor.sub), familyId: id });
+  const userId = parseId(actor.sub);
+  return prisma.$transaction(async (tx) => {
+    const assessment = await assessmentRepository.createAssessment({
+      ...payload,
+      assessedById: userId,
+      familyId: id,
+    }, tx);
+    await recordAudit({
+      userId,
+      action: AuditAction.CREATE,
+      entityType: AuditEntityType.FAMILY,
+      entityId: parseId(id.toString()),
+      newValues: assessment,
+    }, tx);
+    return assessment;
+  });
 };
 
 export const getAssessment = async (familyId: string, actor: AuthUser) => {
@@ -28,5 +46,22 @@ export const updateAssessment = async (familyId: string, data: unknown, actor: A
   const payload = updateAssessmentSchema.parse(data);
   const current = await assessmentRepository.findAssessmentByFamilyId(id);
   if (!current) throw new Error("Family assessment not found");
-  return assessmentRepository.updateAssessmentByFamilyId(id, { ...payload, assessedById: parseId(actor.sub) });
+  const userId = parseId(actor.sub);
+  return prisma.$transaction(async (tx) => {
+    const oldAssessment = await assessmentRepository.findAssessmentByFamilyId(id, tx);
+    if (!oldAssessment) throw new Error("Family assessment not found");
+    const updatedAssessment = await assessmentRepository.updateAssessmentByFamilyId(id, {
+      ...payload,
+      assessedById: userId,
+    }, tx);
+    await recordAudit({
+      userId,
+      action: AuditAction.UPDATE,
+      entityType: AuditEntityType.FAMILY,
+      entityId: parseId(id.toString()),
+      oldValues: oldAssessment,
+      newValues: updatedAssessment,
+    }, tx);
+    return updatedAssessment;
+  });
 };

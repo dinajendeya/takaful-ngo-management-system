@@ -5,15 +5,16 @@ import { validate } from "../../../common/middlewares/validate.middleware.js";
 import { UserRole } from "../../../generated/prisma/enums.js";
 import * as userController from "./user.controller.js";
 import { createUserSchema, updateUserSchema, userIdParamsSchema } from "./user.schema.js";
-
+import { upload } from "../../../common/middlewares/upload.middleware.js";
 const router = Router();
-const requireAdmin = [authenticate, authorize(UserRole.ADMIN)] as const;
+router.use(authenticate);
 
-router.get("/", ...requireAdmin, userController.list);
-router.get("/:id", ...requireAdmin, validate(userIdParamsSchema, "params"), userController.get);
-router.post("/", ...requireAdmin, validate(createUserSchema), userController.create);
-router.patch("/:id", ...requireAdmin, validate(userIdParamsSchema, "params"), validate(updateUserSchema), userController.update);
-router.patch("/:id/activate", ...requireAdmin, validate(userIdParamsSchema, "params"), userController.activate);
-router.patch("/:id/deactivate", ...requireAdmin, validate(userIdParamsSchema, "params"), userController.deactivate);
+router.get("/", authorize(UserRole.ADMIN), userController.list);
+router.get("/:id", authorize(UserRole.ADMIN), validate(userIdParamsSchema, "params"), userController.get);
+router.post("/", authorize(UserRole.ADMIN), validate(createUserSchema), userController.create);
+router.patch("/:id", authorize(UserRole.ADMIN), validate(userIdParamsSchema, "params"), validate(updateUserSchema), userController.update);
+router.patch("/:id/activate", authorize(UserRole.ADMIN), validate(userIdParamsSchema, "params"), userController.activate);
+router.patch("/:id/deactivate", authorize(UserRole.ADMIN), validate(userIdParamsSchema, "params"), userController.deactivate);
+router.patch("/me/avater", upload.single("avatar"), userController.updateAvatar);
 
 export default router;

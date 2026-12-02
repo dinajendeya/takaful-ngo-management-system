@@ -36,11 +36,7 @@ export const createUser = async (data: CreateUserDto, actor: AuthUser) => {
       action: AuditAction.CREATE,
       entityType: AuditEntityType.USER,
       entityId: newUser.id,
-      newValues: {
-        email: newUser.email,
-        role: newUser.role,
-        branchId: newUser.branchId?.toString() ?? null,
-      },
+      newValues: newUser,
     }, tx);
     return newUser;
   });
@@ -65,14 +61,8 @@ export const updateUser = async (id: string, data: UpdateUserDto, actor: AuthUse
       action: AuditAction.UPDATE,
       entityType: AuditEntityType.USER,
       entityId: userId,
-      oldValues: {
-        role: oldUser.role,
-        branchId: oldUser.branchId?.toString() ?? null,
-      },
-      newValues: {
-        role: newUser.role,
-        branchId: newUser.branchId?.toString() ?? null,
-      },
+      oldValues: oldUser,
+      newValues: newUser,
     }, tx);
     return newUser;
   });
@@ -107,5 +97,27 @@ export const deactivateUser = async (id: string, actor: AuthUser) => {
       entityId: userId,
     }, tx);
     return updatedUser;
+  });
+};
+
+export const updateAvatar = async (id: string, avatarUrl: string, actor: AuthUser) => {
+  const userId = parseId(id);
+
+  return prisma.$transaction(async (tx) => {
+    const oldUser = await userRepository.findById(userId);
+    if (!oldUser) throw new Error("User not found");
+
+    const user = await userRepository.updateAvatar(userId, avatarUrl, tx);
+
+    await recordAudit({
+      userId: parseId(actor.sub),
+      action: AuditAction.UPDATE,
+      entityType: AuditEntityType.USER,
+      entityId: userId,
+      oldValues: oldUser.avatarUrl,
+      newValues:  avatarUrl
+    }, tx);
+
+    return user;
   });
 };

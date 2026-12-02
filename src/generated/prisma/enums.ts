@@ -26,6 +26,7 @@ export const UserRole = {
   FIELD_RESEARCHER: 'FIELD_RESEARCHER',
   INVENTORY_MANAGER: 'INVENTORY_MANAGER',
   FINANCE_MANAGER: 'FINANCE_MANAGER',
+  PROJECT_MANAGER: 'PROJECT_MANAGER',
   DISTRIBUTOR: 'DISTRIBUTOR'
 } as const
 
@@ -189,6 +190,19 @@ export const ProjectParcelStatus = {
 } as const
 
 export type ProjectParcelStatus = (typeof ProjectParcelStatus)[keyof typeof ProjectParcelStatus]
+
+
+export const ProjectExpenseCategory = {
+  DIRECT_AID: 'DIRECT_AID',
+  PROCUREMENT: 'PROCUREMENT',
+  LOGISTICS: 'LOGISTICS',
+  OPERATIONS: 'OPERATIONS',
+  VOLUNTEERS: 'VOLUNTEERS',
+  EMERGENCY: 'EMERGENCY',
+  OTHER: 'OTHER'
+} as const
+
+export type ProjectExpenseCategory = (typeof ProjectExpenseCategory)[keyof typeof ProjectExpenseCategory]
 
 
 export const DonorType = {

@@ -2,6 +2,7 @@ import { parseId } from "../../../common/utils/parseId.js";
 import { recordAudit } from "../../../common/utils/audit.js";
 import * as transactionRepository from "./transaction.repository.js";
 import * as inventoryRepository from "../inventories/inventory.repository.js";
+import { findById } from "../../project/projects/project.repository.js";
 import { AuditAction, AuditEntityType, InventoryTransactionType } from "../../../generated/prisma/enums.js";
 import type { AuthUser } from "../../../common/types/auth-user.js";
 import { prisma } from "../../../lib/prisma.js";
@@ -23,14 +24,26 @@ export const create = async (
     throw new Error("Use the donation receive endpoint to process donated inventory");
   }
 
-  // 1. Verify Inventories exist
-  if (data.sourceInventoryId && !(await inventoryRepository.findById(parseId(data.sourceInventoryId)))) {
-    throw new Error("Source inventory not found");
-  }
-  if (data.destinationInventoryId && !(await inventoryRepository.findById(parseId(data.destinationInventoryId)))) {
-    throw new Error("Destination inventory not found");
+  // 1. Fetch "Old" state for the Audit Log
+  const sourceInventoryOld = data.sourceInventoryId ? await inventoryRepository.findById(parseId(data.sourceInventoryId)) : undefined;
+  const destinationInventoryOld = data.destinationInventoryId ? await inventoryRepository.findById(parseId(data.destinationInventoryId)) : undefined;
+
+  let projectOld: any;
+  if (data.transactionType === InventoryTransactionType.PROJECT_ALLOCATION) {
+    if (!sourceInventoryOld) throw new Error("Source inventory not found");
+    projectOld = data.projectId ? await findById(parseId(data.projectId)) : undefined;
+    if (!projectOld) throw new Error("Project is required if the transaction type is allocation");
   }
 
+  if (data.transactionType === InventoryTransactionType.TRANSFER) {
+    if (!sourceInventoryOld) throw new Error("Source inventory not found");
+    if (!destinationInventoryOld) throw new Error("Destination inventory not found");
+  }
+
+  if (data.transactionType === InventoryTransactionType.ADJUSTMENT) {
+    if (!destinationInventoryOld) throw new Error("Destination inventory not found");
+  }
+    
   // 2. Verify enough stock exists in source
   if (data.sourceInventoryId) {
     for (const item of data.items) {
@@ -47,7 +60,6 @@ export const create = async (
     }
   }
 
-  // 3. Execute Transaction
   const transactionData = {
     transactionType: data.transactionType as InventoryTransactionType,
     ...(data.notes && { notes: data.notes }),
@@ -59,20 +71,28 @@ export const create = async (
     items: data.items.map((i) => ({ itemId: parseId(i.itemId), quantity: i.quantity })),
     parcels: data.parcels.map((p) => ({ parcelTemplateId: parseId(p.parcelTemplateId), quantity: p.quantity })),
   };
+
   const userId = parseId(requestUser.sub);
+
+  // 3. Execute Transaction & Audit
   return prisma.$transaction(async (tx) => {
     const createdTransaction = await transactionRepository.execute(transactionData, tx);
+    
     await recordAudit({
       userId,
       action: transactionAuditActions[createdTransaction.transactionType],
       entityType: AuditEntityType.INVENTORY_TRANSACTION,
-      entityId: parseId(createdTransaction.id.toString()),
-      newValues: {
-        type: createdTransaction.transactionType,
-        sourceInventoryId: createdTransaction.sourceInventoryId?.toString() ?? null,
-        destinationInventoryId: createdTransaction.destinationInventoryId?.toString() ?? null,
+      entityId: createdTransaction.id,
+      // Capture the pre-fetched relations as the "old" state
+      oldValues: {
+        sourceInventory: sourceInventoryOld ?? null,
+        destinationInventory: destinationInventoryOld ?? null,
+        project: projectOld ?? null,
       },
+      // Capture the WHOLE created transaction (including nested items, parcels, and relations)
+      newValues: createdTransaction,
     }, tx);
+    
     return createdTransaction;
   });
 };

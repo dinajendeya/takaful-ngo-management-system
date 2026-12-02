@@ -4,26 +4,44 @@ import * as accountRepository from "../accounts/account.repository.js";
 import * as expenseRepository from "../expenses/expense.repository.js";
 import * as projectRepository from "../../project/projects/project.repository.js";
 import type { CreateTransactionDto } from "./transaction.type.js";
+import type { AuthUser } from "../../../common/types/auth-user.js";
+import { recordAudit } from "../../../common/utils/audit.js";
+import { prisma } from "../../../lib/prisma.js";
+import { AuditAction, AuditEntityType, FinancialTransactionType } from "../../../generated/prisma/enums.js";
 
-export const create = async (data: CreateTransactionDto, createdById: string) => {
+export const create = async (data: CreateTransactionDto, requestUser: AuthUser) => {
+  return prisma.$transaction(async (tx) => {
+    if (data.sourceAccountId && !(await accountRepository.findById(parseId(data.sourceAccountId), tx))) throw new Error("Source account not found");
+    if (data.destinationAccountId && !(await accountRepository.findById(parseId(data.destinationAccountId), tx))) throw new Error("Destination account not found");
+    if (data.expenseCategoryId && !(await expenseRepository.findById(parseId(data.expenseCategoryId), tx))) throw new Error("Expense category not found");
+    if (data.projectId && !(await projectRepository.findById(parseId(data.projectId), tx))) throw new Error("Project not found");
 
-  // Verify entities exist
-  if (data.sourceAccountId && !(await accountRepository.findById(parseId(data.sourceAccountId)))) throw new Error("Source account not found");
-  if (data.destinationAccountId && !(await accountRepository.findById(parseId(data.destinationAccountId)))) throw new Error("Destination account not found");
-  if (data.expenseCategoryId && !(await expenseRepository.findById(parseId(data.expenseCategoryId)))) throw new Error("Expense category not found");
-  if (data.projectId && !(await projectRepository.findById(parseId(data.projectId)))) throw new Error("Project not found");
-
-  return transactionRepository.create({
-    transactionType: data.transactionType as any,
-    amount: data.amount,
-    currency: data.currency,
-    ...(data.notes !== undefined && { notes: data.notes }),
-    ...(data.sourceAccountId && { sourceAccountId: parseId(data.sourceAccountId) }),
-    ...(data.destinationAccountId && { destinationAccountId: parseId(data.destinationAccountId) }),
-    ...(data.projectId && { projectId: parseId(data.projectId) }),
-    ...(data.expenseCategoryId && { expenseCategoryId: parseId(data.expenseCategoryId) }),
-    ...(data.donationId && { donationId: parseId(data.donationId) }),
-    createdById: parseId(createdById),
+    const transaction = await transactionRepository.create({
+      transactionType: data.transactionType as CreateTransactionDto["transactionType"],
+      amount: data.amount,
+      currency: data.currency,
+      ...(data.notes !== undefined && { notes: data.notes }),
+      ...(data.sourceAccountId && { sourceAccountId: parseId(data.sourceAccountId) }),
+      ...(data.destinationAccountId && { destinationAccountId: parseId(data.destinationAccountId) }),
+      ...(data.projectId && { projectId: parseId(data.projectId) }),
+      ...(data.expenseCategoryId && { expenseCategoryId: parseId(data.expenseCategoryId) }),
+      ...(data.donationId && { donationId: parseId(data.donationId) }),
+      createdById: parseId(requestUser.sub),
+    }, tx);
+    const action = data.transactionType === FinancialTransactionType.TRANSFER
+      ? AuditAction.TRANSFER
+      : data.transactionType === FinancialTransactionType.ALLOCATION
+        || data.transactionType === FinancialTransactionType.EXPENSE
+        ? AuditAction.PROCESS
+        : AuditAction.CREATE;
+    await recordAudit({
+      userId: parseId(requestUser.sub),
+      action,
+      entityType: AuditEntityType.FINANCIAL_TRANSACTION,
+      entityId: transaction.id,
+      newValues: transaction,
+    }, tx);
+    return transaction;
   });
 };
 

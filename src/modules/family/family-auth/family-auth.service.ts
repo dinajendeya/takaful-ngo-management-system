@@ -1,7 +1,10 @@
 import { PrincipalType, type AuthUser } from "../../../common/types/auth-user.js";
 import { hashRefreshToken, signAccessToken, signRefreshToken, verifyRefreshToken } from "../../../common/utils/jwt.js";
+import { recordAudit } from "../../../common/utils/audit.js";
 import { parseId } from "../../../common/utils/parseId.js";
 import { hashPassword, verifyPassword } from "../../../common/utils/password.js";
+import { AuditAction, AuditEntityType } from "../../../generated/prisma/enums.js";
+import { prisma } from "../../../lib/prisma.js";
 import * as familyAuthRepository from "./family-auth.repository.js";
 import type { FamilyLoginDto } from "./family-auth.types.js";
 
@@ -9,11 +12,31 @@ const authUser = (id: bigint): AuthUser => ({ sub: id.toString(), principalType:
 
 export const login = async (data: FamilyLoginDto) => {
   const family = await familyAuthRepository.findFamilyByPublicId(data.publicId);
-  if (!family || !(await verifyPassword(data.password, family.passwordHash))) throw new Error("Invalid family ID or password");
+  try {
+    if (!family || !(await verifyPassword(data.password, family.passwordHash))) {
+      throw new Error("Invalid family ID or password");
+    }
+  } catch (error) {
+    await recordAudit({
+      userId: null,
+      action: AuditAction.LOGIN_FAILED,
+      entityType: AuditEntityType.FAMILY,
+      entityId: null,
+      newValues: {message: `Failed login attempt for family ID ${family?.publicId} at ${new Date()}`},
+    });
+    throw error;
+  }
   const user = authUser(family.id);
   const accessToken = signAccessToken(user);
   const refreshToken = signRefreshToken(user);
   await familyAuthRepository.updateFamilyAuth(family.id, { refreshToken: hashRefreshToken(refreshToken) });
+  await recordAudit({
+    userId: null,
+    action: AuditAction.LOGIN,
+    entityType: AuditEntityType.FAMILY,
+    entityId: parseId(family.id.toString()),
+    newValues: {message: `successful login attempt for family ID ${family?.publicId} at ${new Date()}`},
+  });
   return { accessToken, refreshToken, mustChangePassword: family.mustChangePassword };
 };
 
@@ -31,7 +54,14 @@ export const refresh = async (token: string) => {
 };
 
 export const logout = async (id: string) => {
-  await familyAuthRepository.updateFamilyAuth(parseId(id), { refreshToken: null });
+  const familyId = parseId(id);
+  await familyAuthRepository.updateFamilyAuth(familyId, { refreshToken: null });
+  await recordAudit({
+    userId: null,
+    action: AuditAction.LOGOUT,
+    entityType: AuditEntityType.FAMILY,
+    entityId: parseId(id),
+  });
   return { message: "Logged out successfully" };
 };
 
@@ -45,7 +75,19 @@ export const changePassword = async (id: string, currentPassword: string, newPas
   const family = await familyAuthRepository.findFamilyByIdForAuth(parseId(id));
   if (!family) throw new Error("Family not found");
   if (!(await verifyPassword(currentPassword, family.passwordHash))) throw new Error("Current password is incorrect");
-  await familyAuthRepository.updateFamilyAuth(family.id, { passwordHash: await hashPassword(newPassword), mustChangePassword: false });
+  const passwordHash = await hashPassword(newPassword);
+  await prisma.$transaction(async (tx) => {
+    await familyAuthRepository.updateFamilyAuth(family.id, {
+      passwordHash,
+      mustChangePassword: false,
+    }, tx);
+    await recordAudit({
+      userId: null,
+      action: AuditAction.CHANGE_PASSWORD,
+      entityType: AuditEntityType.FAMILY,
+      entityId: parseId(family.id.toString()),
+    }, tx);
+  });
   return { message: "Password changed successfully" };
 };
 

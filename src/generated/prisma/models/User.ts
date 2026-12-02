@@ -45,6 +45,7 @@ export type UserMinAggregateOutputType = {
   refreshToken: string | null
   role: $Enums.UserRole | null
   phone: string | null
+  avatarUrl: string | null
   isActive: boolean | null
   mustChangePassword: boolean | null
   lastLoginAt: Date | null
@@ -61,6 +62,7 @@ export type UserMaxAggregateOutputType = {
   refreshToken: string | null
   role: $Enums.UserRole | null
   phone: string | null
+  avatarUrl: string | null
   isActive: boolean | null
   mustChangePassword: boolean | null
   lastLoginAt: Date | null
@@ -77,6 +79,7 @@ export type UserCountAggregateOutputType = {
   refreshToken: number
   role: number
   phone: number
+  avatarUrl: number
   isActive: number
   mustChangePassword: number
   lastLoginAt: number
@@ -105,6 +108,7 @@ export type UserMinAggregateInputType = {
   refreshToken?: true
   role?: true
   phone?: true
+  avatarUrl?: true
   isActive?: true
   mustChangePassword?: true
   lastLoginAt?: true
@@ -121,6 +125,7 @@ export type UserMaxAggregateInputType = {
   refreshToken?: true
   role?: true
   phone?: true
+  avatarUrl?: true
   isActive?: true
   mustChangePassword?: true
   lastLoginAt?: true
@@ -137,6 +142,7 @@ export type UserCountAggregateInputType = {
   refreshToken?: true
   role?: true
   phone?: true
+  avatarUrl?: true
   isActive?: true
   mustChangePassword?: true
   lastLoginAt?: true
@@ -240,6 +246,7 @@ export type UserGroupByOutputType = {
   refreshToken: string | null
   role: $Enums.UserRole
   phone: string | null
+  avatarUrl: string | null
   isActive: boolean
   mustChangePassword: boolean
   lastLoginAt: Date | null
@@ -279,6 +286,7 @@ export type UserWhereInput = {
   refreshToken?: Prisma.StringNullableFilter<"User"> | string | null
   role?: Prisma.EnumUserRoleFilter<"User"> | $Enums.UserRole
   phone?: Prisma.StringNullableFilter<"User"> | string | null
+  avatarUrl?: Prisma.StringNullableFilter<"User"> | string | null
   isActive?: Prisma.BoolFilter<"User"> | boolean
   mustChangePassword?: Prisma.BoolFilter<"User"> | boolean
   lastLoginAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
@@ -295,6 +303,7 @@ export type UserWhereInput = {
   createdProjects?: Prisma.ProjectListRelationFilter
   distributions?: Prisma.DistributionListRelationFilter
   financialTransactions?: Prisma.FinancialTransactionListRelationFilter
+  createdProjectExpenses?: Prisma.ProjectExpenseListRelationFilter
   inventoryTransactions?: Prisma.InventoryTransactionListRelationFilter
   auditLogs?: Prisma.AuditLogListRelationFilter
 }
@@ -308,6 +317,7 @@ export type UserOrderByWithRelationInput = {
   refreshToken?: Prisma.SortOrderInput | Prisma.SortOrder
   role?: Prisma.SortOrder
   phone?: Prisma.SortOrderInput | Prisma.SortOrder
+  avatarUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   isActive?: Prisma.SortOrder
   mustChangePassword?: Prisma.SortOrder
   lastLoginAt?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -324,6 +334,7 @@ export type UserOrderByWithRelationInput = {
   createdProjects?: Prisma.ProjectOrderByRelationAggregateInput
   distributions?: Prisma.DistributionOrderByRelationAggregateInput
   financialTransactions?: Prisma.FinancialTransactionOrderByRelationAggregateInput
+  createdProjectExpenses?: Prisma.ProjectExpenseOrderByRelationAggregateInput
   inventoryTransactions?: Prisma.InventoryTransactionOrderByRelationAggregateInput
   auditLogs?: Prisma.AuditLogOrderByRelationAggregateInput
 }
@@ -340,6 +351,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   passwordHash?: Prisma.StringFilter<"User"> | string
   role?: Prisma.EnumUserRoleFilter<"User"> | $Enums.UserRole
   phone?: Prisma.StringNullableFilter<"User"> | string | null
+  avatarUrl?: Prisma.StringNullableFilter<"User"> | string | null
   isActive?: Prisma.BoolFilter<"User"> | boolean
   mustChangePassword?: Prisma.BoolFilter<"User"> | boolean
   lastLoginAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
@@ -356,6 +368,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   createdProjects?: Prisma.ProjectListRelationFilter
   distributions?: Prisma.DistributionListRelationFilter
   financialTransactions?: Prisma.FinancialTransactionListRelationFilter
+  createdProjectExpenses?: Prisma.ProjectExpenseListRelationFilter
   inventoryTransactions?: Prisma.InventoryTransactionListRelationFilter
   auditLogs?: Prisma.AuditLogListRelationFilter
 }, "id" | "email" | "refreshToken">
@@ -369,6 +382,7 @@ export type UserOrderByWithAggregationInput = {
   refreshToken?: Prisma.SortOrderInput | Prisma.SortOrder
   role?: Prisma.SortOrder
   phone?: Prisma.SortOrderInput | Prisma.SortOrder
+  avatarUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   isActive?: Prisma.SortOrder
   mustChangePassword?: Prisma.SortOrder
   lastLoginAt?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -393,6 +407,7 @@ export type UserScalarWhereWithAggregatesInput = {
   refreshToken?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
   role?: Prisma.EnumUserRoleWithAggregatesFilter<"User"> | $Enums.UserRole
   phone?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
+  avatarUrl?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
   isActive?: Prisma.BoolWithAggregatesFilter<"User"> | boolean
   mustChangePassword?: Prisma.BoolWithAggregatesFilter<"User"> | boolean
   lastLoginAt?: Prisma.DateTimeNullableWithAggregatesFilter<"User"> | Date | string | null
@@ -408,6 +423,7 @@ export type UserCreateInput = {
   refreshToken?: string | null
   role: $Enums.UserRole
   phone?: string | null
+  avatarUrl?: string | null
   isActive?: boolean
   mustChangePassword?: boolean
   lastLoginAt?: Date | string | null
@@ -424,6 +440,7 @@ export type UserCreateInput = {
   createdProjects?: Prisma.ProjectCreateNestedManyWithoutCreatedByInput
   distributions?: Prisma.DistributionCreateNestedManyWithoutDistributedByInput
   financialTransactions?: Prisma.FinancialTransactionCreateNestedManyWithoutCreatedByInput
+  createdProjectExpenses?: Prisma.ProjectExpenseCreateNestedManyWithoutCreatedByInput
   inventoryTransactions?: Prisma.InventoryTransactionCreateNestedManyWithoutCreatedByInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput
 }
@@ -437,6 +454,7 @@ export type UserUncheckedCreateInput = {
   refreshToken?: string | null
   role: $Enums.UserRole
   phone?: string | null
+  avatarUrl?: string | null
   isActive?: boolean
   mustChangePassword?: boolean
   lastLoginAt?: Date | string | null
@@ -452,6 +470,7 @@ export type UserUncheckedCreateInput = {
   createdProjects?: Prisma.ProjectUncheckedCreateNestedManyWithoutCreatedByInput
   distributions?: Prisma.DistributionUncheckedCreateNestedManyWithoutDistributedByInput
   financialTransactions?: Prisma.FinancialTransactionUncheckedCreateNestedManyWithoutCreatedByInput
+  createdProjectExpenses?: Prisma.ProjectExpenseUncheckedCreateNestedManyWithoutCreatedByInput
   inventoryTransactions?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutCreatedByInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
 }
@@ -464,6 +483,7 @@ export type UserUpdateInput = {
   refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -480,6 +500,7 @@ export type UserUpdateInput = {
   createdProjects?: Prisma.ProjectUpdateManyWithoutCreatedByNestedInput
   distributions?: Prisma.DistributionUpdateManyWithoutDistributedByNestedInput
   financialTransactions?: Prisma.FinancialTransactionUpdateManyWithoutCreatedByNestedInput
+  createdProjectExpenses?: Prisma.ProjectExpenseUpdateManyWithoutCreatedByNestedInput
   inventoryTransactions?: Prisma.InventoryTransactionUpdateManyWithoutCreatedByNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
 }
@@ -493,6 +514,7 @@ export type UserUncheckedUpdateInput = {
   refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -508,6 +530,7 @@ export type UserUncheckedUpdateInput = {
   createdProjects?: Prisma.ProjectUncheckedUpdateManyWithoutCreatedByNestedInput
   distributions?: Prisma.DistributionUncheckedUpdateManyWithoutDistributedByNestedInput
   financialTransactions?: Prisma.FinancialTransactionUncheckedUpdateManyWithoutCreatedByNestedInput
+  createdProjectExpenses?: Prisma.ProjectExpenseUncheckedUpdateManyWithoutCreatedByNestedInput
   inventoryTransactions?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutCreatedByNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
 }
@@ -521,6 +544,7 @@ export type UserCreateManyInput = {
   refreshToken?: string | null
   role: $Enums.UserRole
   phone?: string | null
+  avatarUrl?: string | null
   isActive?: boolean
   mustChangePassword?: boolean
   lastLoginAt?: Date | string | null
@@ -536,6 +560,7 @@ export type UserUpdateManyMutationInput = {
   refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -552,6 +577,7 @@ export type UserUncheckedUpdateManyInput = {
   refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -578,6 +604,7 @@ export type UserCountOrderByAggregateInput = {
   refreshToken?: Prisma.SortOrder
   role?: Prisma.SortOrder
   phone?: Prisma.SortOrder
+  avatarUrl?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   mustChangePassword?: Prisma.SortOrder
   lastLoginAt?: Prisma.SortOrder
@@ -599,6 +626,7 @@ export type UserMaxOrderByAggregateInput = {
   refreshToken?: Prisma.SortOrder
   role?: Prisma.SortOrder
   phone?: Prisma.SortOrder
+  avatarUrl?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   mustChangePassword?: Prisma.SortOrder
   lastLoginAt?: Prisma.SortOrder
@@ -615,6 +643,7 @@ export type UserMinOrderByAggregateInput = {
   refreshToken?: Prisma.SortOrder
   role?: Prisma.SortOrder
   phone?: Prisma.SortOrder
+  avatarUrl?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   mustChangePassword?: Prisma.SortOrder
   lastLoginAt?: Prisma.SortOrder
@@ -853,6 +882,20 @@ export type UserUpdateOneRequiredWithoutFinancialTransactionsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutFinancialTransactionsInput, Prisma.UserUpdateWithoutFinancialTransactionsInput>, Prisma.UserUncheckedUpdateWithoutFinancialTransactionsInput>
 }
 
+export type UserCreateNestedOneWithoutCreatedProjectExpensesInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutCreatedProjectExpensesInput, Prisma.UserUncheckedCreateWithoutCreatedProjectExpensesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutCreatedProjectExpensesInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutCreatedProjectExpensesNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutCreatedProjectExpensesInput, Prisma.UserUncheckedCreateWithoutCreatedProjectExpensesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutCreatedProjectExpensesInput
+  upsert?: Prisma.UserUpsertWithoutCreatedProjectExpensesInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutCreatedProjectExpensesInput, Prisma.UserUpdateWithoutCreatedProjectExpensesInput>, Prisma.UserUncheckedUpdateWithoutCreatedProjectExpensesInput>
+}
+
 export type UserCreateNestedOneWithoutAuditLogsInput = {
   create?: Prisma.XOR<Prisma.UserCreateWithoutAuditLogsInput, Prisma.UserUncheckedCreateWithoutAuditLogsInput>
   connectOrCreate?: Prisma.UserCreateOrConnectWithoutAuditLogsInput
@@ -877,6 +920,7 @@ export type UserCreateWithoutBranchInput = {
   refreshToken?: string | null
   role: $Enums.UserRole
   phone?: string | null
+  avatarUrl?: string | null
   isActive?: boolean
   mustChangePassword?: boolean
   lastLoginAt?: Date | string | null
@@ -892,6 +936,7 @@ export type UserCreateWithoutBranchInput = {
   createdProjects?: Prisma.ProjectCreateNestedManyWithoutCreatedByInput
   distributions?: Prisma.DistributionCreateNestedManyWithoutDistributedByInput
   financialTransactions?: Prisma.FinancialTransactionCreateNestedManyWithoutCreatedByInput
+  createdProjectExpenses?: Prisma.ProjectExpenseCreateNestedManyWithoutCreatedByInput
   inventoryTransactions?: Prisma.InventoryTransactionCreateNestedManyWithoutCreatedByInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput
 }
@@ -904,6 +949,7 @@ export type UserUncheckedCreateWithoutBranchInput = {
   refreshToken?: string | null
   role: $Enums.UserRole
   phone?: string | null
+  avatarUrl?: string | null
   isActive?: boolean
   mustChangePassword?: boolean
   lastLoginAt?: Date | string | null
@@ -919,6 +965,7 @@ export type UserUncheckedCreateWithoutBranchInput = {
   createdProjects?: Prisma.ProjectUncheckedCreateNestedManyWithoutCreatedByInput
   distributions?: Prisma.DistributionUncheckedCreateNestedManyWithoutDistributedByInput
   financialTransactions?: Prisma.FinancialTransactionUncheckedCreateNestedManyWithoutCreatedByInput
+  createdProjectExpenses?: Prisma.ProjectExpenseUncheckedCreateNestedManyWithoutCreatedByInput
   inventoryTransactions?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutCreatedByInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
 }
@@ -961,6 +1008,7 @@ export type UserScalarWhereInput = {
   refreshToken?: Prisma.StringNullableFilter<"User"> | string | null
   role?: Prisma.EnumUserRoleFilter<"User"> | $Enums.UserRole
   phone?: Prisma.StringNullableFilter<"User"> | string | null
+  avatarUrl?: Prisma.StringNullableFilter<"User"> | string | null
   isActive?: Prisma.BoolFilter<"User"> | boolean
   mustChangePassword?: Prisma.BoolFilter<"User"> | boolean
   lastLoginAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
@@ -976,6 +1024,7 @@ export type UserCreateWithoutCreatedFamiliesInput = {
   refreshToken?: string | null
   role: $Enums.UserRole
   phone?: string | null
+  avatarUrl?: string | null
   isActive?: boolean
   mustChangePassword?: boolean
   lastLoginAt?: Date | string | null
@@ -991,6 +1040,7 @@ export type UserCreateWithoutCreatedFamiliesInput = {
   createdProjects?: Prisma.ProjectCreateNestedManyWithoutCreatedByInput
   distributions?: Prisma.DistributionCreateNestedManyWithoutDistributedByInput
   financialTransactions?: Prisma.FinancialTransactionCreateNestedManyWithoutCreatedByInput
+  createdProjectExpenses?: Prisma.ProjectExpenseCreateNestedManyWithoutCreatedByInput
   inventoryTransactions?: Prisma.InventoryTransactionCreateNestedManyWithoutCreatedByInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput
 }
@@ -1004,6 +1054,7 @@ export type UserUncheckedCreateWithoutCreatedFamiliesInput = {
   refreshToken?: string | null
   role: $Enums.UserRole
   phone?: string | null
+  avatarUrl?: string | null
   isActive?: boolean
   mustChangePassword?: boolean
   lastLoginAt?: Date | string | null
@@ -1018,6 +1069,7 @@ export type UserUncheckedCreateWithoutCreatedFamiliesInput = {
   createdProjects?: Prisma.ProjectUncheckedCreateNestedManyWithoutCreatedByInput
   distributions?: Prisma.DistributionUncheckedCreateNestedManyWithoutDistributedByInput
   financialTransactions?: Prisma.FinancialTransactionUncheckedCreateNestedManyWithoutCreatedByInput
+  createdProjectExpenses?: Prisma.ProjectExpenseUncheckedCreateNestedManyWithoutCreatedByInput
   inventoryTransactions?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutCreatedByInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
 }
@@ -1035,6 +1087,7 @@ export type UserCreateWithoutVerifiedFamiliesInput = {
   refreshToken?: string | null
   role: $Enums.UserRole
   phone?: string | null
+  avatarUrl?: string | null
   isActive?: boolean
   mustChangePassword?: boolean
   lastLoginAt?: Date | string | null
@@ -1050,6 +1103,7 @@ export type UserCreateWithoutVerifiedFamiliesInput = {
   createdProjects?: Prisma.ProjectCreateNestedManyWithoutCreatedByInput
   distributions?: Prisma.DistributionCreateNestedManyWithoutDistributedByInput
   financialTransactions?: Prisma.FinancialTransactionCreateNestedManyWithoutCreatedByInput
+  createdProjectExpenses?: Prisma.ProjectExpenseCreateNestedManyWithoutCreatedByInput
   inventoryTransactions?: Prisma.InventoryTransactionCreateNestedManyWithoutCreatedByInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput
 }
@@ -1063,6 +1117,7 @@ export type UserUncheckedCreateWithoutVerifiedFamiliesInput = {
   refreshToken?: string | null
   role: $Enums.UserRole
   phone?: string | null
+  avatarUrl?: string | null
   isActive?: boolean
   mustChangePassword?: boolean
   lastLoginAt?: Date | string | null
@@ -1077,6 +1132,7 @@ export type UserUncheckedCreateWithoutVerifiedFamiliesInput = {
   createdProjects?: Prisma.ProjectUncheckedCreateNestedManyWithoutCreatedByInput
   distributions?: Prisma.DistributionUncheckedCreateNestedManyWithoutDistributedByInput
   financialTransactions?: Prisma.FinancialTransactionUncheckedCreateNestedManyWithoutCreatedByInput
+  createdProjectExpenses?: Prisma.ProjectExpenseUncheckedCreateNestedManyWithoutCreatedByInput
   inventoryTransactions?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutCreatedByInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
 }
@@ -1105,6 +1161,7 @@ export type UserUpdateWithoutCreatedFamiliesInput = {
   refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1120,6 +1177,7 @@ export type UserUpdateWithoutCreatedFamiliesInput = {
   createdProjects?: Prisma.ProjectUpdateManyWithoutCreatedByNestedInput
   distributions?: Prisma.DistributionUpdateManyWithoutDistributedByNestedInput
   financialTransactions?: Prisma.FinancialTransactionUpdateManyWithoutCreatedByNestedInput
+  createdProjectExpenses?: Prisma.ProjectExpenseUpdateManyWithoutCreatedByNestedInput
   inventoryTransactions?: Prisma.InventoryTransactionUpdateManyWithoutCreatedByNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
 }
@@ -1133,6 +1191,7 @@ export type UserUncheckedUpdateWithoutCreatedFamiliesInput = {
   refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1147,6 +1206,7 @@ export type UserUncheckedUpdateWithoutCreatedFamiliesInput = {
   createdProjects?: Prisma.ProjectUncheckedUpdateManyWithoutCreatedByNestedInput
   distributions?: Prisma.DistributionUncheckedUpdateManyWithoutDistributedByNestedInput
   financialTransactions?: Prisma.FinancialTransactionUncheckedUpdateManyWithoutCreatedByNestedInput
+  createdProjectExpenses?: Prisma.ProjectExpenseUncheckedUpdateManyWithoutCreatedByNestedInput
   inventoryTransactions?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutCreatedByNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
 }
@@ -1170,6 +1230,7 @@ export type UserUpdateWithoutVerifiedFamiliesInput = {
   refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1185,6 +1246,7 @@ export type UserUpdateWithoutVerifiedFamiliesInput = {
   createdProjects?: Prisma.ProjectUpdateManyWithoutCreatedByNestedInput
   distributions?: Prisma.DistributionUpdateManyWithoutDistributedByNestedInput
   financialTransactions?: Prisma.FinancialTransactionUpdateManyWithoutCreatedByNestedInput
+  createdProjectExpenses?: Prisma.ProjectExpenseUpdateManyWithoutCreatedByNestedInput
   inventoryTransactions?: Prisma.InventoryTransactionUpdateManyWithoutCreatedByNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
 }
@@ -1198,6 +1260,7 @@ export type UserUncheckedUpdateWithoutVerifiedFamiliesInput = {
   refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1212,6 +1275,7 @@ export type UserUncheckedUpdateWithoutVerifiedFamiliesInput = {
   createdProjects?: Prisma.ProjectUncheckedUpdateManyWithoutCreatedByNestedInput
   distributions?: Prisma.DistributionUncheckedUpdateManyWithoutDistributedByNestedInput
   financialTransactions?: Prisma.FinancialTransactionUncheckedUpdateManyWithoutCreatedByNestedInput
+  createdProjectExpenses?: Prisma.ProjectExpenseUncheckedUpdateManyWithoutCreatedByNestedInput
   inventoryTransactions?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutCreatedByNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
 }
@@ -1224,6 +1288,7 @@ export type UserCreateWithoutCreatedFamilyMembersInput = {
   refreshToken?: string | null
   role: $Enums.UserRole
   phone?: string | null
+  avatarUrl?: string | null
   isActive?: boolean
   mustChangePassword?: boolean
   lastLoginAt?: Date | string | null
@@ -1239,6 +1304,7 @@ export type UserCreateWithoutCreatedFamilyMembersInput = {
   createdProjects?: Prisma.ProjectCreateNestedManyWithoutCreatedByInput
   distributions?: Prisma.DistributionCreateNestedManyWithoutDistributedByInput
   financialTransactions?: Prisma.FinancialTransactionCreateNestedManyWithoutCreatedByInput
+  createdProjectExpenses?: Prisma.ProjectExpenseCreateNestedManyWithoutCreatedByInput
   inventoryTransactions?: Prisma.InventoryTransactionCreateNestedManyWithoutCreatedByInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput
 }
@@ -1252,6 +1318,7 @@ export type UserUncheckedCreateWithoutCreatedFamilyMembersInput = {
   refreshToken?: string | null
   role: $Enums.UserRole
   phone?: string | null
+  avatarUrl?: string | null
   isActive?: boolean
   mustChangePassword?: boolean
   lastLoginAt?: Date | string | null
@@ -1266,6 +1333,7 @@ export type UserUncheckedCreateWithoutCreatedFamilyMembersInput = {
   createdProjects?: Prisma.ProjectUncheckedCreateNestedManyWithoutCreatedByInput
   distributions?: Prisma.DistributionUncheckedCreateNestedManyWithoutDistributedByInput
   financialTransactions?: Prisma.FinancialTransactionUncheckedCreateNestedManyWithoutCreatedByInput
+  createdProjectExpenses?: Prisma.ProjectExpenseUncheckedCreateNestedManyWithoutCreatedByInput
   inventoryTransactions?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutCreatedByInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
 }
@@ -1294,6 +1362,7 @@ export type UserUpdateWithoutCreatedFamilyMembersInput = {
   refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1309,6 +1378,7 @@ export type UserUpdateWithoutCreatedFamilyMembersInput = {
   createdProjects?: Prisma.ProjectUpdateManyWithoutCreatedByNestedInput
   distributions?: Prisma.DistributionUpdateManyWithoutDistributedByNestedInput
   financialTransactions?: Prisma.FinancialTransactionUpdateManyWithoutCreatedByNestedInput
+  createdProjectExpenses?: Prisma.ProjectExpenseUpdateManyWithoutCreatedByNestedInput
   inventoryTransactions?: Prisma.InventoryTransactionUpdateManyWithoutCreatedByNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
 }
@@ -1322,6 +1392,7 @@ export type UserUncheckedUpdateWithoutCreatedFamilyMembersInput = {
   refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1336,6 +1407,7 @@ export type UserUncheckedUpdateWithoutCreatedFamilyMembersInput = {
   createdProjects?: Prisma.ProjectUncheckedUpdateManyWithoutCreatedByNestedInput
   distributions?: Prisma.DistributionUncheckedUpdateManyWithoutDistributedByNestedInput
   financialTransactions?: Prisma.FinancialTransactionUncheckedUpdateManyWithoutCreatedByNestedInput
+  createdProjectExpenses?: Prisma.ProjectExpenseUncheckedUpdateManyWithoutCreatedByNestedInput
   inventoryTransactions?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutCreatedByNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
 }
@@ -1348,6 +1420,7 @@ export type UserCreateWithoutAssessmentsInput = {
   refreshToken?: string | null
   role: $Enums.UserRole
   phone?: string | null
+  avatarUrl?: string | null
   isActive?: boolean
   mustChangePassword?: boolean
   lastLoginAt?: Date | string | null
@@ -1363,6 +1436,7 @@ export type UserCreateWithoutAssessmentsInput = {
   createdProjects?: Prisma.ProjectCreateNestedManyWithoutCreatedByInput
   distributions?: Prisma.DistributionCreateNestedManyWithoutDistributedByInput
   financialTransactions?: Prisma.FinancialTransactionCreateNestedManyWithoutCreatedByInput
+  createdProjectExpenses?: Prisma.ProjectExpenseCreateNestedManyWithoutCreatedByInput
   inventoryTransactions?: Prisma.InventoryTransactionCreateNestedManyWithoutCreatedByInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput
 }
@@ -1376,6 +1450,7 @@ export type UserUncheckedCreateWithoutAssessmentsInput = {
   refreshToken?: string | null
   role: $Enums.UserRole
   phone?: string | null
+  avatarUrl?: string | null
   isActive?: boolean
   mustChangePassword?: boolean
   lastLoginAt?: Date | string | null
@@ -1390,6 +1465,7 @@ export type UserUncheckedCreateWithoutAssessmentsInput = {
   createdProjects?: Prisma.ProjectUncheckedCreateNestedManyWithoutCreatedByInput
   distributions?: Prisma.DistributionUncheckedCreateNestedManyWithoutDistributedByInput
   financialTransactions?: Prisma.FinancialTransactionUncheckedCreateNestedManyWithoutCreatedByInput
+  createdProjectExpenses?: Prisma.ProjectExpenseUncheckedCreateNestedManyWithoutCreatedByInput
   inventoryTransactions?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutCreatedByInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
 }
@@ -1418,6 +1494,7 @@ export type UserUpdateWithoutAssessmentsInput = {
   refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1433,6 +1510,7 @@ export type UserUpdateWithoutAssessmentsInput = {
   createdProjects?: Prisma.ProjectUpdateManyWithoutCreatedByNestedInput
   distributions?: Prisma.DistributionUpdateManyWithoutDistributedByNestedInput
   financialTransactions?: Prisma.FinancialTransactionUpdateManyWithoutCreatedByNestedInput
+  createdProjectExpenses?: Prisma.ProjectExpenseUpdateManyWithoutCreatedByNestedInput
   inventoryTransactions?: Prisma.InventoryTransactionUpdateManyWithoutCreatedByNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
 }
@@ -1446,6 +1524,7 @@ export type UserUncheckedUpdateWithoutAssessmentsInput = {
   refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1460,6 +1539,7 @@ export type UserUncheckedUpdateWithoutAssessmentsInput = {
   createdProjects?: Prisma.ProjectUncheckedUpdateManyWithoutCreatedByNestedInput
   distributions?: Prisma.DistributionUncheckedUpdateManyWithoutDistributedByNestedInput
   financialTransactions?: Prisma.FinancialTransactionUncheckedUpdateManyWithoutCreatedByNestedInput
+  createdProjectExpenses?: Prisma.ProjectExpenseUncheckedUpdateManyWithoutCreatedByNestedInput
   inventoryTransactions?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutCreatedByNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
 }
@@ -1472,6 +1552,7 @@ export type UserCreateWithoutReviewedFamilyRequestsInput = {
   refreshToken?: string | null
   role: $Enums.UserRole
   phone?: string | null
+  avatarUrl?: string | null
   isActive?: boolean
   mustChangePassword?: boolean
   lastLoginAt?: Date | string | null
@@ -1487,6 +1568,7 @@ export type UserCreateWithoutReviewedFamilyRequestsInput = {
   createdProjects?: Prisma.ProjectCreateNestedManyWithoutCreatedByInput
   distributions?: Prisma.DistributionCreateNestedManyWithoutDistributedByInput
   financialTransactions?: Prisma.FinancialTransactionCreateNestedManyWithoutCreatedByInput
+  createdProjectExpenses?: Prisma.ProjectExpenseCreateNestedManyWithoutCreatedByInput
   inventoryTransactions?: Prisma.InventoryTransactionCreateNestedManyWithoutCreatedByInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput
 }
@@ -1500,6 +1582,7 @@ export type UserUncheckedCreateWithoutReviewedFamilyRequestsInput = {
   refreshToken?: string | null
   role: $Enums.UserRole
   phone?: string | null
+  avatarUrl?: string | null
   isActive?: boolean
   mustChangePassword?: boolean
   lastLoginAt?: Date | string | null
@@ -1514,6 +1597,7 @@ export type UserUncheckedCreateWithoutReviewedFamilyRequestsInput = {
   createdProjects?: Prisma.ProjectUncheckedCreateNestedManyWithoutCreatedByInput
   distributions?: Prisma.DistributionUncheckedCreateNestedManyWithoutDistributedByInput
   financialTransactions?: Prisma.FinancialTransactionUncheckedCreateNestedManyWithoutCreatedByInput
+  createdProjectExpenses?: Prisma.ProjectExpenseUncheckedCreateNestedManyWithoutCreatedByInput
   inventoryTransactions?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutCreatedByInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
 }
@@ -1542,6 +1626,7 @@ export type UserUpdateWithoutReviewedFamilyRequestsInput = {
   refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1557,6 +1642,7 @@ export type UserUpdateWithoutReviewedFamilyRequestsInput = {
   createdProjects?: Prisma.ProjectUpdateManyWithoutCreatedByNestedInput
   distributions?: Prisma.DistributionUpdateManyWithoutDistributedByNestedInput
   financialTransactions?: Prisma.FinancialTransactionUpdateManyWithoutCreatedByNestedInput
+  createdProjectExpenses?: Prisma.ProjectExpenseUpdateManyWithoutCreatedByNestedInput
   inventoryTransactions?: Prisma.InventoryTransactionUpdateManyWithoutCreatedByNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
 }
@@ -1570,6 +1656,7 @@ export type UserUncheckedUpdateWithoutReviewedFamilyRequestsInput = {
   refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1584,6 +1671,7 @@ export type UserUncheckedUpdateWithoutReviewedFamilyRequestsInput = {
   createdProjects?: Prisma.ProjectUncheckedUpdateManyWithoutCreatedByNestedInput
   distributions?: Prisma.DistributionUncheckedUpdateManyWithoutDistributedByNestedInput
   financialTransactions?: Prisma.FinancialTransactionUncheckedUpdateManyWithoutCreatedByNestedInput
+  createdProjectExpenses?: Prisma.ProjectExpenseUncheckedUpdateManyWithoutCreatedByNestedInput
   inventoryTransactions?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutCreatedByNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
 }
@@ -1596,6 +1684,7 @@ export type UserCreateWithoutCreatedInventoriesInput = {
   refreshToken?: string | null
   role: $Enums.UserRole
   phone?: string | null
+  avatarUrl?: string | null
   isActive?: boolean
   mustChangePassword?: boolean
   lastLoginAt?: Date | string | null
@@ -1611,6 +1700,7 @@ export type UserCreateWithoutCreatedInventoriesInput = {
   createdProjects?: Prisma.ProjectCreateNestedManyWithoutCreatedByInput
   distributions?: Prisma.DistributionCreateNestedManyWithoutDistributedByInput
   financialTransactions?: Prisma.FinancialTransactionCreateNestedManyWithoutCreatedByInput
+  createdProjectExpenses?: Prisma.ProjectExpenseCreateNestedManyWithoutCreatedByInput
   inventoryTransactions?: Prisma.InventoryTransactionCreateNestedManyWithoutCreatedByInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput
 }
@@ -1624,6 +1714,7 @@ export type UserUncheckedCreateWithoutCreatedInventoriesInput = {
   refreshToken?: string | null
   role: $Enums.UserRole
   phone?: string | null
+  avatarUrl?: string | null
   isActive?: boolean
   mustChangePassword?: boolean
   lastLoginAt?: Date | string | null
@@ -1638,6 +1729,7 @@ export type UserUncheckedCreateWithoutCreatedInventoriesInput = {
   createdProjects?: Prisma.ProjectUncheckedCreateNestedManyWithoutCreatedByInput
   distributions?: Prisma.DistributionUncheckedCreateNestedManyWithoutDistributedByInput
   financialTransactions?: Prisma.FinancialTransactionUncheckedCreateNestedManyWithoutCreatedByInput
+  createdProjectExpenses?: Prisma.ProjectExpenseUncheckedCreateNestedManyWithoutCreatedByInput
   inventoryTransactions?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutCreatedByInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
 }
@@ -1666,6 +1758,7 @@ export type UserUpdateWithoutCreatedInventoriesInput = {
   refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1681,6 +1774,7 @@ export type UserUpdateWithoutCreatedInventoriesInput = {
   createdProjects?: Prisma.ProjectUpdateManyWithoutCreatedByNestedInput
   distributions?: Prisma.DistributionUpdateManyWithoutDistributedByNestedInput
   financialTransactions?: Prisma.FinancialTransactionUpdateManyWithoutCreatedByNestedInput
+  createdProjectExpenses?: Prisma.ProjectExpenseUpdateManyWithoutCreatedByNestedInput
   inventoryTransactions?: Prisma.InventoryTransactionUpdateManyWithoutCreatedByNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
 }
@@ -1694,6 +1788,7 @@ export type UserUncheckedUpdateWithoutCreatedInventoriesInput = {
   refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1708,6 +1803,7 @@ export type UserUncheckedUpdateWithoutCreatedInventoriesInput = {
   createdProjects?: Prisma.ProjectUncheckedUpdateManyWithoutCreatedByNestedInput
   distributions?: Prisma.DistributionUncheckedUpdateManyWithoutDistributedByNestedInput
   financialTransactions?: Prisma.FinancialTransactionUncheckedUpdateManyWithoutCreatedByNestedInput
+  createdProjectExpenses?: Prisma.ProjectExpenseUncheckedUpdateManyWithoutCreatedByNestedInput
   inventoryTransactions?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutCreatedByNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
 }
@@ -1720,6 +1816,7 @@ export type UserCreateWithoutCreatedParcelTemplatesInput = {
   refreshToken?: string | null
   role: $Enums.UserRole
   phone?: string | null
+  avatarUrl?: string | null
   isActive?: boolean
   mustChangePassword?: boolean
   lastLoginAt?: Date | string | null
@@ -1735,6 +1832,7 @@ export type UserCreateWithoutCreatedParcelTemplatesInput = {
   createdProjects?: Prisma.ProjectCreateNestedManyWithoutCreatedByInput
   distributions?: Prisma.DistributionCreateNestedManyWithoutDistributedByInput
   financialTransactions?: Prisma.FinancialTransactionCreateNestedManyWithoutCreatedByInput
+  createdProjectExpenses?: Prisma.ProjectExpenseCreateNestedManyWithoutCreatedByInput
   inventoryTransactions?: Prisma.InventoryTransactionCreateNestedManyWithoutCreatedByInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput
 }
@@ -1748,6 +1846,7 @@ export type UserUncheckedCreateWithoutCreatedParcelTemplatesInput = {
   refreshToken?: string | null
   role: $Enums.UserRole
   phone?: string | null
+  avatarUrl?: string | null
   isActive?: boolean
   mustChangePassword?: boolean
   lastLoginAt?: Date | string | null
@@ -1762,6 +1861,7 @@ export type UserUncheckedCreateWithoutCreatedParcelTemplatesInput = {
   createdProjects?: Prisma.ProjectUncheckedCreateNestedManyWithoutCreatedByInput
   distributions?: Prisma.DistributionUncheckedCreateNestedManyWithoutDistributedByInput
   financialTransactions?: Prisma.FinancialTransactionUncheckedCreateNestedManyWithoutCreatedByInput
+  createdProjectExpenses?: Prisma.ProjectExpenseUncheckedCreateNestedManyWithoutCreatedByInput
   inventoryTransactions?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutCreatedByInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
 }
@@ -1790,6 +1890,7 @@ export type UserUpdateWithoutCreatedParcelTemplatesInput = {
   refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1805,6 +1906,7 @@ export type UserUpdateWithoutCreatedParcelTemplatesInput = {
   createdProjects?: Prisma.ProjectUpdateManyWithoutCreatedByNestedInput
   distributions?: Prisma.DistributionUpdateManyWithoutDistributedByNestedInput
   financialTransactions?: Prisma.FinancialTransactionUpdateManyWithoutCreatedByNestedInput
+  createdProjectExpenses?: Prisma.ProjectExpenseUpdateManyWithoutCreatedByNestedInput
   inventoryTransactions?: Prisma.InventoryTransactionUpdateManyWithoutCreatedByNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
 }
@@ -1818,6 +1920,7 @@ export type UserUncheckedUpdateWithoutCreatedParcelTemplatesInput = {
   refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1832,6 +1935,7 @@ export type UserUncheckedUpdateWithoutCreatedParcelTemplatesInput = {
   createdProjects?: Prisma.ProjectUncheckedUpdateManyWithoutCreatedByNestedInput
   distributions?: Prisma.DistributionUncheckedUpdateManyWithoutDistributedByNestedInput
   financialTransactions?: Prisma.FinancialTransactionUncheckedUpdateManyWithoutCreatedByNestedInput
+  createdProjectExpenses?: Prisma.ProjectExpenseUncheckedUpdateManyWithoutCreatedByNestedInput
   inventoryTransactions?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutCreatedByNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
 }
@@ -1844,6 +1948,7 @@ export type UserCreateWithoutCreatedProjectsInput = {
   refreshToken?: string | null
   role: $Enums.UserRole
   phone?: string | null
+  avatarUrl?: string | null
   isActive?: boolean
   mustChangePassword?: boolean
   lastLoginAt?: Date | string | null
@@ -1859,6 +1964,7 @@ export type UserCreateWithoutCreatedProjectsInput = {
   createdParcelTemplates?: Prisma.ParcelTemplateCreateNestedManyWithoutCreatedByInput
   distributions?: Prisma.DistributionCreateNestedManyWithoutDistributedByInput
   financialTransactions?: Prisma.FinancialTransactionCreateNestedManyWithoutCreatedByInput
+  createdProjectExpenses?: Prisma.ProjectExpenseCreateNestedManyWithoutCreatedByInput
   inventoryTransactions?: Prisma.InventoryTransactionCreateNestedManyWithoutCreatedByInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput
 }
@@ -1872,6 +1978,7 @@ export type UserUncheckedCreateWithoutCreatedProjectsInput = {
   refreshToken?: string | null
   role: $Enums.UserRole
   phone?: string | null
+  avatarUrl?: string | null
   isActive?: boolean
   mustChangePassword?: boolean
   lastLoginAt?: Date | string | null
@@ -1886,6 +1993,7 @@ export type UserUncheckedCreateWithoutCreatedProjectsInput = {
   createdParcelTemplates?: Prisma.ParcelTemplateUncheckedCreateNestedManyWithoutCreatedByInput
   distributions?: Prisma.DistributionUncheckedCreateNestedManyWithoutDistributedByInput
   financialTransactions?: Prisma.FinancialTransactionUncheckedCreateNestedManyWithoutCreatedByInput
+  createdProjectExpenses?: Prisma.ProjectExpenseUncheckedCreateNestedManyWithoutCreatedByInput
   inventoryTransactions?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutCreatedByInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
 }
@@ -1914,6 +2022,7 @@ export type UserUpdateWithoutCreatedProjectsInput = {
   refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1929,6 +2038,7 @@ export type UserUpdateWithoutCreatedProjectsInput = {
   createdParcelTemplates?: Prisma.ParcelTemplateUpdateManyWithoutCreatedByNestedInput
   distributions?: Prisma.DistributionUpdateManyWithoutDistributedByNestedInput
   financialTransactions?: Prisma.FinancialTransactionUpdateManyWithoutCreatedByNestedInput
+  createdProjectExpenses?: Prisma.ProjectExpenseUpdateManyWithoutCreatedByNestedInput
   inventoryTransactions?: Prisma.InventoryTransactionUpdateManyWithoutCreatedByNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
 }
@@ -1942,6 +2052,7 @@ export type UserUncheckedUpdateWithoutCreatedProjectsInput = {
   refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1956,6 +2067,7 @@ export type UserUncheckedUpdateWithoutCreatedProjectsInput = {
   createdParcelTemplates?: Prisma.ParcelTemplateUncheckedUpdateManyWithoutCreatedByNestedInput
   distributions?: Prisma.DistributionUncheckedUpdateManyWithoutDistributedByNestedInput
   financialTransactions?: Prisma.FinancialTransactionUncheckedUpdateManyWithoutCreatedByNestedInput
+  createdProjectExpenses?: Prisma.ProjectExpenseUncheckedUpdateManyWithoutCreatedByNestedInput
   inventoryTransactions?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutCreatedByNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
 }
@@ -1968,6 +2080,7 @@ export type UserCreateWithoutDistributionsInput = {
   refreshToken?: string | null
   role: $Enums.UserRole
   phone?: string | null
+  avatarUrl?: string | null
   isActive?: boolean
   mustChangePassword?: boolean
   lastLoginAt?: Date | string | null
@@ -1983,6 +2096,7 @@ export type UserCreateWithoutDistributionsInput = {
   createdParcelTemplates?: Prisma.ParcelTemplateCreateNestedManyWithoutCreatedByInput
   createdProjects?: Prisma.ProjectCreateNestedManyWithoutCreatedByInput
   financialTransactions?: Prisma.FinancialTransactionCreateNestedManyWithoutCreatedByInput
+  createdProjectExpenses?: Prisma.ProjectExpenseCreateNestedManyWithoutCreatedByInput
   inventoryTransactions?: Prisma.InventoryTransactionCreateNestedManyWithoutCreatedByInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput
 }
@@ -1996,6 +2110,7 @@ export type UserUncheckedCreateWithoutDistributionsInput = {
   refreshToken?: string | null
   role: $Enums.UserRole
   phone?: string | null
+  avatarUrl?: string | null
   isActive?: boolean
   mustChangePassword?: boolean
   lastLoginAt?: Date | string | null
@@ -2010,6 +2125,7 @@ export type UserUncheckedCreateWithoutDistributionsInput = {
   createdParcelTemplates?: Prisma.ParcelTemplateUncheckedCreateNestedManyWithoutCreatedByInput
   createdProjects?: Prisma.ProjectUncheckedCreateNestedManyWithoutCreatedByInput
   financialTransactions?: Prisma.FinancialTransactionUncheckedCreateNestedManyWithoutCreatedByInput
+  createdProjectExpenses?: Prisma.ProjectExpenseUncheckedCreateNestedManyWithoutCreatedByInput
   inventoryTransactions?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutCreatedByInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
 }
@@ -2038,6 +2154,7 @@ export type UserUpdateWithoutDistributionsInput = {
   refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2053,6 +2170,7 @@ export type UserUpdateWithoutDistributionsInput = {
   createdParcelTemplates?: Prisma.ParcelTemplateUpdateManyWithoutCreatedByNestedInput
   createdProjects?: Prisma.ProjectUpdateManyWithoutCreatedByNestedInput
   financialTransactions?: Prisma.FinancialTransactionUpdateManyWithoutCreatedByNestedInput
+  createdProjectExpenses?: Prisma.ProjectExpenseUpdateManyWithoutCreatedByNestedInput
   inventoryTransactions?: Prisma.InventoryTransactionUpdateManyWithoutCreatedByNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
 }
@@ -2066,6 +2184,7 @@ export type UserUncheckedUpdateWithoutDistributionsInput = {
   refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2080,6 +2199,7 @@ export type UserUncheckedUpdateWithoutDistributionsInput = {
   createdParcelTemplates?: Prisma.ParcelTemplateUncheckedUpdateManyWithoutCreatedByNestedInput
   createdProjects?: Prisma.ProjectUncheckedUpdateManyWithoutCreatedByNestedInput
   financialTransactions?: Prisma.FinancialTransactionUncheckedUpdateManyWithoutCreatedByNestedInput
+  createdProjectExpenses?: Prisma.ProjectExpenseUncheckedUpdateManyWithoutCreatedByNestedInput
   inventoryTransactions?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutCreatedByNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
 }
@@ -2092,6 +2212,7 @@ export type UserCreateWithoutInventoryTransactionsInput = {
   refreshToken?: string | null
   role: $Enums.UserRole
   phone?: string | null
+  avatarUrl?: string | null
   isActive?: boolean
   mustChangePassword?: boolean
   lastLoginAt?: Date | string | null
@@ -2108,6 +2229,7 @@ export type UserCreateWithoutInventoryTransactionsInput = {
   createdProjects?: Prisma.ProjectCreateNestedManyWithoutCreatedByInput
   distributions?: Prisma.DistributionCreateNestedManyWithoutDistributedByInput
   financialTransactions?: Prisma.FinancialTransactionCreateNestedManyWithoutCreatedByInput
+  createdProjectExpenses?: Prisma.ProjectExpenseCreateNestedManyWithoutCreatedByInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput
 }
 
@@ -2120,6 +2242,7 @@ export type UserUncheckedCreateWithoutInventoryTransactionsInput = {
   refreshToken?: string | null
   role: $Enums.UserRole
   phone?: string | null
+  avatarUrl?: string | null
   isActive?: boolean
   mustChangePassword?: boolean
   lastLoginAt?: Date | string | null
@@ -2135,6 +2258,7 @@ export type UserUncheckedCreateWithoutInventoryTransactionsInput = {
   createdProjects?: Prisma.ProjectUncheckedCreateNestedManyWithoutCreatedByInput
   distributions?: Prisma.DistributionUncheckedCreateNestedManyWithoutDistributedByInput
   financialTransactions?: Prisma.FinancialTransactionUncheckedCreateNestedManyWithoutCreatedByInput
+  createdProjectExpenses?: Prisma.ProjectExpenseUncheckedCreateNestedManyWithoutCreatedByInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -2162,6 +2286,7 @@ export type UserUpdateWithoutInventoryTransactionsInput = {
   refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2178,6 +2303,7 @@ export type UserUpdateWithoutInventoryTransactionsInput = {
   createdProjects?: Prisma.ProjectUpdateManyWithoutCreatedByNestedInput
   distributions?: Prisma.DistributionUpdateManyWithoutDistributedByNestedInput
   financialTransactions?: Prisma.FinancialTransactionUpdateManyWithoutCreatedByNestedInput
+  createdProjectExpenses?: Prisma.ProjectExpenseUpdateManyWithoutCreatedByNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
 }
 
@@ -2190,6 +2316,7 @@ export type UserUncheckedUpdateWithoutInventoryTransactionsInput = {
   refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2205,6 +2332,7 @@ export type UserUncheckedUpdateWithoutInventoryTransactionsInput = {
   createdProjects?: Prisma.ProjectUncheckedUpdateManyWithoutCreatedByNestedInput
   distributions?: Prisma.DistributionUncheckedUpdateManyWithoutDistributedByNestedInput
   financialTransactions?: Prisma.FinancialTransactionUncheckedUpdateManyWithoutCreatedByNestedInput
+  createdProjectExpenses?: Prisma.ProjectExpenseUncheckedUpdateManyWithoutCreatedByNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -2216,6 +2344,7 @@ export type UserCreateWithoutFinancialTransactionsInput = {
   refreshToken?: string | null
   role: $Enums.UserRole
   phone?: string | null
+  avatarUrl?: string | null
   isActive?: boolean
   mustChangePassword?: boolean
   lastLoginAt?: Date | string | null
@@ -2231,6 +2360,7 @@ export type UserCreateWithoutFinancialTransactionsInput = {
   createdParcelTemplates?: Prisma.ParcelTemplateCreateNestedManyWithoutCreatedByInput
   createdProjects?: Prisma.ProjectCreateNestedManyWithoutCreatedByInput
   distributions?: Prisma.DistributionCreateNestedManyWithoutDistributedByInput
+  createdProjectExpenses?: Prisma.ProjectExpenseCreateNestedManyWithoutCreatedByInput
   inventoryTransactions?: Prisma.InventoryTransactionCreateNestedManyWithoutCreatedByInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput
 }
@@ -2244,6 +2374,7 @@ export type UserUncheckedCreateWithoutFinancialTransactionsInput = {
   refreshToken?: string | null
   role: $Enums.UserRole
   phone?: string | null
+  avatarUrl?: string | null
   isActive?: boolean
   mustChangePassword?: boolean
   lastLoginAt?: Date | string | null
@@ -2258,6 +2389,7 @@ export type UserUncheckedCreateWithoutFinancialTransactionsInput = {
   createdParcelTemplates?: Prisma.ParcelTemplateUncheckedCreateNestedManyWithoutCreatedByInput
   createdProjects?: Prisma.ProjectUncheckedCreateNestedManyWithoutCreatedByInput
   distributions?: Prisma.DistributionUncheckedCreateNestedManyWithoutDistributedByInput
+  createdProjectExpenses?: Prisma.ProjectExpenseUncheckedCreateNestedManyWithoutCreatedByInput
   inventoryTransactions?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutCreatedByInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
 }
@@ -2286,6 +2418,7 @@ export type UserUpdateWithoutFinancialTransactionsInput = {
   refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2301,6 +2434,7 @@ export type UserUpdateWithoutFinancialTransactionsInput = {
   createdParcelTemplates?: Prisma.ParcelTemplateUpdateManyWithoutCreatedByNestedInput
   createdProjects?: Prisma.ProjectUpdateManyWithoutCreatedByNestedInput
   distributions?: Prisma.DistributionUpdateManyWithoutDistributedByNestedInput
+  createdProjectExpenses?: Prisma.ProjectExpenseUpdateManyWithoutCreatedByNestedInput
   inventoryTransactions?: Prisma.InventoryTransactionUpdateManyWithoutCreatedByNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
 }
@@ -2314,6 +2448,7 @@ export type UserUncheckedUpdateWithoutFinancialTransactionsInput = {
   refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2328,11 +2463,12 @@ export type UserUncheckedUpdateWithoutFinancialTransactionsInput = {
   createdParcelTemplates?: Prisma.ParcelTemplateUncheckedUpdateManyWithoutCreatedByNestedInput
   createdProjects?: Prisma.ProjectUncheckedUpdateManyWithoutCreatedByNestedInput
   distributions?: Prisma.DistributionUncheckedUpdateManyWithoutDistributedByNestedInput
+  createdProjectExpenses?: Prisma.ProjectExpenseUncheckedUpdateManyWithoutCreatedByNestedInput
   inventoryTransactions?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutCreatedByNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
 }
 
-export type UserCreateWithoutAuditLogsInput = {
+export type UserCreateWithoutCreatedProjectExpensesInput = {
   id?: bigint | number
   fullName: string
   email: string
@@ -2340,6 +2476,7 @@ export type UserCreateWithoutAuditLogsInput = {
   refreshToken?: string | null
   role: $Enums.UserRole
   phone?: string | null
+  avatarUrl?: string | null
   isActive?: boolean
   mustChangePassword?: boolean
   lastLoginAt?: Date | string | null
@@ -2357,9 +2494,10 @@ export type UserCreateWithoutAuditLogsInput = {
   distributions?: Prisma.DistributionCreateNestedManyWithoutDistributedByInput
   financialTransactions?: Prisma.FinancialTransactionCreateNestedManyWithoutCreatedByInput
   inventoryTransactions?: Prisma.InventoryTransactionCreateNestedManyWithoutCreatedByInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput
 }
 
-export type UserUncheckedCreateWithoutAuditLogsInput = {
+export type UserUncheckedCreateWithoutCreatedProjectExpensesInput = {
   id?: bigint | number
   branchId?: bigint | number | null
   fullName: string
@@ -2368,6 +2506,7 @@ export type UserUncheckedCreateWithoutAuditLogsInput = {
   refreshToken?: string | null
   role: $Enums.UserRole
   phone?: string | null
+  avatarUrl?: string | null
   isActive?: boolean
   mustChangePassword?: boolean
   lastLoginAt?: Date | string | null
@@ -2383,6 +2522,139 @@ export type UserUncheckedCreateWithoutAuditLogsInput = {
   createdProjects?: Prisma.ProjectUncheckedCreateNestedManyWithoutCreatedByInput
   distributions?: Prisma.DistributionUncheckedCreateNestedManyWithoutDistributedByInput
   financialTransactions?: Prisma.FinancialTransactionUncheckedCreateNestedManyWithoutCreatedByInput
+  inventoryTransactions?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutCreatedByInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutCreatedProjectExpensesInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutCreatedProjectExpensesInput, Prisma.UserUncheckedCreateWithoutCreatedProjectExpensesInput>
+}
+
+export type UserUpsertWithoutCreatedProjectExpensesInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutCreatedProjectExpensesInput, Prisma.UserUncheckedUpdateWithoutCreatedProjectExpensesInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutCreatedProjectExpensesInput, Prisma.UserUncheckedCreateWithoutCreatedProjectExpensesInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutCreatedProjectExpensesInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutCreatedProjectExpensesInput, Prisma.UserUncheckedUpdateWithoutCreatedProjectExpensesInput>
+}
+
+export type UserUpdateWithoutCreatedProjectExpensesInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  fullName?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  branch?: Prisma.BranchUpdateOneWithoutUsersNestedInput
+  createdFamilies?: Prisma.FamilyUpdateManyWithoutCreatedByNestedInput
+  verifiedFamilies?: Prisma.FamilyUpdateManyWithoutVerifiedByNestedInput
+  createdFamilyMembers?: Prisma.FamilyMemberUpdateManyWithoutCreatedByNestedInput
+  assessments?: Prisma.FamilyAssessmentUpdateManyWithoutAssessedByNestedInput
+  reviewedFamilyRequests?: Prisma.FamilyRequestUpdateManyWithoutReviewedByNestedInput
+  createdInventories?: Prisma.InventoryUpdateManyWithoutCreatedByNestedInput
+  createdParcelTemplates?: Prisma.ParcelTemplateUpdateManyWithoutCreatedByNestedInput
+  createdProjects?: Prisma.ProjectUpdateManyWithoutCreatedByNestedInput
+  distributions?: Prisma.DistributionUpdateManyWithoutDistributedByNestedInput
+  financialTransactions?: Prisma.FinancialTransactionUpdateManyWithoutCreatedByNestedInput
+  inventoryTransactions?: Prisma.InventoryTransactionUpdateManyWithoutCreatedByNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutCreatedProjectExpensesInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  branchId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  fullName?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdFamilies?: Prisma.FamilyUncheckedUpdateManyWithoutCreatedByNestedInput
+  verifiedFamilies?: Prisma.FamilyUncheckedUpdateManyWithoutVerifiedByNestedInput
+  createdFamilyMembers?: Prisma.FamilyMemberUncheckedUpdateManyWithoutCreatedByNestedInput
+  assessments?: Prisma.FamilyAssessmentUncheckedUpdateManyWithoutAssessedByNestedInput
+  reviewedFamilyRequests?: Prisma.FamilyRequestUncheckedUpdateManyWithoutReviewedByNestedInput
+  createdInventories?: Prisma.InventoryUncheckedUpdateManyWithoutCreatedByNestedInput
+  createdParcelTemplates?: Prisma.ParcelTemplateUncheckedUpdateManyWithoutCreatedByNestedInput
+  createdProjects?: Prisma.ProjectUncheckedUpdateManyWithoutCreatedByNestedInput
+  distributions?: Prisma.DistributionUncheckedUpdateManyWithoutDistributedByNestedInput
+  financialTransactions?: Prisma.FinancialTransactionUncheckedUpdateManyWithoutCreatedByNestedInput
+  inventoryTransactions?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutCreatedByNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserCreateWithoutAuditLogsInput = {
+  id?: bigint | number
+  fullName: string
+  email: string
+  passwordHash: string
+  refreshToken?: string | null
+  role: $Enums.UserRole
+  phone?: string | null
+  avatarUrl?: string | null
+  isActive?: boolean
+  mustChangePassword?: boolean
+  lastLoginAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  branch?: Prisma.BranchCreateNestedOneWithoutUsersInput
+  createdFamilies?: Prisma.FamilyCreateNestedManyWithoutCreatedByInput
+  verifiedFamilies?: Prisma.FamilyCreateNestedManyWithoutVerifiedByInput
+  createdFamilyMembers?: Prisma.FamilyMemberCreateNestedManyWithoutCreatedByInput
+  assessments?: Prisma.FamilyAssessmentCreateNestedManyWithoutAssessedByInput
+  reviewedFamilyRequests?: Prisma.FamilyRequestCreateNestedManyWithoutReviewedByInput
+  createdInventories?: Prisma.InventoryCreateNestedManyWithoutCreatedByInput
+  createdParcelTemplates?: Prisma.ParcelTemplateCreateNestedManyWithoutCreatedByInput
+  createdProjects?: Prisma.ProjectCreateNestedManyWithoutCreatedByInput
+  distributions?: Prisma.DistributionCreateNestedManyWithoutDistributedByInput
+  financialTransactions?: Prisma.FinancialTransactionCreateNestedManyWithoutCreatedByInput
+  createdProjectExpenses?: Prisma.ProjectExpenseCreateNestedManyWithoutCreatedByInput
+  inventoryTransactions?: Prisma.InventoryTransactionCreateNestedManyWithoutCreatedByInput
+}
+
+export type UserUncheckedCreateWithoutAuditLogsInput = {
+  id?: bigint | number
+  branchId?: bigint | number | null
+  fullName: string
+  email: string
+  passwordHash: string
+  refreshToken?: string | null
+  role: $Enums.UserRole
+  phone?: string | null
+  avatarUrl?: string | null
+  isActive?: boolean
+  mustChangePassword?: boolean
+  lastLoginAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  createdFamilies?: Prisma.FamilyUncheckedCreateNestedManyWithoutCreatedByInput
+  verifiedFamilies?: Prisma.FamilyUncheckedCreateNestedManyWithoutVerifiedByInput
+  createdFamilyMembers?: Prisma.FamilyMemberUncheckedCreateNestedManyWithoutCreatedByInput
+  assessments?: Prisma.FamilyAssessmentUncheckedCreateNestedManyWithoutAssessedByInput
+  reviewedFamilyRequests?: Prisma.FamilyRequestUncheckedCreateNestedManyWithoutReviewedByInput
+  createdInventories?: Prisma.InventoryUncheckedCreateNestedManyWithoutCreatedByInput
+  createdParcelTemplates?: Prisma.ParcelTemplateUncheckedCreateNestedManyWithoutCreatedByInput
+  createdProjects?: Prisma.ProjectUncheckedCreateNestedManyWithoutCreatedByInput
+  distributions?: Prisma.DistributionUncheckedCreateNestedManyWithoutDistributedByInput
+  financialTransactions?: Prisma.FinancialTransactionUncheckedCreateNestedManyWithoutCreatedByInput
+  createdProjectExpenses?: Prisma.ProjectExpenseUncheckedCreateNestedManyWithoutCreatedByInput
   inventoryTransactions?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
@@ -2410,6 +2682,7 @@ export type UserUpdateWithoutAuditLogsInput = {
   refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2426,6 +2699,7 @@ export type UserUpdateWithoutAuditLogsInput = {
   createdProjects?: Prisma.ProjectUpdateManyWithoutCreatedByNestedInput
   distributions?: Prisma.DistributionUpdateManyWithoutDistributedByNestedInput
   financialTransactions?: Prisma.FinancialTransactionUpdateManyWithoutCreatedByNestedInput
+  createdProjectExpenses?: Prisma.ProjectExpenseUpdateManyWithoutCreatedByNestedInput
   inventoryTransactions?: Prisma.InventoryTransactionUpdateManyWithoutCreatedByNestedInput
 }
 
@@ -2438,6 +2712,7 @@ export type UserUncheckedUpdateWithoutAuditLogsInput = {
   refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2453,6 +2728,7 @@ export type UserUncheckedUpdateWithoutAuditLogsInput = {
   createdProjects?: Prisma.ProjectUncheckedUpdateManyWithoutCreatedByNestedInput
   distributions?: Prisma.DistributionUncheckedUpdateManyWithoutDistributedByNestedInput
   financialTransactions?: Prisma.FinancialTransactionUncheckedUpdateManyWithoutCreatedByNestedInput
+  createdProjectExpenses?: Prisma.ProjectExpenseUncheckedUpdateManyWithoutCreatedByNestedInput
   inventoryTransactions?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
@@ -2464,6 +2740,7 @@ export type UserCreateManyBranchInput = {
   refreshToken?: string | null
   role: $Enums.UserRole
   phone?: string | null
+  avatarUrl?: string | null
   isActive?: boolean
   mustChangePassword?: boolean
   lastLoginAt?: Date | string | null
@@ -2479,6 +2756,7 @@ export type UserUpdateWithoutBranchInput = {
   refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2494,6 +2772,7 @@ export type UserUpdateWithoutBranchInput = {
   createdProjects?: Prisma.ProjectUpdateManyWithoutCreatedByNestedInput
   distributions?: Prisma.DistributionUpdateManyWithoutDistributedByNestedInput
   financialTransactions?: Prisma.FinancialTransactionUpdateManyWithoutCreatedByNestedInput
+  createdProjectExpenses?: Prisma.ProjectExpenseUpdateManyWithoutCreatedByNestedInput
   inventoryTransactions?: Prisma.InventoryTransactionUpdateManyWithoutCreatedByNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
 }
@@ -2506,6 +2785,7 @@ export type UserUncheckedUpdateWithoutBranchInput = {
   refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2521,6 +2801,7 @@ export type UserUncheckedUpdateWithoutBranchInput = {
   createdProjects?: Prisma.ProjectUncheckedUpdateManyWithoutCreatedByNestedInput
   distributions?: Prisma.DistributionUncheckedUpdateManyWithoutDistributedByNestedInput
   financialTransactions?: Prisma.FinancialTransactionUncheckedUpdateManyWithoutCreatedByNestedInput
+  createdProjectExpenses?: Prisma.ProjectExpenseUncheckedUpdateManyWithoutCreatedByNestedInput
   inventoryTransactions?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutCreatedByNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
 }
@@ -2533,6 +2814,7 @@ export type UserUncheckedUpdateManyWithoutBranchInput = {
   refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2556,6 +2838,7 @@ export type UserCountOutputType = {
   createdProjects: number
   distributions: number
   financialTransactions: number
+  createdProjectExpenses: number
   inventoryTransactions: number
   auditLogs: number
 }
@@ -2571,6 +2854,7 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   createdProjects?: boolean | UserCountOutputTypeCountCreatedProjectsArgs
   distributions?: boolean | UserCountOutputTypeCountDistributionsArgs
   financialTransactions?: boolean | UserCountOutputTypeCountFinancialTransactionsArgs
+  createdProjectExpenses?: boolean | UserCountOutputTypeCountCreatedProjectExpensesArgs
   inventoryTransactions?: boolean | UserCountOutputTypeCountInventoryTransactionsArgs
   auditLogs?: boolean | UserCountOutputTypeCountAuditLogsArgs
 }
@@ -2658,6 +2942,13 @@ export type UserCountOutputTypeCountFinancialTransactionsArgs<ExtArgs extends ru
 /**
  * UserCountOutputType without action
  */
+export type UserCountOutputTypeCountCreatedProjectExpensesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ProjectExpenseWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
 export type UserCountOutputTypeCountInventoryTransactionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.InventoryTransactionWhereInput
 }
@@ -2679,6 +2970,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   refreshToken?: boolean
   role?: boolean
   phone?: boolean
+  avatarUrl?: boolean
   isActive?: boolean
   mustChangePassword?: boolean
   lastLoginAt?: boolean
@@ -2695,6 +2987,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   createdProjects?: boolean | Prisma.User$createdProjectsArgs<ExtArgs>
   distributions?: boolean | Prisma.User$distributionsArgs<ExtArgs>
   financialTransactions?: boolean | Prisma.User$financialTransactionsArgs<ExtArgs>
+  createdProjectExpenses?: boolean | Prisma.User$createdProjectExpensesArgs<ExtArgs>
   inventoryTransactions?: boolean | Prisma.User$inventoryTransactionsArgs<ExtArgs>
   auditLogs?: boolean | Prisma.User$auditLogsArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
@@ -2709,6 +3002,7 @@ export type UserSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   refreshToken?: boolean
   role?: boolean
   phone?: boolean
+  avatarUrl?: boolean
   isActive?: boolean
   mustChangePassword?: boolean
   lastLoginAt?: boolean
@@ -2726,6 +3020,7 @@ export type UserSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   refreshToken?: boolean
   role?: boolean
   phone?: boolean
+  avatarUrl?: boolean
   isActive?: boolean
   mustChangePassword?: boolean
   lastLoginAt?: boolean
@@ -2743,6 +3038,7 @@ export type UserSelectScalar = {
   refreshToken?: boolean
   role?: boolean
   phone?: boolean
+  avatarUrl?: boolean
   isActive?: boolean
   mustChangePassword?: boolean
   lastLoginAt?: boolean
@@ -2750,7 +3046,7 @@ export type UserSelectScalar = {
   updatedAt?: boolean
 }
 
-export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "branchId" | "fullName" | "email" | "passwordHash" | "refreshToken" | "role" | "phone" | "isActive" | "mustChangePassword" | "lastLoginAt" | "createdAt" | "updatedAt", ExtArgs["result"]["user"]>
+export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "branchId" | "fullName" | "email" | "passwordHash" | "refreshToken" | "role" | "phone" | "avatarUrl" | "isActive" | "mustChangePassword" | "lastLoginAt" | "createdAt" | "updatedAt", ExtArgs["result"]["user"]>
 export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   branch?: boolean | Prisma.User$branchArgs<ExtArgs>
   createdFamilies?: boolean | Prisma.User$createdFamiliesArgs<ExtArgs>
@@ -2763,6 +3059,7 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   createdProjects?: boolean | Prisma.User$createdProjectsArgs<ExtArgs>
   distributions?: boolean | Prisma.User$distributionsArgs<ExtArgs>
   financialTransactions?: boolean | Prisma.User$financialTransactionsArgs<ExtArgs>
+  createdProjectExpenses?: boolean | Prisma.User$createdProjectExpensesArgs<ExtArgs>
   inventoryTransactions?: boolean | Prisma.User$inventoryTransactionsArgs<ExtArgs>
   auditLogs?: boolean | Prisma.User$auditLogsArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
@@ -2788,6 +3085,7 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     createdProjects: Prisma.$ProjectPayload<ExtArgs>[]
     distributions: Prisma.$DistributionPayload<ExtArgs>[]
     financialTransactions: Prisma.$FinancialTransactionPayload<ExtArgs>[]
+    createdProjectExpenses: Prisma.$ProjectExpensePayload<ExtArgs>[]
     inventoryTransactions: Prisma.$InventoryTransactionPayload<ExtArgs>[]
     auditLogs: Prisma.$AuditLogPayload<ExtArgs>[]
   }
@@ -2800,6 +3098,7 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     refreshToken: string | null
     role: $Enums.UserRole
     phone: string | null
+    avatarUrl: string | null
     isActive: boolean
     mustChangePassword: boolean
     lastLoginAt: Date | null
@@ -3210,6 +3509,7 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   createdProjects<T extends Prisma.User$createdProjectsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$createdProjectsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProjectPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   distributions<T extends Prisma.User$distributionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$distributionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DistributionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   financialTransactions<T extends Prisma.User$financialTransactionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$financialTransactionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$FinancialTransactionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  createdProjectExpenses<T extends Prisma.User$createdProjectExpensesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$createdProjectExpensesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProjectExpensePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   inventoryTransactions<T extends Prisma.User$inventoryTransactionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$inventoryTransactionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InventoryTransactionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   auditLogs<T extends Prisma.User$auditLogsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$auditLogsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AuditLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
@@ -3249,6 +3549,7 @@ export interface UserFieldRefs {
   readonly refreshToken: Prisma.FieldRef<"User", 'String'>
   readonly role: Prisma.FieldRef<"User", 'UserRole'>
   readonly phone: Prisma.FieldRef<"User", 'String'>
+  readonly avatarUrl: Prisma.FieldRef<"User", 'String'>
   readonly isActive: Prisma.FieldRef<"User", 'Boolean'>
   readonly mustChangePassword: Prisma.FieldRef<"User", 'Boolean'>
   readonly lastLoginAt: Prisma.FieldRef<"User", 'DateTime'>
@@ -3911,6 +4212,30 @@ export type User$financialTransactionsArgs<ExtArgs extends runtime.Types.Extensi
   take?: number
   skip?: number
   distinct?: Prisma.FinancialTransactionScalarFieldEnum | Prisma.FinancialTransactionScalarFieldEnum[]
+}
+
+/**
+ * User.createdProjectExpenses
+ */
+export type User$createdProjectExpensesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ProjectExpense
+   */
+  select?: Prisma.ProjectExpenseSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ProjectExpense
+   */
+  omit?: Prisma.ProjectExpenseOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ProjectExpenseInclude<ExtArgs> | null
+  where?: Prisma.ProjectExpenseWhereInput
+  orderBy?: Prisma.ProjectExpenseOrderByWithRelationInput | Prisma.ProjectExpenseOrderByWithRelationInput[]
+  cursor?: Prisma.ProjectExpenseWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ProjectExpenseScalarFieldEnum | Prisma.ProjectExpenseScalarFieldEnum[]
 }
 
 /**

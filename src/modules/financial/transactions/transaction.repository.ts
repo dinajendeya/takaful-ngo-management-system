@@ -1,5 +1,8 @@
 import { prisma } from "../../../lib/prisma.js";
+import type { Prisma } from "../../../generated/prisma/client.js";
 import type { CreateTransactionData } from "./transaction.type.js";
+
+type DbClient = Prisma.TransactionClient | typeof prisma;
 
 const includeRelations = {
   sourceAccount: true,
@@ -10,8 +13,8 @@ const includeRelations = {
   createdBy: { select: { id: true, fullName: true } },
 };
 
-export const create = async (data: CreateTransactionData) =>
-  prisma.financialTransaction.create({
+export const create = async (data: CreateTransactionData, tx: DbClient = prisma) =>
+  tx.financialTransaction.create({
     data,
     include: includeRelations,
   });

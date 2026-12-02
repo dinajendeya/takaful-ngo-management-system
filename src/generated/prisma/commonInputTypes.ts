@@ -691,6 +691,23 @@ export type EnumFinancialTransactionTypeWithAggregatesFilter<$PrismaModel = neve
   _max?: Prisma.NestedEnumFinancialTransactionTypeFilter<$PrismaModel>
 }
 
+export type EnumProjectExpenseCategoryFilter<$PrismaModel = never> = {
+  equals?: $Enums.ProjectExpenseCategory | Prisma.EnumProjectExpenseCategoryFieldRefInput<$PrismaModel>
+  in?: $Enums.ProjectExpenseCategory[] | Prisma.ListEnumProjectExpenseCategoryFieldRefInput<$PrismaModel>
+  notIn?: $Enums.ProjectExpenseCategory[] | Prisma.ListEnumProjectExpenseCategoryFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumProjectExpenseCategoryFilter<$PrismaModel> | $Enums.ProjectExpenseCategory
+}
+
+export type EnumProjectExpenseCategoryWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.ProjectExpenseCategory | Prisma.EnumProjectExpenseCategoryFieldRefInput<$PrismaModel>
+  in?: $Enums.ProjectExpenseCategory[] | Prisma.ListEnumProjectExpenseCategoryFieldRefInput<$PrismaModel>
+  notIn?: $Enums.ProjectExpenseCategory[] | Prisma.ListEnumProjectExpenseCategoryFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumProjectExpenseCategoryWithAggregatesFilter<$PrismaModel> | $Enums.ProjectExpenseCategory
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumProjectExpenseCategoryFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumProjectExpenseCategoryFilter<$PrismaModel>
+}
+
 export type EnumAuditActionFilter<$PrismaModel = never> = {
   equals?: $Enums.AuditAction | Prisma.EnumAuditActionFieldRefInput<$PrismaModel>
   in?: $Enums.AuditAction[] | Prisma.ListEnumAuditActionFieldRefInput<$PrismaModel>
@@ -1448,6 +1465,23 @@ export type NestedEnumFinancialTransactionTypeWithAggregatesFilter<$PrismaModel 
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumFinancialTransactionTypeFilter<$PrismaModel>
   _max?: Prisma.NestedEnumFinancialTransactionTypeFilter<$PrismaModel>
+}
+
+export type NestedEnumProjectExpenseCategoryFilter<$PrismaModel = never> = {
+  equals?: $Enums.ProjectExpenseCategory | Prisma.EnumProjectExpenseCategoryFieldRefInput<$PrismaModel>
+  in?: $Enums.ProjectExpenseCategory[] | Prisma.ListEnumProjectExpenseCategoryFieldRefInput<$PrismaModel>
+  notIn?: $Enums.ProjectExpenseCategory[] | Prisma.ListEnumProjectExpenseCategoryFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumProjectExpenseCategoryFilter<$PrismaModel> | $Enums.ProjectExpenseCategory
+}
+
+export type NestedEnumProjectExpenseCategoryWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.ProjectExpenseCategory | Prisma.EnumProjectExpenseCategoryFieldRefInput<$PrismaModel>
+  in?: $Enums.ProjectExpenseCategory[] | Prisma.ListEnumProjectExpenseCategoryFieldRefInput<$PrismaModel>
+  notIn?: $Enums.ProjectExpenseCategory[] | Prisma.ListEnumProjectExpenseCategoryFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumProjectExpenseCategoryWithAggregatesFilter<$PrismaModel> | $Enums.ProjectExpenseCategory
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumProjectExpenseCategoryFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumProjectExpenseCategoryFilter<$PrismaModel>
 }
 
 export type NestedEnumAuditActionFilter<$PrismaModel = never> = {

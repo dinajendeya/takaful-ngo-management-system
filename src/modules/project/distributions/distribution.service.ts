@@ -4,8 +4,9 @@ import * as projectRepository from "../projects/project.repository.js";
 import * as familyService from "../../family/family/family.service.js";
 import type { CreateDistributionDto, CreateDistributionData } from "./distribution.types.js";
 import type { AuthUser } from "../../../common/types/auth-user.js";
-import { ProjectStatus, ProjectParcelStatus, UserRole } from "../../../generated/prisma/enums.js";
+import { AuditAction, AuditEntityType, ProjectStatus, ProjectParcelStatus, UserRole } from "../../../generated/prisma/enums.js";
 import { prisma } from "../../../lib/prisma.js";
+import { recordAudit } from "../../../common/utils/audit.js";
 
 export const create = async (data: CreateDistributionDto, requestUser: AuthUser) =>
   prisma.$transaction(async (tx) => {
@@ -28,6 +29,17 @@ export const create = async (data: CreateDistributionDto, requestUser: AuthUser)
     const project = await tx.project.findUnique({ where: { id: projectId }, select: { id: true, status: true } });
     if (!project) throw new Error("Project not found");
     if (project.status !== ProjectStatus.ACTIVE) throw new Error("Only active projects can distribute parcels");
+
+    const oldProjectParcels = await tx.projectParcel.findMany({
+      where: { projectId, parcelTemplateId: { in: parcelTemplateIds } },
+      select: {
+        parcelTemplateId: true,
+        availableQuantity: true,
+        beneficiariesCount: true,
+        targetQuantity: true,
+        status: true,
+      },
+    });
 
     for (const parcelTemplateId of parcelTemplateIds) {
       const projectParcel = await tx.projectParcel.findUnique({
@@ -80,6 +92,32 @@ export const create = async (data: CreateDistributionDto, requestUser: AuthUser)
     });
     const projectStatus = projectRepository.evaluateProjectStatus(parcels.map((parcel) => parcel.status));
     await tx.project.update({ where: { id: projectId }, data: { status: projectStatus } });
+
+    const newProjectParcels = await tx.projectParcel.findMany({
+      where: { projectId, parcelTemplateId: { in: parcelTemplateIds } },
+      select: {
+        parcelTemplateId: true,
+        availableQuantity: true,
+        beneficiariesCount: true,
+        targetQuantity: true,
+        status: true,
+      },
+    });
+    await recordAudit({
+      userId: parseId(requestUser.sub),
+      action: AuditAction.DISTRIBUTE,
+      entityType: AuditEntityType.DISTRIBUTION,
+      entityId: parseId(distribution.id.toString()),
+      oldValues: {
+        projectStatus: project.status,
+        projectParcels: oldProjectParcels,
+      },
+      newValues: {
+        distribution: distribution,
+        projectStatus,
+        projectParcels: newProjectParcels,
+      },
+    }, tx);
 
     return distribution;
   });

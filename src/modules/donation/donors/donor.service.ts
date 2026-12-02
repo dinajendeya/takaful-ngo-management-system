@@ -8,24 +8,9 @@ import type {
   AdminUpdateDonorDto,
   UpdateDonorAccountDto,
 } from "./donor.types.js";
-
-const isUniqueConstraintError = (error: unknown): boolean =>
-  typeof error === "object"
-  && error !== null
-  && "code" in error
-  && error.code === "P2002";
-
-const createAccount = async (donorId: bigint, currency: string) => {
-  if (await donorRepository.findAccountByCurrency(donorId, currency)) {
-    throw new Error(`An account for ${currency} already exists`);
-  }
-  try {
-    return await donorRepository.createAccount(donorId, currency);
-  } catch (error) {
-    if (isUniqueConstraintError(error)) throw new Error(`An account for ${currency} already exists`);
-    throw error;
-  }
-};
+import type { AuthUser } from "../../../common/types/auth-user.js";
+import { recordAudit } from "../../../common/utils/audit.js";
+import { AuditAction, AuditEntityType } from "../../../generated/prisma/enums.js";
 
 export const getMyProfile = async (id: string) => {
   const donor = await donorRepository.findById(parseId(id));
@@ -36,7 +21,24 @@ export const getMyProfile = async (id: string) => {
 export const updateMyProfile = async (
   id: string,
   data: { name?: string; contactPerson?: string; phone?: string },
-) => donorRepository.update(parseId(id), data);
+  requestUser: AuthUser,
+) => {
+  const donorId = parseId(id);
+  return prisma.$transaction(async (tx) => {
+    const oldDonor = await donorRepository.findById(donorId, tx);
+    if (!oldDonor) throw new Error("Donor not found");
+    const updatedDonor = await donorRepository.update(donorId, data, tx);
+    await recordAudit({
+      userId: parseId(requestUser.sub),
+      action: AuditAction.UPDATE,
+      entityType: AuditEntityType.DONOR,
+      entityId: updatedDonor.id,
+      oldValues: oldDonor,
+      newValues: updatedDonor,
+    }, tx);
+    return updatedDonor;
+  });
+};
 
 export const listAllDonors = async (page: number, limit: number) => {
   const skip = (page - 1) * limit;
@@ -53,19 +55,43 @@ export const getDonorById = async (id: string) => {
   return donor;
 };
 
-export const adminCreateDonor = async (data: AdminCreateDonorDto) => {
+export const adminCreateDonor = async (data: AdminCreateDonorDto, requestUser: AuthUser) => {
   const { currency, password, ...donorData } = data;
   const passwordHash = await hashPassword(password);
   return prisma.$transaction(async (tx) => {
     if (await donorRepository.findByEmail(data.email, tx)) throw new Error("Email already registered");
     const donor = await donorRepository.create({ ...donorData, passwordHash }, tx);
     if (currency) await donorRepository.createAccount(donor.id, currency, tx);
-    return donorRepository.findById(donor.id, tx);
+    const createdDonor = await donorRepository.findById(donor.id, tx);
+    if (!createdDonor) throw new Error("Donor not found");
+    await recordAudit({
+      userId: parseId(requestUser.sub),
+      action: AuditAction.CREATE,
+      entityType: AuditEntityType.DONOR,
+      entityId: createdDonor.id,
+      newValues: createdDonor,
+    }, tx);
+    return createdDonor;
   });
 };
 
-export const adminUpdateDonor = async (id: string, data: AdminUpdateDonorDto) =>
-  donorRepository.update(parseId(id), data);
+export const adminUpdateDonor = async (id: string, data: AdminUpdateDonorDto, requestUser: AuthUser) => {
+  const donorId = parseId(id);
+  return prisma.$transaction(async (tx) => {
+    const oldDonor = await donorRepository.findById(donorId, tx);
+    if (!oldDonor) throw new Error("Donor not found");
+    const updatedDonor = await donorRepository.update(donorId, data, tx);
+    await recordAudit({
+      userId: parseId(requestUser.sub),
+      action: AuditAction.UPDATE,
+      entityType: AuditEntityType.DONOR,
+      entityId: updatedDonor.id,
+      oldValues: oldDonor,
+      newValues: updatedDonor,
+    }, tx);
+    return updatedDonor;
+  });
+};
 
 export const listMyAccounts = async (donorId: string) => {
   const id = parseId(donorId);
@@ -73,16 +99,46 @@ export const listMyAccounts = async (donorId: string) => {
   return donorRepository.findAccountsByDonorId(id);
 };
 
-export const createMyAccount = async (donorId: string, currency: string) => {
+export const createMyAccount = async (donorId: string, currency: string, requestUser: AuthUser) => {
   const id = parseId(donorId);
   if (!(await donorRepository.findById(id))) throw new Error("Donor not found");
-  return createAccount(id, currency);
+  return prisma.$transaction(async (tx) => {
+    if (await donorRepository.findAccountByCurrency(id, currency, tx)) {
+      throw new Error(`An account for ${currency} already exists`);
+    }
+    const account = await donorRepository.createAccount(id, currency, tx);
+    await recordAudit({
+      userId: parseId(requestUser.sub),
+      action: AuditAction.CREATE,
+      entityType: AuditEntityType.DONOR_ACCOUNT,
+      entityId: account.id,
+      newValues: account,
+    }, tx);
+    return account;
+  });
 };
 
-export const updateMyAccount = async (donorId: string, accountId: string) => {
+export const updateMyAccount = async (donorId: string, accountId: string, requestUser: AuthUser) => {
   const donorAccount = await donorRepository.findAccountById(parseId(accountId));
   if (!donorAccount || donorAccount.donorId !== parseId(donorId)) throw new Error("Donor account not found");
-  return donorRepository.updateAccount(donorAccount.id, { status: DonorAccountStatus.CLOSED });
+  return prisma.$transaction(async (tx) => {
+    const oldAccount = await donorRepository.findAccountById(donorAccount.id, tx);
+    if (!oldAccount) throw new Error("Donor account not found");
+    const updatedAccount = await donorRepository.updateAccount(
+      oldAccount.id,
+      { status: DonorAccountStatus.CLOSED },
+      tx,
+    );
+    await recordAudit({
+      userId: parseId(requestUser.sub),
+      action: AuditAction.UPDATE,
+      entityType: AuditEntityType.DONOR_ACCOUNT,
+      entityId: updatedAccount.id,
+      oldValues: oldAccount,
+      newValues: updatedAccount,
+    }, tx);
+    return updatedAccount;
+  });
 };
 
 export const listAccountsForDonor = async (donorId: string) => {
@@ -91,7 +147,12 @@ export const listAccountsForDonor = async (donorId: string) => {
   return donorRepository.findAccountsByDonorId(id);
 };
 
-export const updateDonorAccount = async (donorId: string, accountId: string, data: UpdateDonorAccountDto) => {
+export const updateDonorAccount = async (
+  donorId: string,
+  accountId: string,
+  data: UpdateDonorAccountDto,
+  requestUser: AuthUser,
+) => {
   const account = await donorRepository.findAccountById(parseId(accountId));
   if (!account || account.donorId !== parseId(donorId)) throw new Error("Donor account not found");
 
@@ -101,20 +162,46 @@ export const updateDonorAccount = async (donorId: string, accountId: string, dat
       : data.flagged
         ? DonorAccountStatus.SUSPENDED
         : DonorAccountStatus.ACTIVE);
-  return donorRepository.updateAccount(account.id, {
-    ...(status !== undefined && { status }),
-    ...(data.flaggedReason !== undefined && { suspendedReason: data.flaggedReason }),
-    ...((data.flagged === false || data.status === DonorAccountStatus.ACTIVE)
-      && data.flaggedReason === undefined
-      && { suspendedReason: null }),
+  return prisma.$transaction(async (tx) => {
+    const oldAccount = await donorRepository.findAccountById(account.id, tx);
+    if (!oldAccount) throw new Error("Donor account not found");
+    const updatedAccount = await donorRepository.updateAccount(account.id, {
+      ...(status !== undefined && { status }),
+      ...(data.flaggedReason !== undefined && { suspendedReason: data.flaggedReason }),
+      ...((data.flagged === false || data.status === DonorAccountStatus.ACTIVE)
+        && data.flaggedReason === undefined
+        && { suspendedReason: null }),
+    }, tx);
+    await recordAudit({
+      userId: parseId(requestUser.sub),
+      action: status === DonorAccountStatus.SUSPENDED ? AuditAction.SUSPEND : AuditAction.UPDATE,
+      entityType: AuditEntityType.DONOR_ACCOUNT,
+      entityId: updatedAccount.id,
+      oldValues: oldAccount,
+      newValues: updatedAccount,
+    }, tx);
+    return updatedAccount;
   });
 };
 
-export const suspendAccount = async (accountId: string, flaggedReason?: string) => {
+export const suspendAccount = async (accountId: string, requestUser: AuthUser, flaggedReason?: string) => {
   const id = parseId(accountId);
   if (!(await donorRepository.findAccountById(id))) throw new Error("Donor account not found");
-  return donorRepository.updateAccount(id, {
-    status: DonorAccountStatus.SUSPENDED,
-    ...(flaggedReason !== undefined && { suspendedReason: flaggedReason }),
+  return prisma.$transaction(async (tx) => {
+    const oldAccount = await donorRepository.findAccountById(id, tx);
+    if (!oldAccount) throw new Error("Donor account not found");
+    const updatedAccount = await donorRepository.updateAccount(id, {
+      status: DonorAccountStatus.SUSPENDED,
+      ...(flaggedReason !== undefined && { suspendedReason: flaggedReason }),
+    }, tx);
+    await recordAudit({
+      userId: parseId(requestUser.sub),
+      action: AuditAction.SUSPEND,
+      entityType: AuditEntityType.DONOR_ACCOUNT,
+      entityId: updatedAccount.id,
+      oldValues: oldAccount,
+      newValues: updatedAccount,
+    }, tx);
+    return updatedAccount;
   });
 };

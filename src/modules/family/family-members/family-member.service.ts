@@ -1,7 +1,9 @@
 import * as familyMemberRepository from "./family-member.repository.js";
+import { recordAudit } from "../../../common/utils/audit.js";
 import { parseId } from "../../../common/utils/parseId.js";
-import { Relationship } from "../../../generated/prisma/enums.js";
+import { AuditAction, AuditEntityType, Relationship } from "../../../generated/prisma/enums.js";
 import { PrincipalType, type AuthUser } from "../../../common/types/auth-user.js";
+import { prisma } from "../../../lib/prisma.js";
 import { createFamilyMemberSchema } from "./family-member.schema.js";
 import type { CreateFamilyMemberDto, MemberChangesInput, UpdateFamilyMemberDto } from "./family-member.types.js";
 import { assertFamilyAccess } from "../family/family.service.js";
@@ -104,14 +106,26 @@ export const createFamilyMember = async (familyId: string, actor: AuthUser, data
     validated.relationship,
   ]);
 
-  return familyMemberRepository.createFamilyMember(
-    parsedFamilyId,
-    parseId(actor.sub),
-    {
-      ...validated,
-      birthDate: new Date(String(validated.birthDate)),
-    },
-  );
+  const userId = parseId(actor.sub);
+  return prisma.$transaction(async (tx) => {
+    const member = await familyMemberRepository.createFamilyMember(
+      parsedFamilyId,
+      userId,
+      {
+        ...validated,
+        birthDate: new Date(String(validated.birthDate)),
+      },
+      tx,
+    );
+    await recordAudit({
+      userId,
+      action: AuditAction.CREATE,
+      entityType: AuditEntityType.FAMILY_MEMBER,
+      entityId: parseId(member.id.toString()),
+      newValues: member,
+    }, tx);
+    return member;
+  });
 };
 
 export const updateFamilyMemberDirect = async (familyId: string, id: string, data: UpdateFamilyMemberDto, actor: AuthUser) => {
@@ -133,9 +147,24 @@ export const updateFamilyMemberDirect = async (familyId: string, id: string, dat
   }
 
   const { id: _id, ...updateData } = data;
-  return familyMemberRepository.updateFamilyMember(parseId(id), {
-    ...updateData,
-    ...(data.birthDate !== undefined && { birthDate: new Date(String(data.birthDate)) }),
+  const memberId = parseId(id);
+  const userId = parseId(actor.sub);
+  return prisma.$transaction(async (tx) => {
+    const oldMember = await familyMemberRepository.findFamilyMemberById(memberId, tx);
+    if (!oldMember || oldMember.familyId !== parseId(familyId)) throw new Error("Family member not found");
+    const updatedMember = await familyMemberRepository.updateFamilyMember(memberId, {
+      ...updateData,
+      ...(data.birthDate !== undefined && { birthDate: new Date(String(data.birthDate)) }),
+    }, tx);
+    await recordAudit({
+      userId,
+      action: AuditAction.UPDATE,
+      entityType: AuditEntityType.FAMILY_MEMBER,
+      entityId: parseId(updatedMember.id.toString()),
+      oldValues: oldMember,
+      newValues: updatedMember,
+    }, tx);
+    return updatedMember;
   });
 };
 
@@ -150,7 +179,22 @@ export const deleteFamilyMemberDirect = async (familyId: string, id: string, act
     siblings.filter((m) => m.id !== member.id).map((m) => m.relationship),
   );
 
-  return familyMemberRepository.deleteFamilyMember(parseId(id));
+  const memberId = parseId(id);
+  const userId = parseId(actor.sub);
+  return prisma.$transaction(async (tx) => {
+    const member = await familyMemberRepository.findFamilyMemberById(memberId, tx);
+    if (!member || member.familyId !== parseId(familyId)) throw new Error("Family member not found");
+    const deletedMember = await familyMemberRepository.deleteFamilyMember(memberId, tx);
+    await recordAudit({
+      userId,
+      action: AuditAction.DELETE,
+      entityType: AuditEntityType.FAMILY_MEMBER,
+      entityId: parseId(deletedMember.id.toString()),
+      oldValues: deletedMember,
+      newValues: {message: `successful deleted of family member ${deletedMember.id}`}
+    }, tx);
+    return deletedMember;
+  });
 };
 
 export const getFamilyMemberById = async (id: string) => {

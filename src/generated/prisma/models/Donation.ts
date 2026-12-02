@@ -29,19 +29,19 @@ export type AggregateDonation = {
 export type DonationAvgAggregateOutputType = {
   id: number | null
   donorId: number | null
-  projectId: number | null
+  projectFundId: number | null
 }
 
 export type DonationSumAggregateOutputType = {
   id: bigint | null
   donorId: bigint | null
-  projectId: bigint | null
+  projectFundId: bigint | null
 }
 
 export type DonationMinAggregateOutputType = {
   id: bigint | null
   donorId: bigint | null
-  projectId: bigint | null
+  projectFundId: bigint | null
   status: $Enums.DonationStatus | null
   createdAt: Date | null
   receivedAt: Date | null
@@ -51,7 +51,7 @@ export type DonationMinAggregateOutputType = {
 export type DonationMaxAggregateOutputType = {
   id: bigint | null
   donorId: bigint | null
-  projectId: bigint | null
+  projectFundId: bigint | null
   status: $Enums.DonationStatus | null
   createdAt: Date | null
   receivedAt: Date | null
@@ -61,7 +61,7 @@ export type DonationMaxAggregateOutputType = {
 export type DonationCountAggregateOutputType = {
   id: number
   donorId: number
-  projectId: number
+  projectFundId: number
   status: number
   createdAt: number
   receivedAt: number
@@ -73,19 +73,19 @@ export type DonationCountAggregateOutputType = {
 export type DonationAvgAggregateInputType = {
   id?: true
   donorId?: true
-  projectId?: true
+  projectFundId?: true
 }
 
 export type DonationSumAggregateInputType = {
   id?: true
   donorId?: true
-  projectId?: true
+  projectFundId?: true
 }
 
 export type DonationMinAggregateInputType = {
   id?: true
   donorId?: true
-  projectId?: true
+  projectFundId?: true
   status?: true
   createdAt?: true
   receivedAt?: true
@@ -95,7 +95,7 @@ export type DonationMinAggregateInputType = {
 export type DonationMaxAggregateInputType = {
   id?: true
   donorId?: true
-  projectId?: true
+  projectFundId?: true
   status?: true
   createdAt?: true
   receivedAt?: true
@@ -105,7 +105,7 @@ export type DonationMaxAggregateInputType = {
 export type DonationCountAggregateInputType = {
   id?: true
   donorId?: true
-  projectId?: true
+  projectFundId?: true
   status?: true
   createdAt?: true
   receivedAt?: true
@@ -202,7 +202,7 @@ export type DonationGroupByArgs<ExtArgs extends runtime.Types.Extensions.Interna
 export type DonationGroupByOutputType = {
   id: bigint
   donorId: bigint
-  projectId: bigint | null
+  projectFundId: bigint | null
   status: $Enums.DonationStatus
   createdAt: Date
   receivedAt: Date | null
@@ -235,13 +235,13 @@ export type DonationWhereInput = {
   NOT?: Prisma.DonationWhereInput | Prisma.DonationWhereInput[]
   id?: Prisma.BigIntFilter<"Donation"> | bigint | number
   donorId?: Prisma.BigIntFilter<"Donation"> | bigint | number
-  projectId?: Prisma.BigIntNullableFilter<"Donation"> | bigint | number | null
+  projectFundId?: Prisma.BigIntNullableFilter<"Donation"> | bigint | number | null
   status?: Prisma.EnumDonationStatusFilter<"Donation"> | $Enums.DonationStatus
   createdAt?: Prisma.DateTimeFilter<"Donation"> | Date | string
   receivedAt?: Prisma.DateTimeNullableFilter<"Donation"> | Date | string | null
   note?: Prisma.StringNullableFilter<"Donation"> | string | null
   donor?: Prisma.XOR<Prisma.DonorScalarRelationFilter, Prisma.DonorWhereInput>
-  project?: Prisma.XOR<Prisma.ProjectNullableScalarRelationFilter, Prisma.ProjectWhereInput> | null
+  projectFund?: Prisma.XOR<Prisma.ProjectFundNullableScalarRelationFilter, Prisma.ProjectFundWhereInput> | null
   monetary?: Prisma.XOR<Prisma.DonationMonetaryNullableScalarRelationFilter, Prisma.DonationMonetaryWhereInput> | null
   pledgedItems?: Prisma.DonationItemListRelationFilter
   pledgedParcels?: Prisma.DonationParcelListRelationFilter
@@ -252,13 +252,13 @@ export type DonationWhereInput = {
 export type DonationOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   donorId?: Prisma.SortOrder
-  projectId?: Prisma.SortOrderInput | Prisma.SortOrder
+  projectFundId?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   receivedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   note?: Prisma.SortOrderInput | Prisma.SortOrder
   donor?: Prisma.DonorOrderByWithRelationInput
-  project?: Prisma.ProjectOrderByWithRelationInput
+  projectFund?: Prisma.ProjectFundOrderByWithRelationInput
   monetary?: Prisma.DonationMonetaryOrderByWithRelationInput
   pledgedItems?: Prisma.DonationItemOrderByRelationAggregateInput
   pledgedParcels?: Prisma.DonationParcelOrderByRelationAggregateInput
@@ -272,13 +272,13 @@ export type DonationWhereUniqueInput = Prisma.AtLeast<{
   OR?: Prisma.DonationWhereInput[]
   NOT?: Prisma.DonationWhereInput | Prisma.DonationWhereInput[]
   donorId?: Prisma.BigIntFilter<"Donation"> | bigint | number
-  projectId?: Prisma.BigIntNullableFilter<"Donation"> | bigint | number | null
+  projectFundId?: Prisma.BigIntNullableFilter<"Donation"> | bigint | number | null
   status?: Prisma.EnumDonationStatusFilter<"Donation"> | $Enums.DonationStatus
   createdAt?: Prisma.DateTimeFilter<"Donation"> | Date | string
   receivedAt?: Prisma.DateTimeNullableFilter<"Donation"> | Date | string | null
   note?: Prisma.StringNullableFilter<"Donation"> | string | null
   donor?: Prisma.XOR<Prisma.DonorScalarRelationFilter, Prisma.DonorWhereInput>
-  project?: Prisma.XOR<Prisma.ProjectNullableScalarRelationFilter, Prisma.ProjectWhereInput> | null
+  projectFund?: Prisma.XOR<Prisma.ProjectFundNullableScalarRelationFilter, Prisma.ProjectFundWhereInput> | null
   monetary?: Prisma.XOR<Prisma.DonationMonetaryNullableScalarRelationFilter, Prisma.DonationMonetaryWhereInput> | null
   pledgedItems?: Prisma.DonationItemListRelationFilter
   pledgedParcels?: Prisma.DonationParcelListRelationFilter
@@ -289,7 +289,7 @@ export type DonationWhereUniqueInput = Prisma.AtLeast<{
 export type DonationOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   donorId?: Prisma.SortOrder
-  projectId?: Prisma.SortOrderInput | Prisma.SortOrder
+  projectFundId?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   receivedAt?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -307,7 +307,7 @@ export type DonationScalarWhereWithAggregatesInput = {
   NOT?: Prisma.DonationScalarWhereWithAggregatesInput | Prisma.DonationScalarWhereWithAggregatesInput[]
   id?: Prisma.BigIntWithAggregatesFilter<"Donation"> | bigint | number
   donorId?: Prisma.BigIntWithAggregatesFilter<"Donation"> | bigint | number
-  projectId?: Prisma.BigIntNullableWithAggregatesFilter<"Donation"> | bigint | number | null
+  projectFundId?: Prisma.BigIntNullableWithAggregatesFilter<"Donation"> | bigint | number | null
   status?: Prisma.EnumDonationStatusWithAggregatesFilter<"Donation"> | $Enums.DonationStatus
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Donation"> | Date | string
   receivedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Donation"> | Date | string | null
@@ -321,7 +321,7 @@ export type DonationCreateInput = {
   receivedAt?: Date | string | null
   note?: string | null
   donor: Prisma.DonorCreateNestedOneWithoutDonationsInput
-  project?: Prisma.ProjectCreateNestedOneWithoutDonationsInput
+  projectFund?: Prisma.ProjectFundCreateNestedOneWithoutDonationsInput
   monetary?: Prisma.DonationMonetaryCreateNestedOneWithoutDonationInput
   pledgedItems?: Prisma.DonationItemCreateNestedManyWithoutDonationInput
   pledgedParcels?: Prisma.DonationParcelCreateNestedManyWithoutDonationInput
@@ -332,7 +332,7 @@ export type DonationCreateInput = {
 export type DonationUncheckedCreateInput = {
   id?: bigint | number
   donorId: bigint | number
-  projectId?: bigint | number | null
+  projectFundId?: bigint | number | null
   status?: $Enums.DonationStatus
   createdAt?: Date | string
   receivedAt?: Date | string | null
@@ -351,7 +351,7 @@ export type DonationUpdateInput = {
   receivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   donor?: Prisma.DonorUpdateOneRequiredWithoutDonationsNestedInput
-  project?: Prisma.ProjectUpdateOneWithoutDonationsNestedInput
+  projectFund?: Prisma.ProjectFundUpdateOneWithoutDonationsNestedInput
   monetary?: Prisma.DonationMonetaryUpdateOneWithoutDonationNestedInput
   pledgedItems?: Prisma.DonationItemUpdateManyWithoutDonationNestedInput
   pledgedParcels?: Prisma.DonationParcelUpdateManyWithoutDonationNestedInput
@@ -362,7 +362,7 @@ export type DonationUpdateInput = {
 export type DonationUncheckedUpdateInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   donorId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  projectId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  projectFundId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   status?: Prisma.EnumDonationStatusFieldUpdateOperationsInput | $Enums.DonationStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   receivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -377,7 +377,7 @@ export type DonationUncheckedUpdateInput = {
 export type DonationCreateManyInput = {
   id?: bigint | number
   donorId: bigint | number
-  projectId?: bigint | number | null
+  projectFundId?: bigint | number | null
   status?: $Enums.DonationStatus
   createdAt?: Date | string
   receivedAt?: Date | string | null
@@ -395,7 +395,7 @@ export type DonationUpdateManyMutationInput = {
 export type DonationUncheckedUpdateManyInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   donorId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  projectId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  projectFundId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   status?: Prisma.EnumDonationStatusFieldUpdateOperationsInput | $Enums.DonationStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   receivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -415,7 +415,7 @@ export type DonationOrderByRelationAggregateInput = {
 export type DonationCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   donorId?: Prisma.SortOrder
-  projectId?: Prisma.SortOrder
+  projectFundId?: Prisma.SortOrder
   status?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   receivedAt?: Prisma.SortOrder
@@ -425,13 +425,13 @@ export type DonationCountOrderByAggregateInput = {
 export type DonationAvgOrderByAggregateInput = {
   id?: Prisma.SortOrder
   donorId?: Prisma.SortOrder
-  projectId?: Prisma.SortOrder
+  projectFundId?: Prisma.SortOrder
 }
 
 export type DonationMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   donorId?: Prisma.SortOrder
-  projectId?: Prisma.SortOrder
+  projectFundId?: Prisma.SortOrder
   status?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   receivedAt?: Prisma.SortOrder
@@ -441,7 +441,7 @@ export type DonationMaxOrderByAggregateInput = {
 export type DonationMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   donorId?: Prisma.SortOrder
-  projectId?: Prisma.SortOrder
+  projectFundId?: Prisma.SortOrder
   status?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   receivedAt?: Prisma.SortOrder
@@ -451,7 +451,7 @@ export type DonationMinOrderByAggregateInput = {
 export type DonationSumOrderByAggregateInput = {
   id?: Prisma.SortOrder
   donorId?: Prisma.SortOrder
-  projectId?: Prisma.SortOrder
+  projectFundId?: Prisma.SortOrder
 }
 
 export type DonationScalarRelationFilter = {
@@ -462,48 +462,6 @@ export type DonationScalarRelationFilter = {
 export type DonationNullableScalarRelationFilter = {
   is?: Prisma.DonationWhereInput | null
   isNot?: Prisma.DonationWhereInput | null
-}
-
-export type DonationCreateNestedManyWithoutProjectInput = {
-  create?: Prisma.XOR<Prisma.DonationCreateWithoutProjectInput, Prisma.DonationUncheckedCreateWithoutProjectInput> | Prisma.DonationCreateWithoutProjectInput[] | Prisma.DonationUncheckedCreateWithoutProjectInput[]
-  connectOrCreate?: Prisma.DonationCreateOrConnectWithoutProjectInput | Prisma.DonationCreateOrConnectWithoutProjectInput[]
-  createMany?: Prisma.DonationCreateManyProjectInputEnvelope
-  connect?: Prisma.DonationWhereUniqueInput | Prisma.DonationWhereUniqueInput[]
-}
-
-export type DonationUncheckedCreateNestedManyWithoutProjectInput = {
-  create?: Prisma.XOR<Prisma.DonationCreateWithoutProjectInput, Prisma.DonationUncheckedCreateWithoutProjectInput> | Prisma.DonationCreateWithoutProjectInput[] | Prisma.DonationUncheckedCreateWithoutProjectInput[]
-  connectOrCreate?: Prisma.DonationCreateOrConnectWithoutProjectInput | Prisma.DonationCreateOrConnectWithoutProjectInput[]
-  createMany?: Prisma.DonationCreateManyProjectInputEnvelope
-  connect?: Prisma.DonationWhereUniqueInput | Prisma.DonationWhereUniqueInput[]
-}
-
-export type DonationUpdateManyWithoutProjectNestedInput = {
-  create?: Prisma.XOR<Prisma.DonationCreateWithoutProjectInput, Prisma.DonationUncheckedCreateWithoutProjectInput> | Prisma.DonationCreateWithoutProjectInput[] | Prisma.DonationUncheckedCreateWithoutProjectInput[]
-  connectOrCreate?: Prisma.DonationCreateOrConnectWithoutProjectInput | Prisma.DonationCreateOrConnectWithoutProjectInput[]
-  upsert?: Prisma.DonationUpsertWithWhereUniqueWithoutProjectInput | Prisma.DonationUpsertWithWhereUniqueWithoutProjectInput[]
-  createMany?: Prisma.DonationCreateManyProjectInputEnvelope
-  set?: Prisma.DonationWhereUniqueInput | Prisma.DonationWhereUniqueInput[]
-  disconnect?: Prisma.DonationWhereUniqueInput | Prisma.DonationWhereUniqueInput[]
-  delete?: Prisma.DonationWhereUniqueInput | Prisma.DonationWhereUniqueInput[]
-  connect?: Prisma.DonationWhereUniqueInput | Prisma.DonationWhereUniqueInput[]
-  update?: Prisma.DonationUpdateWithWhereUniqueWithoutProjectInput | Prisma.DonationUpdateWithWhereUniqueWithoutProjectInput[]
-  updateMany?: Prisma.DonationUpdateManyWithWhereWithoutProjectInput | Prisma.DonationUpdateManyWithWhereWithoutProjectInput[]
-  deleteMany?: Prisma.DonationScalarWhereInput | Prisma.DonationScalarWhereInput[]
-}
-
-export type DonationUncheckedUpdateManyWithoutProjectNestedInput = {
-  create?: Prisma.XOR<Prisma.DonationCreateWithoutProjectInput, Prisma.DonationUncheckedCreateWithoutProjectInput> | Prisma.DonationCreateWithoutProjectInput[] | Prisma.DonationUncheckedCreateWithoutProjectInput[]
-  connectOrCreate?: Prisma.DonationCreateOrConnectWithoutProjectInput | Prisma.DonationCreateOrConnectWithoutProjectInput[]
-  upsert?: Prisma.DonationUpsertWithWhereUniqueWithoutProjectInput | Prisma.DonationUpsertWithWhereUniqueWithoutProjectInput[]
-  createMany?: Prisma.DonationCreateManyProjectInputEnvelope
-  set?: Prisma.DonationWhereUniqueInput | Prisma.DonationWhereUniqueInput[]
-  disconnect?: Prisma.DonationWhereUniqueInput | Prisma.DonationWhereUniqueInput[]
-  delete?: Prisma.DonationWhereUniqueInput | Prisma.DonationWhereUniqueInput[]
-  connect?: Prisma.DonationWhereUniqueInput | Prisma.DonationWhereUniqueInput[]
-  update?: Prisma.DonationUpdateWithWhereUniqueWithoutProjectInput | Prisma.DonationUpdateWithWhereUniqueWithoutProjectInput[]
-  updateMany?: Prisma.DonationUpdateManyWithWhereWithoutProjectInput | Prisma.DonationUpdateManyWithWhereWithoutProjectInput[]
-  deleteMany?: Prisma.DonationScalarWhereInput | Prisma.DonationScalarWhereInput[]
 }
 
 export type DonationCreateNestedManyWithoutDonorInput = {
@@ -626,71 +584,46 @@ export type DonationUpdateOneWithoutFinancialTransactionNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.DonationUpdateToOneWithWhereWithoutFinancialTransactionInput, Prisma.DonationUpdateWithoutFinancialTransactionInput>, Prisma.DonationUncheckedUpdateWithoutFinancialTransactionInput>
 }
 
-export type DonationCreateWithoutProjectInput = {
-  id?: bigint | number
-  status?: $Enums.DonationStatus
-  createdAt?: Date | string
-  receivedAt?: Date | string | null
-  note?: string | null
-  donor: Prisma.DonorCreateNestedOneWithoutDonationsInput
-  monetary?: Prisma.DonationMonetaryCreateNestedOneWithoutDonationInput
-  pledgedItems?: Prisma.DonationItemCreateNestedManyWithoutDonationInput
-  pledgedParcels?: Prisma.DonationParcelCreateNestedManyWithoutDonationInput
-  financialTransaction?: Prisma.FinancialTransactionCreateNestedOneWithoutDonationInput
-  inventoryTransactions?: Prisma.InventoryTransactionCreateNestedManyWithoutDonationInput
+export type DonationCreateNestedManyWithoutProjectFundInput = {
+  create?: Prisma.XOR<Prisma.DonationCreateWithoutProjectFundInput, Prisma.DonationUncheckedCreateWithoutProjectFundInput> | Prisma.DonationCreateWithoutProjectFundInput[] | Prisma.DonationUncheckedCreateWithoutProjectFundInput[]
+  connectOrCreate?: Prisma.DonationCreateOrConnectWithoutProjectFundInput | Prisma.DonationCreateOrConnectWithoutProjectFundInput[]
+  createMany?: Prisma.DonationCreateManyProjectFundInputEnvelope
+  connect?: Prisma.DonationWhereUniqueInput | Prisma.DonationWhereUniqueInput[]
 }
 
-export type DonationUncheckedCreateWithoutProjectInput = {
-  id?: bigint | number
-  donorId: bigint | number
-  status?: $Enums.DonationStatus
-  createdAt?: Date | string
-  receivedAt?: Date | string | null
-  note?: string | null
-  monetary?: Prisma.DonationMonetaryUncheckedCreateNestedOneWithoutDonationInput
-  pledgedItems?: Prisma.DonationItemUncheckedCreateNestedManyWithoutDonationInput
-  pledgedParcels?: Prisma.DonationParcelUncheckedCreateNestedManyWithoutDonationInput
-  financialTransaction?: Prisma.FinancialTransactionUncheckedCreateNestedOneWithoutDonationInput
-  inventoryTransactions?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutDonationInput
+export type DonationUncheckedCreateNestedManyWithoutProjectFundInput = {
+  create?: Prisma.XOR<Prisma.DonationCreateWithoutProjectFundInput, Prisma.DonationUncheckedCreateWithoutProjectFundInput> | Prisma.DonationCreateWithoutProjectFundInput[] | Prisma.DonationUncheckedCreateWithoutProjectFundInput[]
+  connectOrCreate?: Prisma.DonationCreateOrConnectWithoutProjectFundInput | Prisma.DonationCreateOrConnectWithoutProjectFundInput[]
+  createMany?: Prisma.DonationCreateManyProjectFundInputEnvelope
+  connect?: Prisma.DonationWhereUniqueInput | Prisma.DonationWhereUniqueInput[]
 }
 
-export type DonationCreateOrConnectWithoutProjectInput = {
-  where: Prisma.DonationWhereUniqueInput
-  create: Prisma.XOR<Prisma.DonationCreateWithoutProjectInput, Prisma.DonationUncheckedCreateWithoutProjectInput>
+export type DonationUpdateManyWithoutProjectFundNestedInput = {
+  create?: Prisma.XOR<Prisma.DonationCreateWithoutProjectFundInput, Prisma.DonationUncheckedCreateWithoutProjectFundInput> | Prisma.DonationCreateWithoutProjectFundInput[] | Prisma.DonationUncheckedCreateWithoutProjectFundInput[]
+  connectOrCreate?: Prisma.DonationCreateOrConnectWithoutProjectFundInput | Prisma.DonationCreateOrConnectWithoutProjectFundInput[]
+  upsert?: Prisma.DonationUpsertWithWhereUniqueWithoutProjectFundInput | Prisma.DonationUpsertWithWhereUniqueWithoutProjectFundInput[]
+  createMany?: Prisma.DonationCreateManyProjectFundInputEnvelope
+  set?: Prisma.DonationWhereUniqueInput | Prisma.DonationWhereUniqueInput[]
+  disconnect?: Prisma.DonationWhereUniqueInput | Prisma.DonationWhereUniqueInput[]
+  delete?: Prisma.DonationWhereUniqueInput | Prisma.DonationWhereUniqueInput[]
+  connect?: Prisma.DonationWhereUniqueInput | Prisma.DonationWhereUniqueInput[]
+  update?: Prisma.DonationUpdateWithWhereUniqueWithoutProjectFundInput | Prisma.DonationUpdateWithWhereUniqueWithoutProjectFundInput[]
+  updateMany?: Prisma.DonationUpdateManyWithWhereWithoutProjectFundInput | Prisma.DonationUpdateManyWithWhereWithoutProjectFundInput[]
+  deleteMany?: Prisma.DonationScalarWhereInput | Prisma.DonationScalarWhereInput[]
 }
 
-export type DonationCreateManyProjectInputEnvelope = {
-  data: Prisma.DonationCreateManyProjectInput | Prisma.DonationCreateManyProjectInput[]
-  skipDuplicates?: boolean
-}
-
-export type DonationUpsertWithWhereUniqueWithoutProjectInput = {
-  where: Prisma.DonationWhereUniqueInput
-  update: Prisma.XOR<Prisma.DonationUpdateWithoutProjectInput, Prisma.DonationUncheckedUpdateWithoutProjectInput>
-  create: Prisma.XOR<Prisma.DonationCreateWithoutProjectInput, Prisma.DonationUncheckedCreateWithoutProjectInput>
-}
-
-export type DonationUpdateWithWhereUniqueWithoutProjectInput = {
-  where: Prisma.DonationWhereUniqueInput
-  data: Prisma.XOR<Prisma.DonationUpdateWithoutProjectInput, Prisma.DonationUncheckedUpdateWithoutProjectInput>
-}
-
-export type DonationUpdateManyWithWhereWithoutProjectInput = {
-  where: Prisma.DonationScalarWhereInput
-  data: Prisma.XOR<Prisma.DonationUpdateManyMutationInput, Prisma.DonationUncheckedUpdateManyWithoutProjectInput>
-}
-
-export type DonationScalarWhereInput = {
-  AND?: Prisma.DonationScalarWhereInput | Prisma.DonationScalarWhereInput[]
-  OR?: Prisma.DonationScalarWhereInput[]
-  NOT?: Prisma.DonationScalarWhereInput | Prisma.DonationScalarWhereInput[]
-  id?: Prisma.BigIntFilter<"Donation"> | bigint | number
-  donorId?: Prisma.BigIntFilter<"Donation"> | bigint | number
-  projectId?: Prisma.BigIntNullableFilter<"Donation"> | bigint | number | null
-  status?: Prisma.EnumDonationStatusFilter<"Donation"> | $Enums.DonationStatus
-  createdAt?: Prisma.DateTimeFilter<"Donation"> | Date | string
-  receivedAt?: Prisma.DateTimeNullableFilter<"Donation"> | Date | string | null
-  note?: Prisma.StringNullableFilter<"Donation"> | string | null
+export type DonationUncheckedUpdateManyWithoutProjectFundNestedInput = {
+  create?: Prisma.XOR<Prisma.DonationCreateWithoutProjectFundInput, Prisma.DonationUncheckedCreateWithoutProjectFundInput> | Prisma.DonationCreateWithoutProjectFundInput[] | Prisma.DonationUncheckedCreateWithoutProjectFundInput[]
+  connectOrCreate?: Prisma.DonationCreateOrConnectWithoutProjectFundInput | Prisma.DonationCreateOrConnectWithoutProjectFundInput[]
+  upsert?: Prisma.DonationUpsertWithWhereUniqueWithoutProjectFundInput | Prisma.DonationUpsertWithWhereUniqueWithoutProjectFundInput[]
+  createMany?: Prisma.DonationCreateManyProjectFundInputEnvelope
+  set?: Prisma.DonationWhereUniqueInput | Prisma.DonationWhereUniqueInput[]
+  disconnect?: Prisma.DonationWhereUniqueInput | Prisma.DonationWhereUniqueInput[]
+  delete?: Prisma.DonationWhereUniqueInput | Prisma.DonationWhereUniqueInput[]
+  connect?: Prisma.DonationWhereUniqueInput | Prisma.DonationWhereUniqueInput[]
+  update?: Prisma.DonationUpdateWithWhereUniqueWithoutProjectFundInput | Prisma.DonationUpdateWithWhereUniqueWithoutProjectFundInput[]
+  updateMany?: Prisma.DonationUpdateManyWithWhereWithoutProjectFundInput | Prisma.DonationUpdateManyWithWhereWithoutProjectFundInput[]
+  deleteMany?: Prisma.DonationScalarWhereInput | Prisma.DonationScalarWhereInput[]
 }
 
 export type DonationCreateWithoutDonorInput = {
@@ -699,7 +632,7 @@ export type DonationCreateWithoutDonorInput = {
   createdAt?: Date | string
   receivedAt?: Date | string | null
   note?: string | null
-  project?: Prisma.ProjectCreateNestedOneWithoutDonationsInput
+  projectFund?: Prisma.ProjectFundCreateNestedOneWithoutDonationsInput
   monetary?: Prisma.DonationMonetaryCreateNestedOneWithoutDonationInput
   pledgedItems?: Prisma.DonationItemCreateNestedManyWithoutDonationInput
   pledgedParcels?: Prisma.DonationParcelCreateNestedManyWithoutDonationInput
@@ -709,7 +642,7 @@ export type DonationCreateWithoutDonorInput = {
 
 export type DonationUncheckedCreateWithoutDonorInput = {
   id?: bigint | number
-  projectId?: bigint | number | null
+  projectFundId?: bigint | number | null
   status?: $Enums.DonationStatus
   createdAt?: Date | string
   receivedAt?: Date | string | null
@@ -747,6 +680,19 @@ export type DonationUpdateManyWithWhereWithoutDonorInput = {
   data: Prisma.XOR<Prisma.DonationUpdateManyMutationInput, Prisma.DonationUncheckedUpdateManyWithoutDonorInput>
 }
 
+export type DonationScalarWhereInput = {
+  AND?: Prisma.DonationScalarWhereInput | Prisma.DonationScalarWhereInput[]
+  OR?: Prisma.DonationScalarWhereInput[]
+  NOT?: Prisma.DonationScalarWhereInput | Prisma.DonationScalarWhereInput[]
+  id?: Prisma.BigIntFilter<"Donation"> | bigint | number
+  donorId?: Prisma.BigIntFilter<"Donation"> | bigint | number
+  projectFundId?: Prisma.BigIntNullableFilter<"Donation"> | bigint | number | null
+  status?: Prisma.EnumDonationStatusFilter<"Donation"> | $Enums.DonationStatus
+  createdAt?: Prisma.DateTimeFilter<"Donation"> | Date | string
+  receivedAt?: Prisma.DateTimeNullableFilter<"Donation"> | Date | string | null
+  note?: Prisma.StringNullableFilter<"Donation"> | string | null
+}
+
 export type DonationCreateWithoutMonetaryInput = {
   id?: bigint | number
   status?: $Enums.DonationStatus
@@ -754,7 +700,7 @@ export type DonationCreateWithoutMonetaryInput = {
   receivedAt?: Date | string | null
   note?: string | null
   donor: Prisma.DonorCreateNestedOneWithoutDonationsInput
-  project?: Prisma.ProjectCreateNestedOneWithoutDonationsInput
+  projectFund?: Prisma.ProjectFundCreateNestedOneWithoutDonationsInput
   pledgedItems?: Prisma.DonationItemCreateNestedManyWithoutDonationInput
   pledgedParcels?: Prisma.DonationParcelCreateNestedManyWithoutDonationInput
   financialTransaction?: Prisma.FinancialTransactionCreateNestedOneWithoutDonationInput
@@ -764,7 +710,7 @@ export type DonationCreateWithoutMonetaryInput = {
 export type DonationUncheckedCreateWithoutMonetaryInput = {
   id?: bigint | number
   donorId: bigint | number
-  projectId?: bigint | number | null
+  projectFundId?: bigint | number | null
   status?: $Enums.DonationStatus
   createdAt?: Date | string
   receivedAt?: Date | string | null
@@ -798,7 +744,7 @@ export type DonationUpdateWithoutMonetaryInput = {
   receivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   donor?: Prisma.DonorUpdateOneRequiredWithoutDonationsNestedInput
-  project?: Prisma.ProjectUpdateOneWithoutDonationsNestedInput
+  projectFund?: Prisma.ProjectFundUpdateOneWithoutDonationsNestedInput
   pledgedItems?: Prisma.DonationItemUpdateManyWithoutDonationNestedInput
   pledgedParcels?: Prisma.DonationParcelUpdateManyWithoutDonationNestedInput
   financialTransaction?: Prisma.FinancialTransactionUpdateOneWithoutDonationNestedInput
@@ -808,7 +754,7 @@ export type DonationUpdateWithoutMonetaryInput = {
 export type DonationUncheckedUpdateWithoutMonetaryInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   donorId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  projectId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  projectFundId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   status?: Prisma.EnumDonationStatusFieldUpdateOperationsInput | $Enums.DonationStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   receivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -826,7 +772,7 @@ export type DonationCreateWithoutPledgedItemsInput = {
   receivedAt?: Date | string | null
   note?: string | null
   donor: Prisma.DonorCreateNestedOneWithoutDonationsInput
-  project?: Prisma.ProjectCreateNestedOneWithoutDonationsInput
+  projectFund?: Prisma.ProjectFundCreateNestedOneWithoutDonationsInput
   monetary?: Prisma.DonationMonetaryCreateNestedOneWithoutDonationInput
   pledgedParcels?: Prisma.DonationParcelCreateNestedManyWithoutDonationInput
   financialTransaction?: Prisma.FinancialTransactionCreateNestedOneWithoutDonationInput
@@ -836,7 +782,7 @@ export type DonationCreateWithoutPledgedItemsInput = {
 export type DonationUncheckedCreateWithoutPledgedItemsInput = {
   id?: bigint | number
   donorId: bigint | number
-  projectId?: bigint | number | null
+  projectFundId?: bigint | number | null
   status?: $Enums.DonationStatus
   createdAt?: Date | string
   receivedAt?: Date | string | null
@@ -870,7 +816,7 @@ export type DonationUpdateWithoutPledgedItemsInput = {
   receivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   donor?: Prisma.DonorUpdateOneRequiredWithoutDonationsNestedInput
-  project?: Prisma.ProjectUpdateOneWithoutDonationsNestedInput
+  projectFund?: Prisma.ProjectFundUpdateOneWithoutDonationsNestedInput
   monetary?: Prisma.DonationMonetaryUpdateOneWithoutDonationNestedInput
   pledgedParcels?: Prisma.DonationParcelUpdateManyWithoutDonationNestedInput
   financialTransaction?: Prisma.FinancialTransactionUpdateOneWithoutDonationNestedInput
@@ -880,7 +826,7 @@ export type DonationUpdateWithoutPledgedItemsInput = {
 export type DonationUncheckedUpdateWithoutPledgedItemsInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   donorId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  projectId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  projectFundId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   status?: Prisma.EnumDonationStatusFieldUpdateOperationsInput | $Enums.DonationStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   receivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -898,7 +844,7 @@ export type DonationCreateWithoutPledgedParcelsInput = {
   receivedAt?: Date | string | null
   note?: string | null
   donor: Prisma.DonorCreateNestedOneWithoutDonationsInput
-  project?: Prisma.ProjectCreateNestedOneWithoutDonationsInput
+  projectFund?: Prisma.ProjectFundCreateNestedOneWithoutDonationsInput
   monetary?: Prisma.DonationMonetaryCreateNestedOneWithoutDonationInput
   pledgedItems?: Prisma.DonationItemCreateNestedManyWithoutDonationInput
   financialTransaction?: Prisma.FinancialTransactionCreateNestedOneWithoutDonationInput
@@ -908,7 +854,7 @@ export type DonationCreateWithoutPledgedParcelsInput = {
 export type DonationUncheckedCreateWithoutPledgedParcelsInput = {
   id?: bigint | number
   donorId: bigint | number
-  projectId?: bigint | number | null
+  projectFundId?: bigint | number | null
   status?: $Enums.DonationStatus
   createdAt?: Date | string
   receivedAt?: Date | string | null
@@ -942,7 +888,7 @@ export type DonationUpdateWithoutPledgedParcelsInput = {
   receivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   donor?: Prisma.DonorUpdateOneRequiredWithoutDonationsNestedInput
-  project?: Prisma.ProjectUpdateOneWithoutDonationsNestedInput
+  projectFund?: Prisma.ProjectFundUpdateOneWithoutDonationsNestedInput
   monetary?: Prisma.DonationMonetaryUpdateOneWithoutDonationNestedInput
   pledgedItems?: Prisma.DonationItemUpdateManyWithoutDonationNestedInput
   financialTransaction?: Prisma.FinancialTransactionUpdateOneWithoutDonationNestedInput
@@ -952,7 +898,7 @@ export type DonationUpdateWithoutPledgedParcelsInput = {
 export type DonationUncheckedUpdateWithoutPledgedParcelsInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   donorId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  projectId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  projectFundId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   status?: Prisma.EnumDonationStatusFieldUpdateOperationsInput | $Enums.DonationStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   receivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -970,7 +916,7 @@ export type DonationCreateWithoutInventoryTransactionsInput = {
   receivedAt?: Date | string | null
   note?: string | null
   donor: Prisma.DonorCreateNestedOneWithoutDonationsInput
-  project?: Prisma.ProjectCreateNestedOneWithoutDonationsInput
+  projectFund?: Prisma.ProjectFundCreateNestedOneWithoutDonationsInput
   monetary?: Prisma.DonationMonetaryCreateNestedOneWithoutDonationInput
   pledgedItems?: Prisma.DonationItemCreateNestedManyWithoutDonationInput
   pledgedParcels?: Prisma.DonationParcelCreateNestedManyWithoutDonationInput
@@ -980,7 +926,7 @@ export type DonationCreateWithoutInventoryTransactionsInput = {
 export type DonationUncheckedCreateWithoutInventoryTransactionsInput = {
   id?: bigint | number
   donorId: bigint | number
-  projectId?: bigint | number | null
+  projectFundId?: bigint | number | null
   status?: $Enums.DonationStatus
   createdAt?: Date | string
   receivedAt?: Date | string | null
@@ -1014,7 +960,7 @@ export type DonationUpdateWithoutInventoryTransactionsInput = {
   receivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   donor?: Prisma.DonorUpdateOneRequiredWithoutDonationsNestedInput
-  project?: Prisma.ProjectUpdateOneWithoutDonationsNestedInput
+  projectFund?: Prisma.ProjectFundUpdateOneWithoutDonationsNestedInput
   monetary?: Prisma.DonationMonetaryUpdateOneWithoutDonationNestedInput
   pledgedItems?: Prisma.DonationItemUpdateManyWithoutDonationNestedInput
   pledgedParcels?: Prisma.DonationParcelUpdateManyWithoutDonationNestedInput
@@ -1024,7 +970,7 @@ export type DonationUpdateWithoutInventoryTransactionsInput = {
 export type DonationUncheckedUpdateWithoutInventoryTransactionsInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   donorId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  projectId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  projectFundId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   status?: Prisma.EnumDonationStatusFieldUpdateOperationsInput | $Enums.DonationStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   receivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1042,7 +988,7 @@ export type DonationCreateWithoutFinancialTransactionInput = {
   receivedAt?: Date | string | null
   note?: string | null
   donor: Prisma.DonorCreateNestedOneWithoutDonationsInput
-  project?: Prisma.ProjectCreateNestedOneWithoutDonationsInput
+  projectFund?: Prisma.ProjectFundCreateNestedOneWithoutDonationsInput
   monetary?: Prisma.DonationMonetaryCreateNestedOneWithoutDonationInput
   pledgedItems?: Prisma.DonationItemCreateNestedManyWithoutDonationInput
   pledgedParcels?: Prisma.DonationParcelCreateNestedManyWithoutDonationInput
@@ -1052,7 +998,7 @@ export type DonationCreateWithoutFinancialTransactionInput = {
 export type DonationUncheckedCreateWithoutFinancialTransactionInput = {
   id?: bigint | number
   donorId: bigint | number
-  projectId?: bigint | number | null
+  projectFundId?: bigint | number | null
   status?: $Enums.DonationStatus
   createdAt?: Date | string
   receivedAt?: Date | string | null
@@ -1086,7 +1032,7 @@ export type DonationUpdateWithoutFinancialTransactionInput = {
   receivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   donor?: Prisma.DonorUpdateOneRequiredWithoutDonationsNestedInput
-  project?: Prisma.ProjectUpdateOneWithoutDonationsNestedInput
+  projectFund?: Prisma.ProjectFundUpdateOneWithoutDonationsNestedInput
   monetary?: Prisma.DonationMonetaryUpdateOneWithoutDonationNestedInput
   pledgedItems?: Prisma.DonationItemUpdateManyWithoutDonationNestedInput
   pledgedParcels?: Prisma.DonationParcelUpdateManyWithoutDonationNestedInput
@@ -1096,7 +1042,7 @@ export type DonationUpdateWithoutFinancialTransactionInput = {
 export type DonationUncheckedUpdateWithoutFinancialTransactionInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   donorId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  projectId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  projectFundId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   status?: Prisma.EnumDonationStatusFieldUpdateOperationsInput | $Enums.DonationStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   receivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1107,55 +1053,63 @@ export type DonationUncheckedUpdateWithoutFinancialTransactionInput = {
   inventoryTransactions?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutDonationNestedInput
 }
 
-export type DonationCreateManyProjectInput = {
+export type DonationCreateWithoutProjectFundInput = {
+  id?: bigint | number
+  status?: $Enums.DonationStatus
+  createdAt?: Date | string
+  receivedAt?: Date | string | null
+  note?: string | null
+  donor: Prisma.DonorCreateNestedOneWithoutDonationsInput
+  monetary?: Prisma.DonationMonetaryCreateNestedOneWithoutDonationInput
+  pledgedItems?: Prisma.DonationItemCreateNestedManyWithoutDonationInput
+  pledgedParcels?: Prisma.DonationParcelCreateNestedManyWithoutDonationInput
+  financialTransaction?: Prisma.FinancialTransactionCreateNestedOneWithoutDonationInput
+  inventoryTransactions?: Prisma.InventoryTransactionCreateNestedManyWithoutDonationInput
+}
+
+export type DonationUncheckedCreateWithoutProjectFundInput = {
   id?: bigint | number
   donorId: bigint | number
   status?: $Enums.DonationStatus
   createdAt?: Date | string
   receivedAt?: Date | string | null
   note?: string | null
+  monetary?: Prisma.DonationMonetaryUncheckedCreateNestedOneWithoutDonationInput
+  pledgedItems?: Prisma.DonationItemUncheckedCreateNestedManyWithoutDonationInput
+  pledgedParcels?: Prisma.DonationParcelUncheckedCreateNestedManyWithoutDonationInput
+  financialTransaction?: Prisma.FinancialTransactionUncheckedCreateNestedOneWithoutDonationInput
+  inventoryTransactions?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutDonationInput
 }
 
-export type DonationUpdateWithoutProjectInput = {
-  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  status?: Prisma.EnumDonationStatusFieldUpdateOperationsInput | $Enums.DonationStatus
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  receivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  donor?: Prisma.DonorUpdateOneRequiredWithoutDonationsNestedInput
-  monetary?: Prisma.DonationMonetaryUpdateOneWithoutDonationNestedInput
-  pledgedItems?: Prisma.DonationItemUpdateManyWithoutDonationNestedInput
-  pledgedParcels?: Prisma.DonationParcelUpdateManyWithoutDonationNestedInput
-  financialTransaction?: Prisma.FinancialTransactionUpdateOneWithoutDonationNestedInput
-  inventoryTransactions?: Prisma.InventoryTransactionUpdateManyWithoutDonationNestedInput
+export type DonationCreateOrConnectWithoutProjectFundInput = {
+  where: Prisma.DonationWhereUniqueInput
+  create: Prisma.XOR<Prisma.DonationCreateWithoutProjectFundInput, Prisma.DonationUncheckedCreateWithoutProjectFundInput>
 }
 
-export type DonationUncheckedUpdateWithoutProjectInput = {
-  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  donorId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  status?: Prisma.EnumDonationStatusFieldUpdateOperationsInput | $Enums.DonationStatus
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  receivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  monetary?: Prisma.DonationMonetaryUncheckedUpdateOneWithoutDonationNestedInput
-  pledgedItems?: Prisma.DonationItemUncheckedUpdateManyWithoutDonationNestedInput
-  pledgedParcels?: Prisma.DonationParcelUncheckedUpdateManyWithoutDonationNestedInput
-  financialTransaction?: Prisma.FinancialTransactionUncheckedUpdateOneWithoutDonationNestedInput
-  inventoryTransactions?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutDonationNestedInput
+export type DonationCreateManyProjectFundInputEnvelope = {
+  data: Prisma.DonationCreateManyProjectFundInput | Prisma.DonationCreateManyProjectFundInput[]
+  skipDuplicates?: boolean
 }
 
-export type DonationUncheckedUpdateManyWithoutProjectInput = {
-  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  donorId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  status?: Prisma.EnumDonationStatusFieldUpdateOperationsInput | $Enums.DonationStatus
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  receivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+export type DonationUpsertWithWhereUniqueWithoutProjectFundInput = {
+  where: Prisma.DonationWhereUniqueInput
+  update: Prisma.XOR<Prisma.DonationUpdateWithoutProjectFundInput, Prisma.DonationUncheckedUpdateWithoutProjectFundInput>
+  create: Prisma.XOR<Prisma.DonationCreateWithoutProjectFundInput, Prisma.DonationUncheckedCreateWithoutProjectFundInput>
+}
+
+export type DonationUpdateWithWhereUniqueWithoutProjectFundInput = {
+  where: Prisma.DonationWhereUniqueInput
+  data: Prisma.XOR<Prisma.DonationUpdateWithoutProjectFundInput, Prisma.DonationUncheckedUpdateWithoutProjectFundInput>
+}
+
+export type DonationUpdateManyWithWhereWithoutProjectFundInput = {
+  where: Prisma.DonationScalarWhereInput
+  data: Prisma.XOR<Prisma.DonationUpdateManyMutationInput, Prisma.DonationUncheckedUpdateManyWithoutProjectFundInput>
 }
 
 export type DonationCreateManyDonorInput = {
   id?: bigint | number
-  projectId?: bigint | number | null
+  projectFundId?: bigint | number | null
   status?: $Enums.DonationStatus
   createdAt?: Date | string
   receivedAt?: Date | string | null
@@ -1168,7 +1122,7 @@ export type DonationUpdateWithoutDonorInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   receivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  project?: Prisma.ProjectUpdateOneWithoutDonationsNestedInput
+  projectFund?: Prisma.ProjectFundUpdateOneWithoutDonationsNestedInput
   monetary?: Prisma.DonationMonetaryUpdateOneWithoutDonationNestedInput
   pledgedItems?: Prisma.DonationItemUpdateManyWithoutDonationNestedInput
   pledgedParcels?: Prisma.DonationParcelUpdateManyWithoutDonationNestedInput
@@ -1178,7 +1132,7 @@ export type DonationUpdateWithoutDonorInput = {
 
 export type DonationUncheckedUpdateWithoutDonorInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  projectId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  projectFundId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   status?: Prisma.EnumDonationStatusFieldUpdateOperationsInput | $Enums.DonationStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   receivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1192,7 +1146,53 @@ export type DonationUncheckedUpdateWithoutDonorInput = {
 
 export type DonationUncheckedUpdateManyWithoutDonorInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  projectId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  projectFundId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  status?: Prisma.EnumDonationStatusFieldUpdateOperationsInput | $Enums.DonationStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  receivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+}
+
+export type DonationCreateManyProjectFundInput = {
+  id?: bigint | number
+  donorId: bigint | number
+  status?: $Enums.DonationStatus
+  createdAt?: Date | string
+  receivedAt?: Date | string | null
+  note?: string | null
+}
+
+export type DonationUpdateWithoutProjectFundInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  status?: Prisma.EnumDonationStatusFieldUpdateOperationsInput | $Enums.DonationStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  receivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  donor?: Prisma.DonorUpdateOneRequiredWithoutDonationsNestedInput
+  monetary?: Prisma.DonationMonetaryUpdateOneWithoutDonationNestedInput
+  pledgedItems?: Prisma.DonationItemUpdateManyWithoutDonationNestedInput
+  pledgedParcels?: Prisma.DonationParcelUpdateManyWithoutDonationNestedInput
+  financialTransaction?: Prisma.FinancialTransactionUpdateOneWithoutDonationNestedInput
+  inventoryTransactions?: Prisma.InventoryTransactionUpdateManyWithoutDonationNestedInput
+}
+
+export type DonationUncheckedUpdateWithoutProjectFundInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  donorId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  status?: Prisma.EnumDonationStatusFieldUpdateOperationsInput | $Enums.DonationStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  receivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  monetary?: Prisma.DonationMonetaryUncheckedUpdateOneWithoutDonationNestedInput
+  pledgedItems?: Prisma.DonationItemUncheckedUpdateManyWithoutDonationNestedInput
+  pledgedParcels?: Prisma.DonationParcelUncheckedUpdateManyWithoutDonationNestedInput
+  financialTransaction?: Prisma.FinancialTransactionUncheckedUpdateOneWithoutDonationNestedInput
+  inventoryTransactions?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutDonationNestedInput
+}
+
+export type DonationUncheckedUpdateManyWithoutProjectFundInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  donorId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   status?: Prisma.EnumDonationStatusFieldUpdateOperationsInput | $Enums.DonationStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   receivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1251,13 +1251,13 @@ export type DonationCountOutputTypeCountInventoryTransactionsArgs<ExtArgs extend
 export type DonationSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   donorId?: boolean
-  projectId?: boolean
+  projectFundId?: boolean
   status?: boolean
   createdAt?: boolean
   receivedAt?: boolean
   note?: boolean
   donor?: boolean | Prisma.DonorDefaultArgs<ExtArgs>
-  project?: boolean | Prisma.Donation$projectArgs<ExtArgs>
+  projectFund?: boolean | Prisma.Donation$projectFundArgs<ExtArgs>
   monetary?: boolean | Prisma.Donation$monetaryArgs<ExtArgs>
   pledgedItems?: boolean | Prisma.Donation$pledgedItemsArgs<ExtArgs>
   pledgedParcels?: boolean | Prisma.Donation$pledgedParcelsArgs<ExtArgs>
@@ -1269,41 +1269,41 @@ export type DonationSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
 export type DonationSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   donorId?: boolean
-  projectId?: boolean
+  projectFundId?: boolean
   status?: boolean
   createdAt?: boolean
   receivedAt?: boolean
   note?: boolean
   donor?: boolean | Prisma.DonorDefaultArgs<ExtArgs>
-  project?: boolean | Prisma.Donation$projectArgs<ExtArgs>
+  projectFund?: boolean | Prisma.Donation$projectFundArgs<ExtArgs>
 }, ExtArgs["result"]["donation"]>
 
 export type DonationSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   donorId?: boolean
-  projectId?: boolean
+  projectFundId?: boolean
   status?: boolean
   createdAt?: boolean
   receivedAt?: boolean
   note?: boolean
   donor?: boolean | Prisma.DonorDefaultArgs<ExtArgs>
-  project?: boolean | Prisma.Donation$projectArgs<ExtArgs>
+  projectFund?: boolean | Prisma.Donation$projectFundArgs<ExtArgs>
 }, ExtArgs["result"]["donation"]>
 
 export type DonationSelectScalar = {
   id?: boolean
   donorId?: boolean
-  projectId?: boolean
+  projectFundId?: boolean
   status?: boolean
   createdAt?: boolean
   receivedAt?: boolean
   note?: boolean
 }
 
-export type DonationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "donorId" | "projectId" | "status" | "createdAt" | "receivedAt" | "note", ExtArgs["result"]["donation"]>
+export type DonationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "donorId" | "projectFundId" | "status" | "createdAt" | "receivedAt" | "note", ExtArgs["result"]["donation"]>
 export type DonationInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   donor?: boolean | Prisma.DonorDefaultArgs<ExtArgs>
-  project?: boolean | Prisma.Donation$projectArgs<ExtArgs>
+  projectFund?: boolean | Prisma.Donation$projectFundArgs<ExtArgs>
   monetary?: boolean | Prisma.Donation$monetaryArgs<ExtArgs>
   pledgedItems?: boolean | Prisma.Donation$pledgedItemsArgs<ExtArgs>
   pledgedParcels?: boolean | Prisma.Donation$pledgedParcelsArgs<ExtArgs>
@@ -1313,18 +1313,18 @@ export type DonationInclude<ExtArgs extends runtime.Types.Extensions.InternalArg
 }
 export type DonationIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   donor?: boolean | Prisma.DonorDefaultArgs<ExtArgs>
-  project?: boolean | Prisma.Donation$projectArgs<ExtArgs>
+  projectFund?: boolean | Prisma.Donation$projectFundArgs<ExtArgs>
 }
 export type DonationIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   donor?: boolean | Prisma.DonorDefaultArgs<ExtArgs>
-  project?: boolean | Prisma.Donation$projectArgs<ExtArgs>
+  projectFund?: boolean | Prisma.Donation$projectFundArgs<ExtArgs>
 }
 
 export type $DonationPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "Donation"
   objects: {
     donor: Prisma.$DonorPayload<ExtArgs>
-    project: Prisma.$ProjectPayload<ExtArgs> | null
+    projectFund: Prisma.$ProjectFundPayload<ExtArgs> | null
     monetary: Prisma.$DonationMonetaryPayload<ExtArgs> | null
     pledgedItems: Prisma.$DonationItemPayload<ExtArgs>[]
     pledgedParcels: Prisma.$DonationParcelPayload<ExtArgs>[]
@@ -1334,7 +1334,7 @@ export type $DonationPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: bigint
     donorId: bigint
-    projectId: bigint | null
+    projectFundId: bigint | null
     status: $Enums.DonationStatus
     createdAt: Date
     receivedAt: Date | null
@@ -1734,7 +1734,7 @@ readonly fields: DonationFieldRefs;
 export interface Prisma__DonationClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   donor<T extends Prisma.DonorDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.DonorDefaultArgs<ExtArgs>>): Prisma.Prisma__DonorClient<runtime.Types.Result.GetResult<Prisma.$DonorPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
-  project<T extends Prisma.Donation$projectArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Donation$projectArgs<ExtArgs>>): Prisma.Prisma__ProjectClient<runtime.Types.Result.GetResult<Prisma.$ProjectPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  projectFund<T extends Prisma.Donation$projectFundArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Donation$projectFundArgs<ExtArgs>>): Prisma.Prisma__ProjectFundClient<runtime.Types.Result.GetResult<Prisma.$ProjectFundPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   monetary<T extends Prisma.Donation$monetaryArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Donation$monetaryArgs<ExtArgs>>): Prisma.Prisma__DonationMonetaryClient<runtime.Types.Result.GetResult<Prisma.$DonationMonetaryPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   pledgedItems<T extends Prisma.Donation$pledgedItemsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Donation$pledgedItemsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DonationItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   pledgedParcels<T extends Prisma.Donation$pledgedParcelsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Donation$pledgedParcelsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DonationParcelPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -1771,7 +1771,7 @@ export interface Prisma__DonationClient<T, Null = never, ExtArgs extends runtime
 export interface DonationFieldRefs {
   readonly id: Prisma.FieldRef<"Donation", 'BigInt'>
   readonly donorId: Prisma.FieldRef<"Donation", 'BigInt'>
-  readonly projectId: Prisma.FieldRef<"Donation", 'BigInt'>
+  readonly projectFundId: Prisma.FieldRef<"Donation", 'BigInt'>
   readonly status: Prisma.FieldRef<"Donation", 'DonationStatus'>
   readonly createdAt: Prisma.FieldRef<"Donation", 'DateTime'>
   readonly receivedAt: Prisma.FieldRef<"Donation", 'DateTime'>
@@ -2177,22 +2177,22 @@ export type DonationDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.Inte
 }
 
 /**
- * Donation.project
+ * Donation.projectFund
  */
-export type Donation$projectArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+export type Donation$projectFundArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   /**
-   * Select specific fields to fetch from the Project
+   * Select specific fields to fetch from the ProjectFund
    */
-  select?: Prisma.ProjectSelect<ExtArgs> | null
+  select?: Prisma.ProjectFundSelect<ExtArgs> | null
   /**
-   * Omit specific fields from the Project
+   * Omit specific fields from the ProjectFund
    */
-  omit?: Prisma.ProjectOmit<ExtArgs> | null
+  omit?: Prisma.ProjectFundOmit<ExtArgs> | null
   /**
    * Choose, which related nodes to fetch as well
    */
-  include?: Prisma.ProjectInclude<ExtArgs> | null
-  where?: Prisma.ProjectWhereInput
+  include?: Prisma.ProjectFundInclude<ExtArgs> | null
+  where?: Prisma.ProjectFundWhereInput
 }
 
 /**

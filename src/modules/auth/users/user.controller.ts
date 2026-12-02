@@ -21,3 +21,7 @@ export const activate = async (req: Request<UserParams>, res: Response) =>
 
 export const deactivate = async (req: Request<UserParams>, res: Response) =>
   res.status(200).json({ success: true, data: serialize(await userService.deactivateUser(req.params.id, req.user!)) });
+
+export const updateAvatar = async (req: Request<UserParams>, res: Response) => {
+  if (!req.file) throw new Error("Avatar image is required");
+  res.status(200).json({success: true, data: serialize(await userService.updateAvatar(req.user!.sub, req.file.path, req.user!)) }) };

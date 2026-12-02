@@ -34,7 +34,7 @@ export const create = async (data: CreateItemDto, requestUser: AuthUser) => {
       action: AuditAction.CREATE,
       entityType: AuditEntityType.ITEM,
       entityId: parseId(item.id.toString()),
-      newValues: { name: item.name, categoryId: item.categoryId.toString() },
+      newValues: item,
     }, tx);
     return item;
   });
@@ -89,8 +89,8 @@ export const update = async (id: string, data: UpdateItemDto, requestUser: AuthU
       action: AuditAction.UPDATE,
       entityType: AuditEntityType.ITEM,
       entityId: parseId(itemId.toString()),
-      oldValues: { name: oldItem.name, unit: oldItem.unit },
-      newValues: { name: updatedItem.name, unit: updatedItem.unit },
+      oldValues: oldItem,
+      newValues: updatedItem,
     }, tx);
     return updatedItem;
   });

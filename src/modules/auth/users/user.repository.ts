@@ -12,6 +12,7 @@ const userSelect = {
   lastLoginAt: true,
   createdAt: true,
   updatedAt: true,
+  avatarUrl: true,
   branch: { select: { id: true, name: true, governorate: true, address: true, phone: true } },
 } as const;
 
@@ -63,4 +64,14 @@ export const deactivate = async (id: bigint, tx: DbClient = prisma) =>
     where: { id },
     data: { isActive: false, refreshToken: null },
     select: userSelect,
+  });
+
+export const updateAvatar = (
+  id: bigint,
+  avatarUrl: string,
+  tx: Prisma.TransactionClient,
+) =>
+  tx.user.update({
+    where: { id },
+    data: { avatarUrl },
   });
