@@ -35,14 +35,13 @@ export const findFamilyMembersByFamilyId = async (familyId: bigint) =>
     orderBy: { createdAt: "asc" },
   });
 
-export const findManyFamilyMembersByFamilyId = async (familyId: bigint, page = 1, limit = 20) => {
+export const findManyFamilyMembersByFamilyId = async (familyId: bigint, skip: number, take: number) => {
   const where = { familyId };
-  const [items, total] = await prisma.$transaction([
-    prisma.familyMember.findMany({ where, orderBy: { createdAt: "asc" }, skip: (page - 1) * limit, take: limit }),
-    prisma.familyMember.count({ where }),
-  ]);
-  return { items, total, page, limit, pages: Math.ceil(total / limit) };
+  return prisma.familyMember.findMany({ where, orderBy: { createdAt: "asc" }, skip, take });
 };
+
+export const countFamilyMembersByFamilyId = async (familyId: bigint) =>
+  prisma.familyMember.count({ where: { familyId } });
 
 export const findFamilyHead = async (familyId: bigint) =>
   prisma.familyMember.findFirst({

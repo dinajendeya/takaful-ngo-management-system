@@ -1,7 +1,13 @@
 import type { z } from "zod";
-import type { createDistributionSchema } from "./distribution.schema.js";
+import type { createDistributionSchema, listDistributionsQuerySchema } from "./distribution.schema.js";
 
 export type CreateDistributionDto = z.infer<typeof createDistributionSchema>;
+export type ListDistributionsQuery = z.infer<typeof listDistributionsQuerySchema>;
+
+export type DistributionFilters = {
+  branchId?: bigint;
+  projectId?: bigint;
+};
 
 export type CreateDistributionData = {
   familyId: bigint;

@@ -6,11 +6,14 @@ import * as donorRepository from "./donor.repository.js";
 import type {
   AdminCreateDonorDto,
   AdminUpdateDonorDto,
+  ListDonorAccountsQuery,
+  ListDonorsQuery,
   UpdateDonorAccountDto,
 } from "./donor.types.js";
 import type { AuthUser } from "../../../common/types/auth-user.js";
 import { recordAudit } from "../../../common/utils/audit.js";
 import { AuditAction, AuditEntityType } from "../../../generated/prisma/enums.js";
+import { buildPaginationMeta, getPagination } from "../../../common/utils/pagination.js";
 
 export const getMyProfile = async (id: string) => {
   const donor = await donorRepository.findById(parseId(id));
@@ -40,13 +43,14 @@ export const updateMyProfile = async (
   });
 };
 
-export const listAllDonors = async (page: number, limit: number) => {
-  const skip = (page - 1) * limit;
-  const [donors, total] = await Promise.all([
-    donorRepository.findMany(skip, limit),
-    prisma.donor.count(),
+export const listAllDonors = async (query: ListDonorsQuery) => {
+  const { skip, take, page, limit } = getPagination(query.page, query.limit);
+  const filters = { ...(query.search !== undefined && { search: query.search }) };
+  const [data, total] = await Promise.all([
+    donorRepository.findMany(filters, skip, take),
+    donorRepository.count(filters),
   ]);
-  return { data: donors, meta: { page, limit, total } };
+  return { data, meta: buildPaginationMeta(total, page, limit) };
 };
 
 export const getDonorById = async (id: string) => {
@@ -93,10 +97,16 @@ export const adminUpdateDonor = async (id: string, data: AdminUpdateDonorDto, re
   });
 };
 
-export const listMyAccounts = async (donorId: string) => {
+export const listMyAccounts = async (donorId: string, query: ListDonorAccountsQuery) => {
   const id = parseId(donorId);
   if (!(await donorRepository.findById(id))) throw new Error("Donor not found");
-  return donorRepository.findAccountsByDonorId(id);
+  const { skip, take, page, limit } = getPagination(query.page, query.limit);
+  const filters = { ...(query.status !== undefined && { status: query.status }) };
+  const [data, total] = await Promise.all([
+    donorRepository.findAccountsByDonorId(id, filters, skip, take),
+    donorRepository.countAccountsByDonorId(id, filters),
+  ]);
+  return { data, meta: buildPaginationMeta(total, page, limit) };
 };
 
 export const createMyAccount = async (donorId: string, currency: string, requestUser: AuthUser) => {
@@ -141,10 +151,16 @@ export const updateMyAccount = async (donorId: string, accountId: string, reques
   });
 };
 
-export const listAccountsForDonor = async (donorId: string) => {
+export const listAccountsForDonor = async (donorId: string, query: ListDonorAccountsQuery) => {
   const id = parseId(donorId);
   if (!(await donorRepository.findById(id))) throw new Error("Donor not found");
-  return donorRepository.findAccountsByDonorId(id);
+  const { skip, take, page, limit } = getPagination(query.page, query.limit);
+  const filters = { ...(query.status !== undefined && { status: query.status }) };
+  const [data, total] = await Promise.all([
+    donorRepository.findAccountsByDonorId(id, filters, skip, take),
+    donorRepository.countAccountsByDonorId(id, filters),
+  ]);
+  return { data, meta: buildPaginationMeta(total, page, limit) };
 };
 
 export const updateDonorAccount = async (

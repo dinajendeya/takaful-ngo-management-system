@@ -1,6 +1,6 @@
 import { prisma } from "../../../lib/prisma.js";
 import type { Prisma } from "../../../generated/prisma/client.js";
-import type { CreateProjectData, UpdateProjectData } from "./project.types.js";
+import type { CreateProjectData, ProjectFilters, UpdateProjectData } from "./project.types.js";
 import { ProjectParcelStatus, ProjectStatus } from "../../../generated/prisma/enums.js";
 
 const includeRelations = {
@@ -31,11 +31,27 @@ export const create = async (
     include: includeRelations,
   });
 
-export const findMany = async () =>
+const buildWhere = (filters: ProjectFilters): Prisma.ProjectWhereInput => ({
+  ...(filters.search && {
+    OR: [
+      { name: { contains: filters.search } },
+      { description: { contains: filters.search } },
+    ],
+  }),
+  ...(filters.status && { status: filters.status }),
+});
+
+export const findMany = async (filters: ProjectFilters, skip: number, take: number) =>
   prisma.project.findMany({
+    where: buildWhere(filters),
     include: includeRelations,
+    skip,
+    take,
     orderBy: { createdAt: "desc" },
   });
+
+export const count = async (filters: ProjectFilters) =>
+  prisma.project.count({ where: buildWhere(filters) });
 
 export const findById = async (
   id: bigint,

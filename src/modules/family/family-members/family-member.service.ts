@@ -7,6 +7,8 @@ import { prisma } from "../../../lib/prisma.js";
 import { createFamilyMemberSchema } from "./family-member.schema.js";
 import type { CreateFamilyMemberDto, MemberChangesInput, UpdateFamilyMemberDto } from "./family-member.types.js";
 import { assertFamilyAccess } from "../family/family.service.js";
+import { buildPaginationMeta, getPagination } from "../../../common/utils/pagination.js";
+import type { ListFamilyMembersQuery } from "./family-member.types.js";
 
 export const ensureNationalIdAvailable = async (nationalId: string, options: { ignoreMemberId?: bigint; allowFamilyId?: bigint; deletingIds?: Set<string> } = {}) => {
   const existing = await familyMemberRepository.findFamilyMemberByNationalId(nationalId);
@@ -203,9 +205,15 @@ export const getFamilyMemberById = async (id: string) => {
   return member;
 };
 
-export const getFamilyMembers = async (familyId: string, actor: AuthUser, page = 1, limit = 20) => {
+export const getFamilyMembers = async (familyId: string, actor: AuthUser, query: ListFamilyMembersQuery) => {
   await assertFamilyAccess(parseId(familyId), actor);
-  return familyMemberRepository.findManyFamilyMembersByFamilyId(parseId(familyId), page, limit);
+  const { skip, take, page, limit } = getPagination(query.page, query.limit);
+  const id = parseId(familyId);
+  const [data, total] = await Promise.all([
+    familyMemberRepository.findManyFamilyMembersByFamilyId(id, skip, take),
+    familyMemberRepository.countFamilyMembersByFamilyId(id),
+  ]);
+  return { data, meta: buildPaginationMeta(total, page, limit) };
 };
 
 export const getFamilyMember = async (familyId: string, memberId: string, actor: AuthUser) => {

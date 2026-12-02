@@ -1,12 +1,13 @@
 import type { Prisma } from "../../../generated/prisma/client.js";
 import type { z } from "zod";
 import type { FamilyStatus } from "../../../generated/prisma/enums.js";
-import type { createEmployeeFamilySchema, createFamilySchema, rejectFamilySchema, updateFamilySchema } from "./family.schema.js";
+import type { createEmployeeFamilySchema, createFamilySchema, listFamiliesQuerySchema, rejectFamilySchema, updateFamilySchema } from "./family.schema.js";
 
 export type CreateFamilyDto = z.infer<typeof createFamilySchema>;
 export type CreateEmployeeFamilyDto = z.infer<typeof createEmployeeFamilySchema>;
 export type UpdateFamilyDto = z.infer<typeof updateFamilySchema>;
 export type RejectFamilyDto = z.infer<typeof rejectFamilySchema>;
+export type ListFamiliesQuery = z.infer<typeof listFamiliesQuerySchema>;
 
 export type CreateFamilyData = {
   branchId: bigint;

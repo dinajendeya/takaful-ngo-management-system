@@ -1,8 +1,9 @@
 import type { z } from "zod";
-import type { createInventorySchema, updateInventorySchema } from "./inventory.schema.js";
+import type { createInventorySchema, listInventoriesQuerySchema, updateInventorySchema } from "./inventory.schema.js";
 
 export type CreateInventoryDto = z.infer<typeof createInventorySchema>;
 export type UpdateInventoryDto = z.infer<typeof updateInventorySchema>;
+export type ListInventoriesQuery = z.infer<typeof listInventoriesQuerySchema>;
 
 export type CreateInventoryData = {
   name: string;

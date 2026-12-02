@@ -16,5 +16,5 @@ export type CreateProjectExpenseData = {
 
 export type ProjectExpenseFilters = {
   projectFundId?: bigint;
-  category?: string;
+  category?: ProjectExpenseCategory;
 };

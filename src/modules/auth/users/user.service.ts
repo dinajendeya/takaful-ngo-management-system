@@ -1,16 +1,27 @@
 import { randomBytes } from "node:crypto";
 import type { AuthUser } from "../../../common/types/auth-user.js";
 import { recordAudit } from "../../../common/utils/audit.js";
+import { getPagination, buildPaginationMeta } from "../../../common/utils/pagination.js";
 import { hashPassword } from "../../../common/utils/password.js";
 import { parseId } from "../../../common/utils/parseId.js";
 import { AuditAction, AuditEntityType } from "../../../generated/prisma/enums.js";
 import { prisma } from "../../../lib/prisma.js";
 import * as userRepository from "./user.repository.js";
-import type { CreateUserDto, UpdateUserDto } from "./user.types.js";
+import type { CreateUserDto, ListUsersQuery, UpdateUserDto } from "./user.types.js";
 
 const createTemporaryPassword = () => `${randomBytes(24).toString("base64url")}Aa1!`;
 
-export const getUsers = () => userRepository.findMany();
+export const getUsers = async (query: ListUsersQuery) => {
+  const { skip, take, page, limit } = getPagination(query.page, query.limit);
+  const filters = {
+    ...(query.search && { search: query.search }),
+  };
+  const [data, total] = await Promise.all([
+    userRepository.findMany(filters, skip, take),
+    userRepository.count(filters),
+  ]);
+  return { data, meta: buildPaginationMeta(total, page, limit) };
+};
 
 export const getUserById = async (id: string) => {
   const user = await userRepository.findById(parseId(id));

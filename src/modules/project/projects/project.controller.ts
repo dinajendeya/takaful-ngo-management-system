@@ -1,7 +1,7 @@
 import type { Request, Response } from "express";
 import * as projectService from "./project.service.js";
 import { serialize } from "../../../common/utils/serializer.js";
-import { createProjectSchema, updateProjectSchema } from "./project.schema.js";
+import { createProjectSchema, listProjectsQuerySchema, updateProjectSchema } from "./project.schema.js";
 
 type ProjectParams = { id: string };
 type ProjectParcelParams = { id: string; parcelId: string };
@@ -13,8 +13,9 @@ export const create = async (req: Request, res: Response) => {
 };
 
 export const findAll = async (req: Request, res: Response) => {
-  const projects = await projectService.list();
-  return res.status(200).json({ success: true, data: serialize(projects) });
+  const query = listProjectsQuerySchema.parse(req.query);
+  const result = await projectService.list(query);
+  return res.status(200).json({ success: true, ...serialize(result) });
 };
 
 export const findOne = async (req: Request<ProjectParams>, res: Response) => {

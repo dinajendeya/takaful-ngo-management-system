@@ -3,10 +3,10 @@ import * as donationService from "./donation.service.js";
 import { serialize } from "../../../common/utils/serializer.js";
 import {
   createDonationSchema,
+  listDonationsQuerySchema,
   receiveFinancialSchema,
   receiveInventorySchema,
 } from "./donation.schema.js";
-import { DonationStatus } from "../../../generated/prisma/enums.js";
 
 type Params = { id: string, donorId?: string };
 
@@ -18,22 +18,22 @@ export const create = async (req: Request, res: Response) => {
 };
 
 export const findMyDonations = async (req: Request, res: Response) => {
-  const status = req.query.status as DonationStatus | undefined;
-  const donations = await donationService.listOneDonorDonations((req as any).user.sub, status);
-  return res.status(200).json({ success: true, data: serialize(donations) });
+  const query = listDonationsQuerySchema.parse(req.query);
+  const result = await donationService.listOneDonorDonations((req as any).user.sub, query);
+  return res.status(200).json({ success: true, ...serialize(result) });
 };
 
 // Admin control panel
 export const findAll = async (req: Request, res: Response) => {
-  const status = req.query.status as DonationStatus | undefined;
-  const donations = await donationService.listAllDonations(status);
-  return res.status(200).json({ success: true, data: serialize(donations) });
+  const query = listDonationsQuerySchema.parse(req.query);
+  const result = await donationService.listAllDonations(query);
+  return res.status(200).json({ success: true, ...serialize(result) });
 };
 
-export const findDonorDonationsByAdmin = async (req: Request<Params>, res: Response) => {
-  const status = req.query.status as DonationStatus | undefined;
-  const donations = await donationService.listOneDonorDonations((req as any).params.donorId, status);
-  return res.status(200).json({ success: true, data: serialize(donations) });
+export const findDonorDonationsByAdmin = async (req: Request<{ donorId: string }>, res: Response) => {
+  const query = listDonationsQuerySchema.parse(req.query);
+  const donations = await donationService.listOneDonorDonations(req.params.donorId, query);
+  return res.status(200).json({ success: true, ...serialize(donations) });
 };
 
 
@@ -44,16 +44,16 @@ export const findOne = async (req: Request<Params>, res: Response) => {
 
 // Inventory Manager control panel
 export const findInventoryDonations = async (req: Request, res: Response) => {
-  const status = req.query.status as DonationStatus | undefined;
-  const donations = await donationService.listInventoryDonations(status);
-  return res.status(200).json({ success: true, data: serialize(donations) });
+  const query = listDonationsQuerySchema.parse(req.query);
+  const result = await donationService.listInventoryDonations(query);
+  return res.status(200).json({ success: true, ...serialize(result) });
 };
 
 // Financial Manager control panel
 export const findFinancialDonations = async (req: Request, res: Response) => {
-  const status = req.query.status as DonationStatus | undefined;
-  const donations = await donationService.listFinancialDonations(status);
-  return res.status(200).json({ success: true, data: serialize(donations) });
+  const query = listDonationsQuerySchema.parse(req.query);
+  const result = await donationService.listFinancialDonations(query);
+  return res.status(200).json({ success: true, ...serialize(result) });
 };
 
 export const cancel = async (req: Request<Params>, res: Response) => {

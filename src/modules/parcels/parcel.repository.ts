@@ -1,10 +1,20 @@
 import { prisma } from "../../lib/prisma.js";
 import type { Prisma } from "../../generated/prisma/client.js";
 import type { CreateTemplateData, UpdateTemplateData } from "./parcel.types.js";
+import type { ParcelTemplateStatus } from "../../generated/prisma/enums.js";
 
 type DbClient = Prisma.TransactionClient | typeof prisma;
 
 const includeItems = { parcelItems: { include: { item: true } } };
+export type ParcelTemplateFilters = {
+  search?: string;
+  status?: ParcelTemplateStatus;
+};
+
+const buildWhere = (filters: ParcelTemplateFilters): Prisma.ParcelTemplateWhereInput => ({
+  ...(filters.search !== undefined && { name: { contains: filters.search, mode: "insensitive" } }),
+  ...(filters.status !== undefined && { status: filters.status }),
+});
 
 export const create = async (data: CreateTemplateData, tx: DbClient = prisma) =>
   tx.parcelTemplate.create({
@@ -23,11 +33,17 @@ export const create = async (data: CreateTemplateData, tx: DbClient = prisma) =>
     include: includeItems,
   });
 
-export const findMany = async () =>
+export const findMany = async (filters: ParcelTemplateFilters, skip: number, take: number) =>
   prisma.parcelTemplate.findMany({
+    where: buildWhere(filters),
     include: includeItems,
+    skip,
+    take,
     orderBy: { createdAt: "desc" },
   });
+
+export const count = async (filters: ParcelTemplateFilters) =>
+  prisma.parcelTemplate.count({ where: buildWhere(filters) });
 
 export const findById = async (id: bigint) =>
   prisma.parcelTemplate.findUnique({

@@ -3,6 +3,7 @@ import { updateFamilySchema } from "../family/family.schema.js";
 import { updateAssessmentSchema } from "../family-assessments/family-assessment.schema.js";
 import { createFamilyMemberSchema, updateFamilyMemberSchema } from "../family-members/family-member.schema.js";
 import { idSchema } from "../../../common/schemas/common.schema.js";
+import { paginationSchema } from "../../../common/schemas/pagination.schema.js";
 
 const titleSchema = z.string({ message: "Title is required" }).trim()
   .min(3, { message: "Title must be at least 3 characters" }).max(200, { message: "Title cannot exceed 200 characters" });
@@ -30,4 +31,6 @@ export const rejectFamilyRequestSchema = z.object({
 export const cancelFamilyRequestSchema = z.object({
   reason: z.string().trim().max(1000, { message: "Reason cannot exceed 1000 characters" }).optional(),
 }).default({});
+
+export const listFamilyRequestsQuerySchema = paginationSchema;
 

@@ -1,6 +1,6 @@
 import { prisma } from "../../../lib/prisma.js";
 import type { Prisma } from "../../../generated/prisma/client.js";
-import type { CreateDistributionData } from "./distribution.types.js";
+import type { CreateDistributionData, DistributionFilters } from "./distribution.types.js";
 
 const includeRelations = {
   branch: { select: { id: true, name: true } },
@@ -31,13 +31,24 @@ export const create = async (data: CreateDistributionData, tx: Prisma.Transactio
     include: includeRelations,
   });
 
-export const findMany = async (branchId?: bigint) =>
+export const findMany = async (filters: DistributionFilters, skip: number, take: number) =>
   prisma.distribution.findMany({
     where: {
-      ...(branchId !== undefined && { branchId }),
+      ...(filters.branchId !== undefined && { branchId: filters.branchId }),
+      ...(filters.projectId !== undefined && { projectId: filters.projectId }),
     },
     include: includeRelations,
+    skip,
+    take,
     orderBy: { distributedAt: "desc" },
+  });
+
+export const count = async (filters: DistributionFilters) =>
+  prisma.distribution.count({
+    where: {
+      ...(filters.branchId !== undefined && { branchId: filters.branchId }),
+      ...(filters.projectId !== undefined && { projectId: filters.projectId }),
+    },
   });
 
 export const findById = async (id: bigint) =>

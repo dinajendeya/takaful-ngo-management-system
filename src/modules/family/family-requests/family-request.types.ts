@@ -2,6 +2,7 @@ import type { z } from "zod";
 import {
   approveFamilyRequestSchema,
   cancelFamilyRequestSchema,
+  listFamilyRequestsQuerySchema,
   rejectFamilyRequestSchema,
   updatingFamilyRequestSchema,
 } from "./family-request.schema.js";
@@ -13,6 +14,7 @@ export type UpdatingFamilyRequestDto = z.infer<typeof updatingFamilyRequestSchem
 export type ApproveFamilyRequestDto = z.infer<typeof approveFamilyRequestSchema>;
 export type RejectFamilyRequestDto = z.infer<typeof rejectFamilyRequestSchema>;
 export type CancelFamilyRequestDto = z.infer<typeof cancelFamilyRequestSchema>;
+export type ListFamilyRequestsQuery = z.infer<typeof listFamilyRequestsQuerySchema>;
 
 export type FamilyRequestSnapshot = {
   family: Record<string, unknown> & {
@@ -38,6 +40,7 @@ export type FamilyRequestChanges = {
 };
 
 export type FamilyRequestFilters = {
+  familyId?: bigint;
   status?: FamilyRequestStatus;
   branchId?: bigint;
 };

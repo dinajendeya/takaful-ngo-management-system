@@ -24,3 +24,10 @@ export const updateProjectSchema = z.object({
   status: z.enum(ProjectStatus).optional(),
   parcels: z.array(projectParcelSchema).optional(),
 });
+
+export const listProjectsQuerySchema = z.object({
+  search: z.string().optional(),
+  status: z.enum(ProjectStatus).optional(),
+  page: z.coerce.number().int().positive().default(1),
+  limit: z.coerce.number().int().positive().max(100).default(20),
+});

@@ -3,9 +3,10 @@ import type { AuthUser } from "../../common/types/auth-user.js";
 import { recordAudit } from "../../common/utils/audit.js";
 import { AuditAction, AuditEntityType } from "../../generated/prisma/enums.js";
 import { prisma } from "../../lib/prisma.js";
+import { buildPaginationMeta, getPagination } from "../../common/utils/pagination.js";
 import * as templateRepository from "./parcel.repository.js";
 import * as itemRepository from "../catalog/items/item.repository.js";
-import type { CreateTemplateDto, UpdateTemplateDto, CreateTemplateData, UpdateTemplateData } from "./parcel.types.js";
+import type { CreateTemplateDto, UpdateTemplateDto, CreateTemplateData, UpdateTemplateData, ListParcelTemplatesQuery } from "./parcel.types.js";
 
 const validateItems = async (items: { itemId: string; quantity: number }[]) => {
   for (const item of items) {
@@ -47,8 +48,17 @@ export const create = async (data: CreateTemplateDto, requestUser: AuthUser) => 
   });
 };
 
-export const list = async () => {
-  return templateRepository.findMany();
+export const list = async (query: ListParcelTemplatesQuery) => {
+  const { skip, take, page, limit } = getPagination(query.page, query.limit);
+  const filters = {
+    ...(query.search !== undefined && { search: query.search }),
+    ...(query.status !== undefined && { status: query.status }),
+  };
+  const [data, total] = await Promise.all([
+    templateRepository.findMany(filters, skip, take),
+    templateRepository.count(filters),
+  ]);
+  return { data, meta: buildPaginationMeta(total, page, limit) };
 };
 
 export const getById = async (id: string) => {

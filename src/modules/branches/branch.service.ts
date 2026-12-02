@@ -4,7 +4,8 @@ import { recordAudit } from "../../common/utils/audit.js";
 import { parseId } from "../../common/utils/parseId.js";
 import { AuditAction, AuditEntityType, UserRole } from "../../generated/prisma/enums.js";
 import { prisma } from "../../lib/prisma.js";
-import type { CreateBranchDto, UpdateBranchDto } from "./branch.schema.js";
+import { buildPaginationMeta, getPagination } from "../../common/utils/pagination.js";
+import type { CreateBranchDto, ListBranchesQuery, UpdateBranchDto } from "./branch.schema.js";
 
 const getManagerBranchId = (requestUser: AuthUser) =>
   requestUser.branchId ? parseId(requestUser.branchId) : null;
@@ -31,20 +32,35 @@ export const createBranch = async (data: CreateBranchDto, requestUser: AuthUser)
   });
 };
 
-export const getBranches = async (requestUser: AuthUser) => {
+export const getBranches = async (requestUser: AuthUser, query: ListBranchesQuery) => {
+  const { skip, take, page, limit } = getPagination(query.page, query.limit);
+  const filters = {
+    ...(query.search !== undefined && { search: query.search }),
+    ...(query.governorate !== undefined && { governorate: query.governorate }),
+    ...(query.isActive !== undefined && { isActive: query.isActive }),
+  };
+  const [branches, total] = await Promise.all([
+    requestUser.role === UserRole.ADMIN
+      ? branchRepository.findManyWithDetails(filters, skip, take)
+      : branchRepository.findMany(filters, skip, take),
+    branchRepository.count(filters),
+  ]);
+
   // Admins see all branches with full details
-  if (requestUser.role === UserRole.ADMIN) return branchRepository.findManyWithDetails();
+  if (requestUser.role === UserRole.ADMIN) {
+    return { data: branches, meta: buildPaginationMeta(total, page, limit) };
+  }
 
   // Branch Managers see their own branch in full, and others as summaries
-  const branches = await branchRepository.findMany();
   const managerBranchId = getManagerBranchId(requestUser);
   const managerBranch = managerBranchId
     ? await branchRepository.findByIdWithDetails(managerBranchId)
     : null;
 
-  return branches.map((branch) =>
+  const data = branches.map((branch) =>
     managerBranchId === branch.id && managerBranch ? managerBranch : toBranchSummary(branch),
   );
+  return { data, meta: buildPaginationMeta(total, page, limit) };
 };
 
 export const getBranchById = async (id: string, requestUser: AuthUser) => {

@@ -3,6 +3,7 @@ import type { AuthUser } from "../../../common/types/auth-user.js";
 import { recordAudit } from "../../../common/utils/audit.js";
 import { AuditAction, AuditEntityType } from "../../../generated/prisma/enums.js";
 import { prisma } from "../../../lib/prisma.js";
+import { buildPaginationMeta, getPagination } from "../../../common/utils/pagination.js";
 import * as itemRepository from "./item.repository.js";
 import * as categoryRepository from "../categories/category.repository.js";
 import type { CreateItemDto, UpdateItemDto, ListItemsQuery } from "./item.types.js";
@@ -47,16 +48,19 @@ export const getById = async (id: string) => {
 };
 
 export const list = async (query: ListItemsQuery) => {
+  const { skip, take, page, limit } = getPagination(query.page, query.limit);
   const filters = {
     ...(query.categoryId !== undefined && { categoryId: parseId(query.categoryId) }),
     ...(query.search !== undefined && { search: query.search }),
     includeDeleted: query.includeDeleted ?? false,
   };
 
-  const data = await itemRepository.findMany(filters, query.page, query.limit);
-  const total = await itemRepository.count(filters);
+  const [data, total] = await Promise.all([
+    itemRepository.findMany(filters, skip, take),
+    itemRepository.count(filters),
+  ]);
 
-  return { data, meta: { page: query.page, limit: query.limit, total } };
+  return { data, meta: buildPaginationMeta(total, page, limit) };
 };
 
 export const update = async (id: string, data: UpdateItemDto, requestUser: AuthUser) => {

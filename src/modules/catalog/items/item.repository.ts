@@ -14,25 +14,23 @@ export const create = async (data: CreateItemData, tx: DbClient = prisma) =>
     },
   });
 
-export const findMany = async (filters: ItemFilters = {}, page = 1, limit = 20) =>
+const buildWhere = (filters: ItemFilters): Prisma.ItemWhereInput => ({
+  ...(filters.categoryId !== undefined && { categoryId: filters.categoryId }),
+  ...(filters.search !== undefined && { name: { contains: filters.search, mode: "insensitive" } }),
+  ...(filters.includeDeleted ? {} : { deletedAt: null }),
+});
+
+export const findMany = async (filters: ItemFilters, skip: number, take: number) =>
   prisma.item.findMany({
-    where: {
-      ...(filters.categoryId !== undefined && { categoryId: filters.categoryId }),
-      ...(filters.search !== undefined && { name: { contains: filters.search, mode: "insensitive" } }),
-      ...(filters.includeDeleted ? {} : { deletedAt: null }),
-    },
-    skip: (page - 1) * limit,
-    take: limit,
+    where: buildWhere(filters),
+    skip,
+    take,
     orderBy: { name: "desc" },
   });
 
 export const count = async (filters: ItemFilters = {}) =>
   prisma.item.count({
-    where: {
-      ...(filters.categoryId !== undefined && { categoryId: filters.categoryId }),
-      ...(filters.search !== undefined && { name: { contains: filters.search, mode: "insensitive" } }),
-      ...(filters.includeDeleted ? {} : { deletedAt: null }),
-    },
+    where: buildWhere(filters),
   });
 
 export const findById = async (id: bigint, tx: DbClient = prisma) =>

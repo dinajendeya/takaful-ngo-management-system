@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { idSchema } from "../../../common/schemas/common.schema.js";
+import { DonationStatus } from "../../../generated/prisma/enums.js";
 
 export const createDonationSchema = z.object({
   projectId: idSchema.optional(),
@@ -32,4 +33,11 @@ export const receiveFinancialSchema = z.object({
 export const receiveInventorySchema = z.object({
   destinationInventoryId: idSchema,
   projectId: idSchema.optional(),
+});
+
+export const listDonationsQuerySchema = z.object({
+  page: z.coerce.number().int().positive().default(1),
+  limit: z.coerce.number().int().positive().max(100).default(20),
+  status: z.enum(DonationStatus).optional(),
+  search: z.string().trim().min(1).max(5000).optional(),
 });

@@ -1,6 +1,8 @@
 import { prisma } from "../../../lib/prisma.js";
 import type { Prisma } from "../../../generated/prisma/client.js";
-import type { CreateTransactionData } from "./transaction.types.js";
+import type { CreateTransactionData, ListTransactionsQuery } from "./transaction.types.js";
+
+type TransactionFilters = Pick<ListTransactionsQuery, "transactionType" | "search">;
 
 const includeRelations = {
   sourceInventory: true,
@@ -99,11 +101,22 @@ export const execute = async (data: CreateTransactionData, tx?: Prisma.Transacti
     ? executeInTransaction(data, tx)
     : prisma.$transaction((transaction) => executeInTransaction(data, transaction));
 
-export const findMany = async () =>
+const buildWhere = (filters: TransactionFilters): Prisma.InventoryTransactionWhereInput => ({
+  ...(filters.transactionType !== undefined && { transactionType: filters.transactionType }),
+  ...(filters.search !== undefined && { notes: { contains: filters.search, mode: "insensitive" } }),
+});
+
+export const findMany = async (filters: TransactionFilters, skip: number, take: number) =>
   prisma.inventoryTransaction.findMany({
+    where: buildWhere(filters),
     include: includeRelations,
     orderBy: { createdAt: "desc" },
+    skip,
+    take,
   });
+
+export const count = async (filters: TransactionFilters) =>
+  prisma.inventoryTransaction.count({ where: buildWhere(filters) });
 
 export const findById = async (id: bigint) =>
   prisma.inventoryTransaction.findUnique({

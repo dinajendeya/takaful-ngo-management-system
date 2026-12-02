@@ -1,7 +1,7 @@
 import type { Request, Response } from "express";
 import * as accountService from "./account.service.js";
 import { serialize } from "../../../common/utils/serializer.js";
-import { createAccountSchema, updateAccountSchema } from "./account.schema.js";
+import { createAccountSchema, listAccountsQuerySchema, updateAccountSchema } from "./account.schema.js";
 
 type Params = { id: string };
 
@@ -12,8 +12,9 @@ export const create = async (req: Request, res: Response) => {
 };
 
 export const findAll = async (req: Request, res: Response) => {
-  const accounts = await accountService.list();
-  return res.status(200).json({ success: true, data: serialize(accounts) });
+  const query = listAccountsQuerySchema.parse(req.query);
+  const result = await accountService.list(query);
+  return res.status(200).json({ success: true, ...serialize(result) });
 };
 
 export const findOne = async (req: Request<Params>, res: Response) => {

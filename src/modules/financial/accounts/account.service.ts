@@ -1,10 +1,11 @@
 import { parseId } from "../../../common/utils/parseId.js";
 import * as accountRepository from "./account.repository.js";
-import type { CreateAccountDto, UpdateAccountDto } from "./account.type.js";
+import type { CreateAccountDto, ListAccountsQuery, UpdateAccountDto } from "./account.type.js";
 import type { AuthUser } from "../../../common/types/auth-user.js";
 import { recordAudit } from "../../../common/utils/audit.js";
 import { prisma } from "../../../lib/prisma.js";
 import { AuditAction, AuditEntityType } from "../../../generated/prisma/enums.js";
+import { buildPaginationMeta, getPagination } from "../../../common/utils/pagination.js";
 
 export const create = async (data: CreateAccountDto, requestUser: AuthUser) => {
   return prisma.$transaction(async (tx) => {
@@ -20,8 +21,14 @@ export const create = async (data: CreateAccountDto, requestUser: AuthUser) => {
   });
 };
 
-export const list = async () => {
-  return accountRepository.findMany();
+export const list = async (query: ListAccountsQuery) => {
+  const { skip, take, page, limit } = getPagination(query.page, query.limit);
+  const filters = { ...(query.search !== undefined && { search: query.search }) };
+  const [data, total] = await Promise.all([
+    accountRepository.findMany(filters, skip, take),
+    accountRepository.count(filters),
+  ]);
+  return { data, meta: buildPaginationMeta(total, page, limit) };
 };
 
 export const getById = async (id: string) => {

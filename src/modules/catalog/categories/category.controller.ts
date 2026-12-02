@@ -1,6 +1,7 @@
 import type { Request, Response } from "express";
 import * as categoryService from "./category.service.js";
 import { serialize } from "../../../common/utils/serializer.js";
+import { listCategoriesQuerySchema } from "./category.schema.js";
 
 type CategoryParams = { id: string };
 
@@ -10,8 +11,9 @@ export const create = async (req: Request, res: Response) => {
 };
 
 export const findAll = async (req: Request, res: Response) => {
-  const categories = await categoryService.list();
-  return res.status(200).json({ success: true, data: serialize(categories) });
+  const query = listCategoriesQuerySchema.parse(req.query);
+  const result = await categoryService.list(query);
+  return res.status(200).json({ success: true, ...serialize(result) });
 };
 
 export const findOne = async (req: Request<CategoryParams>, res: Response) => {

@@ -21,29 +21,22 @@ export const findById = async (
     },
   });
 
-export const findMany = async (
-  filters: ProjectFundFilters,
-  page: number,
-  limit: number,
-) => {
-  const where: Prisma.ProjectFundWhereInput = {
-    ...(filters.projectId && { projectId: filters.projectId }),
-    ...(filters.currency && { currency: filters.currency }),
-  };
+const buildWhere = (filters: ProjectFundFilters): Prisma.ProjectFundWhereInput => ({
+  ...(filters.projectId && { projectId: filters.projectId }),
+  ...(filters.currency && { currency: filters.currency }),
+});
 
-  const [data, total] = await Promise.all([
-    prisma.projectFund.findMany({
-      where,
-      include: includeRelations,
-      skip: (page - 1) * limit,
-      take: limit,
-      orderBy: { updatedAt: "desc" },
-    }),
-    prisma.projectFund.count({ where }),
-  ]);
+export const findMany = async (filters: ProjectFundFilters, skip: number, take: number) =>
+  prisma.projectFund.findMany({
+    where: buildWhere(filters),
+    include: includeRelations,
+    skip,
+    take,
+    orderBy: { updatedAt: "desc" },
+  });
 
-  return { data, total };
-};
+export const count = async (filters: ProjectFundFilters) =>
+  prisma.projectFund.count({ where: buildWhere(filters) });
 
 export const updateBalance = async (
   id: bigint,
