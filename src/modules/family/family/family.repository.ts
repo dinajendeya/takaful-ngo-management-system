@@ -134,30 +134,29 @@ export const findFamilyByEmergencyPhone = async (emergencyPhone: string) =>
     omit: { passwordHash: true, refreshToken: true },
   });
 
+const buildFamilyWhere = (filters: FamilyFilters): Prisma.FamilyWhereInput => ({
+  deletedAt: null,
+  ...(filters.status && { status: filters.status }),
+  ...(filters.branchId && { branchId: filters.branchId }),
+  ...(filters.primaryPhone && { primaryPhone: { contains: filters.primaryPhone } }),
+});
+
 export const findManyFamilies = async (
-  data: FamilyFilters = {},
-  page = 1,
-  limit = 20,
-) => {
-  const where: Prisma.FamilyWhereInput = {
-    deletedAt: null,
-    ...(data.status && { status: data.status }),
-    ...(data.branchId && { branchId: data.branchId }),
-    ...(data.primaryPhone && { primaryPhone: { contains: data.primaryPhone } }),
-  };
-  const [items, total] = await prisma.$transaction([
-    prisma.family.findMany({
-      where,
-      skip: (page - 1) * limit,
-      take: limit,
-      include: familyInclude,
-      omit: { passwordHash: true, refreshToken: true },
-      orderBy: { createdAt: "desc" },
-    }),
-    prisma.family.count({ where }),
-  ]);
-  return { items, total, page, limit, pages: Math.ceil(total / limit) };
-};
+  filters: FamilyFilters,
+  skip: number,
+  take: number,
+) =>
+  prisma.family.findMany({
+    where: buildFamilyWhere(filters),
+    skip,
+    take,
+    include: familyInclude,
+    omit: { passwordHash: true, refreshToken: true },
+    orderBy: { createdAt: "desc" },
+  });
+
+export const countFamilies = async (filters: FamilyFilters) =>
+  prisma.family.count({ where: buildFamilyWhere(filters) });
 
 export const updateFamily = async (
   id: bigint,

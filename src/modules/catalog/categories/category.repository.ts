@@ -3,6 +3,7 @@ import type { Prisma } from "../../../generated/prisma/client.js";
 import type { CreateCategoryDto, UpdateCategoryDto } from "./category.types.js";
 
 type DbClient = Prisma.TransactionClient | typeof prisma;
+export type CategoryFilters = Record<string, never>;
 
 export const create = async (data: CreateCategoryDto, tx: DbClient = prisma) =>
   tx.category.create({
@@ -12,11 +13,16 @@ export const create = async (data: CreateCategoryDto, tx: DbClient = prisma) =>
     },
   });
 
-export const findMany = async () =>
+export const findMany = async (_filters: CategoryFilters, skip: number, take: number) =>
   prisma.category.findMany({ 
     where: { deletedAt: null },
+    skip,
+    take,
     orderBy: { name: "asc" } 
   });
+
+export const count = async (_filters: CategoryFilters) =>
+  prisma.category.count({ where: { deletedAt: null } });
 
 export const findById = async (id: bigint, tx: DbClient = prisma) =>
   tx.category.findUnique({ where: { id } });

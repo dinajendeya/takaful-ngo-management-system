@@ -45,3 +45,15 @@ export const donorAccountParamsSchema = z.object({
 export const accountIdParamsSchema = z.object({
   accountId: z.string().regex(/^[1-9]\d*$/, "Invalid donor account ID"),
 });
+
+export const listDonorsQuerySchema = z.object({
+  page: z.coerce.number().int().positive().default(1),
+  limit: z.coerce.number().int().positive().max(100).default(20),
+  search: z.string().trim().min(1).max(255).optional(),
+});
+
+export const listDonorAccountsQuerySchema = z.object({
+  page: z.coerce.number().int().positive().default(1),
+  limit: z.coerce.number().int().positive().max(100).default(20),
+  status: z.enum(DonorAccountStatus).optional(),
+});

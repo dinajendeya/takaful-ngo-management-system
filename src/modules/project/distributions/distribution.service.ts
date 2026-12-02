@@ -2,11 +2,12 @@ import { parseId } from "../../../common/utils/parseId.js";
 import * as distributionRepository from "./distribution.repository.js";
 import * as projectRepository from "../projects/project.repository.js";
 import * as familyService from "../../family/family/family.service.js";
-import type { CreateDistributionDto, CreateDistributionData } from "./distribution.types.js";
+import type { CreateDistributionDto, CreateDistributionData, ListDistributionsQuery } from "./distribution.types.js";
 import type { AuthUser } from "../../../common/types/auth-user.js";
 import { AuditAction, AuditEntityType, ProjectStatus, ProjectParcelStatus, UserRole } from "../../../generated/prisma/enums.js";
 import { prisma } from "../../../lib/prisma.js";
 import { recordAudit } from "../../../common/utils/audit.js";
+import { getPagination, buildPaginationMeta } from "../../../common/utils/pagination.js";
 
 export const create = async (data: CreateDistributionDto, requestUser: AuthUser) =>
   prisma.$transaction(async (tx) => {
@@ -122,11 +123,19 @@ export const create = async (data: CreateDistributionDto, requestUser: AuthUser)
     return distribution;
   });
 
-export const list = async (requestUser: AuthUser) => {
-  const branchFilter = (requestUser.role === UserRole.BRANCH_MANAGER || requestUser.role === UserRole.DISTRIBUTOR) && requestUser.branchId
-    ? parseId(requestUser.branchId)
-    : undefined;
-  return distributionRepository.findMany(branchFilter);
+export const list = async (query: ListDistributionsQuery, requestUser: AuthUser) => {
+  const { skip, take, page, limit } = getPagination(query.page, query.limit);
+  const filters = {
+    ...((requestUser.role === UserRole.BRANCH_MANAGER || requestUser.role === UserRole.DISTRIBUTOR) && requestUser.branchId
+      ? { branchId: parseId(requestUser.branchId) }
+      : {}),
+    ...(query.projectId && { projectId: parseId(query.projectId) }),
+  };
+  const [data, total] = await Promise.all([
+    distributionRepository.findMany(filters, skip, take),
+    distributionRepository.count(filters),
+  ]);
+  return { data, meta: buildPaginationMeta(total, page, limit) };
 };
 
 export const getById = async (id: string, requestUser: AuthUser) => {

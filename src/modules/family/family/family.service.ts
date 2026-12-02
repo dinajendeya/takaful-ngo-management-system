@@ -9,7 +9,8 @@ import * as userService from "../../auth/users/user.service.js";
 import * as branchService from "../../branches/branch.service.js";
 import * as familyRepository from "./family.repository.js";
 import { createEmployeeFamilySchema, updateFamilySchema } from "./family.schema.js";
-import type { CreateEmployeeFamilyDto, UpdateFamilyDto } from "./family.types.js";
+import { buildPaginationMeta, getPagination } from "../../../common/utils/pagination.js";
+import type { CreateEmployeeFamilyDto, ListFamiliesQuery, UpdateFamilyDto } from "./family.types.js";
 
 const isFamilyStaffRole = (role: UserRole) => role === UserRole.ADMIN || role === UserRole.BRANCH_MANAGER || role === UserRole.FIELD_RESEARCHER;
 
@@ -87,12 +88,22 @@ export const createFamily = async (data: CreateEmployeeFamilyDto, actor: AuthUse
 
 export const getFamilyById = async (id: string, actor: AuthUser) => assertFamilyAccess(parseId(id), actor);
 
-export const getFamilies = async (filters: { status?: FamilyStatus; branchId?: string; primaryPhone?: string } = {}, page = 1, limit = 20, actor: AuthUser) => {
+export const getFamilies = async (query: ListFamiliesQuery, actor: AuthUser) => {
   const user = await getStaffActor(actor);
-  const branchId = user.role === UserRole.BRANCH_MANAGER ? user.branchId ?? undefined : filters.branchId ? parseId(filters.branchId) : undefined;
+  const { skip, take, page, limit } = getPagination(query.page, query.limit);
+  const branchId = user.role === UserRole.BRANCH_MANAGER ? user.branchId ?? undefined : query.branchId ? parseId(query.branchId) : undefined;
   if (user.role === UserRole.BRANCH_MANAGER && !branchId) throw new Error("Branch manager is not assigned to a branch");
-  if (user.role === UserRole.BRANCH_MANAGER && filters.branchId && parseId(filters.branchId) !== branchId) throw new Error("Branch is outside your access");
-  return familyRepository.findManyFamilies({ ...(filters.status && { status: filters.status }), ...(branchId && { branchId }), ...(filters.primaryPhone && { primaryPhone: filters.primaryPhone }) }, page, limit);
+  if (user.role === UserRole.BRANCH_MANAGER && query.branchId && parseId(query.branchId) !== branchId) throw new Error("Branch is outside your access");
+  const filters = {
+    ...(query.status && { status: query.status }),
+    ...(branchId && { branchId }),
+    ...(query.primaryPhone && { primaryPhone: query.primaryPhone }),
+  };
+  const [data, total] = await Promise.all([
+    familyRepository.findManyFamilies(filters, skip, take),
+    familyRepository.countFamilies(filters),
+  ]);
+  return { data, meta: buildPaginationMeta(total, page, limit) };
 };
 
 export const updateFamily = async (id: string, data: UpdateFamilyDto, actor: AuthUser) => {

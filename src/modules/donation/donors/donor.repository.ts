@@ -1,8 +1,22 @@
 import { prisma } from "../../../lib/prisma.js";
 import type { Prisma } from "../../../generated/prisma/client.js";
 import type { DonorAccountStatus } from "../../../generated/prisma/enums.js";
+import type { ListDonorAccountsQuery, ListDonorsQuery } from "./donor.types.js";
 
 type DbClient = Prisma.TransactionClient | typeof prisma;
+type DonorFilters = Pick<ListDonorsQuery, "search">;
+type DonorAccountFilters = Pick<ListDonorAccountsQuery, "status">;
+
+const buildDonorWhere = (filters: DonorFilters): Prisma.DonorWhereInput => ({
+  ...(filters.search !== undefined && {
+    OR: [
+      { name: { contains: filters.search, mode: "insensitive" } },
+      { contactPerson: { contains: filters.search, mode: "insensitive" } },
+      { email: { contains: filters.search, mode: "insensitive" } },
+      { phone: { contains: filters.search, mode: "insensitive" } },
+    ],
+  }),
+});
 
 const donorPublicFields = {
   id: true,
@@ -19,8 +33,9 @@ const donorPublicFields = {
 export const findById = async (id: bigint, db: DbClient = prisma) =>
   db.donor.findUnique({ where: { id }, select: donorPublicFields });
 
-export const findMany = async (skip: number, take: number) =>
+export const findMany = async (filters: DonorFilters, skip: number, take: number) =>
   prisma.donor.findMany({
+    where: buildDonorWhere(filters),
     skip,
     take,
     orderBy: { createdAt: "desc" },
@@ -29,6 +44,9 @@ export const findMany = async (skip: number, take: number) =>
       _count: { select: { donations: true } },
     },
   });
+
+export const count = async (filters: DonorFilters) =>
+  prisma.donor.count({ where: buildDonorWhere(filters) });
 
 export const findByEmail = async (email: string, db: DbClient = prisma) =>
   db.donor.findUnique({ where: { email }, select: { id: true } });
@@ -59,8 +77,26 @@ export const findAccountById = async (id: bigint, db: DbClient = prisma) =>
 export const findAccountByCurrency = async (donorId: bigint, currency: string, db: DbClient = prisma) =>
   db.donorAccount.findUnique({ where: { donorId_currency: { donorId, currency } } });
 
-export const findAccountsByDonorId = async (donorId: bigint) =>
-  prisma.donorAccount.findMany({ where: { donorId }, orderBy: { createdAt: "asc" } });
+const buildDonorAccountWhere = (donorId: bigint, filters: DonorAccountFilters): Prisma.DonorAccountWhereInput => ({
+  donorId,
+  ...(filters.status !== undefined && { status: filters.status }),
+});
+
+export const findAccountsByDonorId = async (
+  donorId: bigint,
+  filters: DonorAccountFilters,
+  skip: number,
+  take: number,
+) =>
+  prisma.donorAccount.findMany({
+    where: buildDonorAccountWhere(donorId, filters),
+    orderBy: { createdAt: "asc" },
+    skip,
+    take,
+  });
+
+export const countAccountsByDonorId = async (donorId: bigint, filters: DonorAccountFilters) =>
+  prisma.donorAccount.count({ where: buildDonorAccountWhere(donorId, filters) });
 
 export const createAccount = async (donorId: bigint, currency: string, db: DbClient = prisma) =>
   db.donorAccount.create({ data: { donorId, currency } });

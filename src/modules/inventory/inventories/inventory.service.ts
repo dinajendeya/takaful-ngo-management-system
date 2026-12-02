@@ -2,10 +2,11 @@ import { parseId } from "../../../common/utils/parseId.js";
 import { recordAudit } from "../../../common/utils/audit.js";
 import * as inventoryRepository from "./inventory.repository.js";
 import * as branchRepository from "../../branches/branch.repository.js";
-import type { CreateInventoryDto, UpdateInventoryDto } from "./inventory.types.js";
+import type { CreateInventoryDto, ListInventoriesQuery, UpdateInventoryDto } from "./inventory.types.js";
 import { AuditAction, AuditEntityType, UserRole } from "../../../generated/prisma/enums.js";
 import type { AuthUser } from "../../../common/types/auth-user.js";
 import { prisma } from "../../../lib/prisma.js";
+import { buildPaginationMeta, getPagination } from "../../../common/utils/pagination.js";
 
 export const create = async (data: CreateInventoryDto, requestUser: AuthUser) => {
   const branchId = parseId(data.branchId);
@@ -42,13 +43,21 @@ export const create = async (data: CreateInventoryDto, requestUser: AuthUser) =>
   });
 };
 
-export const list = async (requestUser: AuthUser) => {
+export const list = async (requestUser: AuthUser, query: ListInventoriesQuery) => {
   // SECURITY: If Branch Manager, force filter to their branch. Admin sees all.
   const branchFilter = requestUser.role === UserRole.BRANCH_MANAGER && requestUser.branchId 
     ? parseId(requestUser.branchId) 
     : undefined;
-
-  return inventoryRepository.findMany(branchFilter);
+  const { skip, take, page, limit } = getPagination(query.page, query.limit);
+  const filters = {
+    ...(branchFilter !== undefined && { branchId: branchFilter }),
+    ...(query.search !== undefined && { search: query.search }),
+  };
+  const [data, total] = await Promise.all([
+    inventoryRepository.findMany(filters, skip, take),
+    inventoryRepository.count(filters),
+  ]);
+  return { data, meta: buildPaginationMeta(total, page, limit) };
 };
 
 export const getById = async (id: string, requestUser: AuthUser) => {

@@ -6,6 +6,7 @@ import type { CreateProjectExpenseDto, ListProjectExpensesQuery } from "./expens
 import type { AuthUser } from "../../../common/types/auth-user.js";
 import { AuditAction, AuditEntityType } from "../../../generated/prisma/enums.js";
 import { prisma } from "../../../lib/prisma.js";
+import { getPagination, buildPaginationMeta } from "../../../common/utils/pagination.js";
 
 export const create = async (data: CreateProjectExpenseDto, requestUser: AuthUser) => {
   const projectFundId = parseId(data.projectFundId);
@@ -55,8 +56,12 @@ export const list = async (query: ListProjectExpensesQuery) => {
     ...(query.projectFundId && { projectFundId: parseId(query.projectFundId) }),
     ...(query.category && { category: query.category }),
   };
-  const { data, total } = await expenseRepository.findMany(filters, query.page, query.limit);
-  return { data, meta: { page: query.page, limit: query.limit, total } };
+  const { skip, take, page, limit } = getPagination(query.page, query.limit);
+  const [data, total] = await Promise.all([
+    expenseRepository.findMany(filters, skip, take),
+    expenseRepository.count(filters),
+  ]);
+  return { data, meta: buildPaginationMeta(total, page, limit) };
 };
 
 export const getById = async (id: string) => {

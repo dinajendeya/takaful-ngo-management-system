@@ -1,7 +1,7 @@
 import { prisma } from "../../../lib/prisma.js";
 import type { Prisma } from "../../../generated/prisma/client.js";
 import type { CreateDonationData } from "./donation.types.js";
-import type { DonationStatus } from "../../../generated/prisma/enums.js";
+import type { DonationFilters } from "./donation.types.js";
 
 type DbClient = Prisma.TransactionClient | typeof prisma;
 
@@ -15,6 +15,19 @@ const includeRelations = {
   inventoryTransactions: true,
   financialTransaction: true,
 };
+
+const buildWhere = (filters: DonationFilters): Prisma.DonationWhereInput => ({
+  ...(filters.donorId !== undefined && { donorId: filters.donorId }),
+  ...(filters.status !== undefined && { status: filters.status }),
+  ...(filters.search !== undefined && { note: { contains: filters.search, mode: "insensitive" } }),
+  ...(filters.inventoryOnly && {
+    OR: [
+      { pledgedItems: { some: {} } },
+      { pledgedParcels: { some: {} } },
+    ],
+  }),
+  ...(filters.financialOnly && { monetary: { isNot: null } }),
+});
 
 export const create = async (data: CreateDonationData, db: DbClient = prisma) =>
   db.donation.create({
@@ -50,25 +63,18 @@ export const create = async (data: CreateDonationData, db: DbClient = prisma) =>
     include: includeRelations,
   });
 
-export const findMany = async (donorId?: bigint, status?: DonationStatus) =>
+export const findMany = async (filters: DonationFilters, skip: number, take: number) =>
   prisma.donation.findMany({
-    where: {
-      ...(donorId !== undefined && { donorId }),
-      ...(status !== undefined && { status }),
-    },
+    where: buildWhere(filters),
     include: includeRelations,
     orderBy: { createdAt: "desc" },
+    skip,
+    take,
   });
 
-export const findManyForInventory = async (status?: DonationStatus) =>
+export const findManyForInventory = async (filters: DonationFilters, skip: number, take: number) =>
   prisma.donation.findMany({
-    where: {
-      ...(status !== undefined && { status }),
-      OR: [
-        { pledgedItems: { some: {} } },
-        { pledgedParcels: { some: {} } },
-      ],
-    },
+    where: buildWhere({ ...filters, inventoryOnly: true }),
     select: {
       id: true,
       note: true,
@@ -81,14 +87,13 @@ export const findManyForInventory = async (status?: DonationStatus) =>
       inventoryTransactions: true,
     },
     orderBy: { createdAt: "desc" },
+    skip,
+    take,
   });
 
-export const findManyForFinancial = async (status?: DonationStatus) =>
+export const findManyForFinancial = async (filters: DonationFilters, skip: number, take: number) =>
   prisma.donation.findMany({
-    where: {
-      ...(status !== undefined ? { status } : {}),
-      monetary: { isNot: null },
-    },
+    where: buildWhere({ ...filters, financialOnly: true }),
     select: {
       id: true,
       note: true,
@@ -100,7 +105,12 @@ export const findManyForFinancial = async (status?: DonationStatus) =>
       financialTransaction: true,
     },
     orderBy: { createdAt: "desc" },
+    skip,
+    take,
   });
+
+export const count = async (filters: DonationFilters) =>
+  prisma.donation.count({ where: buildWhere(filters) });
 
 export const findById = async (id: bigint, db: DbClient = prisma) =>
   db.donation.findUnique({

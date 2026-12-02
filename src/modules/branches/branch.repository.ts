@@ -2,6 +2,11 @@ import { prisma } from "../../lib/prisma.js";
 import type { Prisma } from "../../generated/prisma/client.js";
 
 type DbClient = Prisma.TransactionClient | typeof prisma;
+type BranchFilters = {
+  search?: string;
+  governorate?: Prisma.BranchWhereInput["governorate"];
+  isActive?: boolean;
+};
 
 type CreateBranchData = {
   name: string;
@@ -168,13 +173,39 @@ export const create = async (data: CreateBranchData, tx: DbClient = prisma) =>
     },
   });
 
-export const findMany = async (tx: DbClient = prisma) =>
-  tx.branch.findMany({ orderBy: { createdAt: "desc" } });
+const buildWhere = (filters: BranchFilters): Prisma.BranchWhereInput => ({
+  ...(filters.search !== undefined && { name: { contains: filters.search, mode: "insensitive" } }),
+  ...(filters.governorate !== undefined && { governorate: filters.governorate }),
+  ...(filters.isActive !== undefined && { isActive: filters.isActive }),
+});
 
-export const findManyWithDetails = async () =>
+export const findMany = async (
+  filters: BranchFilters,
+  skip: number,
+  take: number,
+  tx: DbClient = prisma,
+) =>
+  tx.branch.findMany({
+    where: buildWhere(filters),
+    orderBy: { createdAt: "desc" },
+    skip,
+    take,
+  });
+
+export const count = async (filters: BranchFilters, tx: DbClient = prisma) =>
+  tx.branch.count({ where: buildWhere(filters) });
+
+export const findManyWithDetails = async (
+  filters: BranchFilters,
+  skip: number,
+  take: number,
+) =>
   prisma.branch.findMany({
+    where: buildWhere(filters),
     include: branchDetails,
     orderBy: { createdAt: "desc" },
+    skip,
+    take,
   });
 
 export const findByIdWithDetails = async (id: bigint) =>

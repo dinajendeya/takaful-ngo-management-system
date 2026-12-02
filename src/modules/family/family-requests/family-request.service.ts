@@ -11,6 +11,8 @@ import * as familyRequestRepository from "./family-request.repository.js";
 import { cancelFamilyRequestSchema, rejectFamilyRequestSchema, updatingFamilyRequestSchema } from "./family-request.schema.js";
 import type { CancelFamilyRequestDto, FamilyRequestApprovalData, FamilyRequestChanges, RejectFamilyRequestDto, UpdatingFamilyRequestDto } from "./family-request.types.js";
 import { buildUpdateFamilyChanges, createBeforeSnapshot, createUpdateSnapshot, serializeSnapshot, toFamilyRequestSnapshot } from "./family-request.mapper.js";
+import { buildPaginationMeta, getPagination } from "../../../common/utils/pagination.js";
+import type { ListFamilyRequestsQuery } from "./family-request.types.js";
 
 const ensureReviewer = async (reviewerId: string) => {
   const reviewer = await userService.findUserById(reviewerId);
@@ -240,14 +242,30 @@ export const getRequestById = async (requestId: string, actor: AuthUser) => {
   return request;
 };
 
-export const listMyRequests = async (actor: AuthUser, page = 1, limit = 20) => {
+export const listMyRequests = async (actor: AuthUser, query: ListFamilyRequestsQuery) => {
   if (actor.principalType !== PrincipalType.FAMILY) throw new Error("Forbidden");
-  return familyRequestRepository.findFamilyRequestsByFamilyId(parseId(actor.sub), page, limit);
+  const { skip, take, page, limit } = getPagination(query.page, query.limit);
+  const filters = { familyId: parseId(actor.sub) };
+  const [data, total] = await Promise.all([
+    familyRequestRepository.findManyFamilyRequests(filters, skip, take),
+    familyRequestRepository.countFamilyRequests(filters),
+  ]);
+  return { data, meta: buildPaginationMeta(total, page, limit) };
 };
 
-export const listRequests = async (actor: AuthUser, status?: FamilyRequestStatus, page = 1, limit = 20) => {
+export const listRequests = async (
+  actor: AuthUser,
+  status: FamilyRequestStatus | undefined,
+  query: ListFamilyRequestsQuery,
+) => {
   const reviewer = await ensureReviewer(actor.sub);
   const branchId = reviewer.role === UserRole.BRANCH_MANAGER ? reviewer.branchId : undefined;
   if (reviewer.role === UserRole.BRANCH_MANAGER && !branchId) throw new Error("Branch manager is not assigned to a branch");
-  return familyRequestRepository.findManyFamilyRequests({ ...(status && { status }), ...(branchId && { branchId }) }, page, limit);
+  const { skip, take, page, limit } = getPagination(query.page, query.limit);
+  const filters = { ...(status && { status }), ...(branchId && { branchId }) };
+  const [data, total] = await Promise.all([
+    familyRequestRepository.findManyFamilyRequests(filters, skip, take),
+    familyRequestRepository.countFamilyRequests(filters),
+  ]);
+  return { data, meta: buildPaginationMeta(total, page, limit) };
 };

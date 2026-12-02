@@ -3,8 +3,9 @@ import type { AuthUser } from "../../../common/types/auth-user.js";
 import { recordAudit } from "../../../common/utils/audit.js";
 import { AuditAction, AuditEntityType } from "../../../generated/prisma/enums.js";
 import { prisma } from "../../../lib/prisma.js";
+import { buildPaginationMeta, getPagination } from "../../../common/utils/pagination.js";
 import * as categoryRepository from "./category.repository.js";
-import type { CreateCategoryDto, UpdateCategoryDto } from "./category.types.js";
+import type { CreateCategoryDto, ListCategoriesQuery, UpdateCategoryDto } from "./category.types.js";
 
 export const create = async (data: CreateCategoryDto, requestUser: AuthUser) => {
   if (await categoryRepository.findByName(data.name)) {
@@ -28,8 +29,14 @@ export const create = async (data: CreateCategoryDto, requestUser: AuthUser) => 
   });
 };
 
-export const list = async () => {
-  return categoryRepository.findMany();
+export const list = async (query: ListCategoriesQuery) => {
+  const { skip, take, page, limit } = getPagination(query.page, query.limit);
+  const filters = {};
+  const [data, total] = await Promise.all([
+    categoryRepository.findMany(filters, skip, take),
+    categoryRepository.count(filters),
+  ]);
+  return { data, meta: buildPaginationMeta(total, page, limit) };
 };
 
 export const getById = async (id: string) => {

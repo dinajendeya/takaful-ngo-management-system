@@ -1,5 +1,6 @@
 import { prisma } from "../../../lib/prisma.js";
 import type { Prisma } from "../../../generated/prisma/client.js";
+import type { UserFilters } from "./user.types.js";
 
 const userSelect = {
   id: true,
@@ -33,8 +34,27 @@ export const findById = async (id: bigint) =>
 export const findByEmail = async (email: string) =>
   prisma.user.findUnique({ where: { email }, select: { id: true } });
 
-export const findMany = async () =>
-  prisma.user.findMany({ select: userSelect, orderBy: { createdAt: "desc" } });
+const buildWhere = (filters: UserFilters): Prisma.UserWhereInput => ({
+  ...(filters.search && {
+    OR: [
+      { fullName: { contains: filters.search } },
+      { email: { contains: filters.search } },
+      { phone: { contains: filters.search } },
+    ],
+  }),
+});
+
+export const findMany = async (filters: UserFilters, skip: number, take: number) =>
+  prisma.user.findMany({
+    where: buildWhere(filters),
+    select: userSelect,
+    skip,
+    take,
+    orderBy: { createdAt: "desc" },
+  });
+
+export const count = async (filters: UserFilters) =>
+  prisma.user.count({ where: buildWhere(filters) });
 
 export const create = async (data: CreateUserData, tx: DbClient = prisma) =>
   tx.user.create({

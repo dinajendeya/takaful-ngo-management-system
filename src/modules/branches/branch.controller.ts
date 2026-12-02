@@ -1,6 +1,7 @@
 import type { Request, Response } from "express";
 import * as branchService from "./branch.service.js";
 import { serialize } from "../../common/utils/serializer.js";
+import { listBranchesQuerySchema } from "./branch.schema.js";
 
 type BranchParams = { id: string };
 
@@ -10,8 +11,9 @@ export const create = async (req: Request, res: Response) => {
 };
 
 export const findAll = async (req: Request, res: Response) => {
-  const branches = await branchService.getBranches(req.user!);
-  return res.status(200).json({ success: true, data: serialize(branches) });
+  const query = listBranchesQuerySchema.parse(req.query);
+  const result = await branchService.getBranches(req.user!, query);
+  return res.status(200).json({ success: true, ...serialize(result) });
 };
 
 export const findOne = async (req: Request<BranchParams>, res: Response) => {

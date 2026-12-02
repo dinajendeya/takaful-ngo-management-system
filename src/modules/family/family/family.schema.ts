@@ -1,6 +1,7 @@
 import { z } from "zod";
-import { GazaGovernorate } from "../../../generated/prisma/enums.js";
+import { FamilyStatus, GazaGovernorate } from "../../../generated/prisma/enums.js";
 import { idSchema, phoneSchema, passwordSchema } from "../../../common/schemas/common.schema.js";
+import { paginationSchema } from "../../../common/schemas/pagination.schema.js";
 
 const addressSchema = z.object({
   governorate: z.enum(GazaGovernorate),
@@ -29,4 +30,10 @@ export const updateFamilySchema = createFamilySchema.partial();
 export const rejectFamilySchema = z.object({
   rejectionReason: z.string({ message: "Rejection reason is required" }).trim()
     .min(5, { message: "Rejection reason must be at least 5 characters" }).max(1000, { message: "Rejection reason cannot exceed 1000 characters" }),
+});
+
+export const listFamiliesQuerySchema = paginationSchema.extend({
+  status: z.enum(FamilyStatus).optional(),
+  branchId: idSchema.optional(),
+  primaryPhone: z.string().optional(),
 });

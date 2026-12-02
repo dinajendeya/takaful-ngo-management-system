@@ -1,6 +1,7 @@
 import { z, type ZodType } from "zod";
 import { Gender, MaritalStatus, EmploymentStatus, EducationLevel, Relationship } from "../../../generated/prisma/enums.js";
 import { idSchema, phoneSchema } from "../../../common/schemas/common.schema.js";
+import { paginationSchema } from "../../../common/schemas/pagination.schema.js";
 
 type FamilyMemberValidationData = {
   hasDisability?: boolean | undefined;
@@ -55,3 +56,5 @@ export const updateFamilyMemberSchema = familyMemberValidation(
     id: idSchema.optional(),
   }),
 );
+
+export const listFamilyMembersQuerySchema = paginationSchema;

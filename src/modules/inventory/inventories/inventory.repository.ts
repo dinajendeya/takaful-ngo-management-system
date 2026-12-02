@@ -1,6 +1,6 @@
 import { prisma } from "../../../lib/prisma.js";
 import type { Prisma } from "../../../generated/prisma/client.js";
-import type { CreateInventoryData, UpdateInventoryData } from "./inventory.types.js";
+import type { CreateInventoryData, ListInventoriesQuery, UpdateInventoryData } from "./inventory.types.js";
 
 type DbClient = Prisma.TransactionClient | typeof prisma;
 
@@ -9,6 +9,13 @@ const includeRelations = {
   inventoryItems: { include: { item: true } },
   inventoryParcels: { include: { parcelTemplate: true } },
 };
+type InventoryFilters = Pick<ListInventoriesQuery, "search"> & { branchId?: bigint };
+
+const buildWhere = (filters: InventoryFilters): Prisma.InventoryWhereInput => ({
+  isActive: true,
+  ...(filters.branchId !== undefined && { branchId: filters.branchId }),
+  ...(filters.search !== undefined && { name: { contains: filters.search, mode: "insensitive" } }),
+});
 
 export const create = async (data: CreateInventoryData, tx: DbClient = prisma) =>
   tx.inventory.create({
@@ -21,15 +28,17 @@ export const create = async (data: CreateInventoryData, tx: DbClient = prisma) =
     include: includeRelations,
   });
 
-export const findMany = async (branchId?: bigint) =>
+export const findMany = async (filters: InventoryFilters, skip: number, take: number) =>
   prisma.inventory.findMany({
-    where: { 
-      isActive: true,
-      ...(branchId !== undefined && { branchId }) 
-    },
+    where: buildWhere(filters),
     include: includeRelations,
     orderBy: { createdAt: "desc" },
+    skip,
+    take,
   });
+
+export const count = async (filters: InventoryFilters) =>
+  prisma.inventory.count({ where: buildWhere(filters) });
 
 export const findById = async (id: bigint, tx: DbClient = prisma) =>
   tx.inventory.findUnique({

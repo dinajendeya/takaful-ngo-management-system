@@ -1,7 +1,7 @@
 import type { Request, Response } from "express";
 import * as inventoryService from "./inventory.service.js";
 import { serialize } from "../../../common/utils/serializer.js";
-import { createInventorySchema, updateInventorySchema } from "./inventory.schema.js";
+import { createInventorySchema, listInventoriesQuerySchema, updateInventorySchema } from "./inventory.schema.js";
 
 type InventoryParams = { id: string };
 
@@ -12,8 +12,9 @@ export const create = async (req: Request, res: Response) => {
 };
 
 export const findAll = async (req: Request, res: Response) => {
-  const inventories = await inventoryService.list(req.user!);
-  return res.status(200).json({ success: true, data: serialize(inventories) });
+  const query = listInventoriesQuerySchema.parse(req.query);
+  const result = await inventoryService.list(req.user!, query);
+  return res.status(200).json({ success: true, ...serialize(result) });
 };
 
 export const findOne = async (req: Request<InventoryParams>, res: Response) => {

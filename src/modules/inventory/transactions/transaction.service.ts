@@ -6,7 +6,8 @@ import { findById } from "../../project/projects/project.repository.js";
 import { AuditAction, AuditEntityType, InventoryTransactionType } from "../../../generated/prisma/enums.js";
 import type { AuthUser } from "../../../common/types/auth-user.js";
 import { prisma } from "../../../lib/prisma.js";
-import type { CreateTransactionDto } from "./transaction.types.js";
+import type { CreateTransactionDto, ListTransactionsQuery } from "./transaction.types.js";
+import { buildPaginationMeta, getPagination } from "../../../common/utils/pagination.js";
 
 const transactionAuditActions: Record<InventoryTransactionType, AuditAction> = {
   [InventoryTransactionType.DONATION]: AuditAction.RECEIVE,
@@ -97,8 +98,17 @@ export const create = async (
   });
 };
 
-export const list = async () => {
-  return transactionRepository.findMany();
+export const list = async (query: ListTransactionsQuery) => {
+  const { skip, take, page, limit } = getPagination(query.page, query.limit);
+  const filters = {
+    ...(query.transactionType !== undefined && { transactionType: query.transactionType }),
+    ...(query.search !== undefined && { search: query.search }),
+  };
+  const [data, total] = await Promise.all([
+    transactionRepository.findMany(filters, skip, take),
+    transactionRepository.count(filters),
+  ]);
+  return { data, meta: buildPaginationMeta(total, page, limit) };
 };
 
 export const getById = async (id: string) => {

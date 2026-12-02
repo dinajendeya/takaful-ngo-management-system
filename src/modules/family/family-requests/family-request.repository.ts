@@ -29,38 +29,27 @@ export const findFamilyRequestById = async (id: bigint, tx: Prisma.TransactionCl
 export const findPendingRequestByFamilyId = async (familyId: bigint) =>
   prisma.familyRequest.findFirst({ where: { familyId, status: FamilyRequestStatus.PENDING } });
 
-export const findManyFamilyRequests = async (filter: FamilyRequestFilters, page = 1, limit = 20) => {
-  const where: Prisma.FamilyRequestWhereInput = {
-    ...(filter.status && { status: filter.status }),
-    ...(filter.branchId && { family: { branchId: filter.branchId } }),
-  };
-  const [items, total] = await prisma.$transaction([
-    prisma.familyRequest.findMany({
-      where,
-      include: { family: { select: { id: true, publicId: true, branchId: true, primaryPhone: true, status: true } }, reviewedBy: { select: { id: true, fullName: true, role: true } } },
-      orderBy: { id: "desc" },
-      skip: (page - 1) * limit,
-      take: limit,
-    }),
-    prisma.familyRequest.count({ where }),
-  ]);
-  return { items, total, page, limit, pages: Math.ceil(total / limit) };
-};
+const buildWhere = (filters: FamilyRequestFilters): Prisma.FamilyRequestWhereInput => ({
+  ...(filters.familyId && { familyId: filters.familyId }),
+  ...(filters.status && { status: filters.status }),
+  ...(filters.branchId && { family: { branchId: filters.branchId } }),
+});
 
-export const findFamilyRequestsByFamilyId = async (familyId: bigint, page = 1, limit = 20) => {
-  const where = { familyId };
-  const [items, total] = await prisma.$transaction([
-    prisma.familyRequest.findMany({
-      where,
-      include: { family: { select: { id: true, publicId: true, branchId: true, primaryPhone: true, status: true } }, reviewedBy: { select: { id: true, fullName: true, role: true } } },
-      orderBy: { id: "desc" },
-      skip: (page - 1) * limit,
-      take: limit,
-    }),
-    prisma.familyRequest.count({ where }),
-  ]);
-  return { items, total, page, limit, pages: Math.ceil(total / limit) };
-};
+export const findManyFamilyRequests = async (
+  filters: FamilyRequestFilters,
+  skip: number,
+  take: number,
+) =>
+  prisma.familyRequest.findMany({
+    where: buildWhere(filters),
+    include: { family: { select: { id: true, publicId: true, branchId: true, primaryPhone: true, status: true } }, reviewedBy: { select: { id: true, fullName: true, role: true } } },
+    orderBy: { id: "desc" },
+    skip,
+    take,
+  });
+
+export const countFamilyRequests = async (filters: FamilyRequestFilters) =>
+  prisma.familyRequest.count({ where: buildWhere(filters) });
 
 const approveFamilyRequestWithClient = async (
   id: bigint,

@@ -1,10 +1,11 @@
 import { parseId } from "../../../common/utils/parseId.js";
 import * as expenseRepository from "./expense.repository.js";
-import type { CreateExpenseDto, UpdateExpenseDto } from "./expense.type.js";
+import type { CreateExpenseDto, ListExpensesQuery, UpdateExpenseDto } from "./expense.type.js";
 import type { AuthUser } from "../../../common/types/auth-user.js";
 import { recordAudit } from "../../../common/utils/audit.js";
 import { prisma } from "../../../lib/prisma.js";
 import { AuditAction, AuditEntityType } from "../../../generated/prisma/enums.js";
+import { buildPaginationMeta, getPagination } from "../../../common/utils/pagination.js";
 
 export const create = async (data: CreateExpenseDto, requestUser: AuthUser) => {
   if (await expenseRepository.findByName(data.name)) {
@@ -23,8 +24,14 @@ export const create = async (data: CreateExpenseDto, requestUser: AuthUser) => {
   });
 };
 
-export const list = async () => {
-  return expenseRepository.findMany();
+export const list = async (query: ListExpensesQuery) => {
+  const { skip, take, page, limit } = getPagination(query.page, query.limit);
+  const filters = { ...(query.search !== undefined && { search: query.search }) };
+  const [data, total] = await Promise.all([
+    expenseRepository.findMany(filters, skip, take),
+    expenseRepository.count(filters),
+  ]);
+  return { data, meta: buildPaginationMeta(total, page, limit) };
 };
 
 export const getById = async (id: string) => {

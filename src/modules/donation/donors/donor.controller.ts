@@ -8,6 +8,8 @@ import {
   closeDonorAccountSchema,
   createDonorAccountSchema,
   donorAccountParamsSchema,
+  listDonorAccountsQuerySchema,
+  listDonorsQuerySchema,
   updateDonorAccountSchema,
   updateDonorProfileSchema,
 } from "./donor.schema.js";
@@ -34,9 +36,8 @@ export const adminCreateDonor = async (req: Request, res: Response) => {
 };
 
 export const listAllDonors = async (req: Request, res: Response) => {
-  const page = Number(req.query.page) || 1;
-  const limit = Number(req.query.limit) || 20;
-  const result = await donorService.listAllDonors(page, limit);
+  const query = listDonorsQuerySchema.parse(req.query);
+  const result = await donorService.listAllDonors(query);
   return res.status(200).json({ success: true, ...serialize(result) });
 };
 
@@ -52,8 +53,9 @@ export const adminUpdateDonor = async (req: Request<DonorParams>, res: Response)
 };
 
 export const listMyAccounts = async (req: Request, res: Response) => {
-  const accounts = await donorService.listMyAccounts((req as any).user.sub);
-  return res.status(200).json({ success: true, data: serialize(accounts) });
+  const query = listDonorAccountsQuerySchema.parse(req.query);
+  const result = await donorService.listMyAccounts((req as any).user.sub, query);
+  return res.status(200).json({ success: true, ...serialize(result) });
 };
 
 export const createMyAccount = async (req: Request, res: Response) => {
@@ -70,8 +72,9 @@ export const closeMyAccount = async (req: Request<{ accountId: string }>, res: R
 };
 
 export const listAccountsForDonor = async (req: Request<DonorParams>, res: Response) => {
-  const accounts = await donorService.listAccountsForDonor(req.params.id);
-  return res.status(200).json({ success: true, data: serialize(accounts) });
+  const query = listDonorAccountsQuerySchema.parse(req.query);
+  const result = await donorService.listAccountsForDonor(req.params.id, query);
+  return res.status(200).json({ success: true, ...serialize(result) });
 };
 
 export const updateDonorAccount = async (req: Request<{ id: string; accountId: string }>, res: Response) => {

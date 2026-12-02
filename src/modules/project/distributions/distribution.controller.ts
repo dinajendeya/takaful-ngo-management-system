@@ -1,7 +1,7 @@
 import type { Request, Response } from "express";
 import * as distributionService from "./distribution.service.js";
 import { serialize } from "../../../common/utils/serializer.js";
-import { createDistributionSchema } from "./distribution.schema.js";
+import { createDistributionSchema, listDistributionsQuerySchema } from "./distribution.schema.js";
 
 type DistributionParams = { id: string };
 
@@ -12,8 +12,9 @@ export const create = async (req: Request, res: Response) => {
 };
 
 export const findAll = async (req: Request, res: Response) => {
-  const distributions = await distributionService.list((req as any).user);
-  return res.status(200).json({ success: true, data: serialize(distributions) });
+  const query = listDistributionsQuerySchema.parse(req.query);
+  const result = await distributionService.list(query, (req as any).user);
+  return res.status(200).json({ success: true, ...serialize(result) });
 };
 
 export const findOne = async (req: Request<DistributionParams>, res: Response) => {

@@ -1,11 +1,12 @@
 import { parseId } from "../../../common/utils/parseId.js";
 import * as projectRepository from "./project.repository.js";
 import * as templateRepository from "../../parcels/parcel.repository.js";
-import type { CreateProjectDto, UpdateProjectDto } from "./project.types.js";
+import type { CreateProjectDto, ListProjectsQuery, UpdateProjectDto } from "./project.types.js";
 import type { AuthUser } from "../../../common/types/auth-user.js";
 import { AuditAction, AuditEntityType, UserRole } from "../../../generated/prisma/enums.js";
 import { recordAudit } from "../../../common/utils/audit.js";
 import { prisma } from "../../../lib/prisma.js";
+import { getPagination, buildPaginationMeta } from "../../../common/utils/pagination.js";
 
 const validateParcels = async (parcels: { parcelTemplateId: string }[]) => {
   for (const p of parcels) {
@@ -42,8 +43,17 @@ export const create = async (data: CreateProjectDto, requestUser: AuthUser) => {
   });
 };
 
-export const list = async () => {
-  return projectRepository.findMany();
+export const list = async (query: ListProjectsQuery) => {
+  const { skip, take, page, limit } = getPagination(query.page, query.limit);
+  const filters = {
+    ...(query.search && { search: query.search }),
+    ...(query.status && { status: query.status }),
+  };
+  const [data, total] = await Promise.all([
+    projectRepository.findMany(filters, skip, take),
+    projectRepository.count(filters),
+  ]);
+  return { data, meta: buildPaginationMeta(total, page, limit) };
 };
 
 export const getById = async (id: string) => {

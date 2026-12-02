@@ -1,7 +1,7 @@
 import type { Request, Response } from "express";
 import * as transactionService from "./transaction.service.js";
 import { serialize } from "../../../common/utils/serializer.js";
-import { createTransactionSchema } from "./transaction.schema.js";
+import { createTransactionSchema, listTransactionsQuerySchema } from "./transaction.schema.js";
 
 type Params = { id: string };
 
@@ -12,8 +12,9 @@ export const create = async (req: Request, res: Response) => {
 };
 
 export const findAll = async (req: Request, res: Response) => {
-  const transactions = await transactionService.list();
-  return res.status(200).json({ success: true, data: serialize(transactions) });
+  const query = listTransactionsQuerySchema.parse(req.query);
+  const result = await transactionService.list(query);
+  return res.status(200).json({ success: true, ...serialize(result) });
 };
 
 export const findOne = async (req: Request<Params>, res: Response) => {

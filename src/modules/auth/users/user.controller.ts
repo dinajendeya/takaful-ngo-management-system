@@ -1,11 +1,15 @@
 import type { Request, Response } from "express";
 import { serialize } from "../../../common/utils/serializer.js";
 import * as userService from "./user.service.js";
+import { listUsersQuerySchema } from "./user.schema.js";
 
 type UserParams = { id: string };
 
-export const list = async (_req: Request, res: Response) =>
-  res.status(200).json({ success: true, data: serialize(await userService.getUsers()) });
+export const list = async (req: Request, res: Response) => {
+  const query = listUsersQuerySchema.parse(req.query);
+  const result = await userService.getUsers(query);
+  return res.status(200).json({ success: true, ...serialize(result) });
+};
 
 export const get = async (req: Request<UserParams>, res: Response) =>
   res.status(200).json({ success: true, data: serialize(await userService.getUserById(req.params.id)) });

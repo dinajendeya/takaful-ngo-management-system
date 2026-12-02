@@ -46,3 +46,10 @@ export const createTransactionSchema = z.object({
   message: "Source and Destination are only valid for TRANSFER type",
   path: ["sourceAccountId", "destinationAccountId"],
 });
+
+export const listTransactionsQuerySchema = z.object({
+  page: z.coerce.number().int().positive().default(1),
+  limit: z.coerce.number().int().positive().max(100).default(20),
+  transactionType: z.enum(FinancialTransactionType).optional(),
+  search: z.string().trim().min(1).max(255).optional(),
+});

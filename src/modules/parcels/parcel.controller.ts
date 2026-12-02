@@ -1,7 +1,7 @@
 import type { Request, Response } from "express";
 import * as templateService from "./parcel.service.js";
 import { serialize } from "../../common/utils/serializer.js";
-import { createTemplateSchema, updateTemplateSchema } from "./parcel.schema.js";
+import { createTemplateSchema, listParcelTemplatesQuerySchema, updateTemplateSchema } from "./parcel.schema.js";
 
 type TemplateParams = { id: string };
 
@@ -12,8 +12,9 @@ export const create = async (req: Request, res: Response) => {
 };
 
 export const findAll = async (req: Request, res: Response) => {
-  const templates = await templateService.list();
-  return res.status(200).json({ success: true, data: serialize(templates) });
+  const query = listParcelTemplatesQuerySchema.parse(req.query);
+  const result = await templateService.list(query);
+  return res.status(200).json({ success: true, ...serialize(result) });
 };
 
 export const findOne = async (req: Request<TemplateParams>, res: Response) => {

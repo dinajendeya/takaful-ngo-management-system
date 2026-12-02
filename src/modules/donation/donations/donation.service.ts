@@ -6,7 +6,8 @@ import { parseId } from "../../../common/utils/parseId.js";
 import { prisma } from "../../../lib/prisma.js";
 import { recordAudit } from "../../../common/utils/audit.js";
 import * as donationRepository from "./donation.repository.js";
-import type { CreateDonationDto, ReceiveFinancialDto, ReceiveInventoryDto } from "./donation.types.js";
+import type { CreateDonationDto, DonationFilters, ListDonationsQuery, ReceiveFinancialDto, ReceiveInventoryDto } from "./donation.types.js";
+import { buildPaginationMeta, getPagination } from "../../../common/utils/pagination.js";
 
 const requireRole = (requestUser: AuthUser, ...roles: UserRole[]) => {
   if (!requestUser.role || !roles.includes(requestUser.role)) {
@@ -112,17 +113,45 @@ export const create = async (data: CreateDonationDto, donorId: string) => {
   });
 };
 
-export const listOneDonorDonations = async (donorId: string, status?: DonationStatus) =>
-  donationRepository.findMany(parseId(donorId), status);
+const paginateDonations = async <T>(
+  filters: DonationFilters,
+  query: ListDonationsQuery,
+  findMany: (filters: DonationFilters, skip: number, take: number) => Promise<T>,
+) => {
+  const { skip, take, page, limit } = getPagination(query.page, query.limit);
+  const [data, total] = await Promise.all([
+    findMany(filters, skip, take),
+    donationRepository.count(filters),
+  ]);
+  return { data, meta: buildPaginationMeta(total, page, limit) };
+};
 
-export const listAllDonations = async (status?: DonationStatus) =>
-  donationRepository.findMany(undefined, status);
+export const listOneDonorDonations = async (donorId: string, query: ListDonationsQuery) =>
+  paginateDonations({
+    donorId: parseId(donorId),
+    ...(query.status !== undefined && { status: query.status }),
+    ...(query.search !== undefined && { search: query.search }),
+  }, query, donationRepository.findMany);
 
-export const listInventoryDonations = async (status?: DonationStatus) =>
-  donationRepository.findManyForInventory(status);
+export const listAllDonations = async (query: ListDonationsQuery) =>
+  paginateDonations({
+    ...(query.status !== undefined && { status: query.status }),
+    ...(query.search !== undefined && { search: query.search }),
+  }, query, donationRepository.findMany);
 
-export const listFinancialDonations = async (status?: DonationStatus) =>
-  donationRepository.findManyForFinancial(status);
+export const listInventoryDonations = async (query: ListDonationsQuery) =>
+  paginateDonations({
+    inventoryOnly: true,
+    ...(query.status !== undefined && { status: query.status }),
+    ...(query.search !== undefined && { search: query.search }),
+  }, query, donationRepository.findManyForInventory);
+
+export const listFinancialDonations = async (query: ListDonationsQuery) =>
+  paginateDonations({
+    financialOnly: true,
+    ...(query.status !== undefined && { status: query.status }),
+    ...(query.search !== undefined && { search: query.search }),
+  }, query, donationRepository.findManyForFinancial);
 
 export const getById = async (id: string) => {
   const donation = await donationRepository.findById(parseId(id));
