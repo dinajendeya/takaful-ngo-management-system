@@ -7,7 +7,6 @@ export const createProjectExpenseSchema = z.object({
   category: z.enum(Object.values(ProjectExpenseCategory) as [string, ...string[]]),
   amount: z.number().positive("Amount must be greater than 0"),
   description: z.string().max(5000).optional(),
-  transactionId: idSchema.optional(), // If paid via bank account, link the financial transaction
 });
 
 export const listProjectExpensesQuerySchema = z.object({
