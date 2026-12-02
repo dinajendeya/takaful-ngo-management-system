@@ -7,7 +7,7 @@ export type CreateProjectExpenseDto = z.infer<typeof createProjectExpenseSchema>
 export type ListProjectExpensesQuery = z.infer<typeof listProjectExpensesQuerySchema>;
 
 export type CreateProjectExpenseData = {
-  projectFundId: bigint;
+  projectTransactionId: bigint;
   category: ProjectExpenseCategory;
   amount: Prisma.Decimal | number;
   description?: string;
@@ -15,6 +15,6 @@ export type CreateProjectExpenseData = {
 };
 
 export type ProjectExpenseFilters = {
-  projectFundId?: bigint;
+  projectTransactionId?: bigint;
   category?: ProjectExpenseCategory;
 };
