@@ -181,10 +181,11 @@ export const receiveFinancial = async (
     if (donation.monetary.donorAccount.status !== DonorAccountStatus.ACTIVE) {
       throw new Error("The donor account is not active");
     }
+    const oldDonorAccount = donation.monetary.donorAccount;
 
     const destinationAccount = await tx.financialAccount.findUnique({
       where: { id: destinationAccountId },
-      select: { id: true, currency: true, isActive: true },
+      select: { id: true, name: true, currency: true, isActive: true },
     });
     if (!destinationAccount || !destinationAccount.isActive) {
       throw new Error("Active destination financial account not found");
@@ -199,6 +200,16 @@ export const receiveFinancial = async (
     });
     if (detailUpdate.count !== 1) throw new Error("The monetary pledge has already been processed");
 
+    const oldProjectTransaction = donation.projectId === null
+      ? null
+      : await tx.projectTransaction.findUnique({
+          where: {
+            projectId_currency: {
+              projectId: donation.projectId,
+              currency: donation.monetary.donorAccount.currency,
+            },
+          },
+        });
     const projectTransaction = donation.projectId === null
       ? null
       : await tx.projectTransaction.upsert({
@@ -220,7 +231,7 @@ export const receiveFinancial = async (
           },
         });
 
-    await tx.financialTransaction.create({
+    const createdFinancialTransaction = await tx.financialTransaction.create({
       data: {
         transactionType: FinancialTransactionType.DONATION,
         amount: donation.monetary.amount,
@@ -234,7 +245,7 @@ export const receiveFinancial = async (
     });
 
     const now = new Date();
-    await tx.donorAccount.update({
+    const updatedDonorAccount = await tx.donorAccount.update({
       where: { id: donation.monetary.donorAccountId },
       data: {
         totalDonated: { increment: donation.monetary.amount },
@@ -252,8 +263,20 @@ export const receiveFinancial = async (
       action: AuditAction.RECEIVE,
       entityType: AuditEntityType.DONATION,
       entityId: id,
-      oldValues: oldDonation,
-      newValues: updatedDonation,
+      oldValues: {
+        donation: oldDonation,
+        donorAccount: oldDonorAccount,
+        destinationAccount,
+        projectTransaction: oldProjectTransaction,
+        financialTransaction: null,
+      },
+      newValues: {
+        donation: updatedDonation,
+        donorAccount: updatedDonorAccount,
+        destinationAccount,
+        projectTransaction,
+        financialTransaction: createdFinancialTransaction,
+      },
     }, tx);
     return updatedDonation;
   });
