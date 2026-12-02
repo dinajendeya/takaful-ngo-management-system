@@ -400,7 +400,6 @@ export const DonationScalarFieldEnum = {
   id: 'id',
   donorId: 'donorId',
   projectId: 'projectId',
-  projectTransactionId: 'projectTransactionId',
   status: 'status',
   createdAt: 'createdAt',
   receivedAt: 'receivedAt',

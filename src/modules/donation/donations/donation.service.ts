@@ -199,6 +199,27 @@ export const receiveFinancial = async (
     });
     if (detailUpdate.count !== 1) throw new Error("The monetary pledge has already been processed");
 
+    const projectTransaction = donation.projectId === null
+      ? null
+      : await tx.projectTransaction.upsert({
+          where: {
+            projectId_currency: {
+              projectId: donation.projectId,
+              currency: donation.monetary.donorAccount.currency,
+            },
+          },
+          create: {
+            projectId: donation.projectId,
+            currency: donation.monetary.donorAccount.currency,
+            totalReceived: donation.monetary.amount,
+            balance: donation.monetary.amount,
+          },
+          update: {
+            totalReceived: { increment: donation.monetary.amount },
+            balance: { increment: donation.monetary.amount },
+          },
+        });
+
     await tx.financialTransaction.create({
       data: {
         transactionType: FinancialTransactionType.DONATION,
@@ -206,6 +227,7 @@ export const receiveFinancial = async (
         currency: donation.monetary.donorAccount.currency,
         destinationAccountId,
         ...(donation.projectId !== null && { projectId: donation.projectId }),
+        ...(projectTransaction && { projectTransactionId: projectTransaction.id }),
         donationId: id,
         createdById: parseId(requestUser.sub),
       },

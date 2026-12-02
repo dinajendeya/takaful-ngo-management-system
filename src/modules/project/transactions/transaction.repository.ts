@@ -4,7 +4,7 @@ import type { ProjectTransactionFilters } from "./transaction.types.js";
 
 const includeRelations = {
   project: { select: { id: true, name: true, status: true } },
-  _count: { select: { expenses: true, donations: true, financialTransactions: true } },
+  _count: { select: { expenses: true, financialTransactions: true } },
 };
 
 export const findById = async (
@@ -16,8 +16,10 @@ export const findById = async (
     include: {
       project: true,
       expenses: { include: { createdBy: true }, orderBy: { createdAt: "desc" } },
-      donations: { include: { donor: true }, orderBy: { createdAt: "desc" } },
-      financialTransactions: { orderBy: { createdAt: "desc" } },
+      financialTransactions: {
+        include: { donation: { include: { donor: true } } },
+        orderBy: { createdAt: "desc" },
+      },
     },
   });
 
