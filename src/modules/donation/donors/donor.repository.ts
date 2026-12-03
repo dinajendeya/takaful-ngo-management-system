@@ -106,3 +106,20 @@ export const updateAccount = async (
   data: { status?: DonorAccountStatus; suspendedReason?: string | null },
   db: DbClient = prisma,
 ) => db.donorAccount.update({ where: { id }, data });
+
+export const recordDonation = async (
+  id: bigint,
+  amount: Prisma.Decimal | number,
+  now: Date,
+  setFirstDonationAt: boolean,
+  db: DbClient = prisma,
+) =>
+  db.donorAccount.update({
+    where: { id },
+    data: {
+      totalDonated: { increment: amount },
+      donationCount: { increment: 1 },
+      lastDonationAt: now,
+      ...(setFirstDonationAt && { firstDonationAt: now }),
+    },
+  });

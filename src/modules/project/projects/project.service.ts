@@ -1,6 +1,7 @@
 import { parseId } from "../../../common/utils/parseId.js";
 import * as projectRepository from "./project.repository.js";
 import * as templateRepository from "../../parcels/parcel.repository.js";
+import * as userRepository from "../../auth/users/user.repository.js";
 import type { CreateProjectDto, ListProjectsQuery, UpdateProjectDto } from "./project.types.js";
 import type { AuthUser } from "../../../common/types/auth-user.js";
 import { AuditAction, AuditEntityType, UserRole } from "../../../generated/prisma/enums.js";
@@ -18,6 +19,18 @@ const validateParcels = async (parcels: { parcelTemplateId: string }[]) => {
 
 export const create = async (data: CreateProjectDto, requestUser: AuthUser) => {
   await validateParcels(data.parcels);
+  const projectManagerId = data.projectManagerId === undefined || data.projectManagerId === null
+    ? data.projectManagerId
+    : parseId(data.projectManagerId);
+  if (
+    projectManagerId !== undefined
+    && projectManagerId !== null
+  ) {
+    const projectManager = await userRepository.findById(projectManagerId, UserRole.PROJECT_MANAGER);
+    if (!projectManager || !projectManager.isActive) {
+      throw new Error("Assigned project manager not found or inactive");
+    }
+  }
 
   return prisma.$transaction(async (tx) => {
     const createdProject = await projectRepository.create({
@@ -25,6 +38,7 @@ export const create = async (data: CreateProjectDto, requestUser: AuthUser) => {
       ...(data.description !== undefined && { description: data.description }),
       startDate: data.startDate,
       ...(data.endDate !== undefined && { endDate: data.endDate }),
+      ...(projectManagerId !== undefined && { projectManagerId }),
       createdById: parseId(requestUser.sub),
       parcels: data.parcels.map((p) => ({
         parcelTemplateId: parseId(p.parcelTemplateId),
@@ -72,6 +86,15 @@ export const update = async (id: string, data: UpdateProjectDto, requestUser: Au
   if (data.parcels) {
     await validateParcels(data.parcels);
   }
+  const projectManagerId = data.projectManagerId === undefined || data.projectManagerId === null
+    ? data.projectManagerId
+    : parseId(data.projectManagerId);
+  if ( projectManagerId !== undefined && projectManagerId !== null) {
+    const projectManager = await userRepository.findById(projectManagerId, UserRole.PROJECT_MANAGER);
+    if (!projectManager || !projectManager.isActive) {
+      throw new Error("Assigned project manager not found or inactive");
+    }
+  }
 
   return prisma.$transaction(async (tx) => {
     const updatedProject = await projectRepository.update(projectId, {
@@ -80,6 +103,7 @@ export const update = async (id: string, data: UpdateProjectDto, requestUser: Au
       ...(data.startDate !== undefined && { startDate: data.startDate }),
       ...(data.endDate !== undefined && { endDate: data.endDate }),
       ...(data.status !== undefined && { status: data.status }),
+      ...(projectManagerId !== undefined && { projectManagerId }),
       ...(data.parcels && {
         parcels: data.parcels.map((p) => ({
           parcelTemplateId: parseId(p.parcelTemplateId),

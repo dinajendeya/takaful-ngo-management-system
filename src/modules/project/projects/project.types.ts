@@ -16,6 +16,7 @@ export type CreateProjectData = {
   description?: string;
   startDate: Date;
   endDate?: Date;
+  projectManagerId?: bigint | null;
   createdById: bigint;
   parcels: { parcelTemplateId: bigint; targetQuantity: number; availableQuantity: number }[];
 };
@@ -26,5 +27,6 @@ export type UpdateProjectData = {
   startDate?: Date;
   endDate?: Date;
   status?: ProjectStatus;
+  projectManagerId?: bigint | null;
   parcels?: { parcelTemplateId: bigint; targetQuantity: number; availableQuantity: number }[];
 };

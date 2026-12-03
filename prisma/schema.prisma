@@ -197,9 +197,11 @@ enum DonationDetailStatus {
 
 enum FinancialTransactionType {
   DONATION
+  PROJECT_DESIGNATED_DONATION
   ALLOCATION
   EXPENSE
   TRANSFER
+  PROJECT_EXPENSE
 }
 
 enum InventoryTransactionType {
@@ -302,6 +304,7 @@ model User {
   createdInventories     Inventory[]
   createdParcelTemplates ParcelTemplate[]
   createdProjects        Project[]              @relation("ProjectCreatedBy")
+  managedProjects        Project[]              @relation("ProjectManager")
   distributions          Distribution[]
   financialTransactions  FinancialTransaction[]
   createdProjectExpenses ProjectExpense[]
@@ -554,24 +557,26 @@ model ParcelItem {
 }
 
 model Project {
-  id          BigInt        @id @default(autoincrement())
-  name        String        @db.VarChar(200)
-  description String?       @db.Text
-  startDate   DateTime      @map("start_date") @db.Date
-  endDate     DateTime?     @map("end_date") @db.Date
-  status      ProjectStatus @default(DRAFT)
-  createdById BigInt        @map("created_by")
-  createdAt   DateTime      @default(now()) @map("created_at")
+  id               BigInt        @id @default(autoincrement())
+  name             String        @db.VarChar(200)
+  description      String?       @db.Text
+  startDate        DateTime      @map("start_date") @db.Date
+  endDate          DateTime?     @map("end_date") @db.Date
+  status           ProjectStatus @default(DRAFT)
+  createdById      BigInt        @map("created_by")
+  projectManagerId BigInt?       @map("project_manager_id")
+  createdAt        DateTime      @default(now()) @map("created_at")
 
   createdBy             User                   @relation("ProjectCreatedBy", fields: [createdById], references: [id], onDelete: Restrict)
+  projectManager        User?                  @relation("ProjectManager", fields: [projectManagerId], references: [id], onDelete: SetNull)
   projectParcels        ProjectParcel[]
   distributions         Distribution[]
-  projectTransactions   ProjectTransaction[]
+  projectFunds          ProjectFund[]
   inventoryTransactions InventoryTransaction[]
   donations             Donation[]
-  financialTransactions FinancialTransaction[]
 
   @@index([createdById])
+  @@index([projectManagerId])
   @@map("projects")
 }
 
@@ -649,7 +654,7 @@ model DonorAccount {
   id              BigInt             @id @default(autoincrement())
   donorId         BigInt             @map("donor_id")
   totalDonated    Decimal            @default(0) @map("total_donated") @db.Decimal(15, 2)
-  currency        String             @db.VarChar(10)
+  currency        String             @db.VarChar(3)
   lastDonationAt  DateTime?          @map("last_donation_at")
   firstDonationAt DateTime?          @map("first_donation_at")
   donationCount   Int                @default(0) @map("donation_count")
@@ -667,16 +672,16 @@ model DonorAccount {
 }
 
 model Donation {
-  id                    BigInt         @id @default(autoincrement())
-  donorId               BigInt         @map("donor_id")
-  projectId             BigInt?        @map("project_id")
-  status                DonationStatus @default(PENDING)
-  createdAt             DateTime       @default(now()) @map("created_at")
-  receivedAt            DateTime?      @map("received_at") @db.Timestamptz(6)
-  note                  String?        @db.Text
+  id         BigInt         @id @default(autoincrement())
+  donorId    BigInt         @map("donor_id")
+  projectId  BigInt?        @map("project_id")
+  status     DonationStatus @default(PENDING)
+  createdAt  DateTime       @default(now()) @map("created_at")
+  receivedAt DateTime?      @map("received_at") @db.Timestamptz(6)
+  note       String?        @db.Text
 
-  donor                 Donor                   @relation(fields: [donorId], references: [id], onDelete: Restrict)
-  project               Project?                @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  donor                 Donor                  @relation(fields: [donorId], references: [id], onDelete: Restrict)
+  project               Project?               @relation(fields: [projectId], references: [id], onDelete: SetNull)
   monetary              DonationMonetary?
   pledgedItems          DonationItem[]
   pledgedParcels        DonationParcel[]
@@ -785,13 +790,14 @@ model InventoryTransactionParcel {
 model FinancialAccount {
   id          BigInt   @id @default(autoincrement())
   name        String   @db.VarChar(255)
-  currency    String   @default("USD") @db.VarChar(10)
+  currency    String   @default("USD") @db.VarChar(3)
   description String?  @db.Text
   isActive    Boolean  @default(true) @map("is_active")
   createdAt   DateTime @default(now()) @map("created_at")
 
   sourceTransactions      FinancialTransaction[] @relation("SourceAccount")
   destinationTransactions FinancialTransaction[] @relation("DestinationAccount")
+  projectFunds            ProjectFund[]
 
   @@map("financial_accounts")
 }
@@ -810,65 +816,62 @@ model FinancialTransaction {
   id                   BigInt                   @id @default(autoincrement())
   transactionType      FinancialTransactionType @map("transaction_type")
   amount               Decimal                  @db.Decimal(15, 2)
-  currency             String                   @default("USD") @db.VarChar(10)
+  currency             String                   @default("USD") @db.VarChar(3)
   notes                String?                  @db.Text
   createdAt            DateTime                 @default(now()) @map("created_at")
   sourceAccountId      BigInt?                  @map("source_account_id")
   destinationAccountId BigInt?                  @map("destination_account_id")
   expenseCategoryId    BigInt?                  @map("expense_category_id")
   donationId           BigInt?                  @unique @map("donation_id")
-  projectId            BigInt?                  @map("project_id")
-  projectTransactionId BigInt?                  @map("project_transaction_id")
+  projectFundId        BigInt?                  @map("project_fund_id")
+  projectExpenseId     BigInt?                  @unique @map("project_expense_id")
   createdById          BigInt                   @map("created_by")
 
-  sourceAccount      FinancialAccount?   @relation("SourceAccount", fields: [sourceAccountId], references: [id])
-  destinationAccount FinancialAccount?   @relation("DestinationAccount", fields: [destinationAccountId], references: [id])
-  expenseCategory    ExpenseCategory?    @relation(fields: [expenseCategoryId], references: [id])
-  donation           Donation?           @relation(fields: [donationId], references: [id])
-  project            Project?            @relation(fields: [projectId], references: [id], onDelete: SetNull)
-  projectTransaction ProjectTransaction? @relation(fields: [projectTransactionId], references: [id])
-  createdBy          User                @relation(fields: [createdById], references: [id])
+  sourceAccount      FinancialAccount? @relation("SourceAccount", fields: [sourceAccountId], references: [id])
+  destinationAccount FinancialAccount? @relation("DestinationAccount", fields: [destinationAccountId], references: [id])
+  expenseCategory    ExpenseCategory?  @relation(fields: [expenseCategoryId], references: [id])
+  donation           Donation?         @relation(fields: [donationId], references: [id])
+  projectFund        ProjectFund?      @relation(fields: [projectFundId], references: [id], onDelete: SetNull)
+  projectExpense     ProjectExpense?   @relation(fields: [projectExpenseId], references: [id], onDelete: Restrict)
+  createdBy          User              @relation(fields: [createdById], references: [id])
 
   @@index([donationId])
-  @@index([projectId])
-  @@index([projectTransactionId])
+  @@index([projectFundId])
   @@map("financial_transactions")
 }
 
-model ProjectTransaction {
-  id        BigInt @id @default(autoincrement())
-  projectId BigInt @map("project_id")
-  currency  String @db.VarChar(10)
-
-  totalReceived Decimal @default(0) @map("total_received") @db.Decimal(15, 2)
-  totalSpent    Decimal @default(0) @map("total_spent") @db.Decimal(15, 2)
-  balance       Decimal @default(0) @db.Decimal(15, 2)
-
-  createdAt DateTime @default(now()) @map("created_at")
-  updatedAt DateTime @updatedAt @map("updated_at")
+model ProjectFund {
+  id                 BigInt   @id @default(autoincrement())
+  projectId          BigInt   @map("project_id")
+  financialAccountId BigInt   @map("financial_account_id")
+  createdAt          DateTime @default(now()) @map("created_at")
+  updatedAt          DateTime @updatedAt @map("updated_at")
 
   project               Project                @relation(fields: [projectId], references: [id], onDelete: Cascade)
-  expenses              ProjectExpense[]
+  financialAccount      FinancialAccount       @relation(fields: [financialAccountId], references: [id], onDelete: Restrict)
   financialTransactions FinancialTransaction[]
+  expenses              ProjectExpense[]
 
-  @@unique([projectId, currency])
-  @@map("project_transactions")
+  @@unique([projectId, financialAccountId])
+  @@index([financialAccountId])
+  @@map("project_funds")
 }
 
 model ProjectExpense {
-  id                   BigInt                 @id @default(autoincrement())
-  projectTransactionId BigInt                 @map("project_transaction_id")
-  category             ProjectExpenseCategory
-  amount               Decimal                @db.Decimal(15, 2)
-  description          String?                @db.Text
+  id            BigInt                 @id @default(autoincrement())
+  projectFundId BigInt                 @map("project_fund_id")
+  category      ProjectExpenseCategory
+  amount        Decimal                @db.Decimal(15, 2)
+  description   String?                @db.Text
 
   createdAt   DateTime @default(now()) @map("created_at")
   createdById BigInt   @map("created_by")
 
-  projectTransaction ProjectTransaction @relation(fields: [projectTransactionId], references: [id], onDelete: Cascade)
-  createdBy          User               @relation(fields: [createdById], references: [id])
+  financialTransaction FinancialTransaction?
+  projectFund          ProjectFund           @relation(fields: [projectFundId], references: [id], onDelete: Restrict)
+  createdBy            User                  @relation(fields: [createdById], references: [id])
 
-  @@index([projectTransactionId])
+  @@index([projectFundId])
   @@map("project_expenses")
 }
 

@@ -14,6 +14,8 @@ import inventoryRoutes from "./modules/inventory/inventories/inventory.routes.js
 import inventoryTransactionRoutes from "./modules/inventory/transactions/transaction.routes.js"
 import projectRoutes from "./modules/project/projects/project.routes.js";
 import distributionRoutes from "./modules/project/distributions/distribution.routes.js";
+import projectFundRoutes from "./modules/project/funds/fund.routes.js";
+import projectExpenseRoutes from "./modules/project/expenses/expense.routes.js";
 import donorAuthRoutes from "./modules/donation/donor-auth/donor-auth.routes.js";
 import donorRoutes from "./modules/donation/donors/donor.routes.js";
 import accountRoutes from "./modules/financial/accounts/account.route.js";
@@ -38,6 +40,8 @@ app.use("/api/inventories", inventoryRoutes);
 app.use("/api/inventory-transactions", inventoryTransactionRoutes);
 app.use("/api/projects", projectRoutes);
 app.use("/api/distributions", distributionRoutes);
+app.use("/api/project-funds", projectFundRoutes);
+app.use("/api/project-expenses", projectExpenseRoutes);
 app.use("/api/donorAuth", donorAuthRoutes);
 app.use("/api/donors", donorRoutes);
 app.use("/api/financial/accounts", accountRoutes);

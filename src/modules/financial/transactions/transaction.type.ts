@@ -1,18 +1,26 @@
 import type { z } from "zod";
 import type { createTransactionSchema, listTransactionsQuerySchema } from "./transaction.schema.js";
+import type { Prisma } from "../../../generated/prisma/client.js";
+import type { FinancialTransactionType } from "../../../generated/prisma/enums.js";
 
 export type CreateTransactionDto = z.infer<typeof createTransactionSchema>;
 export type ListTransactionsQuery = z.infer<typeof listTransactionsQuerySchema>;
 
 export type CreateTransactionData = {
-  transactionType: "DONATION" | "ALLOCATION" | "EXPENSE" | "TRANSFER";
-  amount: number;
+  transactionType: FinancialTransactionType;
+  amount: Prisma.Decimal | number;
   currency: string;
   notes?: string;
   sourceAccountId?: bigint;
   destinationAccountId?: bigint;
-  projectId?: bigint;
+  projectFundId?: bigint;
+  projectExpenseId?: bigint;
   expenseCategoryId?: bigint;
   donationId?: bigint;
   createdById: bigint;
+};
+
+export type TransactionFilters = Pick<ListTransactionsQuery, "transactionType" | "search"> & {
+  projectFundId?: bigint;
+  projectManagerId?: bigint;
 };

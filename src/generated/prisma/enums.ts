@@ -246,9 +246,11 @@ export type DonationDetailStatus = (typeof DonationDetailStatus)[keyof typeof Do
 
 export const FinancialTransactionType = {
   DONATION: 'DONATION',
+  PROJECT_DESIGNATED_DONATION: 'PROJECT_DESIGNATED_DONATION',
   ALLOCATION: 'ALLOCATION',
   EXPENSE: 'EXPENSE',
-  TRANSFER: 'TRANSFER'
+  TRANSFER: 'TRANSFER',
+  PROJECT_EXPENSE: 'PROJECT_EXPENSE'
 } as const
 
 export type FinancialTransactionType = (typeof FinancialTransactionType)[keyof typeof FinancialTransactionType]

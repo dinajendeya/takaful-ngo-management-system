@@ -6,6 +6,10 @@ import { parseId } from "../../../common/utils/parseId.js";
 import { prisma } from "../../../lib/prisma.js";
 import { recordAudit } from "../../../common/utils/audit.js";
 import * as donationRepository from "./donation.repository.js";
+import * as accountRepository from "../../financial/accounts/account.repository.js";
+import * as financialTransactionRepository from "../../financial/transactions/transaction.repository.js";
+import * as donorRepository from "../donors/donor.repository.js";
+import * as projectFundRepository from "../../project/funds/fund.repository.js";
 import type { CreateDonationDto, DonationFilters, ListDonationsQuery, ReceiveFinancialDto, ReceiveInventoryDto } from "./donation.types.js";
 import { buildPaginationMeta, getPagination } from "../../../common/utils/pagination.js";
 
@@ -13,6 +17,28 @@ const requireRole = (requestUser: AuthUser, ...roles: UserRole[]) => {
   if (!requestUser.role || !roles.includes(requestUser.role)) {
     throw new Error("You are not authorized to perform this action");
   }
+};
+
+const financialAccountSnapshot = async (id: bigint, tx: Prisma.TransactionClient) => {
+  const account = await accountRepository.findById(id, tx);
+  if (!account) throw new Error("Financial account not found");
+  const [balance, totalReceived, totalSpent] = await Promise.all([
+    accountRepository.calculateBalance(id, tx),
+    accountRepository.calculateTotalReceived(id, tx),
+    accountRepository.calculateTotalSpent(id, tx),
+  ]);
+  return { ...account, balance, totalReceived, totalSpent };
+};
+
+const projectFundSnapshot = async (id: bigint, tx: Prisma.TransactionClient) => {
+  const fund = await projectFundRepository.findById(id, tx);
+  if (!fund) throw new Error("Project fund not found");
+  const [allocatedBalance, totalReceived, totalSpent] = await Promise.all([
+    projectFundRepository.calculateBalance(id, tx),
+    projectFundRepository.calculateTotalReceived(id, tx),
+    projectFundRepository.calculateTotalSpent(id, tx),
+  ]);
+  return { ...fund, allocatedBalance, totalReceived, totalSpent };
 };
 
 const recalculateDonationStatus = async (tx: Prisma.TransactionClient, donationId: bigint) => {
@@ -183,16 +209,15 @@ export const receiveFinancial = async (
     }
     const oldDonorAccount = donation.monetary.donorAccount;
 
-    const destinationAccount = await tx.financialAccount.findUnique({
-      where: { id: destinationAccountId },
-      select: { id: true, name: true, currency: true, isActive: true },
-    });
+    await accountRepository.lockForPosting(destinationAccountId, tx);
+    const destinationAccount = await accountRepository.findById(destinationAccountId, tx);
     if (!destinationAccount || !destinationAccount.isActive) {
       throw new Error("Active destination financial account not found");
     }
     if (destinationAccount.currency !== donation.monetary.donorAccount.currency) {
       throw new Error("The destination account currency must match the donor account currency");
     }
+    const oldDestinationAccount = await financialAccountSnapshot(destinationAccountId, tx);
 
     const detailUpdate = await tx.donationMonetary.updateMany({
       where: { donationId: id, status: DonationDetailStatus.PENDING },
@@ -200,60 +225,47 @@ export const receiveFinancial = async (
     });
     if (detailUpdate.count !== 1) throw new Error("The monetary pledge has already been processed");
 
-    const oldProjectTransaction = donation.projectId === null
+    const existingProjectFund = donation.projectId === null
       ? null
-      : await tx.projectTransaction.findUnique({
-          where: {
-            projectId_currency: {
-              projectId: donation.projectId,
-              currency: donation.monetary.donorAccount.currency,
-            },
-          },
-        });
-    const projectTransaction = donation.projectId === null
+      : await projectFundRepository.findByProjectFinancialAccount(
+          donation.projectId,
+          destinationAccountId,
+          tx,
+        );
+    const oldProjectFund = existingProjectFund
+      ? await projectFundSnapshot(existingProjectFund.id, tx)
+      : null;
+    const projectFund = donation.projectId === null
       ? null
-      : await tx.projectTransaction.upsert({
-          where: {
-            projectId_currency: {
-              projectId: donation.projectId,
-              currency: donation.monetary.donorAccount.currency,
-            },
-          },
-          create: {
-            projectId: donation.projectId,
-            currency: donation.monetary.donorAccount.currency,
-            totalReceived: donation.monetary.amount,
-            balance: donation.monetary.amount,
-          },
-          update: {
-            totalReceived: { increment: donation.monetary.amount },
-            balance: { increment: donation.monetary.amount },
-          },
-        });
+      : await projectFundRepository.upsertForDonation(
+          donation.projectId,
+          destinationAccountId,
+          tx,
+        );
 
-    const createdFinancialTransaction = await tx.financialTransaction.create({
-      data: {
-        transactionType: FinancialTransactionType.DONATION,
+    const createdFinancialTransaction = await financialTransactionRepository.create({
+        transactionType: projectFund
+          ? FinancialTransactionType.PROJECT_DESIGNATED_DONATION
+          : FinancialTransactionType.DONATION,
         amount: donation.monetary.amount,
         currency: donation.monetary.donorAccount.currency,
         destinationAccountId,
-        ...(donation.projectId !== null && { projectId: donation.projectId }),
-        ...(projectTransaction && { projectTransactionId: projectTransaction.id }),
+        ...(projectFund && { projectFundId: projectFund.id }),
         donationId: id,
         createdById: parseId(requestUser.sub),
-      },
-    });
+    }, tx);
+    if (projectFund) await projectFundRepository.touch(projectFund.id, tx);
+    const updatedDestinationAccount = await financialAccountSnapshot(destinationAccountId, tx);
+    const updatedProjectFund = projectFund ? await projectFundSnapshot(projectFund.id, tx) : null;
 
     const now = new Date();
-    const updatedDonorAccount = await tx.donorAccount.update({
-      where: { id: donation.monetary.donorAccountId },
-      data: {
-        totalDonated: { increment: donation.monetary.amount },
-        donationCount: { increment: 1 },
-        lastDonationAt: now,
-        ...(donation.monetary.donorAccount.firstDonationAt === null && { firstDonationAt: now }),
-      },
-    });
+    const updatedDonorAccount = await donorRepository.recordDonation(
+      donation.monetary.donorAccountId,
+      donation.monetary.amount,
+      now,
+      donation.monetary.donorAccount.firstDonationAt === null,
+      tx,
+    );
 
     await recalculateDonationStatus(tx, id);
     const updatedDonation = await donationRepository.findById(id, tx);
@@ -266,15 +278,15 @@ export const receiveFinancial = async (
       oldValues: {
         donation: oldDonation,
         donorAccount: oldDonorAccount,
-        destinationAccount,
-        projectTransaction: oldProjectTransaction,
+        destinationAccount: oldDestinationAccount,
+        projectFund: oldProjectFund,
         financialTransaction: null,
       },
       newValues: {
         donation: updatedDonation,
         donorAccount: updatedDonorAccount,
-        destinationAccount,
-        projectTransaction,
+        destinationAccount: updatedDestinationAccount,
+        projectFund: updatedProjectFund,
         financialTransaction: createdFinancialTransaction,
       },
     }, tx);

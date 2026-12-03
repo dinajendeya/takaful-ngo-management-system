@@ -5,6 +5,7 @@ import { ProjectParcelStatus, ProjectStatus } from "../../../generated/prisma/en
 
 const includeRelations = {
   createdBy: { select: { id: true, fullName: true } },
+  projectManager: { select: { id: true, fullName: true, email: true } },
   projectParcels: { include: { parcelTemplate: true } },
 };
 
@@ -19,6 +20,7 @@ export const create = async (
       startDate: data.startDate,
       ...(data.endDate !== undefined && { endDate: data.endDate }),
       createdById: data.createdById,
+      ...(data.projectManagerId !== undefined && { projectManagerId: data.projectManagerId }),
       projectParcels: {
         create: data.parcels.map((p) => ({
           parcelTemplateId: p.parcelTemplateId,
@@ -62,6 +64,12 @@ export const findById = async (
     include: includeRelations,
   });
 
+export const lockForFinancialPosting = async (
+  id: bigint,
+  tx: Prisma.TransactionClient,
+) =>
+  tx.$queryRaw`SELECT "id" FROM "projects" WHERE "id" = ${id} FOR SHARE`;
+
 const updateWithClient = async (
   id: bigint,
   data: UpdateProjectData,
@@ -76,6 +84,7 @@ const updateWithClient = async (
         ...(data.startDate !== undefined && { startDate: data.startDate }),
         ...(data.endDate !== undefined && { endDate: data.endDate }),
         ...(data.status !== undefined && { status: data.status }),
+        ...(data.projectManagerId !== undefined && { projectManagerId: data.projectManagerId }),
       },
     });
 

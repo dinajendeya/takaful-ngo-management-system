@@ -1,10 +1,12 @@
-# 07 - DDD, Aggregates, and Transactions
+# 07 - DDD, Aggregates, Transactions, and Database Locking
 
 ## Overview
 
 While developing the Takaful NGO Management System, I learned that designing a database is not only about creating tables and relationships. As the system became larger, I started thinking more about business rules, ownership, consistency, and how different parts of the system should work together.
 
-I discovered that some entities naturally belong together and should be treated as a single unit. I also learned that many business operations involve multiple database changes that must either all succeed or all fail. This led me to learn about Domain-Driven Design (DDD), aggregates, and database transactions.
+I discovered that some entities naturally belong together and should be treated as a single unit. I also learned that many business operations involve multiple database changes that must either all succeed or all fail. As I started building financial modules such as donations, project funds, project expenses, and financial transactions, I also learned that concurrent users can create consistency problems if the database is not properly protected.
+
+This led me to learn about Domain-Driven Design (DDD), aggregates, transactions, ACID principles, and database locking.
 
 This document summarizes the concepts I learned and how I applied them in my own project.
 
@@ -31,6 +33,7 @@ Projects
 Inventory
 Distributions
 Donations
+Project Funds
 ```
 
 These are the actual business concepts that my application manages.
@@ -47,11 +50,8 @@ For example:
 
 ```text
 families
-
 family_members
-
 family_assessments
-
 family_requests
 ```
 
@@ -75,29 +75,20 @@ An entity is a business object that has its own identity.
 
 Even if its data changes over time, it is still the same entity.
 
-Examples from my project:
+Examples from my project include:
 
 ```text
 Family
-
 Project
-
 Distribution
-
 Donation
-
 Inventory
-
 User
+FinancialAccount
+ProjectFund
 ```
 
-For example:
-
-A family's phone number may change.
-
-Its status may change.
-
-Its address may change.
+For example, a family's phone number may change. Its address may change. Its status may change.
 
 However, it is still the same family.
 
@@ -157,7 +148,7 @@ The aggregate root is:
 Family
 ```
 
-When I think about changing family information, I think about changing the Family aggregate rather than modifying unrelated child entities individually.
+When I think about changing family information, I think about updating the Family aggregate rather than modifying unrelated child entities individually.
 
 This helps maintain consistency inside the aggregate.
 
@@ -209,11 +200,7 @@ Business responsibility:
 Managing available stock.
 ```
 
-This aggregate tracks:
-
-- Item quantities
-- Stock levels
-- Available resources
+This aggregate tracks inventory levels, quantities, and stock availability.
 
 ---
 
@@ -222,16 +209,17 @@ This aggregate tracks:
 ```text
 Project
 ├── ProjectParcel
-└── Distribution
+├── Distribution
+└── ProjectFund
 ```
 
 Business responsibility:
 
 ```text
-Managing aid campaigns.
+Managing aid campaigns and project funding.
 ```
 
-Projects represent the larger initiative while distributions represent actual aid delivery.
+Projects represent the larger initiative, while distributions represent actual aid delivery and project funds represent allocated financial resources.
 
 ---
 
@@ -252,13 +240,35 @@ Whenever a donation is received, financial records must remain consistent.
 
 ---
 
+## Financial Aggregate
+
+As the accounting module became larger, I began viewing several entities as part of one financial aggregate.
+
+```text
+FinancialAccount
+├── FinancialTransaction
+├── ProjectFund
+├── Donation
+└── ProjectExpense
+```
+
+Business responsibility:
+
+```text
+Managing financial records and financial consistency.
+```
+
+This aggregate ensures that every financial event can be traced through the ledger.
+
+---
+
 # What Is Consistency?
 
 Consistency means that business rules remain valid.
 
 The database should never enter an invalid state.
 
-Examples from my project:
+Examples from my project include:
 
 A family should not have:
 
@@ -268,7 +278,9 @@ Two HEAD members
 
 A donation should not be linked to multiple financial transactions.
 
-Inventory quantities should not become negative.
+Inventory quantities should never become negative.
+
+A project expense should never exceed the available project fund balance.
 
 A rejected family request should not suddenly become approved without proper review.
 
@@ -308,11 +320,8 @@ A distribution may require:
 
 ```text
 Create Distribution
-
 Create FamilyReceivedParcel
-
 Reduce Inventory Quantity
-
 Create Inventory Log
 ```
 
@@ -326,7 +335,6 @@ For example:
 
 ```text
 Distribution Created ✅
-
 Inventory Updated ❌
 ```
 
@@ -338,55 +346,68 @@ A transaction prevents this situation.
 
 ---
 
+# Real Example: Project Expense Posting
+
+The same concept applies to the accounting module.
+
+Creating a project expense may require:
+
+```text
+Validate Project
+Validate Project Fund
+Calculate Available Balance
+Create Project Expense
+Create Financial Transaction
+```
+
+If any step fails, the entire transaction should roll back.
+
+This ensures that my financial records always remain synchronized.
+
+---
+
 # Understanding ACID
 
-Professional relational databases follow ACID principles.
+Professional relational databases such as PostgreSQL follow ACID principles.
 
-These principles help ensure reliable transactions.
+These principles help ensure reliable transactions and accurate business data.
 
 ---
 
 # Atomicity
 
-Atomicity means:
+Atomicity means that a transaction is treated as a single unit of work.
+
+Either everything succeeds or everything fails.
+
+A project expense posting might perform the following operations:
 
 ```text
-Everything succeeds or everything fails.
+Create Project Expense
+Create Financial Transaction
+Update Related Records
 ```
 
-Example:
+If one operation fails, PostgreSQL rolls back all previous changes.
 
-```text
-Create Distribution
-
-Create FamilyReceivedParcel
-
-Update Inventory
-```
-
-All operations should complete successfully.
-
-If one fails, PostgreSQL rolls everything back.
+The database never saves only part of the operation.
 
 ---
 
 # Consistency
 
-Consistency means:
+Consistency means that business rules remain valid before and after a transaction.
+
+Examples from my project include:
 
 ```text
-Business rules must remain valid.
+Inventory Quantity Cannot Be Negative
+Project Fund Balance Cannot Become Negative
+Every Expense Must Have A Financial Transaction
+Every Financial Transaction Must Reference Valid Business Data
 ```
 
-Example:
-
-Inventory quantity should never become:
-
-```text
--5
-```
-
-Family records should always satisfy the required constraints.
+Consistency ensures that invalid states cannot be committed to the database.
 
 ---
 
@@ -394,37 +415,231 @@ Family records should always satisfy the required constraints.
 
 Isolation protects transactions from interfering with each other.
 
-Example:
-
-Two distributors attempt to distribute the last parcel at the same time.
-
-Without proper isolation:
+Imagine a project fund has:
 
 ```text
-Both users may receive the same stock.
+1,000 USD
 ```
 
-The database prevents these conflicts.
+Two finance managers simultaneously submit expenses:
+
+```text
+Expense A = 700 USD
+Expense B = 700 USD
+```
+
+Without proper isolation, both requests may see:
+
+```text
+Available Balance = 1,000 USD
+```
+
+and both could be approved.
+
+This would create an invalid balance.
+
+Isolation prevents these conflicts and ensures each transaction behaves as if it were running alone.
 
 ---
 
 # Durability
 
-Durability means:
+Durability means that once a transaction is committed, the data remains saved.
 
-Once data is committed, it remains saved.
-
-Even if:
+Even if the following occur immediately after the commit:
 
 ```text
 Server Restart
-
-Power Failure
-
 Application Crash
+Database Restart
+Power Failure
 ```
 
 the committed data remains available.
+
+This is particularly important for financial information where losing transactions would be unacceptable.
+
+---
+
+# Understanding Database Locks
+
+While learning about transactions, I discovered that transactions alone do not solve every consistency problem.
+
+Sometimes multiple users can access the same data at the same time.
+
+For example, a project fund may currently have:
+
+```text
+Available Balance = 1,000 USD
+```
+
+Two finance managers attempt to create expenses worth:
+
+```text
+700 USD
+700 USD
+```
+
+Without locking, both transactions may validate successfully and overspend the fund.
+
+To prevent this, PostgreSQL provides row-level locks.
+
+These locks allow a transaction to temporarily reserve a record while a critical business operation is being processed.
+
+---
+
+# FOR UPDATE Lock
+
+I use `FOR UPDATE` when I am about to modify financial data.
+
+Example from my project:
+
+```ts
+export const lockForPosting = async (
+  id: bigint,
+  tx: Prisma.TransactionClient,
+) =>
+  tx.$queryRaw`
+    SELECT "id"
+    FROM "project_funds"
+    WHERE "id" = ${id}
+    FOR UPDATE
+  `;
+```
+
+When posting a project expense, I first lock the project fund.
+
+My workflow becomes:
+
+```text
+Lock Project Fund
+Calculate Available Balance
+Validate Sufficient Funds
+Create Financial Transaction
+Create Project Expense
+Commit Transaction
+```
+
+The lock ensures that another transaction cannot modify the same project fund until the current transaction completes.
+
+This prevents concurrent spending from creating invalid balances.
+
+---
+
+# FOR SHARE Lock
+
+Sometimes I only need to validate data instead of modifying it.
+
+In those situations, I use `FOR SHARE`.
+
+Example from my project:
+
+```ts
+export const lockForFinancialPosting = async (
+  id: bigint,
+  tx: Prisma.TransactionClient,
+) =>
+  tx.$queryRaw`
+    SELECT "id"
+    FROM "projects"
+    WHERE "id" = ${id}
+    FOR SHARE
+  `;
+```
+
+Before posting a project expense, I may need to verify that:
+
+```text
+The Project Exists
+The Project Is Active
+The Manager Assignment Is Valid
+```
+
+I am not modifying the project itself, but I do not want another transaction changing it while the validation is being performed.
+
+`FOR SHARE` prevents updates while still allowing other transactions to read the project.
+
+---
+
+# Why I Use Raw SQL
+
+Most of my database queries use Prisma methods such as:
+
+```ts
+findUnique()
+findMany()
+create()
+update()
+delete()
+```
+
+However, Prisma does not currently provide built-in support for PostgreSQL locking clauses such as:
+
+```sql
+FOR UPDATE
+```
+
+and
+
+```sql
+FOR SHARE
+```
+
+Because of that, I use:
+
+```ts
+tx.$queryRaw
+```
+
+to execute SQL directly.
+
+Example:
+
+```ts
+await tx.$queryRaw`
+  SELECT "id"
+  FROM "project_funds"
+  WHERE "id" = ${fundId}
+  FOR UPDATE
+`;
+```
+
+Prisma safely converts:
+
+```ts
+${fundId}
+```
+
+into a parameterized query, which protects the application from SQL injection.
+
+---
+
+# Combining Transactions and Locks
+
+As my accounting module became more sophisticated, I learned that transactions and locks solve different problems.
+
+Transactions guarantee that:
+
+```text
+All Operations Succeed
+or
+All Operations Fail
+```
+
+Locks guarantee that:
+
+```text
+Other Transactions Cannot Interfere
+While The Current Transaction Is Running
+```
+
+Both are necessary.
+
+A transaction without locking may still allow concurrent requests to create invalid financial data.
+
+A lock without a transaction may protect a record temporarily but still leave the database partially updated if an error occurs.
+
+Using both together provides strong consistency.
 
 ---
 
@@ -436,7 +651,7 @@ Prisma provides transaction support through:
 await prisma.$transaction([
   operation1,
   operation2,
-  operation3
+  operation3,
 ]);
 ```
 
@@ -445,23 +660,23 @@ Example:
 ```ts
 await prisma.$transaction([
   prisma.distribution.create({
-    data: distributionData
+    data: distributionData,
   }),
 
   prisma.inventoryItem.update({
     where: inventoryItemKey,
     data: {
       quantity: {
-        decrement: quantity
-      }
-    }
-  })
+        decrement: quantity,
+      },
+    },
+  }),
 ]);
 ```
 
 Both operations must succeed.
 
-If one operation fails, Prisma rolls back the transaction.
+If one operation fails, Prisma automatically rolls back the transaction.
 
 ---
 
@@ -479,10 +694,9 @@ In my project, transactions are useful in the following scenarios.
 
 ```text
 Distribution
-
 FamilyReceivedParcel
-
 InventoryItem
+InventoryLog
 ```
 
 These entities must remain synchronized.
@@ -493,45 +707,45 @@ These entities must remain synchronized.
 
 ```text
 Donation
-
 FinancialTransaction
 ```
 
-A financial record should not exist without a corresponding donation.
+A financial transaction should never exist without the donation that produced it.
 
 ---
 
-## Family Request Approval
-
-Approving a request may update:
+## Project Fund Allocation
 
 ```text
-Family
-
-FamilyMember
-
-FamilyAssessment
-
-FamilyRequest
+ProjectFund
+FinancialTransaction
 ```
 
-These changes should occur together.
+Allocations and ledger entries should always be created together.
+
+---
+
+## Project Expense Posting
+
+```text
+ProjectExpense
+FinancialTransaction
+ProjectFund
+```
+
+These records must remain consistent.
 
 ---
 
 ## Inventory Transfers
 
-Inventory movement may require:
-
 ```text
 Subtract Source Inventory
-
 Add Destination Inventory
-
 Create Inventory Log
 ```
 
-All actions should succeed together.
+All actions should either succeed together or fail together.
 
 ---
 
@@ -539,43 +753,34 @@ All actions should succeed together.
 
 One important lesson I learned is that repositories and services have different responsibilities.
 
-The repository is responsible for:
+The repository is responsible for data access.
 
-```text
-Data Access
-```
-
-Examples:
+Examples include:
 
 ```text
 Find Family
-
 Create Family
-
 Update Family
-
 Delete Family
 ```
 
-The service is responsible for:
+Repositories understand how to interact with the database.
 
-```text
-Business Rules
-```
+The service is responsible for business rules.
 
-Examples:
+Examples include:
 
 ```text
 Approve Family Request
-
-Verify Family
-
 Complete Distribution
-
 Process Donation
+Post Project Expense
+Allocate Funds
 ```
 
-Because services understand the complete business operation, transactions are usually coordinated at the service layer.
+Services coordinate multiple repositories and usually own the transaction.
+
+As a result, transactions are typically started at the service layer rather than inside individual repositories.
 
 ---
 
@@ -583,7 +788,7 @@ Because services understand the complete business operation, transactions are us
 
 While developing the Takaful NGO Management System, I learned that good database design is not only about tables and foreign keys.
 
-It is also about understanding business boundaries, ownership, and consistency.
+It is also about understanding business boundaries, ownership, consistency, and financial correctness.
 
 Aggregates helped me identify which entities naturally belong together.
 
@@ -591,4 +796,8 @@ Aggregate roots helped me identify where business operations should start.
 
 Transactions helped me ensure that important operations either complete successfully or leave the database unchanged.
 
-Together, these concepts helped me design a database and application structure that better reflects the real business processes of the organization while protecting the integrity of the data.
+ACID principles helped me understand why relational databases are reliable.
+
+Database locking helped me protect critical financial operations from concurrent access and race conditions.
+
+Together, DDD, aggregates, transactions, ACID principles, and row-level locking helped me design an application that better reflects real business processes while protecting the integrity of beneficiary, inventory, project, donation, and financial data.
