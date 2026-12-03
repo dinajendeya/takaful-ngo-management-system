@@ -13,7 +13,7 @@ export const donorRegisterSchema = z.object({
     .regex(/[a-z]/, "Password must contain a lowercase letter")
     .regex(/[0-9]/, "Password must contain a number"),
   donorType: z.enum(DonorType),
-  currency: z.string().trim().toUpperCase().length(3).optional(),
+  currency: z.enum(["ILS", "USD", "JOD"]).optional(),
 });
 
 export const donorLoginSchema = z.object({

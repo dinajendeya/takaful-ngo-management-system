@@ -1,10 +1,9 @@
 import { z } from "zod";
 import { ProjectStatus } from "../../../generated/prisma/enums.js";
-
-const idString = z.string().regex(/^\d+$/, "Invalid id");
+import { idSchema } from "../../../common/schemas/common.schema.js";
 
 const projectParcelSchema = z.object({
-  parcelTemplateId: idString,
+  parcelTemplateId: idSchema,
   targetQuantity: z.number().int().min(0),
 });
 
@@ -13,6 +12,7 @@ export const createProjectSchema = z.object({
   description: z.string().max(5000).optional(),
   startDate: z.coerce.date(),
   endDate: z.coerce.date().optional(),
+  projectManagerId: idSchema.nullable().optional(),
   parcels: z.array(projectParcelSchema).min(1, "A project must have at least one parcel target"),
 });
 
@@ -22,6 +22,7 @@ export const updateProjectSchema = z.object({
   startDate: z.coerce.date().optional(),
   endDate: z.coerce.date().optional(),
   status: z.enum(ProjectStatus).optional(),
+  projectManagerId: idSchema.nullable().optional(),
   parcels: z.array(projectParcelSchema).optional(),
 });
 

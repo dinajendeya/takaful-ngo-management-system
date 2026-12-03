@@ -1,9 +1,20 @@
 import { prisma } from "../../../lib/prisma.js";
-import type { Prisma } from "../../../generated/prisma/client.js";
+import { Prisma, type Prisma as PrismaTypes } from "../../../generated/prisma/client.js";
+import { FinancialTransactionType } from "../../../generated/prisma/enums.js";
 import type { CreateAccountDto, ListAccountsQuery, UpdateAccountDto } from "./account.type.js";
 
-type DbClient = Prisma.TransactionClient | typeof prisma;
+type DbClient = PrismaTypes.TransactionClient | typeof prisma;
 type AccountFilters = Pick<ListAccountsQuery, "search">;
+const receivedTypes = [
+  FinancialTransactionType.DONATION,
+  FinancialTransactionType.PROJECT_DESIGNATED_DONATION,
+  FinancialTransactionType.TRANSFER,
+];
+const spentTypes = [
+  FinancialTransactionType.EXPENSE,
+  FinancialTransactionType.PROJECT_EXPENSE,
+  FinancialTransactionType.TRANSFER,
+];
 
 const buildWhere = (filters: AccountFilters): Prisma.FinancialAccountWhereInput => ({
   ...(filters.search !== undefined && {
@@ -31,81 +42,72 @@ export const count = async (filters: AccountFilters) =>
 export const findById = async (id: bigint, tx: DbClient = prisma) =>
   tx.financialAccount.findUnique({ where: { id } });
 
-type FinancialAccountRecord = NonNullable<Awaited<ReturnType<typeof findById>>>;
-type BalanceAdjustment = Parameters<typeof adjustBalance>[2];
-
 export const update = async (id: bigint, data: UpdateAccountDto, tx: DbClient = prisma) =>
   tx.financialAccount.update({ where: { id }, data });
 
 export const deactivate = async (id: bigint, tx: DbClient = prisma) =>
   tx.financialAccount.update({ where: { id }, data: { isActive: false } });
 
-export const adjustBalance = async (
+export const calculateTotalReceived = async (
   id: bigint,
-  currency: string,
-  data: {
-    received?: Prisma.Decimal | number;
-    spent?: Prisma.Decimal | number;
-    balance: Prisma.Decimal | number;
-    minimumBalance?: Prisma.Decimal | number;
-  },
-  tx: DbClient = prisma,
-) =>
-  tx.financialAccount.updateMany({
-    where: {
-      id,
-      currency,
-      isActive: true,
-      ...(data.minimumBalance !== undefined && { balance: { gte: data.minimumBalance } }),
-    },
-    data: {
-      ...(data.received !== undefined && { totalReceived: { increment: data.received } }),
-      ...(data.spent !== undefined && { totalSpent: { increment: data.spent } }),
-      balance: { increment: data.balance },
-    },
-  });
-
-export const applyTransfer = async (
-  sourceAccountId: bigint,
-  destinationAccountId: bigint,
-  currency: string,
-  amount: number,
   tx: DbClient = prisma,
 ) => {
-  if (sourceAccountId === destinationAccountId) {
-    throw new Error("Source and destination accounts must be different");
-  }
-
-  const applyMovement = async (
-    accountId: bigint,
-    adjustment: BalanceAdjustment,
-    failureMessage: string,
-  ) => {
-    const result = await adjustBalance(accountId, currency, adjustment, tx);
-    if (result.count !== 1) throw new Error(failureMessage);
-    const account = await findById(accountId, tx);
-    if (!account) throw new Error("Financial account not found after balance update");
-    return account;
-  };
-  const debitSource = () => applyMovement(
-    sourceAccountId,
-    { spent: amount, balance: -amount, minimumBalance: amount },
-    "Source account is inactive, has changed currency, or has insufficient funds",
-  );
-  const creditDestination = () => applyMovement(
-    destinationAccountId,
-    { received: amount, balance: amount },
-    "Destination account is inactive or has changed currency",
-  );
-
-  let sourceAccount: FinancialAccountRecord;
-  let destinationAccount: FinancialAccountRecord;
-  if (sourceAccountId < destinationAccountId) {
-    sourceAccount = await debitSource();
-    destinationAccount = await creditDestination();
-  } else {
-    destinationAccount = await creditDestination();
-    sourceAccount = await debitSource();
-  }
-  return { sourceAccount, destinationAccount };
+  const received = await tx.financialTransaction.aggregate({
+    where: { destinationAccountId: id, transactionType: { in: receivedTypes } },
+    _sum: { amount: true },
+  });
+  return received._sum.amount ?? new Prisma.Decimal(0);
 };
+
+export const calculateTotalSpent = async (
+  id: bigint,
+  tx: DbClient = prisma,
+) => {
+  const spent = await tx.financialTransaction.aggregate({
+    where: { sourceAccountId: id, transactionType: { in: spentTypes } },
+    _sum: { amount: true },
+  });
+  return spent._sum.amount ?? new Prisma.Decimal(0);
+};
+
+export const calculateBalance = async (id: bigint, tx: DbClient = prisma) => {
+  const [received, spent] = await Promise.all([
+    calculateTotalReceived(id, tx),
+    calculateTotalSpent(id, tx),
+  ]);
+  return received.minus(spent);
+};
+
+export const calculateAvailableForAllocation = async (id: bigint, tx: DbClient = prisma) => {
+  const [balance, funds] = await Promise.all([
+    calculateBalance(id, tx),
+    tx.projectFund.findMany({ where: { financialAccountId: id }, select: { id: true } }),
+  ]);
+  const fundBalances = await Promise.all(funds.map(async (fund) => {
+    const [credits, expenses] = await Promise.all([
+      tx.financialTransaction.aggregate({
+        where: {
+          projectFundId: fund.id,
+          transactionType: { in: [
+            FinancialTransactionType.ALLOCATION,
+            FinancialTransactionType.PROJECT_DESIGNATED_DONATION,
+          ] },
+        },
+        _sum: { amount: true },
+      }),
+      tx.financialTransaction.aggregate({
+        where: { projectFundId: fund.id, transactionType: FinancialTransactionType.PROJECT_EXPENSE },
+        _sum: { amount: true },
+      }),
+    ]);
+    return (credits._sum.amount ?? new Prisma.Decimal(0)).minus(expenses._sum.amount ?? 0);
+  }));
+  const allocated = fundBalances.reduce((total, balance) => total.plus(balance), new Prisma.Decimal(0));
+  return balance.minus(allocated);
+};
+
+export const hasProjectFunds = async (id: bigint, tx: DbClient = prisma) =>
+  (await tx.projectFund.findFirst({ where: { financialAccountId: id }, select: { id: true } })) !== null;
+
+export const lockForPosting = async (id: bigint, tx: PrismaTypes.TransactionClient) =>
+  tx.$queryRaw`SELECT "id" FROM "financial_accounts" WHERE "id" = ${id} FOR UPDATE`;

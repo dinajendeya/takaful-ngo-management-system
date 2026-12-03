@@ -7,9 +7,17 @@ import { UserRole } from "../../../generated/prisma/enums.js";
 const router = Router();
 router.use(authenticate);
 
-// Only Finance Managers and Admins should see financial transactions
-router.get("/", authorize(UserRole.ADMIN, UserRole.FINANCE_MANAGER), transactionController.findAll);
-router.get("/:id", authorize(UserRole.ADMIN, UserRole.FINANCE_MANAGER), transactionController.findOne);
+// Project managers see only their assigned projects' funding and expense entries.
+router.get(
+  "/",
+  authorize(UserRole.ADMIN, UserRole.FINANCE_MANAGER, UserRole.PROJECT_MANAGER),
+  transactionController.findAll,
+);
+router.get(
+  "/:id",
+  authorize(UserRole.ADMIN, UserRole.FINANCE_MANAGER, UserRole.PROJECT_MANAGER),
+  transactionController.findOne,
+);
 
 router.post("/", authorize(UserRole.ADMIN, UserRole.FINANCE_MANAGER), transactionController.create);
 

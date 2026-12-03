@@ -18,7 +18,7 @@ export const adminUpdateDonorSchema = updateDonorProfileSchema.extend({
 });
 
 export const createDonorAccountSchema = z.object({
-  currency: z.string().trim().toUpperCase().length(3),
+  currency: z.enum(["ILS", "USD", "JOD"]),
 });
 
 export const closeDonorAccountSchema = z.object({

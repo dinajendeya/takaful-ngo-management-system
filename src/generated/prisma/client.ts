@@ -192,10 +192,10 @@ export type ExpenseCategory = Prisma.ExpenseCategoryModel
  */
 export type FinancialTransaction = Prisma.FinancialTransactionModel
 /**
- * Model ProjectTransaction
+ * Model ProjectFund
  * 
  */
-export type ProjectTransaction = Prisma.ProjectTransactionModel
+export type ProjectFund = Prisma.ProjectFundModel
 /**
  * Model ProjectExpense
  * 

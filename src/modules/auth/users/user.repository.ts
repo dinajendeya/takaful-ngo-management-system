@@ -1,5 +1,6 @@
 import { prisma } from "../../../lib/prisma.js";
 import type { Prisma } from "../../../generated/prisma/client.js";
+import type { UserRole } from "../../../generated/prisma/enums.js";
 import type { UserFilters } from "./user.types.js";
 
 const userSelect = {
@@ -28,8 +29,15 @@ type CreateUserData = {
   phone?: string;
 };
 
-export const findById = async (id: bigint) =>
-  prisma.user.findUnique({ where: { id }, select: userSelect });
+export const findById = async (
+  id: bigint,
+  role?: UserRole,
+  tx: DbClient = prisma,
+) =>
+  tx.user.findUnique({
+    where: { id, ...(role !== undefined && { role }) },
+    select: userSelect,
+  });
 
 export const findByEmail = async (email: string) =>
   prisma.user.findUnique({ where: { email }, select: { id: true } });

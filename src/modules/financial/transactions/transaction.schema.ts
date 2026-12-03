@@ -11,11 +11,11 @@ const creatableTransactionTypes = [
 export const createTransactionSchema = z.object({
   transactionType: z.enum(creatableTransactionTypes),
   amount: z.number().positive("Amount must be greater than zero"),
-  currency: z.string().length(3).optional(),
+  currency: z.enum(["ILS", "USD", "JOD"]).optional(),
   notes: z.string().max(5000).optional(),
   sourceAccountId: idSchema.optional(),
   destinationAccountId: idSchema.optional(),
-  projectTransactionId: idSchema.optional(),
+  projectId: idSchema.optional(),
   expenseCategoryId: idSchema.optional(),
 }).superRefine((data, context) => {
   const requireField = (condition: boolean, field: string, message: string) => {
@@ -39,16 +39,16 @@ export const createTransactionSchema = z.object({
         message: "Source and destination accounts must be different",
       });
     }
-    forbidField(!!data.projectTransactionId, "projectTransactionId", "Project transaction is only valid for allocations");
+    forbidField(!!data.projectId, "projectId", "Project is only valid for allocations");
     forbidField(!!data.expenseCategoryId, "expenseCategoryId", "Expense category is only valid for expenses");
   } else if (data.transactionType === FinancialTransactionType.EXPENSE) {
     requireField(!!data.sourceAccountId, "sourceAccountId", "Source account is required for expenses");
     requireField(!!data.expenseCategoryId, "expenseCategoryId", "Expense category is required for expenses");
     forbidField(!!data.destinationAccountId, "destinationAccountId", "Destination account is only valid for transfers");
-    forbidField(!!data.projectTransactionId, "projectTransactionId", "Project transaction is only valid for allocations");
+    forbidField(!!data.projectId, "projectId", "Project is only valid for allocations");
   } else {
     requireField(!!data.sourceAccountId, "sourceAccountId", "Source account is required for allocations");
-    requireField(!!data.projectTransactionId, "projectTransactionId", "Project transaction is required for allocations");
+    requireField(!!data.projectId, "projectId", "Project is required for allocations");
     forbidField(!!data.destinationAccountId, "destinationAccountId", "Destination account is only valid for transfers");
     forbidField(!!data.expenseCategoryId, "expenseCategoryId", "Expense category is only valid for expenses");
   }
@@ -58,5 +58,6 @@ export const listTransactionsQuerySchema = z.object({
   page: z.coerce.number().int().positive().default(1),
   limit: z.coerce.number().int().positive().max(100).default(20),
   transactionType: z.enum(FinancialTransactionType).optional(),
+  projectFundId: idSchema.optional(),
   search: z.string().trim().min(1).max(255).optional(),
 });

@@ -8,23 +8,23 @@ const router = Router();
 
 router.use(authenticate);
 
-// View expenses (Admins, Finance Managers, and Branch Managers)
+// Project managers can view expenses for their assigned projects only.
 router.get(
   "/",
-  authorize(UserRole.ADMIN, UserRole.FINANCE_MANAGER, UserRole.BRANCH_MANAGER),
+  authorize(UserRole.ADMIN, UserRole.FINANCE_MANAGER, UserRole.PROJECT_MANAGER),
   expenseController.findAll
 );
 
 router.get(
   "/:id",
-  authorize(UserRole.ADMIN, UserRole.FINANCE_MANAGER, UserRole.BRANCH_MANAGER),
+  authorize(UserRole.ADMIN, UserRole.FINANCE_MANAGER, UserRole.PROJECT_MANAGER),
   expenseController.findOne
 );
 
-// Create expenses (Admins and Finance Managers only)
+// Project managers can post expenses only to their assigned project funds.
 router.post(
   "/",
-  authorize(UserRole.ADMIN, UserRole.FINANCE_MANAGER),
+  authorize(UserRole.ADMIN, UserRole.FINANCE_MANAGER, UserRole.PROJECT_MANAGER),
   expenseController.create
 );
 

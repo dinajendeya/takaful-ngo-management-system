@@ -13,11 +13,11 @@ export const create = async (req: Request, res: Response) => {
 
 export const findAll = async (req: Request, res: Response) => {
   const query = listProjectExpensesQuerySchema.parse(req.query);
-  const result = await expenseService.list(query);
+  const result = await expenseService.list(query, (req as any).user);
   return res.status(200).json({ success: true, ...serialize(result) });
 };
 
 export const findOne = async (req: Request<Params>, res: Response) => {
-  const expense = await expenseService.getById(req.params.id);
+  const expense = await expenseService.getById(req.params.id, (req as any).user);
   return res.status(200).json({ success: true, data: serialize(expense) });
 };
