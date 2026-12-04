@@ -180,9 +180,21 @@ export const listFinancialDonations = async (query: ListDonationsQuery) =>
     ...(query.search !== undefined && { search: query.search }),
   }, query, donationRepository.findManyForFinancial);
 
-export const getById = async (id: string) => {
+export const getById = async (id: string, requestUser: AuthUser) => {
   const donation = await donationRepository.findById(parseId(id));
-  if (!donation) throw new Error("Donation not found");
+  if (!donation) return null;
+  if (
+    requestUser.principalType === PrincipalType.DONOR
+    && donation.donorId.toString() === requestUser.sub
+  ) {
+    return donation;
+  }
+  if (
+    requestUser.principalType !== PrincipalType.USER
+    || requestUser.role !== UserRole.ADMIN
+  ) {
+    return null;
+  }
   return donation;
 };
 
