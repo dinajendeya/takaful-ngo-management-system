@@ -1,10 +1,6 @@
-import { UserRole } from "../../generated/prisma/enums.js";
+import { PrincipalType, UserRole } from "../../generated/prisma/enums.js";
 
-export enum PrincipalType {
-  USER = "USER",
-  FAMILY = "FAMILY",
-  DONOR = "DONOR"
-}
+export { PrincipalType };
 
 export interface AuthUser {
   sub: string;

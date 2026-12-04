@@ -106,6 +106,7 @@ export const create = async (data: CreateDistributionDto, requestUser: AuthUser)
     });
     await recordAudit({
       userId: parseId(requestUser.sub),
+      principalType: requestUser.principalType,
       action: AuditAction.DISTRIBUTE,
       entityType: AuditEntityType.DISTRIBUTION,
       entityId: parseId(distribution.id.toString()),

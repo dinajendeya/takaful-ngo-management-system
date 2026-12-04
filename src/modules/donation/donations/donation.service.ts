@@ -130,6 +130,7 @@ export const create = async (data: CreateDonationDto, donorId: string) => {
     const donation = await donationRepository.create(createData, tx);
     await recordAudit({
       userId: parsedDonorId,
+      principalType: PrincipalType.DONOR,
       action: AuditAction.CREATE,
       entityType: AuditEntityType.DONATION,
       entityId: donation.id,
@@ -272,6 +273,7 @@ export const receiveFinancial = async (
     if (!oldDonation || !updatedDonation) throw new Error("Donation not found");
     await recordAudit({
       userId: parseId(requestUser.sub),
+      principalType: requestUser.principalType,
       action: AuditAction.RECEIVE,
       entityType: AuditEntityType.DONATION,
       entityId: id,
@@ -474,6 +476,7 @@ export const receiveInventory = async (
     if (!oldDonation || !updatedDonation) throw new Error("Donation not found");
     await recordAudit({
       userId: parseId(requestUser.sub),
+      principalType: requestUser.principalType,
       action: AuditAction.RECEIVE,
       entityType: AuditEntityType.DONATION,
       entityId: id,
@@ -525,6 +528,7 @@ export const cancel = async (donationId: string, requestUser: AuthUser) => {
     if (!updatedDonation) throw new Error("Donation not found");
     await recordAudit({
       userId: donorId,
+      principalType: requestUser.principalType,
       action: AuditAction.CANCEL,
       entityType: AuditEntityType.DONATION,
       entityId: id,

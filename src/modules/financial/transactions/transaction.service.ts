@@ -155,6 +155,7 @@ export const create = async (data: CreateTransactionDto, requestUser: AuthUser) 
       : AuditAction.PROCESS;
     await recordAudit({
       userId,
+      principalType: requestUser.principalType,
       action,
       entityType: AuditEntityType.FINANCIAL_TRANSACTION,
       entityId: transaction.id,

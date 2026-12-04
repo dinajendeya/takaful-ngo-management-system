@@ -39,6 +39,7 @@ export const create = async (data: CreateTemplateDto, requestUser: AuthUser) => 
     const createdParcel = await templateRepository.create(createData, tx);
     await recordAudit({
       userId,
+      principalType: requestUser.principalType,
       action: AuditAction.CREATE,
       entityType: AuditEntityType.PARCEL,
       entityId: parseId(createdParcel.id.toString()),
@@ -100,6 +101,7 @@ export const update = async (id: string, data: UpdateTemplateDto, requestUser: A
     const updatedParcel = await templateRepository.update(templateId, updateData, tx);
     await recordAudit({
       userId,
+      principalType: requestUser.principalType,
       action: AuditAction.UPDATE,
       entityType: AuditEntityType.PARCEL,
       entityId: templateId,
@@ -119,6 +121,7 @@ export const archive = async (id: string, requestUser: AuthUser) => {
     const archivedParcel = await templateRepository.archive(templateId, tx);
     await recordAudit({
       userId,
+      principalType: requestUser.principalType,
       action: AuditAction.SUSPEND,
       entityType: AuditEntityType.PARCEL,
       entityId: parseId(templateId.toString()),

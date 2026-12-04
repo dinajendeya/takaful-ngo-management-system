@@ -76,6 +76,7 @@ export const createFamily = async (data: CreateEmployeeFamilyDto, actor: AuthUse
     }, tx);
     await recordAudit({
       userId,
+      principalType: actor.principalType,
       action: AuditAction.CREATE,
       entityType: AuditEntityType.FAMILY,
       entityId: parseId(createdFamily.id.toString()),
@@ -138,6 +139,7 @@ export const updateFamily = async (id: string, data: UpdateFamilyDto, actor: Aut
     if (!updatedFamily) throw new Error("Family not found");
     await recordAudit({
       userId,
+      principalType: actor.principalType,
       action: AuditAction.UPDATE,
       entityType: AuditEntityType.FAMILY,
       entityId: parseId(familyId.toString()),
@@ -163,6 +165,7 @@ export const verifyFamily = async (familyId: string, verifiedById: string, actor
     const verifiedFamily = await familyRepository.verifyFamily(family.id, parseId(verifiedById), tx);
     await recordAudit({
       userId,
+      principalType: actor.principalType,
       action: AuditAction.VERIFY,
       entityType: AuditEntityType.FAMILY,
       entityId: parseId(verifiedFamily.id.toString()),
@@ -185,6 +188,7 @@ export const rejectFamily = async (familyId: string, verifiedById: string, actor
     const rejectedFamily = await familyRepository.rejectFamily(family.id, parseId(verifiedById), tx);
     await recordAudit({
       userId,
+      principalType: actor.principalType,
       action: AuditAction.REJECT,
       entityType: AuditEntityType.FAMILY,
       entityId: parseId(rejectedFamily.id.toString()),
@@ -206,6 +210,7 @@ export const softDeleteFamily = async (familyId: string, actor: AuthUser) => {
     const deletedFamily = await familyRepository.softDeleteFamily(family.id, tx);
     await recordAudit({
       userId,
+      principalType: actor.principalType,
       action: AuditAction.DELETE,
       entityType: AuditEntityType.FAMILY,
       entityId: parseId(deletedFamily.id.toString()),

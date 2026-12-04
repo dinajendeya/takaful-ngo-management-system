@@ -34,6 +34,7 @@ export const create = async (data: CreateInventoryDto, requestUser: AuthUser) =>
     }, tx);
     await recordAudit({
       userId,
+      principalType: requestUser.principalType,
       action: AuditAction.CREATE,
       entityType: AuditEntityType.INVENTORY,
       entityId: parseId(inventory.id.toString()),
@@ -111,6 +112,7 @@ export const update = async (id: string, data: UpdateInventoryDto, requestUser: 
     const updatedInventory = await inventoryRepository.update(inventoryId, data, tx);
     await recordAudit({
       userId,
+      principalType: requestUser.principalType,
       action: AuditAction.UPDATE,
       entityType: AuditEntityType.INVENTORY,
       entityId: parseId(inventoryId.toString()),
@@ -137,6 +139,7 @@ export const deactivate = async (id: string, requestUser: AuthUser) => {
     const deactivatedInventory = await inventoryRepository.deactivate(inventoryId, tx);
     await recordAudit({
       userId,
+      principalType: requestUser.principalType,
       action: AuditAction.DEACTIVATE,
       entityType: AuditEntityType.INVENTORY,
       entityId: parseId(inventoryId.toString()),

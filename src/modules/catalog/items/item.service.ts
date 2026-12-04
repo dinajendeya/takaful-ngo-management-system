@@ -32,6 +32,7 @@ export const create = async (data: CreateItemDto, requestUser: AuthUser) => {
     }, tx);
     await recordAudit({
       userId,
+      principalType: requestUser.principalType,
       action: AuditAction.CREATE,
       entityType: AuditEntityType.ITEM,
       entityId: parseId(item.id.toString()),
@@ -90,6 +91,7 @@ export const update = async (id: string, data: UpdateItemDto, requestUser: AuthU
     }, tx);
     await recordAudit({
       userId,
+      principalType: requestUser.principalType,
       action: AuditAction.UPDATE,
       entityType: AuditEntityType.ITEM,
       entityId: parseId(itemId.toString()),
@@ -109,6 +111,7 @@ export const softDelete = async (id: string, requestUser: AuthUser) => {
     const deletedItem = await itemRepository.softDelete(itemId, tx);
     await recordAudit({
       userId,
+      principalType: requestUser.principalType,
       action: AuditAction.DELETE,
       entityType: AuditEntityType.ITEM,
       entityId: parseId(itemId.toString()),
@@ -127,6 +130,7 @@ export const restore = async (id: string, requestUser: AuthUser) => {
     const item = await itemRepository.restore(itemId, tx);
     await recordAudit({
       userId,
+      principalType: requestUser.principalType,
       action: AuditAction.UPDATE,
       entityType: AuditEntityType.ITEM,
       entityId: parseId(itemId.toString()),

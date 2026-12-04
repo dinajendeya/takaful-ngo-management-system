@@ -81,6 +81,7 @@ export const create = async (
     
     await recordAudit({
       userId,
+      principalType: requestUser.principalType,
       action: transactionAuditActions[createdTransaction.transactionType],
       entityType: AuditEntityType.INVENTORY_TRANSACTION,
       entityId: createdTransaction.id,

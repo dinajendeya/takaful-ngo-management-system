@@ -22,6 +22,7 @@ export const createAssessment = async (familyId: string, data: unknown, actor: A
     }, tx);
     await recordAudit({
       userId,
+      principalType: actor.principalType,
       action: AuditAction.CREATE,
       entityType: AuditEntityType.FAMILY,
       entityId: parseId(id.toString()),
@@ -56,6 +57,7 @@ export const updateAssessment = async (familyId: string, data: unknown, actor: A
     }, tx);
     await recordAudit({
       userId,
+      principalType: actor.principalType,
       action: AuditAction.UPDATE,
       entityType: AuditEntityType.FAMILY,
       entityId: parseId(id.toString()),

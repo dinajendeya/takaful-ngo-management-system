@@ -28,6 +28,7 @@ export const register = async (data: DonorRegisterDto) => {
     await donorAuthRepository.updateAuth(donor.id, { refreshToken: hashRefreshToken(refreshToken) }, tx);
     await recordAudit({
       userId: donor.id,
+      principalType: PrincipalType.DONOR,
       action: AuditAction.CREATE,
       entityType: AuditEntityType.DONOR,
       entityId: donor.id,
@@ -43,6 +44,7 @@ export const login = async (data: DonorLoginDto) => {
   if (!donor || !(await verifyPassword(data.password, donor.passwordHash))) {
     await recordAudit({
       userId: null,
+      principalType: PrincipalType.DONOR,
       action: AuditAction.LOGIN_FAILED,
       entityType: AuditEntityType.DONOR,
       entityId: BigInt(0),
@@ -57,6 +59,7 @@ export const login = async (data: DonorLoginDto) => {
   await donorAuthRepository.updateAuth(donor.id, { refreshToken: hashRefreshToken(refreshToken) });
   await recordAudit({
     userId: donor.id,
+    principalType: PrincipalType.DONOR,
     action: AuditAction.LOGIN,
     entityType: AuditEntityType.DONOR,
     entityId: donor.id,
@@ -90,6 +93,7 @@ export const logout = async (id: string) => {
   const loggedOut = { message: "Logged out successfully" };
   await recordAudit({
     userId: donorId,
+    principalType: PrincipalType.DONOR,
     action: AuditAction.LOGOUT,
     entityType: AuditEntityType.DONOR,
     entityId: donorId,
@@ -120,6 +124,7 @@ export const changePassword = async (id: string, currentPassword: string, newPas
     );
     await recordAudit({
       userId: donor.id,
+      principalType: PrincipalType.DONOR,
       action: AuditAction.CHANGE_PASSWORD,
       entityType: AuditEntityType.DONOR,
       entityId: donor.id,

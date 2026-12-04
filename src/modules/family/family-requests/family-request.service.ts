@@ -55,7 +55,8 @@ export const createUpdateRequest = async (data: UpdatingFamilyRequestDto, actor:
       ...(payload.justification !== undefined && { justification: payload.justification }),
     }, tx);
     await recordAudit({
-      userId: null,
+      userId: id,
+      principalType: actor.principalType,
       action: AuditAction.CREATE,
       entityType: AuditEntityType.FAMILY_REQUEST,
       entityId: parseId(request.id.toString()),
@@ -155,6 +156,7 @@ export const approveRequest = async (requestId: string, reviewerId: string) => {
     const approvedRequest = result.request;
     await recordAudit({
       userId: parseId(reviewer.id.toString()),
+      principalType: PrincipalType.USER,
       action: AuditAction.APPROVE,
       entityType: AuditEntityType.FAMILY_REQUEST,
       entityId: parseId(approvedRequest.id.toString()),
@@ -184,6 +186,7 @@ export const rejectRequest = async (requestId: string, reviewerId: string, data:
     if (!rejectedRequest) throw new Error("Family request not found");
     await recordAudit({
       userId: parseId(reviewer.id.toString()),
+      principalType: PrincipalType.USER,
       action: AuditAction.REJECT,
       entityType: AuditEntityType.FAMILY_REQUEST,
       entityId: parseId(rejectedRequest.id.toString()),
@@ -218,7 +221,8 @@ export const cancelRequest = async (requestId: string, actor: AuthUser, data: Ca
     const cancelledRequest = await familyRequestRepository.findFamilyRequestById(id, tx);
     if (!cancelledRequest) throw new Error("Family request not found");
     await recordAudit({
-      userId: null,
+      userId: familyId,
+      principalType: actor.principalType,
       action: AuditAction.CANCEL,
       entityType: AuditEntityType.FAMILY_REQUEST,
       entityId: parseId(cancelledRequest.id.toString()),

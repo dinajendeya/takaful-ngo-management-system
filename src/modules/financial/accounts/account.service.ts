@@ -22,6 +22,7 @@ export const create = async (data: CreateAccountDto, requestUser: AuthUser) => {
     const account = await accountRepository.create(data, tx);
     await recordAudit({
       userId: parseId(requestUser.sub),
+      principalType: requestUser.principalType,
       action: AuditAction.CREATE,
       entityType: AuditEntityType.FINANCIAL_ACCOUNT,
       entityId: account.id,
@@ -65,6 +66,7 @@ export const update = async (id: string, data: UpdateAccountDto, requestUser: Au
     const updatedAccount = await accountRepository.update(accountId, data, tx);
     await recordAudit({
       userId: parseId(requestUser.sub),
+      principalType: requestUser.principalType,
       action: AuditAction.UPDATE,
       entityType: AuditEntityType.FINANCIAL_ACCOUNT,
       entityId: accountId,
@@ -83,6 +85,7 @@ export const deactivate = async (id: string, requestUser: AuthUser) => {
     const updatedAccount = await accountRepository.deactivate(accountId, tx);
     await recordAudit({
       userId: parseId(requestUser.sub),
+      principalType: requestUser.principalType,
       action: AuditAction.DEACTIVATE,
       entityType: AuditEntityType.FINANCIAL_ACCOUNT,
       entityId: accountId,

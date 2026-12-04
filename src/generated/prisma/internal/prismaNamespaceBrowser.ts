@@ -540,6 +540,7 @@ export type ProjectExpenseScalarFieldEnum = (typeof ProjectExpenseScalarFieldEnu
 export const AuditLogScalarFieldEnum = {
   id: 'id',
   userId: 'userId',
+  principalType: 'principalType',
   action: 'action',
   entityType: 'entityType',
   entityId: 'entityId',

@@ -1,5 +1,5 @@
 import type { Prisma } from "../../generated/prisma/client.js";
-import type { AuditAction, AuditEntityType } from "../../generated/prisma/enums.js";
+import type { AuditAction, AuditEntityType, PrincipalType } from "../../generated/prisma/enums.js";
 import { prisma } from "../../lib/prisma.js";
 
 const jsonReplacer = (_key: string, value: any) => {
@@ -16,6 +16,7 @@ const jsonReplacer = (_key: string, value: any) => {
 
 export type AuditData = {
   userId: bigint | null;
+  principalType: PrincipalType | null;
   action: AuditAction;
   entityType: AuditEntityType;
   entityId: bigint | null;
@@ -46,6 +47,7 @@ export const recordAudit = async (
   await tx.auditLog.create({
       data: {
         userId: data.userId,
+        principalType: data.principalType,
         action: data.action,
         entityType: data.entityType,
         entityId: data.entityId,
