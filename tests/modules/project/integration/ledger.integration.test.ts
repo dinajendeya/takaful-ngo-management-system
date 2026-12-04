@@ -5,24 +5,20 @@ import * as transactionService from "../../../../src/modules/financial/transacti
 import * as expenseService from "../../../../src/modules/project/expenses/expense.service.js";
 import * as projectFundRepository from "../../../../src/modules/project/funds/fund.repository.js";
 import { prisma } from "../../../../src/lib/prisma.js";
-import {
-  createTestAuthUser,
-  createTestFinancialAccount,
-  createTestLedgerEntry,
-  createTestProject,
-  createTestUser,
-} from "../../../builders/financial.builder.js";
+import { createTestAuthUser, createTestUser } from "../../../builders/user.builder.js";
+import { createTestFinancialAccount } from "../../../builders/financial-account.builder.js";
+import { createTestProject } from "../../../builders/project.builder.js";
+import { createTestFinancialTransaction } from "../../../builders/financial-transaction.builder.js";
 
 describe("project funding ledger", () => {
   it("keeps allocations non-cash and posts project expenses against both balances", async () => {
-    const admin = await createTestUser(UserRole.ADMIN, "Test Finance Admin");
-    const manager = await createTestUser(UserRole.PROJECT_MANAGER, "Test Project Manager");
+    const admin = await createTestUser({ role: UserRole.ADMIN, fullName: "Test Finance Admin" });
+    const manager = await createTestUser({ role: UserRole.PROJECT_MANAGER, fullName: "Test Project Manager" });
     const account = await createTestFinancialAccount();
-    const project = await createTestProject(admin.id, manager.id);
-    await createTestLedgerEntry({
+    const project = await createTestProject(admin.id, { projectManagerId: manager.id });
+    await createTestFinancialTransaction(admin.id, {
       transactionType: FinancialTransactionType.DONATION,
       amount: 1_000,
-      createdById: admin.id,
       destinationAccountId: account.id,
     });
 
@@ -70,13 +66,12 @@ describe("project funding ledger", () => {
   });
 
   it("rejects an expense larger than the project fund without creating partial records", async () => {
-    const admin = await createTestUser(UserRole.ADMIN);
+    const admin = await createTestUser({ role: UserRole.ADMIN });
     const account = await createTestFinancialAccount();
     const project = await createTestProject(admin.id);
-    await createTestLedgerEntry({
+    await createTestFinancialTransaction(admin.id, {
       transactionType: FinancialTransactionType.DONATION,
       amount: 100,
-      createdById: admin.id,
       destinationAccountId: account.id,
     });
     await transactionService.create({

@@ -14,7 +14,7 @@ export const updatingFamilyRequestSchema =
     family: updateFamilySchema.omit({ password: true }).optional(),
     assessment: updateAssessmentSchema.optional(),
     membersToCreate: z.array(createFamilyMemberSchema).default([]),
-    membersToUpdate: z.array(updateFamilyMemberSchema.extend({id: idSchema })).default([]),
+    membersToUpdate: z.array(updateFamilyMemberSchema.safeExtend({ id: idSchema })).default([]),
     membersToDelete: z.array(idSchema).default([]),
     justification: z.string().trim().max(1000, { message: "Justification cannot exceed 1000 characters" }).optional(),
   });

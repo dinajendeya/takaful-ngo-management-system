@@ -4,36 +4,34 @@ import app from "../../../../src/app.js";
 import { FinancialTransactionType, UserRole } from "../../../../src/generated/prisma/enums.js";
 import * as transactionService from "../../../../src/modules/financial/transactions/transaction.service.js";
 import {
-  createTestAuthUser,
   createTestAccessToken,
-  createTestFinancialAccount,
-  createTestLedgerEntry,
-  createTestProject,
-  createTestProjectFund,
+  createTestAuthUser,
   createTestUser,
-} from "../../../builders/financial.builder.js";
+} from "../../../builders/user.builder.js";
+import { createTestFinancialAccount } from "../../../builders/financial-account.builder.js";
+import { createTestProject } from "../../../builders/project.builder.js";
+import { createTestProjectFund } from "../../../builders/project-fund.builder.js";
+import { createTestFinancialTransaction } from "../../../builders/financial-transaction.builder.js";
 
 describe("project manager financial ledger access", () => {
   it("lists only assigned-project ledger entries and hides unrelated entries by id", async () => {
-    const admin = await createTestUser(UserRole.ADMIN, "Test Ledger Admin");
-    const manager = await createTestUser(UserRole.PROJECT_MANAGER, "Test Ledger Manager");
-    const otherManager = await createTestUser(UserRole.PROJECT_MANAGER, "Other Test Manager");
+    const admin = await createTestUser({ role: UserRole.ADMIN, fullName: "Test Ledger Admin" });
+    const manager = await createTestUser({ role: UserRole.PROJECT_MANAGER, fullName: "Test Ledger Manager" });
+    const otherManager = await createTestUser({ role: UserRole.PROJECT_MANAGER, fullName: "Other Test Manager" });
     const account = await createTestFinancialAccount();
-    const ownProject = await createTestProject(admin.id, manager.id);
-    const otherProject = await createTestProject(admin.id, otherManager.id);
+    const ownProject = await createTestProject(admin.id, { projectManagerId: manager.id });
+    const otherProject = await createTestProject(admin.id, { projectManagerId: otherManager.id });
     const ownFund = await createTestProjectFund(ownProject.id, account.id);
     const otherFund = await createTestProjectFund(otherProject.id, account.id);
-    const ownEntry = await createTestLedgerEntry({
+    const ownEntry = await createTestFinancialTransaction(admin.id, {
       transactionType: FinancialTransactionType.ALLOCATION,
       amount: 100,
-      createdById: admin.id,
       sourceAccountId: account.id,
       projectFundId: ownFund.id,
     });
-    const otherEntry = await createTestLedgerEntry({
+    const otherEntry = await createTestFinancialTransaction(admin.id, {
       transactionType: FinancialTransactionType.ALLOCATION,
       amount: 200,
-      createdById: admin.id,
       sourceAccountId: account.id,
       projectFundId: otherFund.id,
     });
