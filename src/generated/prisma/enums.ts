@@ -20,6 +20,15 @@ export const GazaGovernorate = {
 export type GazaGovernorate = (typeof GazaGovernorate)[keyof typeof GazaGovernorate]
 
 
+export const PrincipalType = {
+  USER: 'USER',
+  FAMILY: 'FAMILY',
+  DONOR: 'DONOR'
+} as const
+
+export type PrincipalType = (typeof PrincipalType)[keyof typeof PrincipalType]
+
+
 export const UserRole = {
   ADMIN: 'ADMIN',
   BRANCH_MANAGER: 'BRANCH_MANAGER',

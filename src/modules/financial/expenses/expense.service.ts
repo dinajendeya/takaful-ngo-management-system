@@ -15,6 +15,7 @@ export const create = async (data: CreateExpenseDto, requestUser: AuthUser) => {
     const category = await expenseRepository.create(data, tx);
     await recordAudit({
       userId: parseId(requestUser.sub),
+      principalType: requestUser.principalType,
       action: AuditAction.CREATE,
       entityType: AuditEntityType.EXPENSE_CATEGORY,
       entityId: category.id,
@@ -54,6 +55,7 @@ export const update = async (id: string, data: UpdateExpenseDto, requestUser: Au
     const updatedCategory = await expenseRepository.update(categoryId, data, tx);
     await recordAudit({
       userId: parseId(requestUser.sub),
+      principalType: requestUser.principalType,
       action: AuditAction.UPDATE,
       entityType: AuditEntityType.EXPENSE_CATEGORY,
       entityId: categoryId,

@@ -23,6 +23,7 @@ export const createBranch = async (data: CreateBranchDto, requestUser: AuthUser)
     const branch = await branchRepository.create(data, tx);
     await recordAudit({
       userId,
+      principalType: requestUser.principalType,
       action: AuditAction.CREATE,
       entityType: AuditEntityType.BRANCH,
       entityId: branch.id,
@@ -95,6 +96,7 @@ export const updateBranch = async (id: string, data: UpdateBranchDto, requestUse
     
     await recordAudit({
       userId,
+      principalType: requestUser.principalType,
       action: AuditAction.UPDATE,
       entityType: AuditEntityType.BRANCH,
       entityId: branchId,
@@ -118,6 +120,7 @@ export const activateBranch = async (id: string, requestUser: AuthUser) => {
     
     await recordAudit({
       userId,
+      principalType: requestUser.principalType,
       action: AuditAction.ACTIVATE,
       entityType: AuditEntityType.BRANCH,
       entityId: branchId,
@@ -141,6 +144,7 @@ export const deactivateBranch = async (id: string, requestUser: AuthUser) => {
     
     await recordAudit({
       userId,
+      principalType: requestUser.principalType,
       action: AuditAction.DEACTIVATE,
       entityType: AuditEntityType.BRANCH,
       entityId: branchId,

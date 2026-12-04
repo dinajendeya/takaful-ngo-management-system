@@ -38,7 +38,8 @@ export const findDonorDonationsByAdmin = async (req: Request<{ donorId: string }
 
 
 export const findOne = async (req: Request<Params>, res: Response) => {
-  const donation = await donationService.getById(req.params.id);
+  const donation = await donationService.getById(req.params.id, (req as any).user);
+  if (!donation) return res.status(404).json({ success: false, message: "Donation not found" });
   return res.status(200).json({ success: true, data: serialize(donation) });
 };
 

@@ -83,6 +83,7 @@ export const create = async (data: CreateProjectExpenseDto, requestUser: AuthUse
 
     await recordAudit({
       userId,
+      principalType: requestUser.principalType,
       action: AuditAction.PROCESS,
       entityType: AuditEntityType.FINANCIAL_TRANSACTION,
       entityId: financialTransaction.id,

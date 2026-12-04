@@ -48,6 +48,7 @@ export const create = async (data: CreateProjectDto, requestUser: AuthUser) => {
     }, tx);
     await recordAudit({
       userId: parseId(requestUser.sub),
+      principalType: requestUser.principalType,
       action: AuditAction.CREATE,
       entityType: AuditEntityType.PROJECT,
       entityId: parseId(createdProject.id.toString()),
@@ -114,6 +115,7 @@ export const update = async (id: string, data: UpdateProjectDto, requestUser: Au
     }, tx);
     await recordAudit({
       userId: parseId(requestUser.sub),
+      principalType: requestUser.principalType,
       action: AuditAction.UPDATE,
       entityType: AuditEntityType.PROJECT,
       entityId: projectId,
@@ -132,6 +134,7 @@ export const cancel = async (id: string, requestUser: AuthUser) => {
     const cancelledProject = await projectRepository.cancelProject(projectId, tx);
     await recordAudit({
       userId: parseId(requestUser.sub),
+      principalType: requestUser.principalType,
       action: AuditAction.CANCEL,
       entityType: AuditEntityType.PROJECT,
       entityId: projectId,
@@ -145,7 +148,11 @@ export const cancel = async (id: string, requestUser: AuthUser) => {
 export const getParcel = async (projectId: string, parcelTemplateId: string, actor: AuthUser) => {
   const id = parseId(projectId);
   const templateId = parseId(parcelTemplateId);
-  if (!(await projectRepository.findById(id))) throw new Error("Project not found");
+  const project = await projectRepository.findById(id);
+  if (!project) throw new Error("Project not found");
+  if (actor.role === UserRole.PROJECT_MANAGER && project.projectManagerId?.toString() !== actor.sub) {
+    return null;
+  }
   if (actor.role === UserRole.BRANCH_MANAGER && actor.branchId) {
     if (!(await projectRepository.hasBranchDistribution(id, parseId(actor.branchId)))) {
       throw new Error("Project parcel is outside your branch");
@@ -164,6 +171,7 @@ export const cancelParcel = async (projectId: string, parcelTemplateId: string, 
     const updatedProject = await projectRepository.cancelParcel(id, templateId, tx);
     await recordAudit({
       userId: parseId(requestUser.sub),
+      principalType: requestUser.principalType,
       action: AuditAction.CANCEL,
       entityType: AuditEntityType.PROJECT_PARCEL,
       entityId: id,

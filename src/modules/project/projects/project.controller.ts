@@ -36,6 +36,7 @@ export const cancel = async (req: Request<ProjectParams>, res: Response) => {
 
 export const getParcel = async (req: Request<ProjectParcelParams>, res: Response) => {
   const parcel = await projectService.getParcel(req.params.id, req.params.parcelId, (req as any).user);
+  if (!parcel) return res.status(404).json({ success: false, message: "Project parcel not found" });
   return res.status(200).json({ success: true, data: serialize(parcel) });
 };
 

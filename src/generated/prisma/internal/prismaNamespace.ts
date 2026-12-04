@@ -3368,6 +3368,7 @@ export type ProjectExpenseScalarFieldEnum = (typeof ProjectExpenseScalarFieldEnu
 export const AuditLogScalarFieldEnum = {
   id: 'id',
   userId: 'userId',
+  principalType: 'principalType',
   action: 'action',
   entityType: 'entityType',
   entityId: 'entityId',
@@ -3831,6 +3832,20 @@ export type EnumProjectExpenseCategoryFieldRefInput<$PrismaModel> = FieldRefInpu
  * Reference to a field of type 'ProjectExpenseCategory[]'
  */
 export type ListEnumProjectExpenseCategoryFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ProjectExpenseCategory[]'>
+    
+
+
+/**
+ * Reference to a field of type 'PrincipalType'
+ */
+export type EnumPrincipalTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'PrincipalType'>
+    
+
+
+/**
+ * Reference to a field of type 'PrincipalType[]'
+ */
+export type ListEnumPrincipalTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'PrincipalType[]'>
     
 
 

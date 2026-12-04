@@ -25,6 +25,7 @@ export const login = async (data: LoginDto) => {
     // Log failed attempt without a user context to help detect brute-force attacks.
     await recordAudit({
       userId: null,
+      principalType: PrincipalType.USER,
       action: AuditAction.LOGIN_FAILED,
       entityType: AuditEntityType.USER,
       entityId: BigInt(0),
@@ -47,6 +48,7 @@ export const login = async (data: LoginDto) => {
   // Log the full updated user object.
   await recordAudit({
     userId: updatedUser.id,
+    principalType: PrincipalType.USER,
     action: AuditAction.LOGIN,
     entityType: AuditEntityType.USER,
     entityId: updatedUser.id,
@@ -93,6 +95,7 @@ export const logout = async (id: string) => {
   
   await recordAudit({
     userId,
+    principalType: PrincipalType.USER,
     action: AuditAction.LOGOUT,
     entityType: AuditEntityType.USER,
     entityId: userId,
@@ -117,6 +120,7 @@ export const changePassword = async (id: string, data: ChangePasswordDto) => {
     
     await recordAudit({
       userId: user.id,
+      principalType: PrincipalType.USER,
       action: AuditAction.CHANGE_PASSWORD,
       entityType: AuditEntityType.USER,
       entityId: user.id,

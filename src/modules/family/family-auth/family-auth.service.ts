@@ -19,6 +19,7 @@ export const login = async (data: FamilyLoginDto) => {
   } catch (error) {
     await recordAudit({
       userId: null,
+      principalType: PrincipalType.FAMILY,
       action: AuditAction.LOGIN_FAILED,
       entityType: AuditEntityType.FAMILY,
       entityId: null,
@@ -31,7 +32,8 @@ export const login = async (data: FamilyLoginDto) => {
   const refreshToken = signRefreshToken(user);
   await familyAuthRepository.updateFamilyAuth(family.id, { refreshToken: hashRefreshToken(refreshToken) });
   await recordAudit({
-    userId: null,
+    userId: family.id,
+    principalType: PrincipalType.FAMILY,
     action: AuditAction.LOGIN,
     entityType: AuditEntityType.FAMILY,
     entityId: parseId(family.id.toString()),
@@ -57,7 +59,8 @@ export const logout = async (id: string) => {
   const familyId = parseId(id);
   await familyAuthRepository.updateFamilyAuth(familyId, { refreshToken: null });
   await recordAudit({
-    userId: null,
+    userId: familyId,
+    principalType: PrincipalType.FAMILY,
     action: AuditAction.LOGOUT,
     entityType: AuditEntityType.FAMILY,
     entityId: parseId(id),
@@ -82,7 +85,8 @@ export const changePassword = async (id: string, currentPassword: string, newPas
       mustChangePassword: false,
     }, tx);
     await recordAudit({
-      userId: null,
+      userId: family.id,
+      principalType: PrincipalType.FAMILY,
       action: AuditAction.CHANGE_PASSWORD,
       entityType: AuditEntityType.FAMILY,
       entityId: parseId(family.id.toString()),

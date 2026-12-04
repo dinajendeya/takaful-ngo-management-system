@@ -5,10 +5,22 @@ import { authorize } from "../../../common/middlewares/authorize.middleware.js";
 import { requirePrincipal } from "../../../common/middlewares/require-principle-type.middleware.js";
 import { UserRole } from "../../../generated/prisma/enums.js";
 import { PrincipalType } from "../../../common/types/auth-user.js";
+import type { Request, Response, NextFunction } from "express";
 
 const router = Router();
 
 router.use(authenticate);
+
+const authorizeDonationReader = (req: Request, res: Response, next: NextFunction) => {
+  const user = req.user;
+  if (
+    user?.principalType === PrincipalType.DONOR
+    || (user?.principalType === PrincipalType.USER && user.role === UserRole.ADMIN)
+  ) {
+    return next();
+  }
+  return res.status(403).json({ success: false, message: "Forbidden" });
+};
 
 // Donor portal
 router.post("/", requirePrincipal(PrincipalType.DONOR), donationController.create);
@@ -18,7 +30,7 @@ router.patch("/:id/cancel", requirePrincipal(PrincipalType.DONOR), donationContr
 // Admin Portal
 router.get("/", authorize(UserRole.ADMIN), donationController.findAll);
 router.get("/donor/:donorId", authorize(UserRole.ADMIN), donationController.findDonorDonationsByAdmin);
-router.get("/:id", authorize(UserRole.ADMIN), donationController.findOne);
+router.get("/:id", authorizeDonationReader, donationController.findOne);
 
 // Inventory Manager View
 router.get("/inventory/donations", authorize(UserRole.INVENTORY_MANAGER, UserRole.ADMIN), donationController.findInventoryDonations);

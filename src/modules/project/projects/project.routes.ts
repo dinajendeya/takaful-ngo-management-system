@@ -16,7 +16,17 @@ router.use(authenticate);
 router.post("/", authorize(UserRole.ADMIN, UserRole.BRANCH_MANAGER), projectController.create);
 router.patch("/:id", authorize(UserRole.ADMIN, UserRole.BRANCH_MANAGER), projectController.update);
 router.patch("/:id/cancel", authorize(UserRole.ADMIN), projectController.cancel);
-router.get("/:id/parcels/:parcelId", authorize(UserRole.ADMIN, UserRole.BRANCH_MANAGER), projectController.getParcel);
+router.get(
+  "/:id/parcels/:parcelId",
+  authorize(
+    UserRole.ADMIN,
+    UserRole.BRANCH_MANAGER,
+    UserRole.DISTRIBUTOR,
+    UserRole.INVENTORY_MANAGER,
+    UserRole.PROJECT_MANAGER,
+  ),
+  projectController.getParcel,
+);
 router.patch("/:id/parcels/:parcelId/cancel", authorize(UserRole.ADMIN), projectController.cancelParcel);
 
 export default router;

@@ -33,6 +33,7 @@ export const updateMyProfile = async (
     const updatedDonor = await donorRepository.update(donorId, data, tx);
     await recordAudit({
       userId: parseId(requestUser.sub),
+      principalType: requestUser.principalType,
       action: AuditAction.UPDATE,
       entityType: AuditEntityType.DONOR,
       entityId: updatedDonor.id,
@@ -70,6 +71,7 @@ export const adminCreateDonor = async (data: AdminCreateDonorDto, requestUser: A
     if (!createdDonor) throw new Error("Donor not found");
     await recordAudit({
       userId: parseId(requestUser.sub),
+      principalType: requestUser.principalType,
       action: AuditAction.CREATE,
       entityType: AuditEntityType.DONOR,
       entityId: createdDonor.id,
@@ -87,6 +89,7 @@ export const adminUpdateDonor = async (id: string, data: AdminUpdateDonorDto, re
     const updatedDonor = await donorRepository.update(donorId, data, tx);
     await recordAudit({
       userId: parseId(requestUser.sub),
+      principalType: requestUser.principalType,
       action: AuditAction.UPDATE,
       entityType: AuditEntityType.DONOR,
       entityId: updatedDonor.id,
@@ -119,6 +122,7 @@ export const createMyAccount = async (donorId: string, currency: string, request
     const account = await donorRepository.createAccount(id, currency, tx);
     await recordAudit({
       userId: parseId(requestUser.sub),
+      principalType: requestUser.principalType,
       action: AuditAction.CREATE,
       entityType: AuditEntityType.DONOR_ACCOUNT,
       entityId: account.id,
@@ -141,6 +145,7 @@ export const updateMyAccount = async (donorId: string, accountId: string, reques
     );
     await recordAudit({
       userId: parseId(requestUser.sub),
+      principalType: requestUser.principalType,
       action: AuditAction.UPDATE,
       entityType: AuditEntityType.DONOR_ACCOUNT,
       entityId: updatedAccount.id,
@@ -190,6 +195,7 @@ export const updateDonorAccount = async (
     }, tx);
     await recordAudit({
       userId: parseId(requestUser.sub),
+      principalType: requestUser.principalType,
       action: status === DonorAccountStatus.SUSPENDED ? AuditAction.SUSPEND : AuditAction.UPDATE,
       entityType: AuditEntityType.DONOR_ACCOUNT,
       entityId: updatedAccount.id,
@@ -212,6 +218,7 @@ export const suspendAccount = async (accountId: string, requestUser: AuthUser, f
     }, tx);
     await recordAudit({
       userId: parseId(requestUser.sub),
+      principalType: requestUser.principalType,
       action: AuditAction.SUSPEND,
       entityType: AuditEntityType.DONOR_ACCOUNT,
       entityId: updatedAccount.id,

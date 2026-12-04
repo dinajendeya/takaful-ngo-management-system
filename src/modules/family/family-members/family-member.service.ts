@@ -121,6 +121,7 @@ export const createFamilyMember = async (familyId: string, actor: AuthUser, data
     );
     await recordAudit({
       userId,
+      principalType: actor.principalType,
       action: AuditAction.CREATE,
       entityType: AuditEntityType.FAMILY_MEMBER,
       entityId: parseId(member.id.toString()),
@@ -160,6 +161,7 @@ export const updateFamilyMemberDirect = async (familyId: string, id: string, dat
     }, tx);
     await recordAudit({
       userId,
+      principalType: actor.principalType,
       action: AuditAction.UPDATE,
       entityType: AuditEntityType.FAMILY_MEMBER,
       entityId: parseId(updatedMember.id.toString()),
@@ -189,6 +191,7 @@ export const deleteFamilyMemberDirect = async (familyId: string, id: string, act
     const deletedMember = await familyMemberRepository.deleteFamilyMember(memberId, tx);
     await recordAudit({
       userId,
+      principalType: actor.principalType,
       action: AuditAction.DELETE,
       entityType: AuditEntityType.FAMILY_MEMBER,
       entityId: parseId(deletedMember.id.toString()),

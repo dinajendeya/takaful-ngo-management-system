@@ -8,8 +8,11 @@ import { recordAudit } from "../../../common/utils/audit.js";
 import * as donationRepository from "./donation.repository.js";
 import * as accountRepository from "../../financial/accounts/account.repository.js";
 import * as financialTransactionRepository from "../../financial/transactions/transaction.repository.js";
+import * as inventoryRepository from "../../inventory/inventories/inventory.repository.js";
+import * as inventoryTransactionRepository from "../../inventory/transactions/transaction.repository.js";
 import * as donorRepository from "../donors/donor.repository.js";
 import * as projectFundRepository from "../../project/funds/fund.repository.js";
+import * as projectRepository from "../../project/projects/project.repository.js";
 import type { CreateDonationDto, DonationFilters, ListDonationsQuery, ReceiveFinancialDto, ReceiveInventoryDto } from "./donation.types.js";
 import { buildPaginationMeta, getPagination } from "../../../common/utils/pagination.js";
 
@@ -41,7 +44,7 @@ const projectFundSnapshot = async (id: bigint, tx: Prisma.TransactionClient) => 
   return { ...fund, allocatedBalance, totalReceived, totalSpent };
 };
 
-const recalculateDonationStatus = async (tx: Prisma.TransactionClient, donationId: bigint) => {
+export const recalculateDonationStatus = async (tx: Prisma.TransactionClient, donationId: bigint) => {
   const [donation, monetary, items, parcels] = await Promise.all([
     tx.donation.findUnique({
       where: { id: donationId },
@@ -130,6 +133,7 @@ export const create = async (data: CreateDonationDto, donorId: string) => {
     const donation = await donationRepository.create(createData, tx);
     await recordAudit({
       userId: parsedDonorId,
+      principalType: PrincipalType.DONOR,
       action: AuditAction.CREATE,
       entityType: AuditEntityType.DONATION,
       entityId: donation.id,
@@ -179,9 +183,21 @@ export const listFinancialDonations = async (query: ListDonationsQuery) =>
     ...(query.search !== undefined && { search: query.search }),
   }, query, donationRepository.findManyForFinancial);
 
-export const getById = async (id: string) => {
+export const getById = async (id: string, requestUser: AuthUser) => {
   const donation = await donationRepository.findById(parseId(id));
-  if (!donation) throw new Error("Donation not found");
+  if (!donation) return null;
+  if (
+    requestUser.principalType === PrincipalType.DONOR
+    && donation.donorId.toString() === requestUser.sub
+  ) {
+    return donation;
+  }
+  if (
+    requestUser.principalType !== PrincipalType.USER
+    || requestUser.role !== UserRole.ADMIN
+  ) {
+    return null;
+  }
   return donation;
 };
 
@@ -272,6 +288,7 @@ export const receiveFinancial = async (
     if (!oldDonation || !updatedDonation) throw new Error("Donation not found");
     await recordAudit({
       userId: parseId(requestUser.sub),
+      principalType: requestUser.principalType,
       action: AuditAction.RECEIVE,
       entityType: AuditEntityType.DONATION,
       entityId: id,
@@ -324,6 +341,8 @@ export const receiveInventory = async (
       select: { id: true, isActive: true },
     });
     if (!inventory || !inventory.isActive) throw new Error("Active destination inventory not found");
+    const oldInventory = await inventoryRepository.findById(destinationInventoryId, tx);
+    if (!oldInventory) throw new Error("Destination inventory not found");
 
     if (data.projectId && donation.projectId && parseId(data.projectId) !== donation.projectId) {
       throw new Error("The selected project does not match the donation project");
@@ -331,6 +350,7 @@ export const receiveInventory = async (
     const projectId = data.projectId
       ? parseId(data.projectId)
       : donation.projectId ?? undefined;
+    const oldProjectParcels = [];
     if (projectId !== undefined) {
       const project = await tx.project.findUnique({
         where: { id: projectId },
@@ -342,14 +362,7 @@ export const receiveInventory = async (
       }
 
       for (const parcel of donation.pledgedParcels) {
-        const projectParcel = await tx.projectParcel.findUnique({
-          where: {
-            projectId_parcelTemplateId: {
-              projectId,
-              parcelTemplateId: parcel.parcelTemplateId,
-            },
-          },
-        });
+        const projectParcel = await projectRepository.findParcel(projectId, parcel.parcelTemplateId, tx);
         if (!projectParcel) throw new Error("A pledged parcel is not configured for the selected project");
         if (
           projectParcel.status === ProjectParcelStatus.CANCELLED
@@ -357,6 +370,7 @@ export const receiveInventory = async (
         ) {
           throw new Error("A pledged parcel cannot receive inventory for the selected project");
         }
+        oldProjectParcels.push(projectParcel);
       }
     }
 
@@ -379,7 +393,7 @@ export const receiveInventory = async (
       throw new Error("Inventory pledges have already been processed");
     }
 
-    await tx.inventoryTransaction.create({
+    const createdInventoryTransaction = await tx.inventoryTransaction.create({
       data: {
         transactionType: InventoryTransactionType.DONATION,
         donationId: id,
@@ -472,13 +486,42 @@ export const receiveInventory = async (
     await recalculateDonationStatus(tx, id);
     const updatedDonation = await donationRepository.findByIdForInventory(id, tx);
     if (!oldDonation || !updatedDonation) throw new Error("Donation not found");
+    const updatedInventory = await inventoryRepository.findById(destinationInventoryId, tx);
+    if (!updatedInventory) throw new Error("Destination inventory not found after receipt");
+    const updatedProjectParcels = await Promise.all(
+      oldProjectParcels.map(async (projectParcel) => {
+        const updatedProjectParcel = await projectRepository.findParcel(
+          projectParcel.projectId,
+          projectParcel.parcelTemplateId,
+          tx,
+        );
+        if (!updatedProjectParcel) throw new Error("Project parcel not found after receipt");
+        return updatedProjectParcel;
+      }),
+    );
+    const inventoryTransaction = await inventoryTransactionRepository.findById(
+      createdInventoryTransaction.id,
+      tx,
+    );
+    if (!inventoryTransaction) throw new Error("Inventory transaction not found after receipt");
     await recordAudit({
       userId: parseId(requestUser.sub),
+      principalType: requestUser.principalType,
       action: AuditAction.RECEIVE,
       entityType: AuditEntityType.DONATION,
       entityId: id,
-      oldValues: oldDonation,
-      newValues: updatedDonation,
+      oldValues: {
+        donation: oldDonation,
+        inventory: oldInventory,
+        projectParcels: oldProjectParcels,
+        inventoryTransaction: null,
+      },
+      newValues: {
+        donation: updatedDonation,
+        inventory: updatedInventory,
+        projectParcels: updatedProjectParcels,
+        inventoryTransaction,
+      },
     }, tx);
     return updatedDonation;
   });
@@ -525,6 +568,7 @@ export const cancel = async (donationId: string, requestUser: AuthUser) => {
     if (!updatedDonation) throw new Error("Donation not found");
     await recordAudit({
       userId: donorId,
+      principalType: requestUser.principalType,
       action: AuditAction.CANCEL,
       entityType: AuditEntityType.DONATION,
       entityId: id,

@@ -44,6 +44,7 @@ export const createUser = async (data: CreateUserDto, actor: AuthUser) => {
     }, tx);
     await recordAudit({
       userId: parseId(actor.sub),
+      principalType: actor.principalType,
       action: AuditAction.CREATE,
       entityType: AuditEntityType.USER,
       entityId: newUser.id,
@@ -69,6 +70,7 @@ export const updateUser = async (id: string, data: UpdateUserDto, actor: AuthUse
     const newUser = await userRepository.updateProfile(userId, data, tx);
     await recordAudit({
       userId: parseId(actor.sub),
+      principalType: actor.principalType,
       action: AuditAction.UPDATE,
       entityType: AuditEntityType.USER,
       entityId: userId,
@@ -87,6 +89,7 @@ export const activateUser = async (id: string, actor: AuthUser) => {
     const updatedUser = await userRepository.activate(userId, tx);
     await recordAudit({
       userId: parseId(actor.sub),
+      principalType: actor.principalType,
       action: AuditAction.ACTIVATE,
       entityType: AuditEntityType.USER,
       entityId: userId,
@@ -103,6 +106,7 @@ export const deactivateUser = async (id: string, actor: AuthUser) => {
     const updatedUser = await userRepository.deactivate(userId, tx);
     await recordAudit({
       userId: parseId(actor.sub),
+      principalType: actor.principalType,
       action: AuditAction.DEACTIVATE,
       entityType: AuditEntityType.USER,
       entityId: userId,
@@ -122,6 +126,7 @@ export const updateAvatar = async (id: string, avatarUrl: string, actor: AuthUse
 
     await recordAudit({
       userId: parseId(actor.sub),
+      principalType: actor.principalType,
       action: AuditAction.UPDATE,
       entityType: AuditEntityType.USER,
       entityId: userId,
