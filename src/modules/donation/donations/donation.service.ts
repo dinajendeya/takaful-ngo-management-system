@@ -41,7 +41,7 @@ const projectFundSnapshot = async (id: bigint, tx: Prisma.TransactionClient) => 
   return { ...fund, allocatedBalance, totalReceived, totalSpent };
 };
 
-const recalculateDonationStatus = async (tx: Prisma.TransactionClient, donationId: bigint) => {
+export const recalculateDonationStatus = async (tx: Prisma.TransactionClient, donationId: bigint) => {
   const [donation, monetary, items, parcels] = await Promise.all([
     tx.donation.findUnique({
       where: { id: donationId },
