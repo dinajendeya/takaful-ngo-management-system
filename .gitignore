@@ -9,3 +9,6 @@ docs/database
 ./src/generated/prisma
 dist
 ./docs/learning-journey 
+
+.env 
+.env.test
