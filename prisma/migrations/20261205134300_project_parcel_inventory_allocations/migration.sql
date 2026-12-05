@@ -39,7 +39,7 @@ ON DELETE RESTRICT ON UPDATE CASCADE;
 ALTER TABLE "family_received_parcels"
 DROP CONSTRAINT "family_received_parcels_parcel_template_id_fkey";
 
-DROP INDEX "family_received_parcels_distribution_id_family_id_parcel_template_id_key";
+--DROP INDEX "family_received_parcels_distribution_id_family_id_parcel_template_id_key";
 DROP INDEX "family_received_parcels_parcel_template_id_idx";
 
 ALTER TABLE "family_received_parcels"

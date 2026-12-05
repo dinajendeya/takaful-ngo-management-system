@@ -12,8 +12,8 @@ import { AuditAction, AuditEntityType } from "../../../generated/prisma/enums.js
 const authUser = (id: bigint): AuthUser => ({ sub: id.toString(), principalType: PrincipalType.DONOR });
 
 export const register = async (data: DonorRegisterDto) => {
-  const passwordHash = await hashPassword(data.password);
-  const { currency, ...donorData } = data;
+  const { currency, password, ...donorData } = data;
+  const passwordHash = await hashPassword(password);
   return prisma.$transaction(async (tx) => {
     const existing = await donorAuthRepository.findByEmail(data.email, tx);
     if (existing) throw new Error("Email already registered");

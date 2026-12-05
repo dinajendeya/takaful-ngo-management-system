@@ -1,0 +1,2 @@
+-- RenameIndex
+ALTER INDEX "family_received_parcels_distribution_id_family_id_project_parce" RENAME TO "family_received_parcels_distribution_id_family_id_project_p_key";

@@ -123,7 +123,7 @@ export type Project = Prisma.ProjectModel
 export type ProjectParcel = Prisma.ProjectParcelModel
 /**
  * Model ProjectParcelAllocation
- *
+ * 
  */
 export type ProjectParcelAllocation = Prisma.ProjectParcelAllocationModel
 /**
