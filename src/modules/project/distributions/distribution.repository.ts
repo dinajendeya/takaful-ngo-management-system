@@ -9,7 +9,12 @@ const includeRelations = {
   receivedParcels: {
     include: {
       family: { select: { id: true, publicId: true, primaryPhone: true } },
-      parcelTemplate: { select: { id: true, name: true } },
+      allocation: {
+        include: {
+          projectParcel: { include: { parcelTemplate: { select: { id: true, name: true } } } },
+          inventory: { select: { id: true, name: true, branchId: true } },
+        },
+      },
     },
   },
 };
@@ -22,9 +27,9 @@ export const create = async (data: CreateDistributionData, tx: Prisma.Transactio
       distributedById: data.distributedById,
       ...(data.notes !== undefined && { notes: data.notes }),
       receivedParcels: {
-        create: data.parcelTemplateIds.map((parcelTemplateId) => ({
+        create: data.projectParcelAllocationIds.map((projectParcelAllocationId) => ({
           familyId: data.familyId,
-          parcelTemplateId,
+          projectParcelAllocationId,
         })),
       },
     },

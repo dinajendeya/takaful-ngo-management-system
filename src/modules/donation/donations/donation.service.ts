@@ -368,6 +368,9 @@ export const receiveInventory = async (
     const projectId = data.projectId
       ? parseId(data.projectId)
       : donation.projectId ?? undefined;
+    const orderedPledgedParcels = [...donation.pledgedParcels].sort((a, b) =>
+      a.parcelTemplateId < b.parcelTemplateId ? -1 : a.parcelTemplateId > b.parcelTemplateId ? 1 : 0,
+    );
     const oldProjectParcels = [];
     if (projectId !== undefined) {
       const project = await tx.project.findUnique({
@@ -379,7 +382,8 @@ export const receiveInventory = async (
         throw new Error("Inventory cannot be allocated to a completed or cancelled project");
       }
 
-      for (const parcel of donation.pledgedParcels) {
+      for (const parcel of orderedPledgedParcels) {
+        await projectRepository.lockParcel(projectId, parcel.parcelTemplateId, tx);
         const projectParcel = await projectRepository.findParcel(projectId, parcel.parcelTemplateId, tx);
         if (!projectParcel) throw new Error("A pledged parcel is not configured for the selected project");
         if (
@@ -390,6 +394,15 @@ export const receiveInventory = async (
         }
         oldProjectParcels.push(projectParcel);
       }
+    }
+    for (const parcel of orderedPledgedParcels) {
+      await tx.$queryRaw`
+        SELECT "inventory_id"
+        FROM "inventory_parcels"
+        WHERE "inventory_id" = ${destinationInventoryId}
+          AND "parcel_template_id" = ${parcel.parcelTemplateId}
+        FOR UPDATE
+      `;
     }
 
     const itemUpdate = donation.pledgedItems.length
@@ -466,30 +479,27 @@ export const receiveInventory = async (
         update: { quantity: { increment: parcel.quantity } },
       });
       if (projectId !== undefined) {
-        const allocated = await tx.projectParcel.update({
+        const projectParcel = oldProjectParcels.find(
+          (existing) => existing.parcelTemplateId === parcel.parcelTemplateId,
+        );
+        if (!projectParcel) throw new Error("Project parcel was not validated for inventory receipt");
+        await tx.projectParcelAllocation.upsert({
           where: {
-            projectId_parcelTemplateId: {
-              projectId,
-              parcelTemplateId: parcel.parcelTemplateId,
+            projectParcelId_inventoryId: {
+              projectParcelId: projectParcel.id,
+              inventoryId: destinationInventoryId,
             },
           },
-          data: {
-            availableQuantity: { increment: parcel.quantity },
+          update: { availableQuantity: { increment: parcel.quantity } },
+          create: {
+            projectParcelId: projectParcel.id,
+            inventoryId: destinationInventoryId,
+            availableQuantity: parcel.quantity,
           },
         });
-        const nextParcelStatus = allocated.beneficiariesCount >= allocated.targetQuantity
-          ? ProjectParcelStatus.COMPLETED
-          : allocated.availableQuantity > 0
-            ? ProjectParcelStatus.ACTIVE
-            : ProjectParcelStatus.PAUSED;
         await tx.projectParcel.update({
-          where: {
-            projectId_parcelTemplateId: {
-              projectId,
-              parcelTemplateId: parcel.parcelTemplateId,
-            },
-          },
-          data: { status: nextParcelStatus },
+          where: { id: projectParcel.id },
+          data: { status: ProjectParcelStatus.ACTIVE },
         });
       }
     }

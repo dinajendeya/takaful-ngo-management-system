@@ -6,9 +6,12 @@ import { prisma } from "../../src/lib/prisma.js";
 export type CreateTestProjectParcelInput = {
   parcelTemplateId: bigint;
   targetQuantity: number;
-  availableQuantity?: number;
-  beneficiariesCount?: number;
   status?: ProjectParcelStatus;
+  allocations?: {
+    inventoryId: bigint;
+    availableQuantity?: number;
+    beneficiariesCount?: number;
+  }[];
 };
 
 export type CreateTestProjectOverrides = Partial<
@@ -42,9 +45,16 @@ export const createTestProject = (
             create: parcels.map((parcel) => ({
               parcelTemplateId: parcel.parcelTemplateId,
               targetQuantity: parcel.targetQuantity,
-              availableQuantity: parcel.availableQuantity ?? 0,
-              beneficiariesCount: parcel.beneficiariesCount ?? 0,
               status: parcel.status ?? ProjectParcelStatus.PENDING,
+              ...(parcel.allocations && {
+                allocations: {
+                  create: parcel.allocations.map((allocation) => ({
+                    inventoryId: allocation.inventoryId,
+                    availableQuantity: allocation.availableQuantity ?? 0,
+                    beneficiariesCount: allocation.beneficiariesCount ?? 0,
+                  })),
+                },
+              }),
             })),
           },
         }),

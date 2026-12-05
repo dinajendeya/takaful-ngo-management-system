@@ -492,6 +492,7 @@ model Inventory {
   createdBy               User                   @relation(fields: [createdById], references: [id])
   inventoryItems          InventoryItem[]
   inventoryParcels        InventoryParcel[]
+  projectParcelAllocations ProjectParcelAllocation[]
   sourceTransactions      InventoryTransaction[] @relation("SourceInventory")
   destinationTransactions InventoryTransaction[] @relation("DestinationInventory")
 
@@ -541,7 +542,6 @@ model ParcelTemplate {
   inventoryParcels            InventoryParcel[]
   parcelItems                 ParcelItem[]
   projectParcels              ProjectParcel[]
-  receivedParcels             FamilyReceivedParcel[]
   inventoryTransactionParcels InventoryTransactionParcel[]
   pledgedDonations            DonationParcel[]
 
@@ -586,19 +586,35 @@ model Project {
 }
 
 model ProjectParcel {
+  id                 BigInt              @id @default(autoincrement())
   projectId          BigInt              @map("project_id")
   parcelTemplateId   BigInt              @map("parcel_template_id")
   targetQuantity     Int                 @map("target_quantity")
-  availableQuantity  Int                 @default(0) @map("available_quantity")
-  beneficiariesCount Int                 @default(0) @map("beneficiaries_count")
   status             ProjectParcelStatus @default(PENDING)
 
-  project        Project        @relation(fields: [projectId], references: [id], onDelete: Cascade)
-  parcelTemplate ParcelTemplate @relation(fields: [parcelTemplateId], references: [id], onDelete: Restrict)
+  project        Project                    @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  parcelTemplate ParcelTemplate             @relation(fields: [parcelTemplateId], references: [id], onDelete: Restrict)
+  allocations    ProjectParcelAllocation[]
 
-  @@id([projectId, parcelTemplateId])
+  @@unique([projectId, parcelTemplateId])
   @@index([parcelTemplateId])
   @@map("project_parcels")
+}
+
+model ProjectParcelAllocation {
+  id                 BigInt @id @default(autoincrement())
+  projectParcelId    BigInt @map("project_parcel_id")
+  inventoryId        BigInt @map("inventory_id")
+  availableQuantity  Int    @default(0) @map("available_quantity")
+  beneficiariesCount Int    @default(0) @map("beneficiaries_count")
+
+  projectParcel ProjectParcel         @relation(fields: [projectParcelId], references: [id], onDelete: Cascade)
+  inventory     Inventory             @relation(fields: [inventoryId], references: [id], onDelete: Restrict)
+  receipts      FamilyReceivedParcel[]
+
+  @@unique([projectParcelId, inventoryId])
+  @@index([inventoryId])
+  @@map("project_parcel_allocations")
 }
 
 model Distribution {
@@ -621,19 +637,19 @@ model Distribution {
 }
 
 model FamilyReceivedParcel {
-  id               BigInt @id @default(autoincrement())
-  distributionId   BigInt @map("distribution_id")
-  familyId         BigInt @map("family_id")
-  parcelTemplateId BigInt @map("parcel_template_id")
+  id                      BigInt @id @default(autoincrement())
+  distributionId          BigInt @map("distribution_id")
+  familyId                BigInt @map("family_id")
+  projectParcelAllocationId BigInt @map("project_parcel_allocation_id")
 
-  distribution   Distribution   @relation(fields: [distributionId], references: [id], onDelete: Cascade)
-  family         Family         @relation(fields: [familyId], references: [id])
-  parcelTemplate ParcelTemplate @relation(fields: [parcelTemplateId], references: [id])
+  distribution   Distribution            @relation(fields: [distributionId], references: [id], onDelete: Cascade)
+  family         Family                  @relation(fields: [familyId], references: [id])
+  allocation     ProjectParcelAllocation @relation(fields: [projectParcelAllocationId], references: [id], onDelete: Restrict)
 
-  @@unique([distributionId, familyId, parcelTemplateId])
+  @@unique([distributionId, familyId, projectParcelAllocationId])
   @@index([distributionId])
   @@index([familyId])
-  @@index([parcelTemplateId])
+  @@index([projectParcelAllocationId])
   @@map("family_received_parcels")
 }
 
