@@ -70,16 +70,18 @@ export const recalculateDonationStatus = async (tx: Prisma.TransactionClient, do
     ...items.map((item) => item.status),
     ...parcels.map((parcel) => parcel.status),
   ];
-  const allCancelled = statuses.length > 0 && statuses.every((status) => status === DonationDetailStatus.CANCELLED);
   const anyReceived = statuses.some((status) => status === DonationDetailStatus.RECEIVED);
-  const allProcessed = statuses.length > 0 && statuses.every((status) => status !== DonationDetailStatus.PENDING);
+  const anyPending = statuses.some((status) => status === DonationDetailStatus.PENDING);
+  const allCancelled = statuses.length > 0
+    && statuses.every((status) => status === DonationDetailStatus.CANCELLED);
+  const allPending = statuses.length > 0 && statuses.every((status) => status === DonationDetailStatus.PENDING);
   const nextStatus = allCancelled
     ? DonationStatus.CANCELLED
-    : allProcessed && anyReceived
-      ? DonationStatus.RECEIVED
-      : anyReceived
+    : allPending || statuses.length === 0
+      ? DonationStatus.PENDING
+      : anyPending
         ? DonationStatus.PARTIAL
-        : DonationStatus.PENDING;
+        : DonationStatus.COMPLETED;
 
   return tx.donation.update({
     where: { id: donationId },
@@ -216,7 +218,13 @@ export const receiveFinancial = async (
       include: { monetary: { include: { donorAccount: true } } },
     });
     if (!donation) throw new Error("Donation not found");
+    if (donation.status === DonationStatus.CANCELLED) {
+      throw new Error("The donation has been cancelled");
+    }
     if (!donation.monetary) throw new Error("This donation has no monetary pledge");
+    if (donation.monetary.status === DonationDetailStatus.CANCELLED) {
+      throw new Error("The donation has been cancelled");
+    }
     if (donation.monetary.status !== DonationDetailStatus.PENDING) {
       throw new Error("The monetary pledge has already been processed");
     }
@@ -326,6 +334,16 @@ export const receiveInventory = async (
       include: { pledgedItems: true, pledgedParcels: true },
     });
     if (!donation) throw new Error("Donation not found");
+    if (donation.status === DonationStatus.CANCELLED) {
+      throw new Error("The donation has been cancelled");
+    }
+    const inventoryPledges = [...donation.pledgedItems, ...donation.pledgedParcels];
+    if (
+      inventoryPledges.length > 0
+      && inventoryPledges.every((pledge) => pledge.status === DonationDetailStatus.CANCELLED)
+    ) {
+      throw new Error("The donation has been cancelled");
+    }
     if (donation.pledgedItems.length === 0 && donation.pledgedParcels.length === 0) {
       throw new Error("This donation has no inventory pledges");
     }
@@ -350,6 +368,9 @@ export const receiveInventory = async (
     const projectId = data.projectId
       ? parseId(data.projectId)
       : donation.projectId ?? undefined;
+    const orderedPledgedParcels = [...donation.pledgedParcels].sort((a, b) =>
+      a.parcelTemplateId < b.parcelTemplateId ? -1 : a.parcelTemplateId > b.parcelTemplateId ? 1 : 0,
+    );
     const oldProjectParcels = [];
     if (projectId !== undefined) {
       const project = await tx.project.findUnique({
@@ -361,7 +382,8 @@ export const receiveInventory = async (
         throw new Error("Inventory cannot be allocated to a completed or cancelled project");
       }
 
-      for (const parcel of donation.pledgedParcels) {
+      for (const parcel of orderedPledgedParcels) {
+        await projectRepository.lockParcel(projectId, parcel.parcelTemplateId, tx);
         const projectParcel = await projectRepository.findParcel(projectId, parcel.parcelTemplateId, tx);
         if (!projectParcel) throw new Error("A pledged parcel is not configured for the selected project");
         if (
@@ -372,6 +394,15 @@ export const receiveInventory = async (
         }
         oldProjectParcels.push(projectParcel);
       }
+    }
+    for (const parcel of orderedPledgedParcels) {
+      await tx.$queryRaw`
+        SELECT "inventory_id"
+        FROM "inventory_parcels"
+        WHERE "inventory_id" = ${destinationInventoryId}
+          AND "parcel_template_id" = ${parcel.parcelTemplateId}
+        FOR UPDATE
+      `;
     }
 
     const itemUpdate = donation.pledgedItems.length
@@ -448,30 +479,27 @@ export const receiveInventory = async (
         update: { quantity: { increment: parcel.quantity } },
       });
       if (projectId !== undefined) {
-        const allocated = await tx.projectParcel.update({
+        const projectParcel = oldProjectParcels.find(
+          (existing) => existing.parcelTemplateId === parcel.parcelTemplateId,
+        );
+        if (!projectParcel) throw new Error("Project parcel was not validated for inventory receipt");
+        await tx.projectParcelAllocation.upsert({
           where: {
-            projectId_parcelTemplateId: {
-              projectId,
-              parcelTemplateId: parcel.parcelTemplateId,
+            projectParcelId_inventoryId: {
+              projectParcelId: projectParcel.id,
+              inventoryId: destinationInventoryId,
             },
           },
-          data: {
-            availableQuantity: { increment: parcel.quantity },
+          update: { availableQuantity: { increment: parcel.quantity } },
+          create: {
+            projectParcelId: projectParcel.id,
+            inventoryId: destinationInventoryId,
+            availableQuantity: parcel.quantity,
           },
         });
-        const nextParcelStatus = allocated.beneficiariesCount >= allocated.targetQuantity
-          ? ProjectParcelStatus.COMPLETED
-          : allocated.availableQuantity > 0
-            ? ProjectParcelStatus.ACTIVE
-            : ProjectParcelStatus.PAUSED;
         await tx.projectParcel.update({
-          where: {
-            projectId_parcelTemplateId: {
-              projectId,
-              parcelTemplateId: parcel.parcelTemplateId,
-            },
-          },
-          data: { status: nextParcelStatus },
+          where: { id: projectParcel.id },
+          data: { status: ProjectParcelStatus.ACTIVE },
         });
       }
     }
@@ -537,20 +565,12 @@ export const cancel = async (donationId: string, requestUser: AuthUser) => {
     const oldDonation = await donationRepository.findById(id, tx);
     if (!oldDonation) throw new Error("Donation not found");
     const donation = oldDonation;
-    if (!donation) throw new Error("Donation not found");
     if (donation.donorId !== donorId) throw new Error("You can only cancel your own donations");
     if (donation.status !== DonationStatus.PENDING) {
       throw new Error("Only pending donations can be cancelled");
     }
 
-    const cancellation = await tx.donation.updateMany({
-      where: { id, donorId, status: DonationStatus.PENDING },
-      data: { status: DonationStatus.CANCELLED },
-    });
-    if (cancellation.count !== 1) {
-      throw new Error("Only pending donations can be cancelled");
-    }
-    await Promise.all([
+    const [monetaryCancellation, itemCancellation, parcelCancellation] = await Promise.all([
       tx.donationMonetary.updateMany({
         where: { donationId: id, status: DonationDetailStatus.PENDING },
         data: { status: DonationDetailStatus.CANCELLED },
@@ -564,6 +584,18 @@ export const cancel = async (donationId: string, requestUser: AuthUser) => {
         data: { status: DonationDetailStatus.CANCELLED },
       }),
     ]);
+    if (
+      monetaryCancellation.count !== Number(donation.monetary?.status === DonationDetailStatus.PENDING)
+      || itemCancellation.count !== donation.pledgedItems.filter(
+        (item) => item.status === DonationDetailStatus.PENDING,
+      ).length
+      || parcelCancellation.count !== donation.pledgedParcels.filter(
+        (parcel) => parcel.status === DonationDetailStatus.PENDING,
+      ).length
+    ) {
+      throw new Error("Only pending donations can be cancelled");
+    }
+    await recalculateDonationStatus(tx, id);
     const updatedDonation = await donationRepository.findById(id, tx);
     if (!updatedDonation) throw new Error("Donation not found");
     await recordAudit({

@@ -31,27 +31,65 @@ export const create = async (data: CreateDistributionDto, requestUser: AuthUser)
     if (!project) throw new Error("Project not found");
     if (project.status !== ProjectStatus.ACTIVE) throw new Error("Only active projects can distribute parcels");
 
-    const oldProjectParcels = await tx.projectParcel.findMany({
+    await projectRepository.lockDistributionRows(projectId, parcelTemplateIds, family.branchId, tx);
+    const oldProjectParcels = await Promise.all(
+      parcelTemplateIds.map((parcelTemplateId) =>
+        projectRepository.findParcel(projectId, parcelTemplateId, tx),
+      ),
+    );
+    const projectParcels = await tx.projectParcel.findMany({
       where: { projectId, parcelTemplateId: { in: parcelTemplateIds } },
-      select: {
-        parcelTemplateId: true,
-        availableQuantity: true,
-        beneficiariesCount: true,
-        targetQuantity: true,
-        status: true,
+      include: {
+        allocations: {
+          where: { inventory: { branchId: family.branchId } },
+          include: {
+            inventory: {
+              include: {
+                inventoryParcels: {
+                  where: { parcelTemplateId: { in: parcelTemplateIds } },
+                },
+              },
+            },
+          },
+          orderBy: { inventoryId: "asc" },
+        },
       },
     });
+    const projectParcelByTemplate = new Map(
+      projectParcels.map((projectParcel) => [projectParcel.parcelTemplateId.toString(), projectParcel]),
+    );
+    const oldInventoryStocks = [];
+    const allocationByTemplate = new Map<string, { id: bigint; projectParcelId: bigint; inventoryId: bigint }>();
 
     for (const parcelTemplateId of parcelTemplateIds) {
-      const projectParcel = await tx.projectParcel.findUnique({
-        where: { projectId_parcelTemplateId: { projectId, parcelTemplateId } },
-      });
+      const projectParcel = projectParcelByTemplate.get(parcelTemplateId.toString());
       if (!projectParcel) throw new Error("This parcel is not part of the selected project");
       if (projectParcel.status !== ProjectParcelStatus.ACTIVE) throw new Error("A selected parcel is not active");
-      if (projectParcel.availableQuantity <= 0) throw new Error("No available parcels left for this project");
+
+      const allocation = projectParcel.allocations.find((candidate) =>
+        candidate.availableQuantity > 0
+        && candidate.inventory.inventoryParcels.some((stock) =>
+          stock.parcelTemplateId === parcelTemplateId && stock.quantity > 0,
+        ),
+      );
+      if (!allocation) throw new Error("No available parcels in this branch's inventories");
+      const inventoryStock = allocation.inventory.inventoryParcels.find(
+        (stock) => stock.parcelTemplateId === parcelTemplateId,
+      );
+      if (!inventoryStock) throw new Error("Inventory parcel stock was not found");
+      oldInventoryStocks.push(inventoryStock);
+      allocationByTemplate.set(parcelTemplateId.toString(), {
+        id: allocation.id,
+        projectParcelId: projectParcel.id,
+        inventoryId: allocation.inventoryId,
+      });
 
       const existingReceipt = await tx.familyReceivedParcel.findFirst({
-        where: { familyId, parcelTemplateId, distribution: { projectId } },
+        where: {
+          familyId,
+          allocation: { projectParcelId: projectParcel.id },
+          distribution: { projectId },
+        },
         select: { id: true },
       });
       if (existingReceipt) throw new Error("This family has already received a selected parcel for this project");
@@ -61,30 +99,40 @@ export const create = async (data: CreateDistributionDto, requestUser: AuthUser)
       familyId,
       branchId: family.branchId,
       projectId,
-      parcelTemplateIds,
+      projectParcelAllocationIds: parcelTemplateIds.map((parcelTemplateId) => {
+        const allocation = allocationByTemplate.get(parcelTemplateId.toString());
+        if (!allocation) throw new Error("Project parcel allocation was not selected");
+        return allocation.id;
+      }),
       distributedById: parseId(requestUser.sub),
       ...(data.notes !== undefined && { notes: data.notes }),
     };
     const distribution = await distributionRepository.create(createData, tx);
 
     for (const parcelTemplateId of parcelTemplateIds) {
-      const updated = await tx.projectParcel.update({
-        where: { projectId_parcelTemplateId: { projectId, parcelTemplateId } },
+      const allocation = allocationByTemplate.get(parcelTemplateId.toString());
+      const projectParcel = projectParcelByTemplate.get(parcelTemplateId.toString());
+      if (!allocation || !projectParcel) throw new Error("Project parcel allocation was not selected");
+
+      const inventoryDecrement = await tx.inventoryParcel.updateMany({
+        where: {
+          inventoryId: allocation.inventoryId,
+          parcelTemplateId,
+          quantity: { gt: 0 },
+        },
+        data: { quantity: { decrement: 1 } },
+      });
+      if (inventoryDecrement.count !== 1) throw new Error("No inventory stock remains for the selected parcel");
+
+      const allocationDecrement = await tx.projectParcelAllocation.updateMany({
+        where: { id: allocation.id, availableQuantity: { gt: 0 } },
         data: {
           availableQuantity: { decrement: 1 },
           beneficiariesCount: { increment: 1 },
         },
       });
-      await tx.projectParcel.update({
-        where: { projectId_parcelTemplateId: { projectId, parcelTemplateId } },
-        data: {
-          status: updated.beneficiariesCount >= updated.targetQuantity
-            ? ProjectParcelStatus.COMPLETED
-            : updated.availableQuantity === 0
-              ? ProjectParcelStatus.PAUSED
-              : ProjectParcelStatus.ACTIVE,
-        },
-      });
+      if (allocationDecrement.count !== 1) throw new Error("No project-allocated stock remains for the selected parcel");
+      await projectRepository.recalculateParcelStatus(projectParcel.id, tx);
     }
 
     const parcels = await tx.projectParcel.findMany({
@@ -94,14 +142,13 @@ export const create = async (data: CreateDistributionDto, requestUser: AuthUser)
     const projectStatus = projectRepository.evaluateProjectStatus(parcels.map((parcel) => parcel.status));
     await tx.project.update({ where: { id: projectId }, data: { status: projectStatus } });
 
-    const newProjectParcels = await tx.projectParcel.findMany({
-      where: { projectId, parcelTemplateId: { in: parcelTemplateIds } },
-      select: {
-        parcelTemplateId: true,
-        availableQuantity: true,
-        beneficiariesCount: true,
-        targetQuantity: true,
-        status: true,
+    const newProjectParcels = await projectRepository.findProjectParcels(projectId, undefined, tx);
+    const newInventoryStocks = await tx.inventoryParcel.findMany({
+      where: {
+        OR: oldInventoryStocks.map((stock) => ({
+          inventoryId: stock.inventoryId,
+          parcelTemplateId: stock.parcelTemplateId,
+        })),
       },
     });
     await recordAudit({
@@ -113,11 +160,13 @@ export const create = async (data: CreateDistributionDto, requestUser: AuthUser)
       oldValues: {
         projectStatus: project.status,
         projectParcels: oldProjectParcels,
+        inventoryStocks: oldInventoryStocks,
       },
       newValues: {
         distribution: distribution,
         projectStatus,
         projectParcels: newProjectParcels,
+        inventoryStocks: newInventoryStocks,
       },
     }, tx);
 

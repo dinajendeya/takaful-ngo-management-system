@@ -13,11 +13,11 @@ export const donorRegisterSchema = z.object({
     .regex(/[a-z]/, "Password must contain a lowercase letter")
     .regex(/[0-9]/, "Password must contain a number"),
   donorType: z.enum(DonorType),
-  currency: z.enum(["ILS", "USD", "JOD"]).optional(),
+  currency: z.enum(["ILS", "USD", "JOD"]).default("USD"),
 });
 
 export const donorLoginSchema = z.object({
-  email: z.string().email("Invalid email address"),
+  email: z.email("Invalid email address"),
   password: z.string().min(1, "Password is required"),
 });
 

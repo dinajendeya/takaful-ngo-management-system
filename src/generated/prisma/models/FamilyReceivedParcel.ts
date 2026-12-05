@@ -30,35 +30,35 @@ export type FamilyReceivedParcelAvgAggregateOutputType = {
   id: number | null
   distributionId: number | null
   familyId: number | null
-  parcelTemplateId: number | null
+  projectParcelAllocationId: number | null
 }
 
 export type FamilyReceivedParcelSumAggregateOutputType = {
   id: bigint | null
   distributionId: bigint | null
   familyId: bigint | null
-  parcelTemplateId: bigint | null
+  projectParcelAllocationId: bigint | null
 }
 
 export type FamilyReceivedParcelMinAggregateOutputType = {
   id: bigint | null
   distributionId: bigint | null
   familyId: bigint | null
-  parcelTemplateId: bigint | null
+  projectParcelAllocationId: bigint | null
 }
 
 export type FamilyReceivedParcelMaxAggregateOutputType = {
   id: bigint | null
   distributionId: bigint | null
   familyId: bigint | null
-  parcelTemplateId: bigint | null
+  projectParcelAllocationId: bigint | null
 }
 
 export type FamilyReceivedParcelCountAggregateOutputType = {
   id: number
   distributionId: number
   familyId: number
-  parcelTemplateId: number
+  projectParcelAllocationId: number
   _all: number
 }
 
@@ -67,35 +67,35 @@ export type FamilyReceivedParcelAvgAggregateInputType = {
   id?: true
   distributionId?: true
   familyId?: true
-  parcelTemplateId?: true
+  projectParcelAllocationId?: true
 }
 
 export type FamilyReceivedParcelSumAggregateInputType = {
   id?: true
   distributionId?: true
   familyId?: true
-  parcelTemplateId?: true
+  projectParcelAllocationId?: true
 }
 
 export type FamilyReceivedParcelMinAggregateInputType = {
   id?: true
   distributionId?: true
   familyId?: true
-  parcelTemplateId?: true
+  projectParcelAllocationId?: true
 }
 
 export type FamilyReceivedParcelMaxAggregateInputType = {
   id?: true
   distributionId?: true
   familyId?: true
-  parcelTemplateId?: true
+  projectParcelAllocationId?: true
 }
 
 export type FamilyReceivedParcelCountAggregateInputType = {
   id?: true
   distributionId?: true
   familyId?: true
-  parcelTemplateId?: true
+  projectParcelAllocationId?: true
   _all?: true
 }
 
@@ -189,7 +189,7 @@ export type FamilyReceivedParcelGroupByOutputType = {
   id: bigint
   distributionId: bigint
   familyId: bigint
-  parcelTemplateId: bigint
+  projectParcelAllocationId: bigint
   _count: FamilyReceivedParcelCountAggregateOutputType | null
   _avg: FamilyReceivedParcelAvgAggregateOutputType | null
   _sum: FamilyReceivedParcelSumAggregateOutputType | null
@@ -219,41 +219,41 @@ export type FamilyReceivedParcelWhereInput = {
   id?: Prisma.BigIntFilter<"FamilyReceivedParcel"> | bigint | number
   distributionId?: Prisma.BigIntFilter<"FamilyReceivedParcel"> | bigint | number
   familyId?: Prisma.BigIntFilter<"FamilyReceivedParcel"> | bigint | number
-  parcelTemplateId?: Prisma.BigIntFilter<"FamilyReceivedParcel"> | bigint | number
+  projectParcelAllocationId?: Prisma.BigIntFilter<"FamilyReceivedParcel"> | bigint | number
   distribution?: Prisma.XOR<Prisma.DistributionScalarRelationFilter, Prisma.DistributionWhereInput>
   family?: Prisma.XOR<Prisma.FamilyScalarRelationFilter, Prisma.FamilyWhereInput>
-  parcelTemplate?: Prisma.XOR<Prisma.ParcelTemplateScalarRelationFilter, Prisma.ParcelTemplateWhereInput>
+  allocation?: Prisma.XOR<Prisma.ProjectParcelAllocationScalarRelationFilter, Prisma.ProjectParcelAllocationWhereInput>
 }
 
 export type FamilyReceivedParcelOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   distributionId?: Prisma.SortOrder
   familyId?: Prisma.SortOrder
-  parcelTemplateId?: Prisma.SortOrder
+  projectParcelAllocationId?: Prisma.SortOrder
   distribution?: Prisma.DistributionOrderByWithRelationInput
   family?: Prisma.FamilyOrderByWithRelationInput
-  parcelTemplate?: Prisma.ParcelTemplateOrderByWithRelationInput
+  allocation?: Prisma.ProjectParcelAllocationOrderByWithRelationInput
 }
 
 export type FamilyReceivedParcelWhereUniqueInput = Prisma.AtLeast<{
   id?: bigint | number
-  distributionId_familyId_parcelTemplateId?: Prisma.FamilyReceivedParcelDistributionIdFamilyIdParcelTemplateIdCompoundUniqueInput
+  distributionId_familyId_projectParcelAllocationId?: Prisma.FamilyReceivedParcelDistributionIdFamilyIdProjectParcelAllocationIdCompoundUniqueInput
   AND?: Prisma.FamilyReceivedParcelWhereInput | Prisma.FamilyReceivedParcelWhereInput[]
   OR?: Prisma.FamilyReceivedParcelWhereInput[]
   NOT?: Prisma.FamilyReceivedParcelWhereInput | Prisma.FamilyReceivedParcelWhereInput[]
   distributionId?: Prisma.BigIntFilter<"FamilyReceivedParcel"> | bigint | number
   familyId?: Prisma.BigIntFilter<"FamilyReceivedParcel"> | bigint | number
-  parcelTemplateId?: Prisma.BigIntFilter<"FamilyReceivedParcel"> | bigint | number
+  projectParcelAllocationId?: Prisma.BigIntFilter<"FamilyReceivedParcel"> | bigint | number
   distribution?: Prisma.XOR<Prisma.DistributionScalarRelationFilter, Prisma.DistributionWhereInput>
   family?: Prisma.XOR<Prisma.FamilyScalarRelationFilter, Prisma.FamilyWhereInput>
-  parcelTemplate?: Prisma.XOR<Prisma.ParcelTemplateScalarRelationFilter, Prisma.ParcelTemplateWhereInput>
-}, "id" | "distributionId_familyId_parcelTemplateId">
+  allocation?: Prisma.XOR<Prisma.ProjectParcelAllocationScalarRelationFilter, Prisma.ProjectParcelAllocationWhereInput>
+}, "id" | "distributionId_familyId_projectParcelAllocationId">
 
 export type FamilyReceivedParcelOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   distributionId?: Prisma.SortOrder
   familyId?: Prisma.SortOrder
-  parcelTemplateId?: Prisma.SortOrder
+  projectParcelAllocationId?: Prisma.SortOrder
   _count?: Prisma.FamilyReceivedParcelCountOrderByAggregateInput
   _avg?: Prisma.FamilyReceivedParcelAvgOrderByAggregateInput
   _max?: Prisma.FamilyReceivedParcelMaxOrderByAggregateInput
@@ -268,42 +268,42 @@ export type FamilyReceivedParcelScalarWhereWithAggregatesInput = {
   id?: Prisma.BigIntWithAggregatesFilter<"FamilyReceivedParcel"> | bigint | number
   distributionId?: Prisma.BigIntWithAggregatesFilter<"FamilyReceivedParcel"> | bigint | number
   familyId?: Prisma.BigIntWithAggregatesFilter<"FamilyReceivedParcel"> | bigint | number
-  parcelTemplateId?: Prisma.BigIntWithAggregatesFilter<"FamilyReceivedParcel"> | bigint | number
+  projectParcelAllocationId?: Prisma.BigIntWithAggregatesFilter<"FamilyReceivedParcel"> | bigint | number
 }
 
 export type FamilyReceivedParcelCreateInput = {
   id?: bigint | number
   distribution: Prisma.DistributionCreateNestedOneWithoutReceivedParcelsInput
   family: Prisma.FamilyCreateNestedOneWithoutReceivedParcelsInput
-  parcelTemplate: Prisma.ParcelTemplateCreateNestedOneWithoutReceivedParcelsInput
+  allocation: Prisma.ProjectParcelAllocationCreateNestedOneWithoutReceiptsInput
 }
 
 export type FamilyReceivedParcelUncheckedCreateInput = {
   id?: bigint | number
   distributionId: bigint | number
   familyId: bigint | number
-  parcelTemplateId: bigint | number
+  projectParcelAllocationId: bigint | number
 }
 
 export type FamilyReceivedParcelUpdateInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   distribution?: Prisma.DistributionUpdateOneRequiredWithoutReceivedParcelsNestedInput
   family?: Prisma.FamilyUpdateOneRequiredWithoutReceivedParcelsNestedInput
-  parcelTemplate?: Prisma.ParcelTemplateUpdateOneRequiredWithoutReceivedParcelsNestedInput
+  allocation?: Prisma.ProjectParcelAllocationUpdateOneRequiredWithoutReceiptsNestedInput
 }
 
 export type FamilyReceivedParcelUncheckedUpdateInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   distributionId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   familyId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  parcelTemplateId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  projectParcelAllocationId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
 }
 
 export type FamilyReceivedParcelCreateManyInput = {
   id?: bigint | number
   distributionId: bigint | number
   familyId: bigint | number
-  parcelTemplateId: bigint | number
+  projectParcelAllocationId: bigint | number
 }
 
 export type FamilyReceivedParcelUpdateManyMutationInput = {
@@ -314,7 +314,7 @@ export type FamilyReceivedParcelUncheckedUpdateManyInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   distributionId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   familyId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  parcelTemplateId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  projectParcelAllocationId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
 }
 
 export type FamilyReceivedParcelListRelationFilter = {
@@ -327,45 +327,45 @@ export type FamilyReceivedParcelOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
 }
 
-export type FamilyReceivedParcelDistributionIdFamilyIdParcelTemplateIdCompoundUniqueInput = {
+export type FamilyReceivedParcelDistributionIdFamilyIdProjectParcelAllocationIdCompoundUniqueInput = {
   distributionId: bigint | number
   familyId: bigint | number
-  parcelTemplateId: bigint | number
+  projectParcelAllocationId: bigint | number
 }
 
 export type FamilyReceivedParcelCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   distributionId?: Prisma.SortOrder
   familyId?: Prisma.SortOrder
-  parcelTemplateId?: Prisma.SortOrder
+  projectParcelAllocationId?: Prisma.SortOrder
 }
 
 export type FamilyReceivedParcelAvgOrderByAggregateInput = {
   id?: Prisma.SortOrder
   distributionId?: Prisma.SortOrder
   familyId?: Prisma.SortOrder
-  parcelTemplateId?: Prisma.SortOrder
+  projectParcelAllocationId?: Prisma.SortOrder
 }
 
 export type FamilyReceivedParcelMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   distributionId?: Prisma.SortOrder
   familyId?: Prisma.SortOrder
-  parcelTemplateId?: Prisma.SortOrder
+  projectParcelAllocationId?: Prisma.SortOrder
 }
 
 export type FamilyReceivedParcelMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   distributionId?: Prisma.SortOrder
   familyId?: Prisma.SortOrder
-  parcelTemplateId?: Prisma.SortOrder
+  projectParcelAllocationId?: Prisma.SortOrder
 }
 
 export type FamilyReceivedParcelSumOrderByAggregateInput = {
   id?: Prisma.SortOrder
   distributionId?: Prisma.SortOrder
   familyId?: Prisma.SortOrder
-  parcelTemplateId?: Prisma.SortOrder
+  projectParcelAllocationId?: Prisma.SortOrder
 }
 
 export type FamilyReceivedParcelCreateNestedManyWithoutFamilyInput = {
@@ -410,45 +410,45 @@ export type FamilyReceivedParcelUncheckedUpdateManyWithoutFamilyNestedInput = {
   deleteMany?: Prisma.FamilyReceivedParcelScalarWhereInput | Prisma.FamilyReceivedParcelScalarWhereInput[]
 }
 
-export type FamilyReceivedParcelCreateNestedManyWithoutParcelTemplateInput = {
-  create?: Prisma.XOR<Prisma.FamilyReceivedParcelCreateWithoutParcelTemplateInput, Prisma.FamilyReceivedParcelUncheckedCreateWithoutParcelTemplateInput> | Prisma.FamilyReceivedParcelCreateWithoutParcelTemplateInput[] | Prisma.FamilyReceivedParcelUncheckedCreateWithoutParcelTemplateInput[]
-  connectOrCreate?: Prisma.FamilyReceivedParcelCreateOrConnectWithoutParcelTemplateInput | Prisma.FamilyReceivedParcelCreateOrConnectWithoutParcelTemplateInput[]
-  createMany?: Prisma.FamilyReceivedParcelCreateManyParcelTemplateInputEnvelope
+export type FamilyReceivedParcelCreateNestedManyWithoutAllocationInput = {
+  create?: Prisma.XOR<Prisma.FamilyReceivedParcelCreateWithoutAllocationInput, Prisma.FamilyReceivedParcelUncheckedCreateWithoutAllocationInput> | Prisma.FamilyReceivedParcelCreateWithoutAllocationInput[] | Prisma.FamilyReceivedParcelUncheckedCreateWithoutAllocationInput[]
+  connectOrCreate?: Prisma.FamilyReceivedParcelCreateOrConnectWithoutAllocationInput | Prisma.FamilyReceivedParcelCreateOrConnectWithoutAllocationInput[]
+  createMany?: Prisma.FamilyReceivedParcelCreateManyAllocationInputEnvelope
   connect?: Prisma.FamilyReceivedParcelWhereUniqueInput | Prisma.FamilyReceivedParcelWhereUniqueInput[]
 }
 
-export type FamilyReceivedParcelUncheckedCreateNestedManyWithoutParcelTemplateInput = {
-  create?: Prisma.XOR<Prisma.FamilyReceivedParcelCreateWithoutParcelTemplateInput, Prisma.FamilyReceivedParcelUncheckedCreateWithoutParcelTemplateInput> | Prisma.FamilyReceivedParcelCreateWithoutParcelTemplateInput[] | Prisma.FamilyReceivedParcelUncheckedCreateWithoutParcelTemplateInput[]
-  connectOrCreate?: Prisma.FamilyReceivedParcelCreateOrConnectWithoutParcelTemplateInput | Prisma.FamilyReceivedParcelCreateOrConnectWithoutParcelTemplateInput[]
-  createMany?: Prisma.FamilyReceivedParcelCreateManyParcelTemplateInputEnvelope
+export type FamilyReceivedParcelUncheckedCreateNestedManyWithoutAllocationInput = {
+  create?: Prisma.XOR<Prisma.FamilyReceivedParcelCreateWithoutAllocationInput, Prisma.FamilyReceivedParcelUncheckedCreateWithoutAllocationInput> | Prisma.FamilyReceivedParcelCreateWithoutAllocationInput[] | Prisma.FamilyReceivedParcelUncheckedCreateWithoutAllocationInput[]
+  connectOrCreate?: Prisma.FamilyReceivedParcelCreateOrConnectWithoutAllocationInput | Prisma.FamilyReceivedParcelCreateOrConnectWithoutAllocationInput[]
+  createMany?: Prisma.FamilyReceivedParcelCreateManyAllocationInputEnvelope
   connect?: Prisma.FamilyReceivedParcelWhereUniqueInput | Prisma.FamilyReceivedParcelWhereUniqueInput[]
 }
 
-export type FamilyReceivedParcelUpdateManyWithoutParcelTemplateNestedInput = {
-  create?: Prisma.XOR<Prisma.FamilyReceivedParcelCreateWithoutParcelTemplateInput, Prisma.FamilyReceivedParcelUncheckedCreateWithoutParcelTemplateInput> | Prisma.FamilyReceivedParcelCreateWithoutParcelTemplateInput[] | Prisma.FamilyReceivedParcelUncheckedCreateWithoutParcelTemplateInput[]
-  connectOrCreate?: Prisma.FamilyReceivedParcelCreateOrConnectWithoutParcelTemplateInput | Prisma.FamilyReceivedParcelCreateOrConnectWithoutParcelTemplateInput[]
-  upsert?: Prisma.FamilyReceivedParcelUpsertWithWhereUniqueWithoutParcelTemplateInput | Prisma.FamilyReceivedParcelUpsertWithWhereUniqueWithoutParcelTemplateInput[]
-  createMany?: Prisma.FamilyReceivedParcelCreateManyParcelTemplateInputEnvelope
+export type FamilyReceivedParcelUpdateManyWithoutAllocationNestedInput = {
+  create?: Prisma.XOR<Prisma.FamilyReceivedParcelCreateWithoutAllocationInput, Prisma.FamilyReceivedParcelUncheckedCreateWithoutAllocationInput> | Prisma.FamilyReceivedParcelCreateWithoutAllocationInput[] | Prisma.FamilyReceivedParcelUncheckedCreateWithoutAllocationInput[]
+  connectOrCreate?: Prisma.FamilyReceivedParcelCreateOrConnectWithoutAllocationInput | Prisma.FamilyReceivedParcelCreateOrConnectWithoutAllocationInput[]
+  upsert?: Prisma.FamilyReceivedParcelUpsertWithWhereUniqueWithoutAllocationInput | Prisma.FamilyReceivedParcelUpsertWithWhereUniqueWithoutAllocationInput[]
+  createMany?: Prisma.FamilyReceivedParcelCreateManyAllocationInputEnvelope
   set?: Prisma.FamilyReceivedParcelWhereUniqueInput | Prisma.FamilyReceivedParcelWhereUniqueInput[]
   disconnect?: Prisma.FamilyReceivedParcelWhereUniqueInput | Prisma.FamilyReceivedParcelWhereUniqueInput[]
   delete?: Prisma.FamilyReceivedParcelWhereUniqueInput | Prisma.FamilyReceivedParcelWhereUniqueInput[]
   connect?: Prisma.FamilyReceivedParcelWhereUniqueInput | Prisma.FamilyReceivedParcelWhereUniqueInput[]
-  update?: Prisma.FamilyReceivedParcelUpdateWithWhereUniqueWithoutParcelTemplateInput | Prisma.FamilyReceivedParcelUpdateWithWhereUniqueWithoutParcelTemplateInput[]
-  updateMany?: Prisma.FamilyReceivedParcelUpdateManyWithWhereWithoutParcelTemplateInput | Prisma.FamilyReceivedParcelUpdateManyWithWhereWithoutParcelTemplateInput[]
+  update?: Prisma.FamilyReceivedParcelUpdateWithWhereUniqueWithoutAllocationInput | Prisma.FamilyReceivedParcelUpdateWithWhereUniqueWithoutAllocationInput[]
+  updateMany?: Prisma.FamilyReceivedParcelUpdateManyWithWhereWithoutAllocationInput | Prisma.FamilyReceivedParcelUpdateManyWithWhereWithoutAllocationInput[]
   deleteMany?: Prisma.FamilyReceivedParcelScalarWhereInput | Prisma.FamilyReceivedParcelScalarWhereInput[]
 }
 
-export type FamilyReceivedParcelUncheckedUpdateManyWithoutParcelTemplateNestedInput = {
-  create?: Prisma.XOR<Prisma.FamilyReceivedParcelCreateWithoutParcelTemplateInput, Prisma.FamilyReceivedParcelUncheckedCreateWithoutParcelTemplateInput> | Prisma.FamilyReceivedParcelCreateWithoutParcelTemplateInput[] | Prisma.FamilyReceivedParcelUncheckedCreateWithoutParcelTemplateInput[]
-  connectOrCreate?: Prisma.FamilyReceivedParcelCreateOrConnectWithoutParcelTemplateInput | Prisma.FamilyReceivedParcelCreateOrConnectWithoutParcelTemplateInput[]
-  upsert?: Prisma.FamilyReceivedParcelUpsertWithWhereUniqueWithoutParcelTemplateInput | Prisma.FamilyReceivedParcelUpsertWithWhereUniqueWithoutParcelTemplateInput[]
-  createMany?: Prisma.FamilyReceivedParcelCreateManyParcelTemplateInputEnvelope
+export type FamilyReceivedParcelUncheckedUpdateManyWithoutAllocationNestedInput = {
+  create?: Prisma.XOR<Prisma.FamilyReceivedParcelCreateWithoutAllocationInput, Prisma.FamilyReceivedParcelUncheckedCreateWithoutAllocationInput> | Prisma.FamilyReceivedParcelCreateWithoutAllocationInput[] | Prisma.FamilyReceivedParcelUncheckedCreateWithoutAllocationInput[]
+  connectOrCreate?: Prisma.FamilyReceivedParcelCreateOrConnectWithoutAllocationInput | Prisma.FamilyReceivedParcelCreateOrConnectWithoutAllocationInput[]
+  upsert?: Prisma.FamilyReceivedParcelUpsertWithWhereUniqueWithoutAllocationInput | Prisma.FamilyReceivedParcelUpsertWithWhereUniqueWithoutAllocationInput[]
+  createMany?: Prisma.FamilyReceivedParcelCreateManyAllocationInputEnvelope
   set?: Prisma.FamilyReceivedParcelWhereUniqueInput | Prisma.FamilyReceivedParcelWhereUniqueInput[]
   disconnect?: Prisma.FamilyReceivedParcelWhereUniqueInput | Prisma.FamilyReceivedParcelWhereUniqueInput[]
   delete?: Prisma.FamilyReceivedParcelWhereUniqueInput | Prisma.FamilyReceivedParcelWhereUniqueInput[]
   connect?: Prisma.FamilyReceivedParcelWhereUniqueInput | Prisma.FamilyReceivedParcelWhereUniqueInput[]
-  update?: Prisma.FamilyReceivedParcelUpdateWithWhereUniqueWithoutParcelTemplateInput | Prisma.FamilyReceivedParcelUpdateWithWhereUniqueWithoutParcelTemplateInput[]
-  updateMany?: Prisma.FamilyReceivedParcelUpdateManyWithWhereWithoutParcelTemplateInput | Prisma.FamilyReceivedParcelUpdateManyWithWhereWithoutParcelTemplateInput[]
+  update?: Prisma.FamilyReceivedParcelUpdateWithWhereUniqueWithoutAllocationInput | Prisma.FamilyReceivedParcelUpdateWithWhereUniqueWithoutAllocationInput[]
+  updateMany?: Prisma.FamilyReceivedParcelUpdateManyWithWhereWithoutAllocationInput | Prisma.FamilyReceivedParcelUpdateManyWithWhereWithoutAllocationInput[]
   deleteMany?: Prisma.FamilyReceivedParcelScalarWhereInput | Prisma.FamilyReceivedParcelScalarWhereInput[]
 }
 
@@ -497,13 +497,13 @@ export type FamilyReceivedParcelUncheckedUpdateManyWithoutDistributionNestedInpu
 export type FamilyReceivedParcelCreateWithoutFamilyInput = {
   id?: bigint | number
   distribution: Prisma.DistributionCreateNestedOneWithoutReceivedParcelsInput
-  parcelTemplate: Prisma.ParcelTemplateCreateNestedOneWithoutReceivedParcelsInput
+  allocation: Prisma.ProjectParcelAllocationCreateNestedOneWithoutReceiptsInput
 }
 
 export type FamilyReceivedParcelUncheckedCreateWithoutFamilyInput = {
   id?: bigint | number
   distributionId: bigint | number
-  parcelTemplateId: bigint | number
+  projectParcelAllocationId: bigint | number
 }
 
 export type FamilyReceivedParcelCreateOrConnectWithoutFamilyInput = {
@@ -539,57 +539,57 @@ export type FamilyReceivedParcelScalarWhereInput = {
   id?: Prisma.BigIntFilter<"FamilyReceivedParcel"> | bigint | number
   distributionId?: Prisma.BigIntFilter<"FamilyReceivedParcel"> | bigint | number
   familyId?: Prisma.BigIntFilter<"FamilyReceivedParcel"> | bigint | number
-  parcelTemplateId?: Prisma.BigIntFilter<"FamilyReceivedParcel"> | bigint | number
+  projectParcelAllocationId?: Prisma.BigIntFilter<"FamilyReceivedParcel"> | bigint | number
 }
 
-export type FamilyReceivedParcelCreateWithoutParcelTemplateInput = {
+export type FamilyReceivedParcelCreateWithoutAllocationInput = {
   id?: bigint | number
   distribution: Prisma.DistributionCreateNestedOneWithoutReceivedParcelsInput
   family: Prisma.FamilyCreateNestedOneWithoutReceivedParcelsInput
 }
 
-export type FamilyReceivedParcelUncheckedCreateWithoutParcelTemplateInput = {
+export type FamilyReceivedParcelUncheckedCreateWithoutAllocationInput = {
   id?: bigint | number
   distributionId: bigint | number
   familyId: bigint | number
 }
 
-export type FamilyReceivedParcelCreateOrConnectWithoutParcelTemplateInput = {
+export type FamilyReceivedParcelCreateOrConnectWithoutAllocationInput = {
   where: Prisma.FamilyReceivedParcelWhereUniqueInput
-  create: Prisma.XOR<Prisma.FamilyReceivedParcelCreateWithoutParcelTemplateInput, Prisma.FamilyReceivedParcelUncheckedCreateWithoutParcelTemplateInput>
+  create: Prisma.XOR<Prisma.FamilyReceivedParcelCreateWithoutAllocationInput, Prisma.FamilyReceivedParcelUncheckedCreateWithoutAllocationInput>
 }
 
-export type FamilyReceivedParcelCreateManyParcelTemplateInputEnvelope = {
-  data: Prisma.FamilyReceivedParcelCreateManyParcelTemplateInput | Prisma.FamilyReceivedParcelCreateManyParcelTemplateInput[]
+export type FamilyReceivedParcelCreateManyAllocationInputEnvelope = {
+  data: Prisma.FamilyReceivedParcelCreateManyAllocationInput | Prisma.FamilyReceivedParcelCreateManyAllocationInput[]
   skipDuplicates?: boolean
 }
 
-export type FamilyReceivedParcelUpsertWithWhereUniqueWithoutParcelTemplateInput = {
+export type FamilyReceivedParcelUpsertWithWhereUniqueWithoutAllocationInput = {
   where: Prisma.FamilyReceivedParcelWhereUniqueInput
-  update: Prisma.XOR<Prisma.FamilyReceivedParcelUpdateWithoutParcelTemplateInput, Prisma.FamilyReceivedParcelUncheckedUpdateWithoutParcelTemplateInput>
-  create: Prisma.XOR<Prisma.FamilyReceivedParcelCreateWithoutParcelTemplateInput, Prisma.FamilyReceivedParcelUncheckedCreateWithoutParcelTemplateInput>
+  update: Prisma.XOR<Prisma.FamilyReceivedParcelUpdateWithoutAllocationInput, Prisma.FamilyReceivedParcelUncheckedUpdateWithoutAllocationInput>
+  create: Prisma.XOR<Prisma.FamilyReceivedParcelCreateWithoutAllocationInput, Prisma.FamilyReceivedParcelUncheckedCreateWithoutAllocationInput>
 }
 
-export type FamilyReceivedParcelUpdateWithWhereUniqueWithoutParcelTemplateInput = {
+export type FamilyReceivedParcelUpdateWithWhereUniqueWithoutAllocationInput = {
   where: Prisma.FamilyReceivedParcelWhereUniqueInput
-  data: Prisma.XOR<Prisma.FamilyReceivedParcelUpdateWithoutParcelTemplateInput, Prisma.FamilyReceivedParcelUncheckedUpdateWithoutParcelTemplateInput>
+  data: Prisma.XOR<Prisma.FamilyReceivedParcelUpdateWithoutAllocationInput, Prisma.FamilyReceivedParcelUncheckedUpdateWithoutAllocationInput>
 }
 
-export type FamilyReceivedParcelUpdateManyWithWhereWithoutParcelTemplateInput = {
+export type FamilyReceivedParcelUpdateManyWithWhereWithoutAllocationInput = {
   where: Prisma.FamilyReceivedParcelScalarWhereInput
-  data: Prisma.XOR<Prisma.FamilyReceivedParcelUpdateManyMutationInput, Prisma.FamilyReceivedParcelUncheckedUpdateManyWithoutParcelTemplateInput>
+  data: Prisma.XOR<Prisma.FamilyReceivedParcelUpdateManyMutationInput, Prisma.FamilyReceivedParcelUncheckedUpdateManyWithoutAllocationInput>
 }
 
 export type FamilyReceivedParcelCreateWithoutDistributionInput = {
   id?: bigint | number
   family: Prisma.FamilyCreateNestedOneWithoutReceivedParcelsInput
-  parcelTemplate: Prisma.ParcelTemplateCreateNestedOneWithoutReceivedParcelsInput
+  allocation: Prisma.ProjectParcelAllocationCreateNestedOneWithoutReceiptsInput
 }
 
 export type FamilyReceivedParcelUncheckedCreateWithoutDistributionInput = {
   id?: bigint | number
   familyId: bigint | number
-  parcelTemplateId: bigint | number
+  projectParcelAllocationId: bigint | number
 }
 
 export type FamilyReceivedParcelCreateOrConnectWithoutDistributionInput = {
@@ -621,46 +621,46 @@ export type FamilyReceivedParcelUpdateManyWithWhereWithoutDistributionInput = {
 export type FamilyReceivedParcelCreateManyFamilyInput = {
   id?: bigint | number
   distributionId: bigint | number
-  parcelTemplateId: bigint | number
+  projectParcelAllocationId: bigint | number
 }
 
 export type FamilyReceivedParcelUpdateWithoutFamilyInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   distribution?: Prisma.DistributionUpdateOneRequiredWithoutReceivedParcelsNestedInput
-  parcelTemplate?: Prisma.ParcelTemplateUpdateOneRequiredWithoutReceivedParcelsNestedInput
+  allocation?: Prisma.ProjectParcelAllocationUpdateOneRequiredWithoutReceiptsNestedInput
 }
 
 export type FamilyReceivedParcelUncheckedUpdateWithoutFamilyInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   distributionId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  parcelTemplateId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  projectParcelAllocationId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
 }
 
 export type FamilyReceivedParcelUncheckedUpdateManyWithoutFamilyInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   distributionId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  parcelTemplateId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  projectParcelAllocationId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
 }
 
-export type FamilyReceivedParcelCreateManyParcelTemplateInput = {
+export type FamilyReceivedParcelCreateManyAllocationInput = {
   id?: bigint | number
   distributionId: bigint | number
   familyId: bigint | number
 }
 
-export type FamilyReceivedParcelUpdateWithoutParcelTemplateInput = {
+export type FamilyReceivedParcelUpdateWithoutAllocationInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   distribution?: Prisma.DistributionUpdateOneRequiredWithoutReceivedParcelsNestedInput
   family?: Prisma.FamilyUpdateOneRequiredWithoutReceivedParcelsNestedInput
 }
 
-export type FamilyReceivedParcelUncheckedUpdateWithoutParcelTemplateInput = {
+export type FamilyReceivedParcelUncheckedUpdateWithoutAllocationInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   distributionId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   familyId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
 }
 
-export type FamilyReceivedParcelUncheckedUpdateManyWithoutParcelTemplateInput = {
+export type FamilyReceivedParcelUncheckedUpdateManyWithoutAllocationInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   distributionId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   familyId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
@@ -669,25 +669,25 @@ export type FamilyReceivedParcelUncheckedUpdateManyWithoutParcelTemplateInput = 
 export type FamilyReceivedParcelCreateManyDistributionInput = {
   id?: bigint | number
   familyId: bigint | number
-  parcelTemplateId: bigint | number
+  projectParcelAllocationId: bigint | number
 }
 
 export type FamilyReceivedParcelUpdateWithoutDistributionInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   family?: Prisma.FamilyUpdateOneRequiredWithoutReceivedParcelsNestedInput
-  parcelTemplate?: Prisma.ParcelTemplateUpdateOneRequiredWithoutReceivedParcelsNestedInput
+  allocation?: Prisma.ProjectParcelAllocationUpdateOneRequiredWithoutReceiptsNestedInput
 }
 
 export type FamilyReceivedParcelUncheckedUpdateWithoutDistributionInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   familyId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  parcelTemplateId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  projectParcelAllocationId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
 }
 
 export type FamilyReceivedParcelUncheckedUpdateManyWithoutDistributionInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   familyId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  parcelTemplateId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  projectParcelAllocationId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
 }
 
 
@@ -696,54 +696,54 @@ export type FamilyReceivedParcelSelect<ExtArgs extends runtime.Types.Extensions.
   id?: boolean
   distributionId?: boolean
   familyId?: boolean
-  parcelTemplateId?: boolean
+  projectParcelAllocationId?: boolean
   distribution?: boolean | Prisma.DistributionDefaultArgs<ExtArgs>
   family?: boolean | Prisma.FamilyDefaultArgs<ExtArgs>
-  parcelTemplate?: boolean | Prisma.ParcelTemplateDefaultArgs<ExtArgs>
+  allocation?: boolean | Prisma.ProjectParcelAllocationDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["familyReceivedParcel"]>
 
 export type FamilyReceivedParcelSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   distributionId?: boolean
   familyId?: boolean
-  parcelTemplateId?: boolean
+  projectParcelAllocationId?: boolean
   distribution?: boolean | Prisma.DistributionDefaultArgs<ExtArgs>
   family?: boolean | Prisma.FamilyDefaultArgs<ExtArgs>
-  parcelTemplate?: boolean | Prisma.ParcelTemplateDefaultArgs<ExtArgs>
+  allocation?: boolean | Prisma.ProjectParcelAllocationDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["familyReceivedParcel"]>
 
 export type FamilyReceivedParcelSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   distributionId?: boolean
   familyId?: boolean
-  parcelTemplateId?: boolean
+  projectParcelAllocationId?: boolean
   distribution?: boolean | Prisma.DistributionDefaultArgs<ExtArgs>
   family?: boolean | Prisma.FamilyDefaultArgs<ExtArgs>
-  parcelTemplate?: boolean | Prisma.ParcelTemplateDefaultArgs<ExtArgs>
+  allocation?: boolean | Prisma.ProjectParcelAllocationDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["familyReceivedParcel"]>
 
 export type FamilyReceivedParcelSelectScalar = {
   id?: boolean
   distributionId?: boolean
   familyId?: boolean
-  parcelTemplateId?: boolean
+  projectParcelAllocationId?: boolean
 }
 
-export type FamilyReceivedParcelOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "distributionId" | "familyId" | "parcelTemplateId", ExtArgs["result"]["familyReceivedParcel"]>
+export type FamilyReceivedParcelOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "distributionId" | "familyId" | "projectParcelAllocationId", ExtArgs["result"]["familyReceivedParcel"]>
 export type FamilyReceivedParcelInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   distribution?: boolean | Prisma.DistributionDefaultArgs<ExtArgs>
   family?: boolean | Prisma.FamilyDefaultArgs<ExtArgs>
-  parcelTemplate?: boolean | Prisma.ParcelTemplateDefaultArgs<ExtArgs>
+  allocation?: boolean | Prisma.ProjectParcelAllocationDefaultArgs<ExtArgs>
 }
 export type FamilyReceivedParcelIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   distribution?: boolean | Prisma.DistributionDefaultArgs<ExtArgs>
   family?: boolean | Prisma.FamilyDefaultArgs<ExtArgs>
-  parcelTemplate?: boolean | Prisma.ParcelTemplateDefaultArgs<ExtArgs>
+  allocation?: boolean | Prisma.ProjectParcelAllocationDefaultArgs<ExtArgs>
 }
 export type FamilyReceivedParcelIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   distribution?: boolean | Prisma.DistributionDefaultArgs<ExtArgs>
   family?: boolean | Prisma.FamilyDefaultArgs<ExtArgs>
-  parcelTemplate?: boolean | Prisma.ParcelTemplateDefaultArgs<ExtArgs>
+  allocation?: boolean | Prisma.ProjectParcelAllocationDefaultArgs<ExtArgs>
 }
 
 export type $FamilyReceivedParcelPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -751,13 +751,13 @@ export type $FamilyReceivedParcelPayload<ExtArgs extends runtime.Types.Extension
   objects: {
     distribution: Prisma.$DistributionPayload<ExtArgs>
     family: Prisma.$FamilyPayload<ExtArgs>
-    parcelTemplate: Prisma.$ParcelTemplatePayload<ExtArgs>
+    allocation: Prisma.$ProjectParcelAllocationPayload<ExtArgs>
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: bigint
     distributionId: bigint
     familyId: bigint
-    parcelTemplateId: bigint
+    projectParcelAllocationId: bigint
   }, ExtArgs["result"]["familyReceivedParcel"]>
   composites: {}
 }
@@ -1154,7 +1154,7 @@ export interface Prisma__FamilyReceivedParcelClient<T, Null = never, ExtArgs ext
   readonly [Symbol.toStringTag]: "PrismaPromise"
   distribution<T extends Prisma.DistributionDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.DistributionDefaultArgs<ExtArgs>>): Prisma.Prisma__DistributionClient<runtime.Types.Result.GetResult<Prisma.$DistributionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   family<T extends Prisma.FamilyDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.FamilyDefaultArgs<ExtArgs>>): Prisma.Prisma__FamilyClient<runtime.Types.Result.GetResult<Prisma.$FamilyPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
-  parcelTemplate<T extends Prisma.ParcelTemplateDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ParcelTemplateDefaultArgs<ExtArgs>>): Prisma.Prisma__ParcelTemplateClient<runtime.Types.Result.GetResult<Prisma.$ParcelTemplatePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  allocation<T extends Prisma.ProjectParcelAllocationDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ProjectParcelAllocationDefaultArgs<ExtArgs>>): Prisma.Prisma__ProjectParcelAllocationClient<runtime.Types.Result.GetResult<Prisma.$ProjectParcelAllocationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1187,7 +1187,7 @@ export interface FamilyReceivedParcelFieldRefs {
   readonly id: Prisma.FieldRef<"FamilyReceivedParcel", 'BigInt'>
   readonly distributionId: Prisma.FieldRef<"FamilyReceivedParcel", 'BigInt'>
   readonly familyId: Prisma.FieldRef<"FamilyReceivedParcel", 'BigInt'>
-  readonly parcelTemplateId: Prisma.FieldRef<"FamilyReceivedParcel", 'BigInt'>
+  readonly projectParcelAllocationId: Prisma.FieldRef<"FamilyReceivedParcel", 'BigInt'>
 }
     
 

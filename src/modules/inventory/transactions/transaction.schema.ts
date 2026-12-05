@@ -40,9 +40,17 @@ export const createTransactionSchema = z.object({
   message: "Both Source and Destination Inventories are required for TRANSFER",
   path: ["sourceInventoryId", "destinationInventoryId"],
 })
+.refine((data) => data.transactionType !== "TRANSFER" || data.sourceInventoryId !== data.destinationInventoryId, {
+  message: "Source and destination inventories must be different for a transfer",
+  path: ["destinationInventoryId"],
+})
 .refine((data) => data.transactionType !== "PROJECT_ALLOCATION" || (!!data.projectId && !!data.sourceInventoryId), {
   message: "Project and Source Inventory are required for PROJECT_ALLOCATION",
   path: ["projectId", "sourceInventoryId"],
+})
+.refine((data) => data.transactionType !== "PROJECT_ALLOCATION" || (data.parcels.length > 0 && data.items.length === 0), {
+  message: "Project allocation transactions must contain parcels only",
+  path: ["parcels"],
 })
 .refine((data) => data.transactionType !== "ADJUSTMENT" || (!!data.sourceInventoryId || !!data.destinationInventoryId), {
   message: "At least one Inventory is required for ADJUSTMENT",

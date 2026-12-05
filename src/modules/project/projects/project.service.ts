@@ -17,6 +17,40 @@ const validateParcels = async (parcels: { parcelTemplateId: string }[]) => {
   }
 };
 
+const forbidden = () => Object.assign(new Error("Forbidden"), { status: 403 });
+
+const inventoryBranchScope = (actor: AuthUser) => {
+  if (actor.role !== UserRole.BRANCH_MANAGER) return undefined;
+  if (!actor.branchId) throw forbidden();
+  return parseId(actor.branchId);
+};
+
+const includeInventoryStock = async <
+  T extends { parcelTemplateId: bigint; allocations: { inventoryId: bigint }[] },
+>(parcels: T[]) => {
+  const inventoryStocks = await projectRepository.findInventoryStocks(
+    parcels.flatMap((parcel) =>
+      parcel.allocations.map((allocation) => ({
+        inventoryId: allocation.inventoryId,
+        parcelTemplateId: parcel.parcelTemplateId,
+      })),
+    ),
+  );
+  const stockByKey = new Map(
+    inventoryStocks.map((stock) => [
+      `${stock.inventoryId}:${stock.parcelTemplateId}`,
+      stock,
+    ]),
+  );
+  return parcels.map((parcel) => ({
+    ...parcel,
+    allocations: parcel.allocations.map((allocation) => ({
+      ...allocation,
+      inventoryStock: stockByKey.get(`${allocation.inventoryId}:${parcel.parcelTemplateId}`) ?? null,
+    })),
+  }));
+};
+
 export const create = async (data: CreateProjectDto, requestUser: AuthUser) => {
   await validateParcels(data.parcels);
   const projectManagerId = data.projectManagerId === undefined || data.projectManagerId === null
@@ -43,7 +77,6 @@ export const create = async (data: CreateProjectDto, requestUser: AuthUser) => {
       parcels: data.parcels.map((p) => ({
         parcelTemplateId: parseId(p.parcelTemplateId),
         targetQuantity: p.targetQuantity,
-        availableQuantity: p.targetQuantity,
       })),
     }, tx);
     await recordAudit({
@@ -109,7 +142,6 @@ export const update = async (id: string, data: UpdateProjectDto, requestUser: Au
         parcels: data.parcels.map((p) => ({
           parcelTemplateId: parseId(p.parcelTemplateId),
           targetQuantity: p.targetQuantity,
-          availableQuantity: 0,
         })),
       }),
     }, tx);
@@ -151,16 +183,28 @@ export const getParcel = async (projectId: string, parcelTemplateId: string, act
   const project = await projectRepository.findById(id);
   if (!project) throw new Error("Project not found");
   if (actor.role === UserRole.PROJECT_MANAGER && project.projectManagerId?.toString() !== actor.sub) {
-    return null;
+    throw forbidden();
   }
-  if (actor.role === UserRole.BRANCH_MANAGER && actor.branchId) {
-    if (!(await projectRepository.hasBranchDistribution(id, parseId(actor.branchId)))) {
-      throw new Error("Project parcel is outside your branch");
-    }
-  }
-  const parcel = await projectRepository.findParcel(id, templateId);
+  const parcel = await projectRepository.findParcel(
+    id,
+    templateId,
+    undefined,
+    inventoryBranchScope(actor),
+  );
   if (!parcel) throw new Error("Project parcel not found");
-  return parcel;
+  const [parcelWithStock] = await includeInventoryStock([parcel]);
+  return parcelWithStock;
+};
+
+export const getProjectParcels = async (projectId: string, actor: AuthUser) => {
+  const id = parseId(projectId);
+  const project = await projectRepository.findById(id);
+  if (!project) throw new Error("Project not found");
+  if (actor.role === UserRole.PROJECT_MANAGER && project.projectManagerId?.toString() !== actor.sub) {
+    throw forbidden();
+  }
+  const parcels = await projectRepository.findProjectParcels(id, inventoryBranchScope(actor));
+  return includeInventoryStock(parcels);
 };
 export const cancelParcel = async (projectId: string, parcelTemplateId: string, requestUser: AuthUser) => {
   const id = parseId(projectId);

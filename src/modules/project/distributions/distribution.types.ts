@@ -13,7 +13,7 @@ export type CreateDistributionData = {
   familyId: bigint;
   branchId: bigint;
   projectId: bigint;
-  parcelTemplateIds: bigint[];
+  projectParcelAllocationIds: bigint[];
   distributedById: bigint;
   notes?: string;
 };

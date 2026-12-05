@@ -8,7 +8,6 @@ import { prisma } from "../../../lib/prisma.js";
 import * as donorRepository from "../donors/donor.repository.js";
 import { recordAudit } from "../../../common/utils/audit.js";
 import { AuditAction, AuditEntityType } from "../../../generated/prisma/enums.js";
-import { email } from "zod";
 
 const authUser = (id: bigint): AuthUser => ({ sub: id.toString(), principalType: PrincipalType.DONOR });
 
@@ -48,7 +47,7 @@ export const login = async (data: DonorLoginDto) => {
       action: AuditAction.LOGIN_FAILED,
       entityType: AuditEntityType.DONOR,
       entityId: BigInt(0),
-    newValues: {message: `successful login for donor of emial ${email}`},
+      newValues: { message: `Failed login attempt for ${data.email}` },
     });
     throw new Error("Invalid email or password");
   }

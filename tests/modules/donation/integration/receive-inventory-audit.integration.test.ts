@@ -52,8 +52,8 @@ describe("inventory donation receipt audit", () => {
       projectParcels: [{
         projectId: project.id.toString(),
         parcelTemplateId: parcelTemplate.id.toString(),
-        availableQuantity: 0,
         status: ProjectParcelStatus.PENDING,
+        allocations: [],
         parcelTemplate: { id: parcelTemplate.id.toString(), name: parcelTemplate.name },
       }],
       inventoryTransaction: null,
@@ -71,8 +71,12 @@ describe("inventory donation receipt audit", () => {
       projectParcels: [{
         projectId: project.id.toString(),
         parcelTemplateId: parcelTemplate.id.toString(),
-        availableQuantity: 3,
         status: ProjectParcelStatus.ACTIVE,
+        allocations: [{
+          inventoryId: inventory.id.toString(),
+          availableQuantity: 3,
+          beneficiariesCount: 0,
+        }],
       }],
       inventoryTransaction: {
         transactionType: InventoryTransactionType.DONATION,
