@@ -190,9 +190,9 @@ enum DonorAccountStatus {
 
 enum DonationStatus {
   PENDING
-  RECEIVED
-  CANCELLED
   PARTIAL
+  COMPLETED
+  CANCELLED
 }
 
 enum DonationDetailStatus {

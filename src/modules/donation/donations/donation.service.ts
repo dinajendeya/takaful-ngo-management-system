@@ -70,16 +70,18 @@ export const recalculateDonationStatus = async (tx: Prisma.TransactionClient, do
     ...items.map((item) => item.status),
     ...parcels.map((parcel) => parcel.status),
   ];
-  const allCancelled = statuses.length > 0 && statuses.every((status) => status === DonationDetailStatus.CANCELLED);
   const anyReceived = statuses.some((status) => status === DonationDetailStatus.RECEIVED);
-  const allProcessed = statuses.length > 0 && statuses.every((status) => status !== DonationDetailStatus.PENDING);
+  const anyPending = statuses.some((status) => status === DonationDetailStatus.PENDING);
+  const allCancelled = statuses.length > 0
+    && statuses.every((status) => status === DonationDetailStatus.CANCELLED);
+  const allPending = statuses.length > 0 && statuses.every((status) => status === DonationDetailStatus.PENDING);
   const nextStatus = allCancelled
     ? DonationStatus.CANCELLED
-    : allProcessed && anyReceived
-      ? DonationStatus.RECEIVED
-      : anyReceived
+    : allPending || statuses.length === 0
+      ? DonationStatus.PENDING
+      : anyPending
         ? DonationStatus.PARTIAL
-        : DonationStatus.PENDING;
+        : DonationStatus.COMPLETED;
 
   return tx.donation.update({
     where: { id: donationId },
@@ -216,7 +218,13 @@ export const receiveFinancial = async (
       include: { monetary: { include: { donorAccount: true } } },
     });
     if (!donation) throw new Error("Donation not found");
+    if (donation.status === DonationStatus.CANCELLED) {
+      throw new Error("The donation has been cancelled");
+    }
     if (!donation.monetary) throw new Error("This donation has no monetary pledge");
+    if (donation.monetary.status === DonationDetailStatus.CANCELLED) {
+      throw new Error("The donation has been cancelled");
+    }
     if (donation.monetary.status !== DonationDetailStatus.PENDING) {
       throw new Error("The monetary pledge has already been processed");
     }
@@ -326,6 +334,16 @@ export const receiveInventory = async (
       include: { pledgedItems: true, pledgedParcels: true },
     });
     if (!donation) throw new Error("Donation not found");
+    if (donation.status === DonationStatus.CANCELLED) {
+      throw new Error("The donation has been cancelled");
+    }
+    const inventoryPledges = [...donation.pledgedItems, ...donation.pledgedParcels];
+    if (
+      inventoryPledges.length > 0
+      && inventoryPledges.every((pledge) => pledge.status === DonationDetailStatus.CANCELLED)
+    ) {
+      throw new Error("The donation has been cancelled");
+    }
     if (donation.pledgedItems.length === 0 && donation.pledgedParcels.length === 0) {
       throw new Error("This donation has no inventory pledges");
     }
@@ -537,20 +555,12 @@ export const cancel = async (donationId: string, requestUser: AuthUser) => {
     const oldDonation = await donationRepository.findById(id, tx);
     if (!oldDonation) throw new Error("Donation not found");
     const donation = oldDonation;
-    if (!donation) throw new Error("Donation not found");
     if (donation.donorId !== donorId) throw new Error("You can only cancel your own donations");
     if (donation.status !== DonationStatus.PENDING) {
       throw new Error("Only pending donations can be cancelled");
     }
 
-    const cancellation = await tx.donation.updateMany({
-      where: { id, donorId, status: DonationStatus.PENDING },
-      data: { status: DonationStatus.CANCELLED },
-    });
-    if (cancellation.count !== 1) {
-      throw new Error("Only pending donations can be cancelled");
-    }
-    await Promise.all([
+    const [monetaryCancellation, itemCancellation, parcelCancellation] = await Promise.all([
       tx.donationMonetary.updateMany({
         where: { donationId: id, status: DonationDetailStatus.PENDING },
         data: { status: DonationDetailStatus.CANCELLED },
@@ -564,6 +574,18 @@ export const cancel = async (donationId: string, requestUser: AuthUser) => {
         data: { status: DonationDetailStatus.CANCELLED },
       }),
     ]);
+    if (
+      monetaryCancellation.count !== Number(donation.monetary?.status === DonationDetailStatus.PENDING)
+      || itemCancellation.count !== donation.pledgedItems.filter(
+        (item) => item.status === DonationDetailStatus.PENDING,
+      ).length
+      || parcelCancellation.count !== donation.pledgedParcels.filter(
+        (parcel) => parcel.status === DonationDetailStatus.PENDING,
+      ).length
+    ) {
+      throw new Error("Only pending donations can be cancelled");
+    }
+    await recalculateDonationStatus(tx, id);
     const updatedDonation = await donationRepository.findById(id, tx);
     if (!updatedDonation) throw new Error("Donation not found");
     await recordAudit({
