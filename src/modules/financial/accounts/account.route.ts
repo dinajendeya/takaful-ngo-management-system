@@ -2,16 +2,49 @@ import { Router } from "express";
 import * as accountController from "./account.controller.js";
 import { authenticate } from "../../../common/middlewares/authenticate.middleware.js";
 import { authorize } from "../../../common/middlewares/authorize.middleware.js";
+import { validate } from "../../../common/middlewares/validate.middleware.js";
 import { UserRole } from "../../../generated/prisma/enums.js";
+import {
+  accountParamsSchema,
+  createAccountSchema,
+  listAccountsQuerySchema,
+  updateAccountSchema,
+} from "./account.schema.js";
 
 const router = Router();
 router.use(authenticate);
 
-router.get("/", authorize(UserRole.ADMIN, UserRole.FINANCE_MANAGER), accountController.findAll);
-router.get("/:id", authorize(UserRole.ADMIN, UserRole.FINANCE_MANAGER), accountController.findOne);
+router.get(
+  "/",
+  authorize(UserRole.ADMIN, UserRole.FINANCE_MANAGER),
+  validate(listAccountsQuerySchema, "query"),
+  accountController.findAll,
+);
+router.get(
+  "/:id",
+  authorize(UserRole.ADMIN, UserRole.FINANCE_MANAGER),
+  validate(accountParamsSchema, "params"),
+  accountController.findOne,
+);
 
-router.post("/", authorize(UserRole.ADMIN , UserRole.FINANCE_MANAGER), accountController.create);
-router.patch("/:id", authorize(UserRole.ADMIN, UserRole.FINANCE_MANAGER), accountController.update);
-router.delete("/:id", authorize(UserRole.ADMIN, UserRole.FINANCE_MANAGER), accountController.deactivate);
+router.post(
+  "/",
+  authorize(UserRole.ADMIN, UserRole.FINANCE_MANAGER),
+  validate(createAccountSchema),
+  accountController.create,
+);
+router.patch(
+  "/:id",
+  authorize(UserRole.ADMIN, UserRole.FINANCE_MANAGER),
+  validate(accountParamsSchema, "params"),
+  validate(updateAccountSchema),
+  accountController.update,
+);
+router.delete(
+  "/:id",
+  authorize(UserRole.ADMIN, UserRole.FINANCE_MANAGER),
+  validate(accountParamsSchema, "params"),
+  accountController.deactivate,
+);
 
 export default router;
