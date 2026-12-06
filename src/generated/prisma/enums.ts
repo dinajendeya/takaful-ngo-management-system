@@ -201,6 +201,14 @@ export const ProjectParcelStatus = {
 export type ProjectParcelStatus = (typeof ProjectParcelStatus)[keyof typeof ProjectParcelStatus]
 
 
+export const ProjectMonetaryAidStatus = {
+  ACTIVE: 'ACTIVE',
+  CANCELLED: 'CANCELLED'
+} as const
+
+export type ProjectMonetaryAidStatus = (typeof ProjectMonetaryAidStatus)[keyof typeof ProjectMonetaryAidStatus]
+
+
 export const ProjectExpenseCategory = {
   DIRECT_AID: 'DIRECT_AID',
   PROCUREMENT: 'PROCUREMENT',

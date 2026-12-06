@@ -10,9 +10,9 @@ import * as accountRepository from "../../financial/accounts/account.repository.
 import * as financialTransactionRepository from "../../financial/transactions/transaction.repository.js";
 import * as inventoryRepository from "../../inventory/inventories/inventory.repository.js";
 import * as inventoryTransactionRepository from "../../inventory/transactions/transaction.repository.js";
-import * as donorRepository from "../donors/donor.repository.js";
-import * as projectFundRepository from "../../project/funds/fund.repository.js";
-import * as projectRepository from "../../project/projects/project.repository.js";
+import * as donorAccountRepository from "../donor-accounts/donor-account.repository.js";
+import * as projectFundRepository from "../../project/project-funds/fund.repository.js";
+import * as parcelAidRepository from "../../project/parcel-aids/parcel-aid.repository.js";
 import type { CreateDonationDto, DonationFilters, ListDonationsQuery, ReceiveFinancialDto, ReceiveInventoryDto } from "./donation.types.js";
 import { buildPaginationMeta, getPagination } from "../../../common/utils/pagination.js";
 
@@ -283,7 +283,7 @@ export const receiveFinancial = async (
     const updatedProjectFund = projectFund ? await projectFundSnapshot(projectFund.id, tx) : null;
 
     const now = new Date();
-    const updatedDonorAccount = await donorRepository.recordDonation(
+    const updatedDonorAccount = await donorAccountRepository.recordDonation(
       donation.monetary.donorAccountId,
       donation.monetary.amount,
       now,
@@ -383,8 +383,8 @@ export const receiveInventory = async (
       }
 
       for (const parcel of orderedPledgedParcels) {
-        await projectRepository.lockParcel(projectId, parcel.parcelTemplateId, tx);
-        const projectParcel = await projectRepository.findParcel(projectId, parcel.parcelTemplateId, tx);
+        await parcelAidRepository.lockParcel(projectId, parcel.parcelTemplateId, tx);
+        const projectParcel = await parcelAidRepository.findParcel(projectId, parcel.parcelTemplateId, tx);
         if (!projectParcel) throw new Error("A pledged parcel is not configured for the selected project");
         if (
           projectParcel.status === ProjectParcelStatus.CANCELLED
@@ -483,24 +483,12 @@ export const receiveInventory = async (
           (existing) => existing.parcelTemplateId === parcel.parcelTemplateId,
         );
         if (!projectParcel) throw new Error("Project parcel was not validated for inventory receipt");
-        await tx.projectParcelAllocation.upsert({
-          where: {
-            projectParcelId_inventoryId: {
-              projectParcelId: projectParcel.id,
-              inventoryId: destinationInventoryId,
-            },
-          },
-          update: { availableQuantity: { increment: parcel.quantity } },
-          create: {
-            projectParcelId: projectParcel.id,
-            inventoryId: destinationInventoryId,
-            availableQuantity: parcel.quantity,
-          },
-        });
-        await tx.projectParcel.update({
-          where: { id: projectParcel.id },
-          data: { status: ProjectParcelStatus.ACTIVE },
-        });
+        await parcelAidRepository.receiveDonationAllocation(
+          projectParcel.id,
+          destinationInventoryId,
+          parcel.quantity,
+          tx,
+        );
       }
     }
 
@@ -518,7 +506,7 @@ export const receiveInventory = async (
     if (!updatedInventory) throw new Error("Destination inventory not found after receipt");
     const updatedProjectParcels = await Promise.all(
       oldProjectParcels.map(async (projectParcel) => {
-        const updatedProjectParcel = await projectRepository.findParcel(
+        const updatedProjectParcel = await parcelAidRepository.findParcel(
           projectParcel.projectId,
           projectParcel.parcelTemplateId,
           tx,

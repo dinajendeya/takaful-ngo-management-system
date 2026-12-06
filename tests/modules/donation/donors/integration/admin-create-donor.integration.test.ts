@@ -2,7 +2,13 @@ import { randomUUID } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import request from "supertest";
 import app from "../../../../../src/app.js";
-import { DonorAccountStatus, DonorType, UserRole } from "../../../../../src/generated/prisma/enums.js";
+import {
+  AuditAction,
+  AuditEntityType,
+  DonorAccountStatus,
+  DonorType,
+  UserRole,
+} from "../../../../../src/generated/prisma/enums.js";
 import { prisma } from "../../../../../src/lib/prisma.js";
 import { createTestAccessToken, createTestUser } from "../../../../builders/user.builder.js";
 
@@ -31,9 +37,20 @@ describe("admin donor creation", () => {
       include: { accounts: true },
     });
     expect(donor.accounts).toHaveLength(1);
-    expect(donor.accounts[0]).toMatchObject({
+    const [donorAccount] = donor.accounts;
+    if (!donorAccount) throw new Error("Created donor account was not returned");
+    expect(donorAccount).toMatchObject({
       currency: "ILS",
       status: DonorAccountStatus.ACTIVE,
+    });
+    await expect(prisma.auditLog.findFirstOrThrow({
+      where: {
+        entityType: AuditEntityType.DONOR_ACCOUNT,
+        entityId: donorAccount.id,
+        action: AuditAction.CREATE,
+      },
+    })).resolves.toMatchObject({
+      newValues: expect.objectContaining({ currency: "ILS" }),
     });
   });
 });

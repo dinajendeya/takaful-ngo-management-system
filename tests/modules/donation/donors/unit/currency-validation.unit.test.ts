@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createDonorAccountSchema } from "../../../../../src/modules/donation/donors/donor.schema.js";
+import { createDonorAccountSchema } from "../../../../../src/modules/donation/donor-accounts/donor-account.schema.js";
 
 describe("donor account currencies", () => {
   it.each(["ILS", "USD", "JOD"])("accepts %s", (currency) => {

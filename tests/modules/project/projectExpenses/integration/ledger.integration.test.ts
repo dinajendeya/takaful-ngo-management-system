@@ -3,7 +3,7 @@ import { FinancialTransactionType, ProjectExpenseCategory, UserRole } from "../.
 import * as accountRepository from "../../../../../src/modules/financial/accounts/account.repository.js";
 import * as transactionService from "../../../../../src/modules/financial/transactions/transaction.service.js";
 import * as expenseService from "../../../../../src/modules/project/expenses/expense.service.js";
-import * as projectFundRepository from "../../../../../src/modules/project/funds/fund.repository.js";
+import * as projectFundRepository from "../../../../../src/modules/project/project-funds/fund.repository.js";
 import { prisma } from "../../../../../src/lib/prisma.js";
 import { createTestAuthUser, createTestUser } from "../../../../builders/user.builder.js";
 import { createTestFinancialAccount } from "../../../../builders/financial-account.builder.js";

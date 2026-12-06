@@ -3433,7 +3433,8 @@ export const ProjectMonetaryAidScalarFieldEnum = {
   projectFundId: 'projectFundId',
   amount: 'amount',
   currency: 'currency',
-  description: 'description'
+  description: 'description',
+  status: 'status'
 } as const
 
 export type ProjectMonetaryAidScalarFieldEnum = (typeof ProjectMonetaryAidScalarFieldEnum)[keyof typeof ProjectMonetaryAidScalarFieldEnum]
@@ -3993,6 +3994,20 @@ export type EnumProjectParcelStatusFieldRefInput<$PrismaModel> = FieldRefInputTy
  */
 export type ListEnumProjectParcelStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ProjectParcelStatus[]'>
     
+
+
+/**
+ * Reference to a field of type 'ProjectMonetaryAidStatus'
+ */
+export type EnumProjectMonetaryAidStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ProjectMonetaryAidStatus'>
+
+
+
+/**
+ * Reference to a field of type 'ProjectMonetaryAidStatus[]'
+ */
+export type ListEnumProjectMonetaryAidStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ProjectMonetaryAidStatus[]'>
+
 
 
 /**

@@ -3,6 +3,7 @@ import { recordAudit } from "../../../common/utils/audit.js";
 import * as transactionRepository from "./transaction.repository.js";
 import * as inventoryRepository from "../inventories/inventory.repository.js";
 import * as projectRepository from "../../project/projects/project.repository.js";
+import * as parcelAidRepository from "../../project/parcel-aids/parcel-aid.repository.js";
 import { AuditAction, AuditEntityType, InventoryTransactionType } from "../../../generated/prisma/enums.js";
 import type { AuthUser } from "../../../common/types/auth-user.js";
 import { prisma } from "../../../lib/prisma.js";
@@ -37,7 +38,7 @@ export const create = async (
   const destinationInventoryOld = destinationInventoryId ? await inventoryRepository.findById(destinationInventoryId) : undefined;
 
   let projectOld: Awaited<ReturnType<typeof projectRepository.findById>> | undefined;
-  let projectParcelsOld: Awaited<ReturnType<typeof projectRepository.findProjectParcels>> = [];
+  let projectParcelsOld: Awaited<ReturnType<typeof parcelAidRepository.findProjectParcels>> = [];
   if (data.transactionType === InventoryTransactionType.PROJECT_ALLOCATION) {
     if (!sourceInventoryOld) throw new Error("Source inventory not found");
     if (!sourceInventoryOld.isActive) throw new Error("Source inventory is inactive");
@@ -45,7 +46,7 @@ export const create = async (
     if (!destinationInventoryOld.isActive) throw new Error("Destination inventory is inactive");
     projectOld = data.projectId ? await projectRepository.findById(parseId(data.projectId)) : undefined;
     if (!projectOld) throw new Error("Project is required if the transaction type is allocation");
-    projectParcelsOld = await projectRepository.findProjectParcels(projectOld.id);
+    projectParcelsOld = await parcelAidRepository.findProjectParcels(projectOld.id);
   }
 
   if (data.transactionType === InventoryTransactionType.TRANSFER) {
@@ -78,7 +79,7 @@ export const create = async (
       sourceInventoryId ? inventoryRepository.findById(sourceInventoryId, tx) : undefined,
       destinationInventoryId ? inventoryRepository.findById(destinationInventoryId, tx) : undefined,
       projectOld ? projectRepository.findById(projectOld.id, tx) : undefined,
-      projectOld ? projectRepository.findProjectParcels(projectOld.id, undefined, tx) : [],
+      projectOld ? parcelAidRepository.findProjectParcels(projectOld.id, undefined, tx) : [],
     ]);
     
     await recordAudit({

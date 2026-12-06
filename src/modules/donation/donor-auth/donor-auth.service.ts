@@ -5,7 +5,7 @@ import { PrincipalType, type AuthUser } from "../../../common/types/auth-user.js
 import { parseId } from "../../../common/utils/parseId.js";
 import type { DonorLoginDto, DonorRegisterDto } from "./donor-auth.type.js";
 import { prisma } from "../../../lib/prisma.js";
-import * as donorRepository from "../donors/donor.repository.js";
+import * as donorAccountRepository from "../donor-accounts/donor-account.repository.js";
 import { recordAudit } from "../../../common/utils/audit.js";
 import { AuditAction, AuditEntityType } from "../../../generated/prisma/enums.js";
 
@@ -19,7 +19,9 @@ export const register = async (data: DonorRegisterDto) => {
     if (existing) throw new Error("Email already registered");
 
     const donor = await donorAuthRepository.create({ ...donorData, passwordHash }, tx);
-    if (currency) await donorRepository.createAccount(donor.id, currency, tx);
+    const account = currency
+      ? await donorAccountRepository.createAccount(donor.id, currency, tx)
+      : undefined;
 
     const user = authUser(donor.id);
     const accessToken = signAccessToken(user);
@@ -33,6 +35,16 @@ export const register = async (data: DonorRegisterDto) => {
       entityId: donor.id,
       newValues: donor,
     }, tx);
+    if (account) {
+      await recordAudit({
+        userId: donor.id,
+        principalType: PrincipalType.DONOR,
+        action: AuditAction.CREATE,
+        entityType: AuditEntityType.DONOR_ACCOUNT,
+        entityId: account.id,
+        newValues: account,
+      }, tx);
+    }
 
     return { accessToken, refreshToken };
   });

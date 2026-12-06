@@ -1,6 +1,7 @@
 import { prisma } from "../../../lib/prisma.js";
 import type { Prisma } from "../../../generated/prisma/client.js";
 import { InventoryTransactionType, ProjectParcelStatus, ProjectStatus } from "../../../generated/prisma/enums.js";
+import * as parcelAidRepository from "../../project/parcel-aids/parcel-aid.repository.js";
 import type { CreateTransactionData, ListTransactionsQuery } from "./transaction.types.js";
 
 type TransactionFilters = Pick<ListTransactionsQuery, "transactionType" | "search">;
@@ -40,22 +41,11 @@ const executeInTransaction = async (data: CreateTransactionData, tx: Prisma.Tran
       a.parcelTemplateId < b.parcelTemplateId ? -1 : a.parcelTemplateId > b.parcelTemplateId ? 1 : 0,
     );
     for (const parcel of orderedParcels) {
-      await tx.$queryRaw`
-        SELECT "id"
-        FROM "project_parcels"
-        WHERE "project_id" = ${data.projectId}
-          AND "parcel_template_id" = ${parcel.parcelTemplateId}
-        FOR UPDATE
-      `;
-      const projectParcel = await tx.projectParcel.findUnique({
-        where: {
-          projectId_parcelTemplateId: {
-            projectId: data.projectId,
-            parcelTemplateId: parcel.parcelTemplateId,
-          },
-        },
-        select: { id: true, status: true },
-      });
+      const projectParcel = await parcelAidRepository.findForInventoryAllocation(
+        data.projectId,
+        parcel.parcelTemplateId,
+        tx,
+      );
       if (!projectParcel) throw new Error("Parcel is not configured for the selected project");
       if (
         projectParcel.status === ProjectParcelStatus.CANCELLED
@@ -120,14 +110,12 @@ const executeInTransaction = async (data: CreateTransactionData, tx: Prisma.Tran
         },
         select: { quantity: true },
       });
-      const allocated = await tx.projectParcelAllocation.aggregate({
-        where: {
-          inventoryId: data.sourceInventoryId,
-          projectParcel: { is: { parcelTemplateId: parcel.parcelTemplateId } },
-        },
-        _sum: { availableQuantity: true },
-      });
-      const unallocatedQuantity = (stock?.quantity ?? 0) - (allocated._sum.availableQuantity ?? 0);
+      const allocatedQuantity = await parcelAidRepository.calculateAllocatedQuantity(
+        data.sourceInventoryId,
+        parcel.parcelTemplateId,
+        tx,
+      );
+      const unallocatedQuantity = (stock?.quantity ?? 0) - allocatedQuantity;
       if (!stock || unallocatedQuantity < parcel.quantity) {
         throw new Error(`Insufficient unallocated stock for parcel ID ${parcel.parcelTemplateId}`);
       }
@@ -206,24 +194,12 @@ const executeInTransaction = async (data: CreateTransactionData, tx: Prisma.Tran
     for (const parcel of data.parcels) {
       const projectParcel = projectParcels.get(parcel.parcelTemplateId.toString());
       if (!projectParcel) throw new Error("Project parcel was not locked for allocation");
-      await tx.projectParcelAllocation.upsert({
-        where: {
-          projectParcelId_inventoryId: {
-            projectParcelId: projectParcel.id,
-            inventoryId: destinationInventoryId,
-          },
-        },
-        update: { availableQuantity: { increment: parcel.quantity } },
-        create: {
-          projectParcelId: projectParcel.id,
-          inventoryId: destinationInventoryId,
-          availableQuantity: parcel.quantity,
-        },
-      });
-      await tx.projectParcel.update({
-        where: { id: projectParcel.id },
-        data: { status: ProjectParcelStatus.ACTIVE },
-      });
+      await parcelAidRepository.addInventoryAllocation(
+        projectParcel.id,
+        destinationInventoryId,
+        parcel.quantity,
+        tx,
+      );
     }
     await tx.project.update({
       where: { id: data.projectId },

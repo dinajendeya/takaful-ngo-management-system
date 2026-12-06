@@ -9,6 +9,7 @@ import { prisma } from "../../../../src/lib/prisma.js";
 import { createTestBranch } from "../../../builders/branch.builder.js";
 import { createTestInventory, createTestInventoryParcel } from "../../../builders/inventory.builder.js";
 import { createTestParcelTemplate } from "../../../builders/parcel.builder.js";
+import { createTestProjectParcelAid } from "../../../builders/project-parcel-aid.builder.js";
 import { createTestProject } from "../../../builders/project.builder.js";
 import { createTestAuthUser, createTestUser } from "../../../builders/user.builder.js";
 
@@ -18,8 +19,11 @@ describe("project inventory allocation", () => {
     const branch = await createTestBranch();
     const inventory = await createTestInventory(branch.id, admin.id);
     const parcelTemplate = await createTestParcelTemplate(admin.id);
-    const project = await createTestProject(admin.id, {
-      parcels: [{ parcelTemplateId: parcelTemplate.id, targetQuantity: 10 }],
+    const project = await createTestProject(admin.id);
+    const projectParcelAid = await createTestProjectParcelAid({
+      projectId: project.id,
+      parcelTemplateId: parcelTemplate.id,
+      targetQuantity: 10,
     });
     await createTestInventoryParcel(inventory.id, parcelTemplate.id, 5);
 
@@ -47,7 +51,7 @@ describe("project inventory allocation", () => {
       prisma.projectParcelAllocation.findUniqueOrThrow({
         where: {
           projectParcelId_inventoryId: {
-            projectParcelId: project.projectParcels[0]!.id,
+            projectParcelId: projectParcelAid.id,
             inventoryId: inventory.id,
           },
         },
@@ -74,8 +78,11 @@ describe("project inventory allocation", () => {
     const sourceInventory = await createTestInventory(branch.id, admin.id);
     const destinationInventory = await createTestInventory(branch.id, admin.id);
     const parcelTemplate = await createTestParcelTemplate(admin.id);
-    const project = await createTestProject(admin.id, {
-      parcels: [{ parcelTemplateId: parcelTemplate.id, targetQuantity: 10 }],
+    const project = await createTestProject(admin.id);
+    const projectParcelAid = await createTestProjectParcelAid({
+      projectId: project.id,
+      parcelTemplateId: parcelTemplate.id,
+      targetQuantity: 10,
     });
     await createTestInventoryParcel(sourceInventory.id, parcelTemplate.id, 5);
 
@@ -112,7 +119,7 @@ describe("project inventory allocation", () => {
       prisma.projectParcelAllocation.findUniqueOrThrow({
         where: {
           projectParcelId_inventoryId: {
-            projectParcelId: project.projectParcels[0]!.id,
+            projectParcelId: projectParcelAid.id,
             inventoryId: destinationInventory.id,
           },
         },

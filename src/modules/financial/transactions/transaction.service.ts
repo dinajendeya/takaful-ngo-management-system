@@ -2,7 +2,7 @@ import { parseId } from "../../../common/utils/parseId.js";
 import * as transactionRepository from "./transaction.repository.js";
 import * as accountRepository from "../accounts/account.repository.js";
 import * as expenseRepository from "../expenses/expense.repository.js";
-import * as projectFundRepository from "../../project/funds/fund.repository.js";
+import * as projectFundRepository from "../../project/project-funds/fund.repository.js";
 import * as projectRepository from "../../project/projects/project.repository.js";
 import type { CreateTransactionDto, ListTransactionsQuery } from "./transaction.type.js";
 import type { AuthUser } from "../../../common/types/auth-user.js";

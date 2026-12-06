@@ -9,8 +9,8 @@ import {
   UserRole,
 } from "../../../../../src/generated/prisma/enums.js";
 import * as financialAccountRepository from "../../../../../src/modules/financial/accounts/account.repository.js";
-import * as projectFundRepository from "../../../../../src/modules/project/funds/fund.repository.js";
-import * as distributionService from "../../../../../src/modules/project/distributions/distribution.service.js";
+import * as projectFundRepository from "../../../../../src/modules/project/project-funds/fund.repository.js";
+import * as distributionService from "../../../../../src/modules/distribution/monetary-distributions/monetary-distribution.service.js";
 import { prisma } from "../../../../../src/lib/prisma.js";
 import { createTestBranch } from "../../../../builders/branch.builder.js";
 import { createTestFamily } from "../../../../builders/family.builder.js";
@@ -26,6 +26,10 @@ describe("monetary aid distribution", () => {
     const admin = await createTestUser({ role: UserRole.ADMIN });
     const branch = await createTestBranch();
     const distributor = await createTestUser({
+      role: UserRole.DISTRIBUTOR,
+      branchId: branch.id,
+    });
+    const otherDistributor = await createTestUser({
       role: UserRole.DISTRIBUTOR,
       branchId: branch.id,
     });
@@ -71,8 +75,20 @@ describe("monetary aid distribution", () => {
         },
       },
     });
+    await request(app)
+      .get(`/api/distributions/monetary/${distributionId}`)
+      .set("Authorization", `Bearer ${createTestAccessToken(distributor)}`)
+      .expect(200);
+    await request(app)
+      .get(`/api/distributions/monetary/distributor/${distributor.id}`)
+      .set("Authorization", `Bearer ${createTestAccessToken(distributor)}`)
+      .expect(200);
+    await request(app)
+      .get(`/api/distributions/monetary/distributor/${otherDistributor.id}`)
+      .set("Authorization", `Bearer ${createTestAccessToken(distributor)}`)
+      .expect(403);
     const listResponse = await request(app)
-      .get(`/api/distributions/monetary?projectId=${project.id}`)
+      .get(`/api/distributions/monetary/project/${project.id}`)
       .set("Authorization", `Bearer ${createTestAccessToken(distributor)}`)
       .expect(200);
     expect(listResponse.body.data).toHaveLength(1);
@@ -130,7 +146,7 @@ describe("monetary aid distribution", () => {
       distribution: { id: distributionId.toString() },
     });
 
-    await expect(distributionService.createMonetary({
+    await expect(distributionService.create({
       projectId: project.id.toString(),
       familyId: family.id.toString(),
       monetaries: [{ projectMonetaryAidId: aid.id.toString() }],
@@ -151,7 +167,7 @@ describe("monetary aid distribution", () => {
     const fund = await createTestProjectFund(project.id, account.id);
     const aid = await createTestProjectMonetaryAid(project.id, fund.id, { amount: 100 });
 
-    await expect(distributionService.createMonetary({
+    await expect(distributionService.create({
       projectId: project.id.toString(),
       familyId: family.id.toString(),
       monetaries: [{ projectMonetaryAidId: aid.id.toString() }],
@@ -188,7 +204,7 @@ describe("monetary aid distribution", () => {
     });
     const aid = await createTestProjectMonetaryAid(project.id, fund.id, { amount: 100 });
 
-    await expect(distributionService.createMonetary({
+    await expect(distributionService.create({
       projectId: project.id.toString(),
       familyId: family.id.toString(),
       monetaries: [{ projectMonetaryAidId: aid.id.toString() }],
@@ -219,7 +235,7 @@ describe("monetary aid distribution", () => {
     const firstAid = await createTestProjectMonetaryAid(project.id, fund.id, { amount: 60 });
     const secondAid = await createTestProjectMonetaryAid(project.id, fund.id, { amount: 60 });
 
-    await expect(distributionService.createMonetary({
+    await expect(distributionService.create({
       projectId: project.id.toString(),
       familyId: family.id.toString(),
       monetaries: [
@@ -280,7 +296,7 @@ describe("monetary aid distribution", () => {
       });
       const aid = await createTestProjectMonetaryAid(project.id, fund.id, { amount: 100 });
 
-      await expect(distributionService.createMonetary({
+      await expect(distributionService.create({
         projectId: project.id.toString(),
         familyId: family.id.toString(),
         monetaries: [{ projectMonetaryAidId: aid.id.toString() }],

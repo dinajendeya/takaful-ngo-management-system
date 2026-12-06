@@ -13,14 +13,16 @@ vi.mock("../../../../../src/lib/prisma.js", () => ({
 }));
 vi.mock("../../../../../src/modules/donation/donors/donor.repository.js", () => ({
   findById: mocks.findById,
-  findAccountByCurrency: mocks.findAccountByCurrency,
+}));
+vi.mock("../../../../../src/modules/donation/donor-accounts/donor-account.repository.js", () => ({
+  findByCurrency: mocks.findAccountByCurrency,
   createAccount: mocks.createAccount,
 }));
 vi.mock("../../../../../src/common/utils/audit.js", () => ({
   recordAudit: mocks.recordAudit,
 }));
 
-import * as donorService from "../../../../../src/modules/donation/donors/donor.service.js";
+import * as donorAccountService from "../../../../../src/modules/donation/donor-accounts/donor-account.service.js";
 import { PrincipalType } from "../../../../../src/common/types/auth-user.js";
 
 describe("donor account creation", () => {
@@ -33,7 +35,7 @@ describe("donor account creation", () => {
     mocks.transaction.mockImplementation(async (callback) => callback({}));
     mocks.findAccountByCurrency.mockResolvedValue({ id: 12n, currency: "USD" });
 
-    await expect(donorService.createMyAccount("8", "USD", {
+    await expect(donorAccountService.createMyAccount("8", "USD", {
       sub: "8",
       principalType: PrincipalType.DONOR,
     })).rejects.toThrow("An account for USD already exists");
