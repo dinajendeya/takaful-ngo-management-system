@@ -3,6 +3,8 @@ import { z } from "zod";
 export const idSchema = z.string({ message: "ID is required" })
   .regex(/^[1-9]\d*$/, { message: "ID must be a positive integer" });
 
+export const idParamsSchema = z.object({ id: idSchema });
+
 export const phoneSchema = z.string({ message: "Phone is required" })
   .regex(/^(\+970|0)?5\d{8}$/, { message: "Please provide a valid Palestinian mobile number" });
 

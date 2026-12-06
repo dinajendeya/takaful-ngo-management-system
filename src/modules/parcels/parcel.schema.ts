@@ -1,10 +1,11 @@
 import { z } from "zod";
 import { ParcelTemplateStatus } from "../../generated/prisma/enums.js";
+import { idSchema } from "../../common/schemas/common.schema.js";
 
-const idString = z.string().regex(/^\d+$/, "Invalid id");
+export const idParamsSchema = z.object({ id: idSchema });
 
 const parcelItemSchema = z.object({
-  itemId: idString,
+  itemId: idSchema,
   quantity: z.number().positive(),
 });
 

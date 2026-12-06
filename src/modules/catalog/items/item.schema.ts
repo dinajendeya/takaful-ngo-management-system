@@ -1,7 +1,10 @@
 import { z } from "zod";
 import { Unit } from "../../../generated/prisma/enums.js";
+import { idSchema } from "../../../common/schemas/common.schema.js";
 
 const idString = z.string().regex(/^\d+$/, "Invalid id");
+
+export const idParamsSchema = z.object({ id: idSchema });
 
 export const createItemSchema = z.object({
   categoryId: idString,

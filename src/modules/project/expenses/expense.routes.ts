@@ -2,7 +2,13 @@ import { Router } from "express";
 import * as expenseController from "./expense.controller.js";
 import { authorize } from "../../../common/middlewares/authorize.middleware.js"; 
 import { authenticate } from "../../../common/middlewares/authenticate.middleware.js";
+import { validate } from "../../../common/middlewares/validate.middleware.js";
 import { UserRole } from "../../../generated/prisma/enums.js";
+import {
+  createProjectExpenseSchema,
+  listProjectExpensesQuerySchema,
+  projectExpenseParamsSchema,
+} from "./expense.schema.js";
 
 const router = Router();
 
@@ -12,12 +18,14 @@ router.use(authenticate);
 router.get(
   "/",
   authorize(UserRole.ADMIN, UserRole.FINANCE_MANAGER, UserRole.PROJECT_MANAGER),
+  validate(listProjectExpensesQuerySchema, "query"),
   expenseController.findAll
 );
 
 router.get(
   "/:id",
   authorize(UserRole.ADMIN, UserRole.FINANCE_MANAGER, UserRole.PROJECT_MANAGER),
+  validate(projectExpenseParamsSchema, "params"),
   expenseController.findOne
 );
 
@@ -25,6 +33,7 @@ router.get(
 router.post(
   "/",
   authorize(UserRole.ADMIN, UserRole.FINANCE_MANAGER, UserRole.PROJECT_MANAGER),
+  validate(createProjectExpenseSchema),
   expenseController.create
 );
 

@@ -21,7 +21,7 @@ export const updatingFamilyRequestSchema =
 
 export const approveFamilyRequestSchema = z.object({
   reviewNotes: z.string().trim().max(1000, { message: "Review notes cannot exceed 1000 characters" }).optional(),
-});
+}).default({});
 
 export const rejectFamilyRequestSchema = z.object({
   rejectionReason: z.string({ message: "Rejection reason is required" }).trim()

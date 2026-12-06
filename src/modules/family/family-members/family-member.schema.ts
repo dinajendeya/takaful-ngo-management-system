@@ -57,4 +57,7 @@ export const updateFamilyMemberSchema = familyMemberValidation(
   }),
 );
 
+export const paramsSchema = z.object({ familyId: idSchema });
+export const memberParamsSchema = paramsSchema.extend({ memberId: idSchema });
+
 export const listFamilyMembersQuerySchema = paginationSchema;

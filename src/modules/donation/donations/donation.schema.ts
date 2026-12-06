@@ -41,3 +41,6 @@ export const listDonationsQuerySchema = z.object({
   status: z.enum(DonationStatus).optional(),
   search: z.string().trim().min(1).max(5000).optional(),
 });
+
+export const idParamsSchema = z.object({ id: idSchema });
+export const donorIdParamsSchema = z.object({ donorId: idSchema });

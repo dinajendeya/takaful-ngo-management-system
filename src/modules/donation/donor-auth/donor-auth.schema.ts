@@ -33,6 +33,3 @@ export const donorChangePasswordSchema = z.object({
     .regex(/[a-z]/, "New password must contain a lowercase letter")
     .regex(/[0-9]/, "New password must contain a number"),
 });
-
-export type DonorLoginDto = z.infer< typeof donorLoginSchema>;
-export type DonorRegisterDto = z.infer< typeof donorRegisterSchema>;
