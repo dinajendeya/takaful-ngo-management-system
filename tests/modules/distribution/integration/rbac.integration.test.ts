@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
 import request from "supertest";
-import app from "../../../../../src/app.js";
-import { UserRole } from "../../../../../src/generated/prisma/enums.js";
-import { prisma } from "../../../../../src/lib/prisma.js";
-import { createTestBranch } from "../../../../builders/branch.builder.js";
-import { createTestProject } from "../../../../builders/project.builder.js";
-import { createTestAccessToken, createTestUser } from "../../../../builders/user.builder.js";
+import app from "../../../../src/app.js";
+import { UserRole } from "../../../../src/generated/prisma/enums.js";
+import { prisma } from "../../../../src/lib/prisma.js";
+import { createTestBranch } from "../../../builders/branch.builder.js";
+import { createTestProject } from "../../../builders/project.builder.js";
+import { createTestAccessToken, createTestUser } from "../../../builders/user.builder.js";
 
 describe("distribution route RBAC and scoping", () => {
   it("denies finance managers inventory lists and inventory managers monetary lists", async () => {
@@ -13,7 +13,7 @@ describe("distribution route RBAC and scoping", () => {
     const inventoryManager = await createTestUser({ role: UserRole.INVENTORY_MANAGER });
 
     await request(app)
-      .get("/api/distributions/inventory")
+      .get("/api/distributions/parcels")
       .set("Authorization", `Bearer ${createTestAccessToken(financeManager)}`)
       .expect(403);
     await request(app)
@@ -31,7 +31,7 @@ describe("distribution route RBAC and scoping", () => {
       .set("Authorization", `Bearer ${createTestAccessToken(financeManager)}`)
       .expect(200);
     await request(app)
-      .get("/api/distributions/inventory")
+      .get("/api/distributions/parcels")
       .set("Authorization", `Bearer ${createTestAccessToken(inventoryManager)}`)
       .expect(200);
   });
@@ -62,15 +62,15 @@ describe("distribution route RBAC and scoping", () => {
     const globalResponse = await request(app)
       .get("/api/distributions")
       .set("Authorization", `Bearer ${createTestAccessToken(projectManager)}`)
-      .expect(200);
-    expect(globalResponse.body.data.map((distribution: { id: string }) => distribution.id))
-      .toEqual([ownedDistribution.id.toString()]);
+      .expect(403);
+    expect(globalResponse.body.data).toBeUndefined();
 
     const projectResponse = await request(app)
       .get(`/api/distributions/project/${ownedProject.id}`)
       .set("Authorization", `Bearer ${createTestAccessToken(projectManager)}`)
       .expect(200);
-    expect(projectResponse.body.data).toHaveLength(1);
+    expect(projectResponse.body.data.map((distribution: { id: string }) => distribution.id))
+      .toEqual([ownedDistribution.id.toString()]);
 
     await request(app)
       .get(`/api/distributions/project/${otherProject.id}`)
@@ -86,7 +86,7 @@ describe("distribution route RBAC and scoping", () => {
     const token = createTestAccessToken(projectManager);
 
     await request(app)
-      .post("/api/distributions/inventory")
+      .post("/api/distributions/parcels")
       .set("Authorization", `Bearer ${token}`)
       .send({ projectId: project.id.toString(), familyId, parcelTemplateIds: ["1"] })
       .expect(403);

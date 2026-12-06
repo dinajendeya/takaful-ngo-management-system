@@ -32,7 +32,7 @@ describe("distribution inventory allocation", () => {
     await createTestInventoryParcel(inventory.id, parcelTemplate.id, 1);
 
     const response = await request(app)
-      .post("/api/distributions/inventory")
+      .post("/api/distributions/parcels")
       .set("Authorization", `Bearer ${createTestAccessToken({ ...distributor, branchId: branch.id })}`)
       .send({
         projectId: project.id.toString(),
@@ -40,6 +40,22 @@ describe("distribution inventory allocation", () => {
         parcelTemplateIds: [parcelTemplate.id.toString()],
       })
       .expect(201);
+    const distributorToken = `Bearer ${createTestAccessToken({ ...distributor, branchId: branch.id })}`;
+
+    await request(app)
+      .get(`/api/distributions/parcels/${response.body.data.id}`)
+      .set("Authorization", distributorToken)
+      .expect(200);
+    const projectDistributions = await request(app)
+      .get(`/api/distributions/parcels/project/${project.id}`)
+      .set("Authorization", distributorToken)
+      .expect(200);
+    expect(projectDistributions.body.data).toHaveLength(1);
+    const distributorDistributions = await request(app)
+      .get(`/api/distributions/parcels/distributor/${distributor.id}`)
+      .set("Authorization", distributorToken)
+      .expect(200);
+    expect(distributorDistributions.body.data).toHaveLength(1);
 
     const [stock, allocation, projectParcel, updatedProject] = await Promise.all([
       prisma.inventoryParcel.findUniqueOrThrow({

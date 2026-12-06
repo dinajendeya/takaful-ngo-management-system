@@ -5,8 +5,6 @@ import * as userRepository from "../../auth/users/user.repository.js";
 import type { CreateProjectDto, ListProjectsQuery, UpdateProjectDto } from "./project.types.js";
 import type { AuthUser } from "../../../common/types/auth-user.js";
 import { AuditAction, AuditEntityType, UserRole } from "../../../generated/prisma/enums.js";
-import { recordAudit } from "../../../common/utils/audit.js";
-import { prisma } from "../../../lib/prisma.js";
 import { getPagination, buildPaginationMeta } from "../../../common/utils/pagination.js";
 
 const validateParcels = async (parcels: { parcelTemplateId: string }[]) => {
@@ -15,40 +13,6 @@ const validateParcels = async (parcels: { parcelTemplateId: string }[]) => {
       throw new Error(`Parcel Template with ID ${p.parcelTemplateId} not found`);
     }
   }
-};
-
-const forbidden = () => Object.assign(new Error("Forbidden"), { status: 403 });
-
-const inventoryBranchScope = (actor: AuthUser) => {
-  if (actor.role !== UserRole.BRANCH_MANAGER) return undefined;
-  if (!actor.branchId) throw forbidden();
-  return parseId(actor.branchId);
-};
-
-const includeInventoryStock = async <
-  T extends { parcelTemplateId: bigint; allocations: { inventoryId: bigint }[] },
->(parcels: T[]) => {
-  const inventoryStocks = await projectRepository.findInventoryStocks(
-    parcels.flatMap((parcel) =>
-      parcel.allocations.map((allocation) => ({
-        inventoryId: allocation.inventoryId,
-        parcelTemplateId: parcel.parcelTemplateId,
-      })),
-    ),
-  );
-  const stockByKey = new Map(
-    inventoryStocks.map((stock) => [
-      `${stock.inventoryId}:${stock.parcelTemplateId}`,
-      stock,
-    ]),
-  );
-  return parcels.map((parcel) => ({
-    ...parcel,
-    allocations: parcel.allocations.map((allocation) => ({
-      ...allocation,
-      inventoryStock: stockByKey.get(`${allocation.inventoryId}:${parcel.parcelTemplateId}`) ?? null,
-    })),
-  }));
 };
 
 export const create = async (data: CreateProjectDto, requestUser: AuthUser) => {
@@ -66,7 +30,7 @@ export const create = async (data: CreateProjectDto, requestUser: AuthUser) => {
     }
   }
 
-  return prisma.$transaction(async (tx) => {
+  return projectRepository.withTransaction(async (tx) => {
     const createdProject = await projectRepository.create({
       name: data.name,
       ...(data.description !== undefined && { description: data.description }),
@@ -79,7 +43,7 @@ export const create = async (data: CreateProjectDto, requestUser: AuthUser) => {
         targetQuantity: p.targetQuantity,
       })),
     }, tx);
-    await recordAudit({
+    await projectRepository.recordProjectAudit({
       userId: parseId(requestUser.sub),
       principalType: requestUser.principalType,
       action: AuditAction.CREATE,
@@ -130,7 +94,7 @@ export const update = async (id: string, data: UpdateProjectDto, requestUser: Au
     }
   }
 
-  return prisma.$transaction(async (tx) => {
+  return projectRepository.withTransaction(async (tx) => {
     const updatedProject = await projectRepository.update(projectId, {
       ...(data.name !== undefined && { name: data.name }),
       ...(data.description !== undefined && { description: data.description }),
@@ -145,7 +109,7 @@ export const update = async (id: string, data: UpdateProjectDto, requestUser: Au
         })),
       }),
     }, tx);
-    await recordAudit({
+    await projectRepository.recordProjectAudit({
       userId: parseId(requestUser.sub),
       principalType: requestUser.principalType,
       action: AuditAction.UPDATE,
@@ -162,9 +126,9 @@ export const cancel = async (id: string, requestUser: AuthUser) => {
   const projectId = parseId(id);
   const oldProject = await projectRepository.findById(projectId);
   if (!oldProject) throw new Error("Project not found");
-  return prisma.$transaction(async (tx) => {
+  return projectRepository.withTransaction(async (tx) => {
     const cancelledProject = await projectRepository.cancelProject(projectId, tx);
-    await recordAudit({
+    await projectRepository.recordProjectAudit({
       userId: parseId(requestUser.sub),
       principalType: requestUser.principalType,
       action: AuditAction.CANCEL,
@@ -174,58 +138,5 @@ export const cancel = async (id: string, requestUser: AuthUser) => {
       newValues: { status: cancelledProject.status },
     }, tx);
     return cancelledProject;
-  });
-};
-
-export const getParcel = async (projectId: string, parcelTemplateId: string, actor: AuthUser) => {
-  const id = parseId(projectId);
-  const templateId = parseId(parcelTemplateId);
-  const project = await projectRepository.findById(id);
-  if (!project) throw new Error("Project not found");
-  if (actor.role === UserRole.PROJECT_MANAGER && project.projectManagerId?.toString() !== actor.sub) {
-    throw forbidden();
-  }
-  const parcel = await projectRepository.findParcel(
-    id,
-    templateId,
-    undefined,
-    inventoryBranchScope(actor),
-  );
-  if (!parcel) throw new Error("Project parcel not found");
-  const [parcelWithStock] = await includeInventoryStock([parcel]);
-  return parcelWithStock;
-};
-
-export const getProjectParcels = async (projectId: string, actor: AuthUser) => {
-  const id = parseId(projectId);
-  const project = await projectRepository.findById(id);
-  if (!project) throw new Error("Project not found");
-  if (actor.role === UserRole.PROJECT_MANAGER && project.projectManagerId?.toString() !== actor.sub) {
-    throw forbidden();
-  }
-  const parcels = await projectRepository.findProjectParcels(id, inventoryBranchScope(actor));
-  return includeInventoryStock(parcels);
-};
-export const cancelParcel = async (projectId: string, parcelTemplateId: string, requestUser: AuthUser) => {
-  const id = parseId(projectId);
-  const templateId = parseId(parcelTemplateId);
-  const oldParcel = await projectRepository.findParcel(id, templateId);
-  if (!oldParcel) throw new Error("Project parcel not found");
-  return prisma.$transaction(async (tx) => {
-    const updatedProject = await projectRepository.cancelParcel(id, templateId, tx);
-    await recordAudit({
-      userId: parseId(requestUser.sub),
-      principalType: requestUser.principalType,
-      action: AuditAction.CANCEL,
-      entityType: AuditEntityType.PROJECT_PARCEL,
-      entityId: id,
-      oldValues: {
-        status: oldParcel.status,
-      },
-      newValues: {
-        status: "CANCELLED",
-      },
-    }, tx);
-    return updatedProject;
   });
 };

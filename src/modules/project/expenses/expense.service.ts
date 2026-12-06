@@ -1,7 +1,7 @@
 import { parseId } from "../../../common/utils/parseId.js";
 import { recordAudit } from "../../../common/utils/audit.js";
 import * as expenseRepository from "./expense.repository.js";
-import * as projectFundRepository from "../funds/fund.repository.js";
+import * as projectFundRepository from "../project-funds/fund.repository.js";
 import * as financialTransactionRepository from "../../financial/transactions/transaction.repository.js";
 import * as financialAccountRepository from "../../financial/accounts/account.repository.js";
 import * as projectRepository from "../projects/project.repository.js";

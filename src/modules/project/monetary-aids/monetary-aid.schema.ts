@@ -2,7 +2,7 @@ import { z } from "zod";
 import { idSchema } from "../../../common/schemas/common.schema.js";
 
 export const projectIdParamsSchema = z.object({
-  id: idSchema,
+  projectId: idSchema,
 });
 
 export const createProjectMonetaryAidSchema = z.object({

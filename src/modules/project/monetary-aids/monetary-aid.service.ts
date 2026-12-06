@@ -1,10 +1,8 @@
 import { parseId } from "../../../common/utils/parseId.js";
-import { recordAudit } from "../../../common/utils/audit.js";
 import { AuditAction, AuditEntityType, UserRole } from "../../../generated/prisma/enums.js";
 import type { AuthUser } from "../../../common/types/auth-user.js";
-import { prisma } from "../../../lib/prisma.js";
 import * as accountRepository from "../../financial/accounts/account.repository.js";
-import * as projectFundRepository from "../funds/fund.repository.js";
+import * as projectFundRepository from "../project-funds/fund.repository.js";
 import * as monetaryAidRepository from "./monetary-aid.repository.js";
 import type { CreateProjectMonetaryAidDto } from "./monetary-aid.types.js";
 
@@ -15,10 +13,7 @@ const requireRole = (actor: AuthUser, ...roles: UserRole[]) => {
 };
 
 const getProject = async (projectId: bigint, actor: AuthUser) => {
-  const project = await prisma.project.findUnique({
-    where: { id: projectId },
-    select: { id: true, projectManagerId: true },
-  });
+  const project = await monetaryAidRepository.findProject(projectId);
   if (!project) throw new Error("Project not found");
   if (
     actor.role === UserRole.PROJECT_MANAGER
@@ -38,11 +33,8 @@ export const create = async (
   const projectId = parseId(projectIdValue);
   const projectFundId = parseId(data.projectFundId);
 
-  return prisma.$transaction(async (tx) => {
-    const project = await tx.project.findUnique({
-      where: { id: projectId },
-      select: { id: true },
-    });
+  return monetaryAidRepository.withTransaction(async (tx) => {
+    const project = await monetaryAidRepository.findProjectForCreation(projectId, tx);
     if (!project) throw new Error("Project not found");
 
     const fund = await projectFundRepository.findForPosting(projectFundId, tx);
@@ -59,7 +51,7 @@ export const create = async (
       ...(data.description !== undefined && { description: data.description }),
     }, tx);
 
-    await recordAudit({
+    await monetaryAidRepository.recordMonetaryAidAudit({
       userId: parseId(actor.sub),
       principalType: actor.principalType,
       action: AuditAction.CREATE,
