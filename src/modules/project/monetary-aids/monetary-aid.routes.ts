@@ -3,7 +3,12 @@ import { authorize } from "../../../common/middlewares/authorize.middleware.js";
 import { validate } from "../../../common/middlewares/validate.middleware.js";
 import { UserRole } from "../../../generated/prisma/enums.js";
 import * as monetaryAidController from "./monetary-aid.controller.js";
-import { createProjectMonetaryAidSchema, projectIdParamsSchema } from "./monetary-aid.schema.js";
+import {
+  createProjectMonetaryAidSchema,
+  projectIdParamsSchema,
+  projectMonetaryAidParamsSchema,
+  updateProjectMonetaryAidSchema,
+} from "./monetary-aid.schema.js";
 
 const router = Router({ mergeParams: true });
 
@@ -14,9 +19,40 @@ router.post(
   validate(createProjectMonetaryAidSchema),
   monetaryAidController.create,
 );
+router.patch(
+  "/:aidId/cancel",
+  authorize(UserRole.ADMIN, UserRole.FINANCE_MANAGER),
+  validate(projectMonetaryAidParamsSchema, "params"),
+  monetaryAidController.cancel,
+);
+router.patch(
+  "/:aidId",
+  authorize(UserRole.ADMIN, UserRole.FINANCE_MANAGER),
+  validate(projectMonetaryAidParamsSchema, "params"),
+  validate(updateProjectMonetaryAidSchema),
+  monetaryAidController.update,
+);
+router.get(
+  "/:aidId",
+  authorize(
+    UserRole.ADMIN,
+    UserRole.FINANCE_MANAGER,
+    UserRole.BRANCH_MANAGER,
+    UserRole.DISTRIBUTOR,
+    UserRole.PROJECT_MANAGER,
+  ),
+  validate(projectMonetaryAidParamsSchema, "params"),
+  monetaryAidController.findOne,
+);
 router.get(
   "/",
-  authorize(UserRole.ADMIN, UserRole.FINANCE_MANAGER, UserRole.PROJECT_MANAGER),
+  authorize(
+    UserRole.ADMIN,
+    UserRole.FINANCE_MANAGER,
+    UserRole.BRANCH_MANAGER,
+    UserRole.DISTRIBUTOR,
+    UserRole.PROJECT_MANAGER,
+  ),
   validate(projectIdParamsSchema, "params"),
   monetaryAidController.listByProject,
 );

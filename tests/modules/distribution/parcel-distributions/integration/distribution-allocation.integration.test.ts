@@ -11,6 +11,7 @@ import { createTestBranch } from "../../../../builders/branch.builder.js";
 import { createTestFamily } from "../../../../builders/family.builder.js";
 import { createTestInventory, createTestInventoryParcel } from "../../../../builders/inventory.builder.js";
 import { createTestParcelTemplate } from "../../../../builders/parcel.builder.js";
+import { createTestProjectParcelAid } from "../../../../builders/project-parcel-aid.builder.js";
 import { createTestProject } from "../../../../builders/project.builder.js";
 import { createTestAccessToken, createTestUser } from "../../../../builders/user.builder.js";
 
@@ -21,13 +22,13 @@ describe("distribution inventory allocation", () => {
     const inventory = await createTestInventory(branch.id, distributor.id);
     const family = await createTestFamily(distributor.id, branch.id);
     const parcelTemplate = await createTestParcelTemplate(distributor.id);
-    const project = await createTestProject(distributor.id, {
-      parcels: [{
-        parcelTemplateId: parcelTemplate.id,
-        targetQuantity: 2,
-        status: ProjectParcelStatus.ACTIVE,
-        allocations: [{ inventoryId: inventory.id, availableQuantity: 1 }],
-      }],
+    const project = await createTestProject(distributor.id);
+    const projectParcelAid = await createTestProjectParcelAid({
+      projectId: project.id,
+      parcelTemplateId: parcelTemplate.id,
+      targetQuantity: 2,
+      status: ProjectParcelStatus.ACTIVE,
+      allocations: [{ inventoryId: inventory.id, availableQuantity: 1 }],
     });
     await createTestInventoryParcel(inventory.id, parcelTemplate.id, 1);
 
@@ -69,7 +70,7 @@ describe("distribution inventory allocation", () => {
       prisma.projectParcelAllocation.findUniqueOrThrow({
         where: {
           projectParcelId_inventoryId: {
-            projectParcelId: project.projectParcels[0]!.id,
+            projectParcelId: projectParcelAid.id,
             inventoryId: inventory.id,
           },
         },

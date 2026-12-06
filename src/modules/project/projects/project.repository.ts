@@ -23,7 +23,7 @@ const createWithClient = async (
   data: CreateProjectData,
   tx: Prisma.TransactionClient,
 ) => {
-  const project = await tx.project.create({
+  return tx.project.create({
     data: {
       name: data.name,
       ...(data.description !== undefined && { description: data.description }),
@@ -32,9 +32,8 @@ const createWithClient = async (
       createdById: data.createdById,
       ...(data.projectManagerId !== undefined && { projectManagerId: data.projectManagerId }),
     },
+    include: includeRelations,
   });
-  await parcelAidRepository.createTargets(project.id, data.parcels, tx);
-  return tx.project.findUniqueOrThrow({ where: { id: project.id }, include: includeRelations });
 };
 
 export const create = async (
@@ -87,7 +86,6 @@ const updateWithClient = async (
   data: UpdateProjectData,
   tx: Prisma.TransactionClient,
 ) => {
-  await parcelAidRepository.lockProjectParcels(id, tx);
   await tx.project.update({
     where: { id },
     data: {
@@ -102,9 +100,6 @@ const updateWithClient = async (
 
   if (data.status === ProjectStatus.CANCELLED) {
     await parcelAidRepository.cancelProjectTargets(id, tx);
-  } else if (data.parcels) {
-    const status = await parcelAidRepository.syncTargets(id, data.parcels, tx, true);
-    await tx.project.update({ where: { id }, data: { status } });
   }
 
   return tx.project.findUniqueOrThrow({ where: { id }, include: includeRelations });

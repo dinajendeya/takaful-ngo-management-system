@@ -47,6 +47,7 @@ export type ProjectMonetaryAidMinAggregateOutputType = {
   amount: runtime.Decimal | null
   currency: string | null
   description: string | null
+  status: $Enums.ProjectMonetaryAidStatus | null
 }
 
 export type ProjectMonetaryAidMaxAggregateOutputType = {
@@ -56,6 +57,7 @@ export type ProjectMonetaryAidMaxAggregateOutputType = {
   amount: runtime.Decimal | null
   currency: string | null
   description: string | null
+  status: $Enums.ProjectMonetaryAidStatus | null
 }
 
 export type ProjectMonetaryAidCountAggregateOutputType = {
@@ -65,6 +67,7 @@ export type ProjectMonetaryAidCountAggregateOutputType = {
   amount: number
   currency: number
   description: number
+  status: number
   _all: number
 }
 
@@ -90,6 +93,7 @@ export type ProjectMonetaryAidMinAggregateInputType = {
   amount?: true
   currency?: true
   description?: true
+  status?: true
 }
 
 export type ProjectMonetaryAidMaxAggregateInputType = {
@@ -99,6 +103,7 @@ export type ProjectMonetaryAidMaxAggregateInputType = {
   amount?: true
   currency?: true
   description?: true
+  status?: true
 }
 
 export type ProjectMonetaryAidCountAggregateInputType = {
@@ -108,6 +113,7 @@ export type ProjectMonetaryAidCountAggregateInputType = {
   amount?: true
   currency?: true
   description?: true
+  status?: true
   _all?: true
 }
 
@@ -204,6 +210,7 @@ export type ProjectMonetaryAidGroupByOutputType = {
   amount: runtime.Decimal
   currency: string
   description: string | null
+  status: $Enums.ProjectMonetaryAidStatus
   _count: ProjectMonetaryAidCountAggregateOutputType | null
   _avg: ProjectMonetaryAidAvgAggregateOutputType | null
   _sum: ProjectMonetaryAidSumAggregateOutputType | null
@@ -236,6 +243,7 @@ export type ProjectMonetaryAidWhereInput = {
   amount?: Prisma.DecimalFilter<"ProjectMonetaryAid"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: Prisma.StringFilter<"ProjectMonetaryAid"> | string
   description?: Prisma.StringNullableFilter<"ProjectMonetaryAid"> | string | null
+  status?: Prisma.EnumProjectMonetaryAidStatusFilter<"ProjectMonetaryAid"> | $Enums.ProjectMonetaryAidStatus
   project?: Prisma.XOR<Prisma.ProjectScalarRelationFilter, Prisma.ProjectWhereInput>
   projectFund?: Prisma.XOR<Prisma.ProjectFundScalarRelationFilter, Prisma.ProjectFundWhereInput>
   receivedAids?: Prisma.FamilyReceivedMonetaryListRelationFilter
@@ -248,6 +256,7 @@ export type ProjectMonetaryAidOrderByWithRelationInput = {
   amount?: Prisma.SortOrder
   currency?: Prisma.SortOrder
   description?: Prisma.SortOrderInput | Prisma.SortOrder
+  status?: Prisma.SortOrder
   project?: Prisma.ProjectOrderByWithRelationInput
   projectFund?: Prisma.ProjectFundOrderByWithRelationInput
   receivedAids?: Prisma.FamilyReceivedMonetaryOrderByRelationAggregateInput
@@ -263,6 +272,7 @@ export type ProjectMonetaryAidWhereUniqueInput = Prisma.AtLeast<{
   amount?: Prisma.DecimalFilter<"ProjectMonetaryAid"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: Prisma.StringFilter<"ProjectMonetaryAid"> | string
   description?: Prisma.StringNullableFilter<"ProjectMonetaryAid"> | string | null
+  status?: Prisma.EnumProjectMonetaryAidStatusFilter<"ProjectMonetaryAid"> | $Enums.ProjectMonetaryAidStatus
   project?: Prisma.XOR<Prisma.ProjectScalarRelationFilter, Prisma.ProjectWhereInput>
   projectFund?: Prisma.XOR<Prisma.ProjectFundScalarRelationFilter, Prisma.ProjectFundWhereInput>
   receivedAids?: Prisma.FamilyReceivedMonetaryListRelationFilter
@@ -275,6 +285,7 @@ export type ProjectMonetaryAidOrderByWithAggregationInput = {
   amount?: Prisma.SortOrder
   currency?: Prisma.SortOrder
   description?: Prisma.SortOrderInput | Prisma.SortOrder
+  status?: Prisma.SortOrder
   _count?: Prisma.ProjectMonetaryAidCountOrderByAggregateInput
   _avg?: Prisma.ProjectMonetaryAidAvgOrderByAggregateInput
   _max?: Prisma.ProjectMonetaryAidMaxOrderByAggregateInput
@@ -292,6 +303,7 @@ export type ProjectMonetaryAidScalarWhereWithAggregatesInput = {
   amount?: Prisma.DecimalWithAggregatesFilter<"ProjectMonetaryAid"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: Prisma.StringWithAggregatesFilter<"ProjectMonetaryAid"> | string
   description?: Prisma.StringNullableWithAggregatesFilter<"ProjectMonetaryAid"> | string | null
+  status?: Prisma.EnumProjectMonetaryAidStatusWithAggregatesFilter<"ProjectMonetaryAid"> | $Enums.ProjectMonetaryAidStatus
 }
 
 export type ProjectMonetaryAidCreateInput = {
@@ -299,6 +311,7 @@ export type ProjectMonetaryAidCreateInput = {
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
   currency: string
   description?: string | null
+  status?: $Enums.ProjectMonetaryAidStatus
   project: Prisma.ProjectCreateNestedOneWithoutMonetaryAidsInput
   projectFund: Prisma.ProjectFundCreateNestedOneWithoutMonetaryAidsInput
   receivedAids?: Prisma.FamilyReceivedMonetaryCreateNestedManyWithoutProjectMonetaryAidInput
@@ -311,6 +324,7 @@ export type ProjectMonetaryAidUncheckedCreateInput = {
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
   currency: string
   description?: string | null
+  status?: $Enums.ProjectMonetaryAidStatus
   receivedAids?: Prisma.FamilyReceivedMonetaryUncheckedCreateNestedManyWithoutProjectMonetaryAidInput
 }
 
@@ -319,6 +333,7 @@ export type ProjectMonetaryAidUpdateInput = {
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumProjectMonetaryAidStatusFieldUpdateOperationsInput | $Enums.ProjectMonetaryAidStatus
   project?: Prisma.ProjectUpdateOneRequiredWithoutMonetaryAidsNestedInput
   projectFund?: Prisma.ProjectFundUpdateOneRequiredWithoutMonetaryAidsNestedInput
   receivedAids?: Prisma.FamilyReceivedMonetaryUpdateManyWithoutProjectMonetaryAidNestedInput
@@ -331,6 +346,7 @@ export type ProjectMonetaryAidUncheckedUpdateInput = {
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumProjectMonetaryAidStatusFieldUpdateOperationsInput | $Enums.ProjectMonetaryAidStatus
   receivedAids?: Prisma.FamilyReceivedMonetaryUncheckedUpdateManyWithoutProjectMonetaryAidNestedInput
 }
 
@@ -341,6 +357,7 @@ export type ProjectMonetaryAidCreateManyInput = {
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
   currency: string
   description?: string | null
+  status?: $Enums.ProjectMonetaryAidStatus
 }
 
 export type ProjectMonetaryAidUpdateManyMutationInput = {
@@ -348,6 +365,7 @@ export type ProjectMonetaryAidUpdateManyMutationInput = {
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumProjectMonetaryAidStatusFieldUpdateOperationsInput | $Enums.ProjectMonetaryAidStatus
 }
 
 export type ProjectMonetaryAidUncheckedUpdateManyInput = {
@@ -357,6 +375,7 @@ export type ProjectMonetaryAidUncheckedUpdateManyInput = {
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumProjectMonetaryAidStatusFieldUpdateOperationsInput | $Enums.ProjectMonetaryAidStatus
 }
 
 export type ProjectMonetaryAidListRelationFilter = {
@@ -376,6 +395,7 @@ export type ProjectMonetaryAidCountOrderByAggregateInput = {
   amount?: Prisma.SortOrder
   currency?: Prisma.SortOrder
   description?: Prisma.SortOrder
+  status?: Prisma.SortOrder
 }
 
 export type ProjectMonetaryAidAvgOrderByAggregateInput = {
@@ -392,6 +412,7 @@ export type ProjectMonetaryAidMaxOrderByAggregateInput = {
   amount?: Prisma.SortOrder
   currency?: Prisma.SortOrder
   description?: Prisma.SortOrder
+  status?: Prisma.SortOrder
 }
 
 export type ProjectMonetaryAidMinOrderByAggregateInput = {
@@ -401,6 +422,7 @@ export type ProjectMonetaryAidMinOrderByAggregateInput = {
   amount?: Prisma.SortOrder
   currency?: Prisma.SortOrder
   description?: Prisma.SortOrder
+  status?: Prisma.SortOrder
 }
 
 export type ProjectMonetaryAidSumOrderByAggregateInput = {
@@ -455,6 +477,10 @@ export type ProjectMonetaryAidUncheckedUpdateManyWithoutProjectNestedInput = {
   update?: Prisma.ProjectMonetaryAidUpdateWithWhereUniqueWithoutProjectInput | Prisma.ProjectMonetaryAidUpdateWithWhereUniqueWithoutProjectInput[]
   updateMany?: Prisma.ProjectMonetaryAidUpdateManyWithWhereWithoutProjectInput | Prisma.ProjectMonetaryAidUpdateManyWithWhereWithoutProjectInput[]
   deleteMany?: Prisma.ProjectMonetaryAidScalarWhereInput | Prisma.ProjectMonetaryAidScalarWhereInput[]
+}
+
+export type EnumProjectMonetaryAidStatusFieldUpdateOperationsInput = {
+  set?: $Enums.ProjectMonetaryAidStatus
 }
 
 export type ProjectMonetaryAidCreateNestedOneWithoutReceivedAidsInput = {
@@ -518,6 +544,7 @@ export type ProjectMonetaryAidCreateWithoutProjectInput = {
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
   currency: string
   description?: string | null
+  status?: $Enums.ProjectMonetaryAidStatus
   projectFund: Prisma.ProjectFundCreateNestedOneWithoutMonetaryAidsInput
   receivedAids?: Prisma.FamilyReceivedMonetaryCreateNestedManyWithoutProjectMonetaryAidInput
 }
@@ -528,6 +555,7 @@ export type ProjectMonetaryAidUncheckedCreateWithoutProjectInput = {
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
   currency: string
   description?: string | null
+  status?: $Enums.ProjectMonetaryAidStatus
   receivedAids?: Prisma.FamilyReceivedMonetaryUncheckedCreateNestedManyWithoutProjectMonetaryAidInput
 }
 
@@ -567,6 +595,7 @@ export type ProjectMonetaryAidScalarWhereInput = {
   amount?: Prisma.DecimalFilter<"ProjectMonetaryAid"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: Prisma.StringFilter<"ProjectMonetaryAid"> | string
   description?: Prisma.StringNullableFilter<"ProjectMonetaryAid"> | string | null
+  status?: Prisma.EnumProjectMonetaryAidStatusFilter<"ProjectMonetaryAid"> | $Enums.ProjectMonetaryAidStatus
 }
 
 export type ProjectMonetaryAidCreateWithoutReceivedAidsInput = {
@@ -574,6 +603,7 @@ export type ProjectMonetaryAidCreateWithoutReceivedAidsInput = {
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
   currency: string
   description?: string | null
+  status?: $Enums.ProjectMonetaryAidStatus
   project: Prisma.ProjectCreateNestedOneWithoutMonetaryAidsInput
   projectFund: Prisma.ProjectFundCreateNestedOneWithoutMonetaryAidsInput
 }
@@ -585,6 +615,7 @@ export type ProjectMonetaryAidUncheckedCreateWithoutReceivedAidsInput = {
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
   currency: string
   description?: string | null
+  status?: $Enums.ProjectMonetaryAidStatus
 }
 
 export type ProjectMonetaryAidCreateOrConnectWithoutReceivedAidsInput = {
@@ -608,6 +639,7 @@ export type ProjectMonetaryAidUpdateWithoutReceivedAidsInput = {
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumProjectMonetaryAidStatusFieldUpdateOperationsInput | $Enums.ProjectMonetaryAidStatus
   project?: Prisma.ProjectUpdateOneRequiredWithoutMonetaryAidsNestedInput
   projectFund?: Prisma.ProjectFundUpdateOneRequiredWithoutMonetaryAidsNestedInput
 }
@@ -619,6 +651,7 @@ export type ProjectMonetaryAidUncheckedUpdateWithoutReceivedAidsInput = {
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumProjectMonetaryAidStatusFieldUpdateOperationsInput | $Enums.ProjectMonetaryAidStatus
 }
 
 export type ProjectMonetaryAidCreateWithoutProjectFundInput = {
@@ -626,6 +659,7 @@ export type ProjectMonetaryAidCreateWithoutProjectFundInput = {
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
   currency: string
   description?: string | null
+  status?: $Enums.ProjectMonetaryAidStatus
   project: Prisma.ProjectCreateNestedOneWithoutMonetaryAidsInput
   receivedAids?: Prisma.FamilyReceivedMonetaryCreateNestedManyWithoutProjectMonetaryAidInput
 }
@@ -636,6 +670,7 @@ export type ProjectMonetaryAidUncheckedCreateWithoutProjectFundInput = {
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
   currency: string
   description?: string | null
+  status?: $Enums.ProjectMonetaryAidStatus
   receivedAids?: Prisma.FamilyReceivedMonetaryUncheckedCreateNestedManyWithoutProjectMonetaryAidInput
 }
 
@@ -671,6 +706,7 @@ export type ProjectMonetaryAidCreateManyProjectInput = {
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
   currency: string
   description?: string | null
+  status?: $Enums.ProjectMonetaryAidStatus
 }
 
 export type ProjectMonetaryAidUpdateWithoutProjectInput = {
@@ -678,6 +714,7 @@ export type ProjectMonetaryAidUpdateWithoutProjectInput = {
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumProjectMonetaryAidStatusFieldUpdateOperationsInput | $Enums.ProjectMonetaryAidStatus
   projectFund?: Prisma.ProjectFundUpdateOneRequiredWithoutMonetaryAidsNestedInput
   receivedAids?: Prisma.FamilyReceivedMonetaryUpdateManyWithoutProjectMonetaryAidNestedInput
 }
@@ -688,6 +725,7 @@ export type ProjectMonetaryAidUncheckedUpdateWithoutProjectInput = {
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumProjectMonetaryAidStatusFieldUpdateOperationsInput | $Enums.ProjectMonetaryAidStatus
   receivedAids?: Prisma.FamilyReceivedMonetaryUncheckedUpdateManyWithoutProjectMonetaryAidNestedInput
 }
 
@@ -697,6 +735,7 @@ export type ProjectMonetaryAidUncheckedUpdateManyWithoutProjectInput = {
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumProjectMonetaryAidStatusFieldUpdateOperationsInput | $Enums.ProjectMonetaryAidStatus
 }
 
 export type ProjectMonetaryAidCreateManyProjectFundInput = {
@@ -705,6 +744,7 @@ export type ProjectMonetaryAidCreateManyProjectFundInput = {
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
   currency: string
   description?: string | null
+  status?: $Enums.ProjectMonetaryAidStatus
 }
 
 export type ProjectMonetaryAidUpdateWithoutProjectFundInput = {
@@ -712,6 +752,7 @@ export type ProjectMonetaryAidUpdateWithoutProjectFundInput = {
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumProjectMonetaryAidStatusFieldUpdateOperationsInput | $Enums.ProjectMonetaryAidStatus
   project?: Prisma.ProjectUpdateOneRequiredWithoutMonetaryAidsNestedInput
   receivedAids?: Prisma.FamilyReceivedMonetaryUpdateManyWithoutProjectMonetaryAidNestedInput
 }
@@ -722,6 +763,7 @@ export type ProjectMonetaryAidUncheckedUpdateWithoutProjectFundInput = {
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumProjectMonetaryAidStatusFieldUpdateOperationsInput | $Enums.ProjectMonetaryAidStatus
   receivedAids?: Prisma.FamilyReceivedMonetaryUncheckedUpdateManyWithoutProjectMonetaryAidNestedInput
 }
 
@@ -731,6 +773,7 @@ export type ProjectMonetaryAidUncheckedUpdateManyWithoutProjectFundInput = {
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumProjectMonetaryAidStatusFieldUpdateOperationsInput | $Enums.ProjectMonetaryAidStatus
 }
 
 
@@ -771,6 +814,7 @@ export type ProjectMonetaryAidSelect<ExtArgs extends runtime.Types.Extensions.In
   amount?: boolean
   currency?: boolean
   description?: boolean
+  status?: boolean
   project?: boolean | Prisma.ProjectDefaultArgs<ExtArgs>
   projectFund?: boolean | Prisma.ProjectFundDefaultArgs<ExtArgs>
   receivedAids?: boolean | Prisma.ProjectMonetaryAid$receivedAidsArgs<ExtArgs>
@@ -784,6 +828,7 @@ export type ProjectMonetaryAidSelectCreateManyAndReturn<ExtArgs extends runtime.
   amount?: boolean
   currency?: boolean
   description?: boolean
+  status?: boolean
   project?: boolean | Prisma.ProjectDefaultArgs<ExtArgs>
   projectFund?: boolean | Prisma.ProjectFundDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["projectMonetaryAid"]>
@@ -795,6 +840,7 @@ export type ProjectMonetaryAidSelectUpdateManyAndReturn<ExtArgs extends runtime.
   amount?: boolean
   currency?: boolean
   description?: boolean
+  status?: boolean
   project?: boolean | Prisma.ProjectDefaultArgs<ExtArgs>
   projectFund?: boolean | Prisma.ProjectFundDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["projectMonetaryAid"]>
@@ -806,9 +852,10 @@ export type ProjectMonetaryAidSelectScalar = {
   amount?: boolean
   currency?: boolean
   description?: boolean
+  status?: boolean
 }
 
-export type ProjectMonetaryAidOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "projectId" | "projectFundId" | "amount" | "currency" | "description", ExtArgs["result"]["projectMonetaryAid"]>
+export type ProjectMonetaryAidOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "projectId" | "projectFundId" | "amount" | "currency" | "description" | "status", ExtArgs["result"]["projectMonetaryAid"]>
 export type ProjectMonetaryAidInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   project?: boolean | Prisma.ProjectDefaultArgs<ExtArgs>
   projectFund?: boolean | Prisma.ProjectFundDefaultArgs<ExtArgs>
@@ -838,6 +885,7 @@ export type $ProjectMonetaryAidPayload<ExtArgs extends runtime.Types.Extensions.
     amount: runtime.Decimal
     currency: string
     description: string | null
+    status: $Enums.ProjectMonetaryAidStatus
   }, ExtArgs["result"]["projectMonetaryAid"]>
   composites: {}
 }
@@ -1270,6 +1318,7 @@ export interface ProjectMonetaryAidFieldRefs {
   readonly amount: Prisma.FieldRef<"ProjectMonetaryAid", 'Decimal'>
   readonly currency: Prisma.FieldRef<"ProjectMonetaryAid", 'String'>
   readonly description: Prisma.FieldRef<"ProjectMonetaryAid", 'String'>
+  readonly status: Prisma.FieldRef<"ProjectMonetaryAid", 'ProjectMonetaryAidStatus'>
 }
     
 

@@ -1,7 +1,15 @@
 import { parseId } from "../../../common/utils/parseId.js";
 import { getPagination, buildPaginationMeta } from "../../../common/utils/pagination.js";
 import type { AuthUser } from "../../../common/types/auth-user.js";
-import { AuditAction, AuditEntityType, FinancialTransactionType, ProjectExpenseCategory, ProjectStatus, UserRole } from "../../../generated/prisma/enums.js";
+import {
+  AuditAction,
+  AuditEntityType,
+  FinancialTransactionType,
+  ProjectExpenseCategory,
+  ProjectMonetaryAidStatus,
+  ProjectStatus,
+  UserRole,
+} from "../../../generated/prisma/enums.js";
 import * as distributionRepository from "../distribution.repository.js";
 import * as monetaryDistributionRepository from "./monetary-distribution.repository.js";
 import * as familyService from "../../family/family/family.service.js";
@@ -150,6 +158,9 @@ export const create = async (data: CreateMonetaryDistributionDto, requestUser: A
 
     const initialAids = await monetaryDistributionRepository.findAidsForDistribution(aidIds, tx);
     if (initialAids.length !== aidIds.length) throw new Error("A selected monetary aid was not found");
+    if (initialAids.some((aid) => aid.status === ProjectMonetaryAidStatus.CANCELLED)) {
+      throw new Error("Cancelled monetary aid cannot be distributed");
+    }
     if (initialAids.some((aid) => aid.projectId !== projectId)) {
       throw new Error("A selected monetary aid does not belong to the selected project");
     }
@@ -166,6 +177,9 @@ export const create = async (data: CreateMonetaryDistributionDto, requestUser: A
     }
 
     const aids = await monetaryDistributionRepository.findAidsForDistribution(aidIds, tx);
+    if (aids.some((aid) => aid.status === ProjectMonetaryAidStatus.CANCELLED)) {
+      throw new Error("Cancelled monetary aid cannot be distributed");
+    }
     if (await monetaryDistributionRepository.findExistingReceipt(familyId, aidIds, tx)) {
       throw new Error("Family has already received this monetary aid");
     }

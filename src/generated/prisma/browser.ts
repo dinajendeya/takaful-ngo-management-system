@@ -104,7 +104,7 @@ export type ProjectParcel = Prisma.ProjectParcelModel
 export type ProjectParcelAllocation = Prisma.ProjectParcelAllocationModel
 /**
  * Model Distribution
- * 
+ *
  */
 export type Distribution = Prisma.DistributionModel
 /**

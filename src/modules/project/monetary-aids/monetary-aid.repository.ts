@@ -51,6 +51,41 @@ export const findManyByProjectId = async (projectId: bigint, tx: DbClient = pris
     orderBy: { id: "asc" },
   });
 
+export const findByProjectAndId = async (
+  projectId: bigint,
+  aidId: bigint,
+  tx: DbClient = prisma,
+) =>
+  tx.projectMonetaryAid.findFirst({
+    where: { id: aidId, projectId },
+    include: includeRelations,
+  });
+
+export const hasReceipts = async (aidId: bigint, tx: DbClient = prisma) =>
+  (await tx.familyReceivedMonetary.count({ where: { projectMonetaryAidId: aidId } })) > 0;
+
+export const update = async (
+  aidId: bigint,
+  data: Prisma.ProjectMonetaryAidUpdateInput,
+  tx: DbClient,
+) =>
+  tx.projectMonetaryAid.update({
+    where: { id: aidId },
+    data,
+    include: includeRelations,
+  });
+
+export const updateStatus = async (
+  aidId: bigint,
+  status: Prisma.ProjectMonetaryAidUpdateInput["status"],
+  tx: DbClient,
+) =>
+  tx.projectMonetaryAid.update({
+    where: { id: aidId },
+    data: { status },
+    include: includeRelations,
+  });
+
 export const lockForDistribution = async (id: bigint, tx: Prisma.TransactionClient) =>
   tx.$queryRaw`SELECT "id" FROM "project_monetary_aids" WHERE "id" = ${id} FOR UPDATE`;
 

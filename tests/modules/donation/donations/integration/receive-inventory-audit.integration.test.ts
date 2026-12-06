@@ -13,6 +13,7 @@ import { createTestDonation } from "../../../../builders/donation.builder.js";
 import { createTestDonor } from "../../../../builders/donor.builder.js";
 import { createTestInventory } from "../../../../builders/inventory.builder.js";
 import { createTestParcelTemplate } from "../../../../builders/parcel.builder.js";
+import { createTestProjectParcelAid } from "../../../../builders/project-parcel-aid.builder.js";
 import { createTestProject } from "../../../../builders/project.builder.js";
 import { createTestAuthUser, createTestUser } from "../../../../builders/user.builder.js";
 
@@ -23,8 +24,11 @@ describe("inventory donation receipt audit", () => {
     const inventory = await createTestInventory(branch.id, admin.id);
     const donor = await createTestDonor();
     const parcelTemplate = await createTestParcelTemplate(admin.id);
-    const project = await createTestProject(admin.id, {
-      parcels: [{ parcelTemplateId: parcelTemplate.id, targetQuantity: 10 }],
+    const project = await createTestProject(admin.id);
+    await createTestProjectParcelAid({
+      projectId: project.id,
+      parcelTemplateId: parcelTemplate.id,
+      targetQuantity: 10,
     });
     const donation = await createTestDonation(donor.id, {
       projectId: project.id,

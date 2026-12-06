@@ -1,22 +1,12 @@
 import { parseId } from "../../../common/utils/parseId.js";
 import * as projectRepository from "./project.repository.js";
-import * as templateRepository from "../../parcels/parcel.repository.js";
 import * as userRepository from "../../auth/users/user.repository.js";
 import type { CreateProjectDto, ListProjectsQuery, UpdateProjectDto } from "./project.types.js";
 import type { AuthUser } from "../../../common/types/auth-user.js";
 import { AuditAction, AuditEntityType, UserRole } from "../../../generated/prisma/enums.js";
 import { getPagination, buildPaginationMeta } from "../../../common/utils/pagination.js";
 
-const validateParcels = async (parcels: { parcelTemplateId: string }[]) => {
-  for (const p of parcels) {
-    if (!(await templateRepository.findById(parseId(p.parcelTemplateId)))) {
-      throw new Error(`Parcel Template with ID ${p.parcelTemplateId} not found`);
-    }
-  }
-};
-
 export const create = async (data: CreateProjectDto, requestUser: AuthUser) => {
-  await validateParcels(data.parcels);
   const projectManagerId = data.projectManagerId === undefined || data.projectManagerId === null
     ? data.projectManagerId
     : parseId(data.projectManagerId);
@@ -38,10 +28,6 @@ export const create = async (data: CreateProjectDto, requestUser: AuthUser) => {
       ...(data.endDate !== undefined && { endDate: data.endDate }),
       ...(projectManagerId !== undefined && { projectManagerId }),
       createdById: parseId(requestUser.sub),
-      parcels: data.parcels.map((p) => ({
-        parcelTemplateId: parseId(p.parcelTemplateId),
-        targetQuantity: p.targetQuantity,
-      })),
     }, tx);
     await projectRepository.recordProjectAudit({
       userId: parseId(requestUser.sub),
@@ -81,9 +67,6 @@ export const update = async (id: string, data: UpdateProjectDto, requestUser: Au
     throw new Error("Project not found");
   }
 
-  if (data.parcels) {
-    await validateParcels(data.parcels);
-  }
   const projectManagerId = data.projectManagerId === undefined || data.projectManagerId === null
     ? data.projectManagerId
     : parseId(data.projectManagerId);
@@ -102,12 +85,6 @@ export const update = async (id: string, data: UpdateProjectDto, requestUser: Au
       ...(data.endDate !== undefined && { endDate: data.endDate }),
       ...(data.status !== undefined && { status: data.status }),
       ...(projectManagerId !== undefined && { projectManagerId }),
-      ...(data.parcels && {
-        parcels: data.parcels.map((p) => ({
-          parcelTemplateId: parseId(p.parcelTemplateId),
-          targetQuantity: p.targetQuantity,
-        })),
-      }),
     }, tx);
     await projectRepository.recordProjectAudit({
       userId: parseId(requestUser.sub),

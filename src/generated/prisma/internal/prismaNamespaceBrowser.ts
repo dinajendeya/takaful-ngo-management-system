@@ -383,7 +383,8 @@ export const ProjectMonetaryAidScalarFieldEnum = {
   projectFundId: 'projectFundId',
   amount: 'amount',
   currency: 'currency',
-  description: 'description'
+  description: 'description',
+  status: 'status'
 } as const
 
 export type ProjectMonetaryAidScalarFieldEnum = (typeof ProjectMonetaryAidScalarFieldEnum)[keyof typeof ProjectMonetaryAidScalarFieldEnum]

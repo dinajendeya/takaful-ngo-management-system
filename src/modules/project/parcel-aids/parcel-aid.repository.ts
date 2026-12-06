@@ -35,7 +35,7 @@ export const withTransaction = <T>(work: (tx: Prisma.TransactionClient) => Promi
 export const findProject = async (id: bigint, tx: DbClient = prisma) =>
   tx.project.findUnique({
     where: { id },
-    select: { id: true, projectManagerId: true },
+    select: { id: true, projectManagerId: true, status: true },
   });
 
 export const findParcel = async (
@@ -137,22 +137,6 @@ export const findInventoryStocks = async (
         parcelTemplateId,
       })),
     },
-  });
-};
-
-export const createTargets = async (
-  projectId: bigint,
-  targets: { parcelTemplateId: bigint; targetQuantity: number }[],
-  tx: DbClient,
-) => {
-  if (targets.length === 0) return;
-  await tx.projectParcel.createMany({
-    data: targets.map((target) => ({
-      projectId,
-      parcelTemplateId: target.parcelTemplateId,
-      targetQuantity: target.targetQuantity,
-      status: ProjectParcelStatus.PENDING,
-    })),
   });
 };
 
@@ -361,74 +345,136 @@ export const evaluateProjectStatus = (statuses: ProjectParcelState[]): ProjectSt
 export const findStatuses = async (projectId: bigint, tx: DbClient) =>
   tx.projectParcel.findMany({ where: { projectId }, select: { status: true } });
 
+export const findParcelTemplate = async (id: bigint, tx: DbClient = prisma) =>
+  tx.parcelTemplate.findUnique({ where: { id }, select: { id: true } });
+
+export const findAidById = async (
+  projectId: bigint,
+  aidId: bigint,
+  tx: DbClient = prisma,
+) =>
+  tx.projectParcel.findFirst({
+    where: { id: aidId, projectId },
+    include: parcelDetailsInclude,
+  });
+
+export const findAidByProjectTemplate = async (
+  projectId: bigint,
+  parcelTemplateId: bigint,
+  tx: DbClient = prisma,
+) =>
+  tx.projectParcel.findUnique({
+    where: { projectId_parcelTemplateId: { projectId, parcelTemplateId } },
+    select: { id: true },
+  });
+
+export const findAidByIdWithInventoryStock = async (
+  projectId: bigint,
+  aidId: bigint,
+) => {
+  const aid = await findAidById(projectId, aidId);
+  if (!aid) return null;
+  const stocks = await findInventoryStocks(
+    aid.allocations.map((allocation) => ({
+      inventoryId: allocation.inventoryId,
+      parcelTemplateId: aid.parcelTemplateId,
+    })),
+  );
+  const stockByInventoryId = new Map(stocks.map((stock) => [stock.inventoryId.toString(), stock]));
+  return {
+    ...aid,
+    allocations: aid.allocations.map((allocation) => ({
+      ...allocation,
+      inventoryStock: stockByInventoryId.get(allocation.inventoryId.toString()) ?? null,
+    })),
+  };
+};
+
+export const createAid = async (
+  projectId: bigint,
+  parcelTemplateId: bigint,
+  targetQuantity: number,
+  tx: Prisma.TransactionClient,
+) =>
+  tx.projectParcel.create({
+    data: { projectId, parcelTemplateId, targetQuantity, status: ProjectParcelStatus.PENDING },
+    include: parcelDetailsInclude,
+  });
+
+export const lockAid = async (aidId: bigint, tx: Prisma.TransactionClient) =>
+  tx.$queryRaw<{ id: bigint }[]>`
+    SELECT "id" FROM "project_parcels" WHERE "id" = ${aidId} FOR UPDATE
+  `;
+
+export const lockProjectForAidMutation = async (
+  projectId: bigint,
+  tx: Prisma.TransactionClient,
+) =>
+  tx.$queryRaw<{ id: bigint }[]>`
+    SELECT "id" FROM "projects" WHERE "id" = ${projectId} FOR UPDATE
+  `;
+
+export const updateAid = async (
+  projectId: bigint,
+  aidId: bigint,
+  data: { parcelTemplateId?: bigint; targetQuantity?: number },
+  tx: Prisma.TransactionClient,
+) => {
+  const oldAid = await findAidById(projectId, aidId, tx);
+  if (!oldAid) throw new Error("Project parcel aid not found");
+  if (
+    data.parcelTemplateId !== undefined
+    && data.parcelTemplateId !== oldAid.parcelTemplateId
+  ) {
+    const allocations = await tx.projectParcelAllocation.count({ where: { projectParcelId: aidId } });
+    if (allocations > 0) {
+      throw new Error("Parcel template cannot change after inventory has been allocated");
+    }
+    const duplicate = await findAidByProjectTemplate(projectId, data.parcelTemplateId, tx);
+    if (duplicate && duplicate.id !== aidId) {
+      throw new Error("This parcel template already has an aid target for the project");
+    }
+  }
+  const targetQuantity = data.targetQuantity ?? oldAid.targetQuantity;
+  const totals = await tx.projectParcelAllocation.aggregate({
+    where: { projectParcelId: aidId },
+    _sum: { availableQuantity: true, beneficiariesCount: true },
+  });
+  const available = totals._sum.availableQuantity ?? 0;
+  const beneficiaries = totals._sum.beneficiariesCount ?? 0;
+  const status = oldAid.status === ProjectParcelStatus.CANCELLED
+    ? ProjectParcelStatus.CANCELLED
+    : beneficiaries >= targetQuantity
+      ? ProjectParcelStatus.COMPLETED
+      : available > 0
+        ? ProjectParcelStatus.ACTIVE
+        : beneficiaries > 0
+          ? ProjectParcelStatus.PAUSED
+          : ProjectParcelStatus.PENDING;
+
+  const aid = await tx.projectParcel.update({
+    where: { id: aidId },
+    data: {
+      ...(data.parcelTemplateId !== undefined && { parcelTemplateId: data.parcelTemplateId }),
+      targetQuantity,
+      status,
+    },
+    include: parcelDetailsInclude,
+  });
+  const projectParcels = await findStatuses(projectId, tx);
+  await tx.project.update({
+    where: { id: projectId },
+    data: { status: evaluateProjectStatus(projectParcels.map((parcel) => parcel.status)) },
+  });
+  return aid;
+};
+
 export const setProjectStatus = async (
   projectId: bigint,
   status: ProjectState,
   tx: DbClient,
 ) =>
   tx.project.update({ where: { id: projectId }, data: { status } });
-
-export const syncTargets = async (
-  projectId: bigint,
-  targets: { parcelTemplateId: bigint; targetQuantity: number }[],
-  tx: Prisma.TransactionClient,
-  alreadyLocked = false,
-) => {
-  if (!alreadyLocked) await lockProjectParcels(projectId, tx);
-  const existingParcels = await tx.projectParcel.findMany({ where: { projectId } });
-  const existingMap = new Map(existingParcels.map((parcel) => [parcel.parcelTemplateId.toString(), parcel]));
-  const incomingIds = new Set(targets.map((target) => target.parcelTemplateId.toString()));
-  const toDelete = existingParcels.filter((parcel) => !incomingIds.has(parcel.parcelTemplateId.toString()));
-
-  if (toDelete.length > 0) {
-    const allocations = await tx.projectParcelAllocation.findFirst({
-      where: { projectParcelId: { in: toDelete.map((parcel) => parcel.id) } },
-      select: { id: true },
-    });
-    if (allocations) throw new Error("Project parcels with inventory allocations cannot be removed");
-    await tx.projectParcel.deleteMany({
-      where: { projectId, parcelTemplateId: { in: toDelete.map((parcel) => parcel.parcelTemplateId) } },
-    });
-  }
-
-  for (const target of targets) {
-    const existing = existingMap.get(target.parcelTemplateId.toString());
-    if (!existing) {
-      await tx.projectParcel.create({
-        data: {
-          projectId,
-          parcelTemplateId: target.parcelTemplateId,
-          targetQuantity: target.targetQuantity,
-          status: ProjectParcelStatus.PENDING,
-        },
-      });
-      continue;
-    }
-
-    const totals = await tx.projectParcelAllocation.aggregate({
-      where: { projectParcelId: existing.id },
-      _sum: { availableQuantity: true, beneficiariesCount: true },
-    });
-    const totalAvailable = totals._sum.availableQuantity ?? 0;
-    const totalBeneficiaries = totals._sum.beneficiariesCount ?? 0;
-    const status = existing.status === ProjectParcelStatus.CANCELLED
-      ? ProjectParcelStatus.CANCELLED
-      : totalBeneficiaries >= target.targetQuantity
-        ? ProjectParcelStatus.COMPLETED
-        : totalAvailable > 0
-          ? ProjectParcelStatus.ACTIVE
-          : totalBeneficiaries > 0
-            ? ProjectParcelStatus.PAUSED
-            : ProjectParcelStatus.PENDING;
-    await tx.projectParcel.update({
-      where: { projectId_parcelTemplateId: { projectId, parcelTemplateId: target.parcelTemplateId } },
-      data: { targetQuantity: target.targetQuantity, status },
-    });
-  }
-
-  const parcels = await findStatuses(projectId, tx);
-  return evaluateProjectStatus(parcels.map((parcel) => parcel.status));
-};
 
 export const cancelProjectTargets = async (
   projectId: bigint,
@@ -470,6 +516,33 @@ export const cancelTarget = async (
     where: { id: projectId },
     include: projectRelations,
   });
+};
+
+export const cancelAid = async (
+  projectId: bigint,
+  aidId: bigint,
+  tx: Prisma.TransactionClient,
+) => {
+  await lockAid(aidId, tx);
+  const aid = await findAidById(projectId, aidId, tx);
+  if (!aid) throw new Error("Project parcel aid not found");
+  if (aid.status === ProjectParcelStatus.CANCELLED) {
+    throw new Error("Project parcel aid is already cancelled");
+  }
+  await tx.projectParcel.update({
+    where: { id: aidId },
+    data: { status: ProjectParcelStatus.CANCELLED },
+  });
+  await tx.projectParcelAllocation.updateMany({
+    where: { projectParcelId: aidId },
+    data: { availableQuantity: 0 },
+  });
+  const statuses = await findStatuses(projectId, tx);
+  await tx.project.update({
+    where: { id: projectId },
+    data: { status: evaluateProjectStatus(statuses.map((parcel) => parcel.status)) },
+  });
+  return findAidById(projectId, aidId, tx);
 };
 
 export const recordParcelAidAudit = async (

@@ -589,6 +589,23 @@ export type EnumProjectParcelStatusWithAggregatesFilter<$PrismaModel = never> = 
   _max?: Prisma.NestedEnumProjectParcelStatusFilter<$PrismaModel>
 }
 
+export type EnumProjectMonetaryAidStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.ProjectMonetaryAidStatus | Prisma.EnumProjectMonetaryAidStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.ProjectMonetaryAidStatus[] | Prisma.ListEnumProjectMonetaryAidStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.ProjectMonetaryAidStatus[] | Prisma.ListEnumProjectMonetaryAidStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumProjectMonetaryAidStatusFilter<$PrismaModel> | $Enums.ProjectMonetaryAidStatus
+}
+
+export type EnumProjectMonetaryAidStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.ProjectMonetaryAidStatus | Prisma.EnumProjectMonetaryAidStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.ProjectMonetaryAidStatus[] | Prisma.ListEnumProjectMonetaryAidStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.ProjectMonetaryAidStatus[] | Prisma.ListEnumProjectMonetaryAidStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumProjectMonetaryAidStatusWithAggregatesFilter<$PrismaModel> | $Enums.ProjectMonetaryAidStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumProjectMonetaryAidStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumProjectMonetaryAidStatusFilter<$PrismaModel>
+}
+
 export type EnumDonorTypeFilter<$PrismaModel = never> = {
   equals?: $Enums.DonorType | Prisma.EnumDonorTypeFieldRefInput<$PrismaModel>
   in?: $Enums.DonorType[] | Prisma.ListEnumDonorTypeFieldRefInput<$PrismaModel>
@@ -1380,6 +1397,23 @@ export type NestedEnumProjectParcelStatusWithAggregatesFilter<$PrismaModel = nev
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumProjectParcelStatusFilter<$PrismaModel>
   _max?: Prisma.NestedEnumProjectParcelStatusFilter<$PrismaModel>
+}
+
+export type NestedEnumProjectMonetaryAidStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.ProjectMonetaryAidStatus | Prisma.EnumProjectMonetaryAidStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.ProjectMonetaryAidStatus[] | Prisma.ListEnumProjectMonetaryAidStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.ProjectMonetaryAidStatus[] | Prisma.ListEnumProjectMonetaryAidStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumProjectMonetaryAidStatusFilter<$PrismaModel> | $Enums.ProjectMonetaryAidStatus
+}
+
+export type NestedEnumProjectMonetaryAidStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.ProjectMonetaryAidStatus | Prisma.EnumProjectMonetaryAidStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.ProjectMonetaryAidStatus[] | Prisma.ListEnumProjectMonetaryAidStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.ProjectMonetaryAidStatus[] | Prisma.ListEnumProjectMonetaryAidStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumProjectMonetaryAidStatusWithAggregatesFilter<$PrismaModel> | $Enums.ProjectMonetaryAidStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumProjectMonetaryAidStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumProjectMonetaryAidStatusFilter<$PrismaModel>
 }
 
 export type NestedEnumDonorTypeFilter<$PrismaModel = never> = {

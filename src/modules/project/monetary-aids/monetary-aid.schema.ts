@@ -5,9 +5,23 @@ export const projectIdParamsSchema = z.object({
   projectId: idSchema,
 });
 
+export const projectMonetaryAidParamsSchema = z.object({
+  projectId: idSchema,
+  aidId: idSchema,
+});
+
 export const createProjectMonetaryAidSchema = z.object({
   projectFundId: idSchema,
   amount: z.number().positive("Amount must be greater than 0"),
   currency: z.enum(["ILS", "USD", "JOD"]),
   description: z.string().trim().min(1).max(255).optional(),
+});
+
+export const updateProjectMonetaryAidSchema = z.object({
+  projectFundId: idSchema.optional(),
+  amount: z.number().positive("Amount must be greater than 0").optional(),
+  currency: z.enum(["ILS", "USD", "JOD"]).optional(),
+  description: z.string().trim().min(1).max(255).nullable().optional(),
+}).refine((data) => Object.keys(data).length > 0, {
+  message: "At least one field must be provided",
 });

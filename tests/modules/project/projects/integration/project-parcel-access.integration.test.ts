@@ -5,6 +5,7 @@ import { UserRole } from "../../../../../src/generated/prisma/enums.js";
 import { createTestBranch } from "../../../../builders/branch.builder.js";
 import { createTestInventory, createTestInventoryParcel } from "../../../../builders/inventory.builder.js";
 import { createTestParcelTemplate } from "../../../../builders/parcel.builder.js";
+import { createTestProjectParcelAid } from "../../../../builders/project-parcel-aid.builder.js";
 import { createTestProject } from "../../../../builders/project.builder.js";
 import { createTestAccessToken, createTestUser } from "../../../../builders/user.builder.js";
 
@@ -13,7 +14,11 @@ const createProjectParcel = async (projectManagerId?: bigint) => {
   const template = await createTestParcelTemplate(admin.id);
   const project = await createTestProject(admin.id, {
     ...(projectManagerId !== undefined && { projectManagerId }),
-    parcels: [{ parcelTemplateId: template.id, targetQuantity: 5 }],
+  });
+  await createTestProjectParcelAid({
+    projectId: project.id,
+    parcelTemplateId: template.id,
+    targetQuantity: 5,
   });
   return { admin, project, template };
 };
@@ -72,16 +77,16 @@ describe("project parcel access", () => {
     const branchInventory = await createTestInventory(branch.id, admin.id);
     const otherInventory = await createTestInventory(otherBranch.id, admin.id);
     const template = await createTestParcelTemplate(admin.id);
-    const project = await createTestProject(admin.id, {
-      parcels: [{
-        parcelTemplateId: template.id,
-        targetQuantity: 5,
-        status: "ACTIVE",
-        allocations: [
-          { inventoryId: branchInventory.id, availableQuantity: 2 },
-          { inventoryId: otherInventory.id, availableQuantity: 3 },
-        ],
-      }],
+    const project = await createTestProject(admin.id);
+    await createTestProjectParcelAid({
+      projectId: project.id,
+      parcelTemplateId: template.id,
+      targetQuantity: 5,
+      status: "ACTIVE",
+      allocations: [
+        { inventoryId: branchInventory.id, availableQuantity: 2 },
+        { inventoryId: otherInventory.id, availableQuantity: 3 },
+      ],
     });
     await createTestInventoryParcel(branchInventory.id, template.id, 4);
     await createTestInventoryParcel(otherInventory.id, template.id, 6);
