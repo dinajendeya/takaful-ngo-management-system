@@ -2,6 +2,7 @@ import { z } from "zod";
 import { InventoryTransactionType } from "../../../generated/prisma/enums.js";
 import { idSchema } from "../../../common/schemas/common.schema.js";
 
+export const idParamsSchema = z.object({ id: idSchema });
 
 const itemMovementSchema = z.object({
   itemId: idSchema,
