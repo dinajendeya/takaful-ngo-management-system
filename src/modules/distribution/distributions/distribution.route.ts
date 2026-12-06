@@ -1,11 +1,11 @@
 import { Router } from "express";
-import { authenticate } from "../../common/middlewares/authenticate.middleware.js";
-import { authorize } from "../../common/middlewares/authorize.middleware.js";
-import { validate } from "../../common/middlewares/validate.middleware.js";
-import { UserRole } from "../../generated/prisma/enums.js";
+import { authenticate } from "../../../common/middlewares/authenticate.middleware.js";
+import { authorize } from "../../../common/middlewares/authorize.middleware.js";
+import { validate } from "../../../common/middlewares/validate.middleware.js";
+import { UserRole } from "../../../generated/prisma/enums.js";
 import * as distributionController from "./distribution.controller.js";
-import monetaryDistributionRoutes from "./monetary-distributions/monetary-distribution.routes.js";
-import parcelDistributionRoutes from "./parcel-distributions/parcel-distribution.routes.js";
+import monetaryDistributionRoutes from "../monetary-distributions/monetary-distribution.routes.js";
+import parcelDistributionRoutes from "../parcel-distributions/parcel-distribution.routes.js";
 import {
   distributionDistributorParamsSchema,
   distributionProjectParamsSchema,

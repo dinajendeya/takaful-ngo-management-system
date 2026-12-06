@@ -1,6 +1,6 @@
 import type { Request, Response } from "express";
 import { serialize } from "../../../common/utils/serializer.js";
-import type { ListDistributionsQuery } from "../distribution.types.js";
+import type { ListDistributionsQuery } from "../distributions/distribution.types.js";
 import * as parcelDistributionService from "./parcel-distribution.service.js";
 import type { CreateParcelDistributionDto } from "./parcel-distribution.types.js";
 

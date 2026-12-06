@@ -8,11 +8,11 @@ import {
   ProjectStatus,
   UserRole,
 } from "../../../generated/prisma/enums.js";
-import * as distributionRepository from "../distribution.repository.js";
+import * as distributionRepository from "../distributions/distribution.repository.js";
 import * as parcelDistributionRepository from "./parcel-distribution.repository.js";
 import * as familyService from "../../family/family/family.service.js";
 import type { CreateParcelDistributionDto } from "./parcel-distribution.types.js";
-import type { DistributionFilters, ListDistributionsQuery } from "../distribution.types.js";
+import type { DistributionFilters, ListDistributionsQuery } from "../distributions/distribution.types.js";
 
 const forbidden = () => Object.assign(new Error("Forbidden"), { status: 403 });
 

@@ -9,7 +9,7 @@ import {
   monetaryDistributionIdParamsSchema,
   monetaryDistributionProjectParamsSchema,
 } from "./monetary-distribution.schema.js";
-import { listDistributionsQuerySchema } from "../distribution.schema.js";
+import { listDistributionsQuerySchema } from "../distributions/distribution.schema.js";
 
 const router = Router();
 

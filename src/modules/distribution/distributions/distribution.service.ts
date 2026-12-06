@@ -1,9 +1,9 @@
-import { parseId } from "../../common/utils/parseId.js";
-import type { AuthUser } from "../../common/types/auth-user.js";
-import { UserRole } from "../../generated/prisma/enums.js";
+import { parseId } from "../../../common/utils/parseId.js";
+import type { AuthUser } from "../../../common/types/auth-user.js";
+import { UserRole } from "../../../generated/prisma/enums.js";
 import * as distributionRepository from "./distribution.repository.js";
 import type { DistributionFilters, ListDistributionsQuery } from "./distribution.types.js";
-import { getPagination, buildPaginationMeta } from "../../common/utils/pagination.js";
+import { getPagination, buildPaginationMeta } from "../../../common/utils/pagination.js";
 
 const forbidden = () => Object.assign(new Error("Forbidden"), { status: 403 });
 

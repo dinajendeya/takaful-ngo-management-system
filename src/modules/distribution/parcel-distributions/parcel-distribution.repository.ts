@@ -1,5 +1,5 @@
 import type { Prisma } from "../../../generated/prisma/client.js";
-import * as distributionRepository from "../distribution.repository.js";
+import * as distributionRepository from "../distributions/distribution.repository.js";
 import * as parcelAidRepository from "../../project/parcel-aids/parcel-aid.repository.js";
 
 export const withTransaction = distributionRepository.withTransaction;

@@ -1,5 +1,5 @@
 import type { Request, Response } from "express";
-import { serialize } from "../../common/utils/serializer.js";
+import { serialize } from "../../../common/utils/serializer.js";
 import * as distributionService from "./distribution.service.js";
 import type { ListDistributionsQuery } from "./distribution.types.js";
 

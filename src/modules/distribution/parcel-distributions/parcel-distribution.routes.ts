@@ -2,7 +2,7 @@ import { Router } from "express";
 import { authorize } from "../../../common/middlewares/authorize.middleware.js";
 import { validate } from "../../../common/middlewares/validate.middleware.js";
 import { UserRole } from "../../../generated/prisma/enums.js";
-import { listDistributionsQuerySchema } from "../distribution.schema.js";
+import { listDistributionsQuerySchema } from "../distributions/distribution.schema.js";
 import * as parcelDistributionController from "./parcel-distribution.controller.js";
 import {
   createParcelDistributionSchema,

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { idSchema } from "../../common/schemas/common.schema.js";
+import { idSchema } from "../../../common/schemas/common.schema.js";
 
 export const listDistributionsQuerySchema = z.object({
   page: z.coerce.number().int().positive().default(1),

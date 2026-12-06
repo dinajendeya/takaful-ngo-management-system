@@ -13,7 +13,7 @@ import parcelRoutes from "./modules/parcels/parcel.routes.js"
 import inventoryRoutes from "./modules/inventory/inventories/inventory.routes.js"
 import inventoryTransactionRoutes from "./modules/inventory/transactions/transaction.routes.js"
 import projectRoutes from "./modules/project/projects/project.routes.js";
-import distributionRoutes from "./modules/distribution/distribution.route.js";
+import distributionRoutes from "./modules/distribution/distributions/distribution.route.js";
 import projectFundRoutes from "./modules/project/project-funds/fund.routes.js";
 import projectExpenseRoutes from "./modules/project/expenses/expense.routes.js";
 import donorAuthRoutes from "./modules/donation/donor-auth/donor-auth.routes.js";

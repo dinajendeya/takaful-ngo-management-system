@@ -10,7 +10,7 @@ import {
   ProjectStatus,
   UserRole,
 } from "../../../generated/prisma/enums.js";
-import * as distributionRepository from "../distribution.repository.js";
+import * as distributionRepository from "../distributions/distribution.repository.js";
 import * as monetaryDistributionRepository from "./monetary-distribution.repository.js";
 import * as familyService from "../../family/family/family.service.js";
 import * as projectRepository from "../../project/projects/project.repository.js";
@@ -20,7 +20,7 @@ import * as projectExpenseRepository from "../../project/expenses/expense.reposi
 import * as financialAccountRepository from "../../financial/accounts/account.repository.js";
 import * as financialTransactionRepository from "../../financial/transactions/transaction.repository.js";
 import type { CreateMonetaryDistributionDto } from "./monetary-distribution.types.js";
-import type { DistributionFilters, ListDistributionsQuery } from "../distribution.types.js";
+import type { DistributionFilters, ListDistributionsQuery } from "../distributions/distribution.types.js";
 
 const forbidden = () => Object.assign(new Error("Forbidden"), { status: 403 });
 

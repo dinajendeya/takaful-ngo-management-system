@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { listDistributionsQuerySchema } from "../../../../src/modules/distribution/distribution.schema.js";
+import { listDistributionsQuerySchema } from "../../../../src/modules/distribution/distributions/distribution.schema.js";
 import { createMonetaryDistributionSchema } from "../../../../src/modules/distribution/monetary-distributions/monetary-distribution.schema.js";
 import { createParcelDistributionSchema } from "../../../../src/modules/distribution/parcel-distributions/parcel-distribution.schema.js";
 
