@@ -10,7 +10,7 @@ import * as accountRepository from "../../financial/accounts/account.repository.
 import * as financialTransactionRepository from "../../financial/transactions/transaction.repository.js";
 import * as inventoryRepository from "../../inventory/inventories/inventory.repository.js";
 import * as inventoryTransactionRepository from "../../inventory/transactions/transaction.repository.js";
-import * as donorRepository from "../donors/donor.repository.js";
+import * as donorAccountRepository from "../donor-accounts/donor-account.repository.js";
 import * as projectFundRepository from "../../project/project-funds/fund.repository.js";
 import * as parcelAidRepository from "../../project/parcel-aids/parcel-aid.repository.js";
 import type { CreateDonationDto, DonationFilters, ListDonationsQuery, ReceiveFinancialDto, ReceiveInventoryDto } from "./donation.types.js";
@@ -283,7 +283,7 @@ export const receiveFinancial = async (
     const updatedProjectFund = projectFund ? await projectFundSnapshot(projectFund.id, tx) : null;
 
     const now = new Date();
-    const updatedDonorAccount = await donorRepository.recordDonation(
+    const updatedDonorAccount = await donorAccountRepository.recordDonation(
       donation.monetary.donorAccountId,
       donation.monetary.amount,
       now,

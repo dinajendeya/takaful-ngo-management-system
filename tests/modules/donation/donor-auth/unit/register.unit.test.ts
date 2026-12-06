@@ -20,7 +20,7 @@ vi.mock("../../../../../src/modules/donation/donor-auth/donor-auth.repository.js
   create: mocks.create,
   updateAuth: mocks.updateAuth,
 }));
-vi.mock("../../../../../src/modules/donation/donors/donor.repository.js", () => ({
+vi.mock("../../../../../src/modules/donation/donor-accounts/donor-account.repository.js", () => ({
   createAccount: mocks.createAccount,
 }));
 vi.mock("../../../../../src/common/utils/password.js", () => ({
