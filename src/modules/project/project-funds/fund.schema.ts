@@ -1,9 +1,10 @@
 import { z } from "zod";
-import { idSchema } from "../../../common/schemas/common.schema.js";
+import { idParamsSchema, idSchema } from "../../../common/schemas/common.schema.js";
+import { paginationSchema } from "../../../common/schemas/pagination.schema.js";
+
+export const projectFundParamsSchema = idParamsSchema;
 
 export const listProjectFundsQuerySchema = z.object({
   projectId: idSchema.optional(),
   financialAccountId: idSchema.optional(),
-  page: z.coerce.number().int().positive().default(1),
-  limit: z.coerce.number().int().positive().max(100).default(20),
-});
+}).extend(paginationSchema.shape);

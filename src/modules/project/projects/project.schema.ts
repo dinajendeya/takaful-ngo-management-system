@@ -1,6 +1,9 @@
 import { z } from "zod";
 import { ProjectStatus } from "../../../generated/prisma/enums.js";
-import { idSchema } from "../../../common/schemas/common.schema.js";
+import { idParamsSchema, idSchema } from "../../../common/schemas/common.schema.js";
+import { paginationSchema } from "../../../common/schemas/pagination.schema.js";
+
+export const projectParamsSchema = idParamsSchema;
 
 export const createProjectSchema = z.object({
   name: z.string().min(1).max(200),
@@ -22,6 +25,4 @@ export const updateProjectSchema = z.object({
 export const listProjectsQuerySchema = z.object({
   search: z.string().optional(),
   status: z.enum(ProjectStatus).optional(),
-  page: z.coerce.number().int().positive().default(1),
-  limit: z.coerce.number().int().positive().max(100).default(20),
-});
+}).extend(paginationSchema.shape);

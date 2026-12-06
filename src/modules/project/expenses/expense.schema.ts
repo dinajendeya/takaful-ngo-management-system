@@ -1,6 +1,9 @@
 import { z } from "zod";
 import { ProjectExpenseCategory } from "../../../generated/prisma/enums.js";
-import { idSchema } from "../../../common/schemas/common.schema.js";
+import { idParamsSchema, idSchema } from "../../../common/schemas/common.schema.js";
+import { paginationSchema } from "../../../common/schemas/pagination.schema.js";
+
+export const projectExpenseParamsSchema = idParamsSchema;
 
 export const createProjectExpenseSchema = z.object({
   projectFundId: idSchema,
@@ -12,6 +15,4 @@ export const createProjectExpenseSchema = z.object({
 export const listProjectExpensesQuerySchema = z.object({
   projectFundId: idSchema.optional(),
   category: z.enum(ProjectExpenseCategory).optional(),
-  page: z.coerce.number().int().positive().default(1),
-  limit: z.coerce.number().int().positive().max(100).default(20),
-});
+}).extend(paginationSchema.shape);
