@@ -248,6 +248,7 @@ enum AuditAction {
   RECEIVE
   TRANSFER
   PROCESS
+  PAY_SALARY
 }
 
 enum AuditEntityType {
@@ -271,6 +272,7 @@ enum AuditEntityType {
   FINANCIAL_ACCOUNT
   EXPENSE_CATEGORY
   FINANCIAL_TRANSACTION
+  SALARY
 }
 
 // ─────────────────────────────────────────────
@@ -946,12 +948,12 @@ model SalaryPayment {
   netAmount          Decimal      @map("net_amount") @db.Decimal(15, 2)
   status             SalaryStatus @default(PENDING)
   paidAt             DateTime?    @map("paid_at")
-  financialAccountId BigInt       @map("financial_account_id")
+  financialAccountId BigInt?      @map("financial_account_id")
   createdAt          DateTime     @default(now()) @map("created_at")
   createdById        BigInt       @map("created_by")
 
   userSalary           UserSalary           @relation(fields: [userSalaryId], references: [id])
-  financialAccount     FinancialAccount     @relation(fields: [financialAccountId], references: [id])
+  financialAccount     FinancialAccount?    @relation(fields: [financialAccountId], references: [id])
   createdBy            User                 @relation("PaymentCreatedBy", fields: [createdById], references: [id])
   financialTransaction FinancialTransaction?
 

@@ -447,10 +447,12 @@ export type FinancialAccountCreateNestedOneWithoutSalaryPaymentsInput = {
   connect?: Prisma.FinancialAccountWhereUniqueInput
 }
 
-export type FinancialAccountUpdateOneRequiredWithoutSalaryPaymentsNestedInput = {
+export type FinancialAccountUpdateOneWithoutSalaryPaymentsNestedInput = {
   create?: Prisma.XOR<Prisma.FinancialAccountCreateWithoutSalaryPaymentsInput, Prisma.FinancialAccountUncheckedCreateWithoutSalaryPaymentsInput>
   connectOrCreate?: Prisma.FinancialAccountCreateOrConnectWithoutSalaryPaymentsInput
   upsert?: Prisma.FinancialAccountUpsertWithoutSalaryPaymentsInput
+  disconnect?: Prisma.FinancialAccountWhereInput | boolean
+  delete?: Prisma.FinancialAccountWhereInput | boolean
   connect?: Prisma.FinancialAccountWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.FinancialAccountUpdateToOneWithWhereWithoutSalaryPaymentsInput, Prisma.FinancialAccountUpdateWithoutSalaryPaymentsInput>, Prisma.FinancialAccountUncheckedUpdateWithoutSalaryPaymentsInput>
 }

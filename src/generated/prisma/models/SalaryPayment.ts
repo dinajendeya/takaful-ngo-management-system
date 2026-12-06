@@ -274,7 +274,7 @@ export type SalaryPaymentGroupByOutputType = {
   netAmount: runtime.Decimal
   status: $Enums.SalaryStatus
   paidAt: Date | null
-  financialAccountId: bigint
+  financialAccountId: bigint | null
   createdAt: Date
   createdById: bigint
   _count: SalaryPaymentCountAggregateOutputType | null
@@ -313,11 +313,11 @@ export type SalaryPaymentWhereInput = {
   netAmount?: Prisma.DecimalFilter<"SalaryPayment"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   status?: Prisma.EnumSalaryStatusFilter<"SalaryPayment"> | $Enums.SalaryStatus
   paidAt?: Prisma.DateTimeNullableFilter<"SalaryPayment"> | Date | string | null
-  financialAccountId?: Prisma.BigIntFilter<"SalaryPayment"> | bigint | number
+  financialAccountId?: Prisma.BigIntNullableFilter<"SalaryPayment"> | bigint | number | null
   createdAt?: Prisma.DateTimeFilter<"SalaryPayment"> | Date | string
   createdById?: Prisma.BigIntFilter<"SalaryPayment"> | bigint | number
   userSalary?: Prisma.XOR<Prisma.UserSalaryScalarRelationFilter, Prisma.UserSalaryWhereInput>
-  financialAccount?: Prisma.XOR<Prisma.FinancialAccountScalarRelationFilter, Prisma.FinancialAccountWhereInput>
+  financialAccount?: Prisma.XOR<Prisma.FinancialAccountNullableScalarRelationFilter, Prisma.FinancialAccountWhereInput> | null
   createdBy?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   financialTransaction?: Prisma.XOR<Prisma.FinancialTransactionNullableScalarRelationFilter, Prisma.FinancialTransactionWhereInput> | null
 }
@@ -333,7 +333,7 @@ export type SalaryPaymentOrderByWithRelationInput = {
   netAmount?: Prisma.SortOrder
   status?: Prisma.SortOrder
   paidAt?: Prisma.SortOrderInput | Prisma.SortOrder
-  financialAccountId?: Prisma.SortOrder
+  financialAccountId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   createdById?: Prisma.SortOrder
   userSalary?: Prisma.UserSalaryOrderByWithRelationInput
@@ -357,11 +357,11 @@ export type SalaryPaymentWhereUniqueInput = Prisma.AtLeast<{
   netAmount?: Prisma.DecimalFilter<"SalaryPayment"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   status?: Prisma.EnumSalaryStatusFilter<"SalaryPayment"> | $Enums.SalaryStatus
   paidAt?: Prisma.DateTimeNullableFilter<"SalaryPayment"> | Date | string | null
-  financialAccountId?: Prisma.BigIntFilter<"SalaryPayment"> | bigint | number
+  financialAccountId?: Prisma.BigIntNullableFilter<"SalaryPayment"> | bigint | number | null
   createdAt?: Prisma.DateTimeFilter<"SalaryPayment"> | Date | string
   createdById?: Prisma.BigIntFilter<"SalaryPayment"> | bigint | number
   userSalary?: Prisma.XOR<Prisma.UserSalaryScalarRelationFilter, Prisma.UserSalaryWhereInput>
-  financialAccount?: Prisma.XOR<Prisma.FinancialAccountScalarRelationFilter, Prisma.FinancialAccountWhereInput>
+  financialAccount?: Prisma.XOR<Prisma.FinancialAccountNullableScalarRelationFilter, Prisma.FinancialAccountWhereInput> | null
   createdBy?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   financialTransaction?: Prisma.XOR<Prisma.FinancialTransactionNullableScalarRelationFilter, Prisma.FinancialTransactionWhereInput> | null
 }, "id" | "userSalaryId_month_year">
@@ -377,7 +377,7 @@ export type SalaryPaymentOrderByWithAggregationInput = {
   netAmount?: Prisma.SortOrder
   status?: Prisma.SortOrder
   paidAt?: Prisma.SortOrderInput | Prisma.SortOrder
-  financialAccountId?: Prisma.SortOrder
+  financialAccountId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   createdById?: Prisma.SortOrder
   _count?: Prisma.SalaryPaymentCountOrderByAggregateInput
@@ -401,7 +401,7 @@ export type SalaryPaymentScalarWhereWithAggregatesInput = {
   netAmount?: Prisma.DecimalWithAggregatesFilter<"SalaryPayment"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   status?: Prisma.EnumSalaryStatusWithAggregatesFilter<"SalaryPayment"> | $Enums.SalaryStatus
   paidAt?: Prisma.DateTimeNullableWithAggregatesFilter<"SalaryPayment"> | Date | string | null
-  financialAccountId?: Prisma.BigIntWithAggregatesFilter<"SalaryPayment"> | bigint | number
+  financialAccountId?: Prisma.BigIntNullableWithAggregatesFilter<"SalaryPayment"> | bigint | number | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"SalaryPayment"> | Date | string
   createdById?: Prisma.BigIntWithAggregatesFilter<"SalaryPayment"> | bigint | number
 }
@@ -418,7 +418,7 @@ export type SalaryPaymentCreateInput = {
   paidAt?: Date | string | null
   createdAt?: Date | string
   userSalary: Prisma.UserSalaryCreateNestedOneWithoutPaymentsInput
-  financialAccount: Prisma.FinancialAccountCreateNestedOneWithoutSalaryPaymentsInput
+  financialAccount?: Prisma.FinancialAccountCreateNestedOneWithoutSalaryPaymentsInput
   createdBy: Prisma.UserCreateNestedOneWithoutSalaryPaymentsCreatedInput
   financialTransaction?: Prisma.FinancialTransactionCreateNestedOneWithoutSalaryPaymentInput
 }
@@ -434,7 +434,7 @@ export type SalaryPaymentUncheckedCreateInput = {
   netAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
   status?: $Enums.SalaryStatus
   paidAt?: Date | string | null
-  financialAccountId: bigint | number
+  financialAccountId?: bigint | number | null
   createdAt?: Date | string
   createdById: bigint | number
   financialTransaction?: Prisma.FinancialTransactionUncheckedCreateNestedOneWithoutSalaryPaymentInput
@@ -452,7 +452,7 @@ export type SalaryPaymentUpdateInput = {
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   userSalary?: Prisma.UserSalaryUpdateOneRequiredWithoutPaymentsNestedInput
-  financialAccount?: Prisma.FinancialAccountUpdateOneRequiredWithoutSalaryPaymentsNestedInput
+  financialAccount?: Prisma.FinancialAccountUpdateOneWithoutSalaryPaymentsNestedInput
   createdBy?: Prisma.UserUpdateOneRequiredWithoutSalaryPaymentsCreatedNestedInput
   financialTransaction?: Prisma.FinancialTransactionUpdateOneWithoutSalaryPaymentNestedInput
 }
@@ -468,7 +468,7 @@ export type SalaryPaymentUncheckedUpdateInput = {
   netAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   status?: Prisma.EnumSalaryStatusFieldUpdateOperationsInput | $Enums.SalaryStatus
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  financialAccountId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  financialAccountId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdById?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   financialTransaction?: Prisma.FinancialTransactionUncheckedUpdateOneWithoutSalaryPaymentNestedInput
@@ -485,7 +485,7 @@ export type SalaryPaymentCreateManyInput = {
   netAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
   status?: $Enums.SalaryStatus
   paidAt?: Date | string | null
-  financialAccountId: bigint | number
+  financialAccountId?: bigint | number | null
   createdAt?: Date | string
   createdById: bigint | number
 }
@@ -514,7 +514,7 @@ export type SalaryPaymentUncheckedUpdateManyInput = {
   netAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   status?: Prisma.EnumSalaryStatusFieldUpdateOperationsInput | $Enums.SalaryStatus
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  financialAccountId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  financialAccountId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdById?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
 }
@@ -772,7 +772,7 @@ export type SalaryPaymentCreateWithoutCreatedByInput = {
   paidAt?: Date | string | null
   createdAt?: Date | string
   userSalary: Prisma.UserSalaryCreateNestedOneWithoutPaymentsInput
-  financialAccount: Prisma.FinancialAccountCreateNestedOneWithoutSalaryPaymentsInput
+  financialAccount?: Prisma.FinancialAccountCreateNestedOneWithoutSalaryPaymentsInput
   financialTransaction?: Prisma.FinancialTransactionCreateNestedOneWithoutSalaryPaymentInput
 }
 
@@ -787,7 +787,7 @@ export type SalaryPaymentUncheckedCreateWithoutCreatedByInput = {
   netAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
   status?: $Enums.SalaryStatus
   paidAt?: Date | string | null
-  financialAccountId: bigint | number
+  financialAccountId?: bigint | number | null
   createdAt?: Date | string
   financialTransaction?: Prisma.FinancialTransactionUncheckedCreateNestedOneWithoutSalaryPaymentInput
 }
@@ -832,7 +832,7 @@ export type SalaryPaymentScalarWhereInput = {
   netAmount?: Prisma.DecimalFilter<"SalaryPayment"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   status?: Prisma.EnumSalaryStatusFilter<"SalaryPayment"> | $Enums.SalaryStatus
   paidAt?: Prisma.DateTimeNullableFilter<"SalaryPayment"> | Date | string | null
-  financialAccountId?: Prisma.BigIntFilter<"SalaryPayment"> | bigint | number
+  financialAccountId?: Prisma.BigIntNullableFilter<"SalaryPayment"> | bigint | number | null
   createdAt?: Prisma.DateTimeFilter<"SalaryPayment"> | Date | string
   createdById?: Prisma.BigIntFilter<"SalaryPayment"> | bigint | number
 }
@@ -907,7 +907,7 @@ export type SalaryPaymentCreateWithoutFinancialTransactionInput = {
   paidAt?: Date | string | null
   createdAt?: Date | string
   userSalary: Prisma.UserSalaryCreateNestedOneWithoutPaymentsInput
-  financialAccount: Prisma.FinancialAccountCreateNestedOneWithoutSalaryPaymentsInput
+  financialAccount?: Prisma.FinancialAccountCreateNestedOneWithoutSalaryPaymentsInput
   createdBy: Prisma.UserCreateNestedOneWithoutSalaryPaymentsCreatedInput
 }
 
@@ -922,7 +922,7 @@ export type SalaryPaymentUncheckedCreateWithoutFinancialTransactionInput = {
   netAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
   status?: $Enums.SalaryStatus
   paidAt?: Date | string | null
-  financialAccountId: bigint | number
+  financialAccountId?: bigint | number | null
   createdAt?: Date | string
   createdById: bigint | number
 }
@@ -955,7 +955,7 @@ export type SalaryPaymentUpdateWithoutFinancialTransactionInput = {
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   userSalary?: Prisma.UserSalaryUpdateOneRequiredWithoutPaymentsNestedInput
-  financialAccount?: Prisma.FinancialAccountUpdateOneRequiredWithoutSalaryPaymentsNestedInput
+  financialAccount?: Prisma.FinancialAccountUpdateOneWithoutSalaryPaymentsNestedInput
   createdBy?: Prisma.UserUpdateOneRequiredWithoutSalaryPaymentsCreatedNestedInput
 }
 
@@ -970,7 +970,7 @@ export type SalaryPaymentUncheckedUpdateWithoutFinancialTransactionInput = {
   netAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   status?: Prisma.EnumSalaryStatusFieldUpdateOperationsInput | $Enums.SalaryStatus
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  financialAccountId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  financialAccountId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdById?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
 }
@@ -986,7 +986,7 @@ export type SalaryPaymentCreateWithoutUserSalaryInput = {
   status?: $Enums.SalaryStatus
   paidAt?: Date | string | null
   createdAt?: Date | string
-  financialAccount: Prisma.FinancialAccountCreateNestedOneWithoutSalaryPaymentsInput
+  financialAccount?: Prisma.FinancialAccountCreateNestedOneWithoutSalaryPaymentsInput
   createdBy: Prisma.UserCreateNestedOneWithoutSalaryPaymentsCreatedInput
   financialTransaction?: Prisma.FinancialTransactionCreateNestedOneWithoutSalaryPaymentInput
 }
@@ -1001,7 +1001,7 @@ export type SalaryPaymentUncheckedCreateWithoutUserSalaryInput = {
   netAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
   status?: $Enums.SalaryStatus
   paidAt?: Date | string | null
-  financialAccountId: bigint | number
+  financialAccountId?: bigint | number | null
   createdAt?: Date | string
   createdById: bigint | number
   financialTransaction?: Prisma.FinancialTransactionUncheckedCreateNestedOneWithoutSalaryPaymentInput
@@ -1044,7 +1044,7 @@ export type SalaryPaymentCreateManyCreatedByInput = {
   netAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
   status?: $Enums.SalaryStatus
   paidAt?: Date | string | null
-  financialAccountId: bigint | number
+  financialAccountId?: bigint | number | null
   createdAt?: Date | string
 }
 
@@ -1060,7 +1060,7 @@ export type SalaryPaymentUpdateWithoutCreatedByInput = {
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   userSalary?: Prisma.UserSalaryUpdateOneRequiredWithoutPaymentsNestedInput
-  financialAccount?: Prisma.FinancialAccountUpdateOneRequiredWithoutSalaryPaymentsNestedInput
+  financialAccount?: Prisma.FinancialAccountUpdateOneWithoutSalaryPaymentsNestedInput
   financialTransaction?: Prisma.FinancialTransactionUpdateOneWithoutSalaryPaymentNestedInput
 }
 
@@ -1075,7 +1075,7 @@ export type SalaryPaymentUncheckedUpdateWithoutCreatedByInput = {
   netAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   status?: Prisma.EnumSalaryStatusFieldUpdateOperationsInput | $Enums.SalaryStatus
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  financialAccountId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  financialAccountId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   financialTransaction?: Prisma.FinancialTransactionUncheckedUpdateOneWithoutSalaryPaymentNestedInput
 }
@@ -1091,7 +1091,7 @@ export type SalaryPaymentUncheckedUpdateManyWithoutCreatedByInput = {
   netAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   status?: Prisma.EnumSalaryStatusFieldUpdateOperationsInput | $Enums.SalaryStatus
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  financialAccountId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  financialAccountId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -1167,7 +1167,7 @@ export type SalaryPaymentCreateManyUserSalaryInput = {
   netAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
   status?: $Enums.SalaryStatus
   paidAt?: Date | string | null
-  financialAccountId: bigint | number
+  financialAccountId?: bigint | number | null
   createdAt?: Date | string
   createdById: bigint | number
 }
@@ -1183,7 +1183,7 @@ export type SalaryPaymentUpdateWithoutUserSalaryInput = {
   status?: Prisma.EnumSalaryStatusFieldUpdateOperationsInput | $Enums.SalaryStatus
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  financialAccount?: Prisma.FinancialAccountUpdateOneRequiredWithoutSalaryPaymentsNestedInput
+  financialAccount?: Prisma.FinancialAccountUpdateOneWithoutSalaryPaymentsNestedInput
   createdBy?: Prisma.UserUpdateOneRequiredWithoutSalaryPaymentsCreatedNestedInput
   financialTransaction?: Prisma.FinancialTransactionUpdateOneWithoutSalaryPaymentNestedInput
 }
@@ -1198,7 +1198,7 @@ export type SalaryPaymentUncheckedUpdateWithoutUserSalaryInput = {
   netAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   status?: Prisma.EnumSalaryStatusFieldUpdateOperationsInput | $Enums.SalaryStatus
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  financialAccountId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  financialAccountId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdById?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   financialTransaction?: Prisma.FinancialTransactionUncheckedUpdateOneWithoutSalaryPaymentNestedInput
@@ -1214,7 +1214,7 @@ export type SalaryPaymentUncheckedUpdateManyWithoutUserSalaryInput = {
   netAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   status?: Prisma.EnumSalaryStatusFieldUpdateOperationsInput | $Enums.SalaryStatus
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  financialAccountId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  financialAccountId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdById?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
 }
@@ -1236,7 +1236,7 @@ export type SalaryPaymentSelect<ExtArgs extends runtime.Types.Extensions.Interna
   createdAt?: boolean
   createdById?: boolean
   userSalary?: boolean | Prisma.UserSalaryDefaultArgs<ExtArgs>
-  financialAccount?: boolean | Prisma.FinancialAccountDefaultArgs<ExtArgs>
+  financialAccount?: boolean | Prisma.SalaryPayment$financialAccountArgs<ExtArgs>
   createdBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   financialTransaction?: boolean | Prisma.SalaryPayment$financialTransactionArgs<ExtArgs>
 }, ExtArgs["result"]["salaryPayment"]>
@@ -1256,7 +1256,7 @@ export type SalaryPaymentSelectCreateManyAndReturn<ExtArgs extends runtime.Types
   createdAt?: boolean
   createdById?: boolean
   userSalary?: boolean | Prisma.UserSalaryDefaultArgs<ExtArgs>
-  financialAccount?: boolean | Prisma.FinancialAccountDefaultArgs<ExtArgs>
+  financialAccount?: boolean | Prisma.SalaryPayment$financialAccountArgs<ExtArgs>
   createdBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["salaryPayment"]>
 
@@ -1275,7 +1275,7 @@ export type SalaryPaymentSelectUpdateManyAndReturn<ExtArgs extends runtime.Types
   createdAt?: boolean
   createdById?: boolean
   userSalary?: boolean | Prisma.UserSalaryDefaultArgs<ExtArgs>
-  financialAccount?: boolean | Prisma.FinancialAccountDefaultArgs<ExtArgs>
+  financialAccount?: boolean | Prisma.SalaryPayment$financialAccountArgs<ExtArgs>
   createdBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["salaryPayment"]>
 
@@ -1298,18 +1298,18 @@ export type SalaryPaymentSelectScalar = {
 export type SalaryPaymentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userSalaryId" | "month" | "year" | "baseAmount" | "deductions" | "bonuses" | "netAmount" | "status" | "paidAt" | "financialAccountId" | "createdAt" | "createdById", ExtArgs["result"]["salaryPayment"]>
 export type SalaryPaymentInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   userSalary?: boolean | Prisma.UserSalaryDefaultArgs<ExtArgs>
-  financialAccount?: boolean | Prisma.FinancialAccountDefaultArgs<ExtArgs>
+  financialAccount?: boolean | Prisma.SalaryPayment$financialAccountArgs<ExtArgs>
   createdBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   financialTransaction?: boolean | Prisma.SalaryPayment$financialTransactionArgs<ExtArgs>
 }
 export type SalaryPaymentIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   userSalary?: boolean | Prisma.UserSalaryDefaultArgs<ExtArgs>
-  financialAccount?: boolean | Prisma.FinancialAccountDefaultArgs<ExtArgs>
+  financialAccount?: boolean | Prisma.SalaryPayment$financialAccountArgs<ExtArgs>
   createdBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }
 export type SalaryPaymentIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   userSalary?: boolean | Prisma.UserSalaryDefaultArgs<ExtArgs>
-  financialAccount?: boolean | Prisma.FinancialAccountDefaultArgs<ExtArgs>
+  financialAccount?: boolean | Prisma.SalaryPayment$financialAccountArgs<ExtArgs>
   createdBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }
 
@@ -1317,7 +1317,7 @@ export type $SalaryPaymentPayload<ExtArgs extends runtime.Types.Extensions.Inter
   name: "SalaryPayment"
   objects: {
     userSalary: Prisma.$UserSalaryPayload<ExtArgs>
-    financialAccount: Prisma.$FinancialAccountPayload<ExtArgs>
+    financialAccount: Prisma.$FinancialAccountPayload<ExtArgs> | null
     createdBy: Prisma.$UserPayload<ExtArgs>
     financialTransaction: Prisma.$FinancialTransactionPayload<ExtArgs> | null
   }
@@ -1332,7 +1332,7 @@ export type $SalaryPaymentPayload<ExtArgs extends runtime.Types.Extensions.Inter
     netAmount: runtime.Decimal
     status: $Enums.SalaryStatus
     paidAt: Date | null
-    financialAccountId: bigint
+    financialAccountId: bigint | null
     createdAt: Date
     createdById: bigint
   }, ExtArgs["result"]["salaryPayment"]>
@@ -1730,7 +1730,7 @@ readonly fields: SalaryPaymentFieldRefs;
 export interface Prisma__SalaryPaymentClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   userSalary<T extends Prisma.UserSalaryDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserSalaryDefaultArgs<ExtArgs>>): Prisma.Prisma__UserSalaryClient<runtime.Types.Result.GetResult<Prisma.$UserSalaryPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
-  financialAccount<T extends Prisma.FinancialAccountDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.FinancialAccountDefaultArgs<ExtArgs>>): Prisma.Prisma__FinancialAccountClient<runtime.Types.Result.GetResult<Prisma.$FinancialAccountPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  financialAccount<T extends Prisma.SalaryPayment$financialAccountArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.SalaryPayment$financialAccountArgs<ExtArgs>>): Prisma.Prisma__FinancialAccountClient<runtime.Types.Result.GetResult<Prisma.$FinancialAccountPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   createdBy<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   financialTransaction<T extends Prisma.SalaryPayment$financialTransactionArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.SalaryPayment$financialTransactionArgs<ExtArgs>>): Prisma.Prisma__FinancialTransactionClient<runtime.Types.Result.GetResult<Prisma.$FinancialTransactionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
@@ -2173,6 +2173,25 @@ export type SalaryPaymentDeleteManyArgs<ExtArgs extends runtime.Types.Extensions
    * Limit how many SalaryPayments to delete.
    */
   limit?: number
+}
+
+/**
+ * SalaryPayment.financialAccount
+ */
+export type SalaryPayment$financialAccountArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the FinancialAccount
+   */
+  select?: Prisma.FinancialAccountSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the FinancialAccount
+   */
+  omit?: Prisma.FinancialAccountOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.FinancialAccountInclude<ExtArgs> | null
+  where?: Prisma.FinancialAccountWhereInput
 }
 
 /**
