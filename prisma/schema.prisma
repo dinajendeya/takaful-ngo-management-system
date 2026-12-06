@@ -251,6 +251,7 @@ enum AuditEntityType {
   PARCEL
   PROJECT
   PROJECT_PARCEL
+  PROJECT_MONETARY_AID
   DISTRIBUTION
   DONOR
   DONOR_ACCOUNT
@@ -360,10 +361,11 @@ model Family {
   createdBy       User    @relation("FamilyCreatedBy", fields: [createdById], references: [id])
   verifiedBy      User?   @relation("FamilyVerifiedBy", fields: [verifiedById], references: [id])
 
-  members         FamilyMember[]
-  assessment      FamilyAssessment?
-  requests        FamilyRequest[]
-  receivedParcels FamilyReceivedParcel[]
+  members            FamilyMember[]
+  assessment         FamilyAssessment?
+  requests           FamilyRequest[]
+  receivedParcels    FamilyReceivedParcel[]
+  receivedMonetaries FamilyReceivedMonetary[]
 
   @@index([status])
   @@index([createdById])
@@ -577,6 +579,7 @@ model Project {
   projectParcels        ProjectParcel[]
   distributions         Distribution[]
   projectFunds          ProjectFund[]
+  monetaryAids          ProjectMonetaryAid[]
   inventoryTransactions InventoryTransaction[]
   donations             Donation[]
 
@@ -625,10 +628,11 @@ model Distribution {
   distributedAt   DateTime @default(now()) @map("distributed_at")
   notes           String?  @db.Text
 
-  branch          Branch                 @relation(fields: [branchId], references: [id])
-  project         Project                @relation(fields: [projectId], references: [id])
-  distributedBy   User                   @relation(fields: [distributedById], references: [id])
-  receivedParcels FamilyReceivedParcel[]
+  branch             Branch                   @relation(fields: [branchId], references: [id])
+  project            Project                  @relation(fields: [projectId], references: [id])
+  distributedBy      User                     @relation(fields: [distributedById], references: [id])
+  receivedParcels    FamilyReceivedParcel[]
+  receivedMonetaries FamilyReceivedMonetary[]
 
   @@index([projectId])
   @@index([branchId])
@@ -651,6 +655,40 @@ model FamilyReceivedParcel {
   @@index([familyId])
   @@index([projectParcelAllocationId])
   @@map("family_received_parcels")
+}
+
+model ProjectMonetaryAid {
+  id            BigInt  @id @default(autoincrement())
+  projectId     BigInt  @map("project_id")
+  projectFundId BigInt  @map("project_fund_id")
+  amount        Decimal @db.Decimal(15, 2)
+  currency      String  @db.VarChar(3)
+  description   String? @db.VarChar(255)
+
+  project      Project                  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  projectFund  ProjectFund              @relation(fields: [projectFundId], references: [id], onDelete: Restrict)
+  receivedAids FamilyReceivedMonetary[]
+
+  @@index([projectId])
+  @@index([projectFundId])
+  @@map("project_monetary_aids")
+}
+
+model FamilyReceivedMonetary {
+  id                   BigInt @id @default(autoincrement())
+  distributionId       BigInt @map("distribution_id")
+  familyId             BigInt @map("family_id")
+  projectMonetaryAidId BigInt @map("project_monetary_aid_id")
+
+  distribution       Distribution       @relation(fields: [distributionId], references: [id], onDelete: Cascade)
+  family             Family             @relation(fields: [familyId], references: [id], onDelete: Restrict)
+  projectMonetaryAid ProjectMonetaryAid @relation(fields: [projectMonetaryAidId], references: [id], onDelete: Restrict)
+  projectExpense     ProjectExpense?
+
+  @@unique([familyId, projectMonetaryAidId])
+  @@index([distributionId])
+  @@index([projectMonetaryAidId])
+  @@map("family_received_monetaries")
 }
 
 model Donor {
@@ -872,6 +910,7 @@ model ProjectFund {
   financialAccount      FinancialAccount       @relation(fields: [financialAccountId], references: [id], onDelete: Restrict)
   financialTransactions FinancialTransaction[]
   expenses              ProjectExpense[]
+  monetaryAids          ProjectMonetaryAid[]
 
   @@unique([projectId, financialAccountId])
   @@index([financialAccountId])
@@ -879,18 +918,20 @@ model ProjectFund {
 }
 
 model ProjectExpense {
-  id            BigInt                 @id @default(autoincrement())
-  projectFundId BigInt                 @map("project_fund_id")
-  category      ProjectExpenseCategory
-  amount        Decimal                @db.Decimal(15, 2)
-  description   String?                @db.Text
+  id                       BigInt                 @id @default(autoincrement())
+  projectFundId            BigInt                 @map("project_fund_id")
+  familyReceivedMonetaryId BigInt?                @unique @map("family_received_monetary_id")
+  category                 ProjectExpenseCategory
+  amount                   Decimal                @db.Decimal(15, 2)
+  description              String?                @db.Text
 
   createdAt   DateTime @default(now()) @map("created_at")
   createdById BigInt   @map("created_by")
 
-  financialTransaction FinancialTransaction?
-  projectFund          ProjectFund           @relation(fields: [projectFundId], references: [id], onDelete: Restrict)
-  createdBy            User                  @relation(fields: [createdById], references: [id])
+  financialTransaction   FinancialTransaction?
+  familyReceivedMonetary FamilyReceivedMonetary? @relation(fields: [familyReceivedMonetaryId], references: [id], onDelete: Restrict)
+  projectFund            ProjectFund             @relation(fields: [projectFundId], references: [id], onDelete: Restrict)
+  createdBy              User                    @relation(fields: [createdById], references: [id])
 
   @@index([projectFundId])
   @@map("project_expenses")

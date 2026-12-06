@@ -1,6 +1,8 @@
 import { randomUUID } from "node:crypto";
 import type { Prisma } from "../../src/generated/prisma/client.js";
 import { DonorAccountStatus, DonorType } from "../../src/generated/prisma/enums.js";
+import { PrincipalType } from "../../src/common/types/auth-user.js";
+import { signAccessToken } from "../../src/common/utils/jwt.js";
 import { prisma } from "../../src/lib/prisma.js";
 
 let sequence = 0;
@@ -40,6 +42,12 @@ export const createTestDonor = (overrides: CreateTestDonorOverrides = {}) => {
     },
   });
 };
+
+export const createTestDonorAccessToken = (donor: { id: bigint }) =>
+  signAccessToken({
+    sub: donor.id.toString(),
+    principalType: PrincipalType.DONOR,
+  });
 
 export const createTestDonorAccount = (
   donorId: bigint,

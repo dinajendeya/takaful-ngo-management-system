@@ -99,7 +99,7 @@ export type Project = Prisma.ProjectModel
 export type ProjectParcel = Prisma.ProjectParcelModel
 /**
  * Model ProjectParcelAllocation
- *
+ * 
  */
 export type ProjectParcelAllocation = Prisma.ProjectParcelAllocationModel
 /**
@@ -109,9 +109,19 @@ export type ProjectParcelAllocation = Prisma.ProjectParcelAllocationModel
 export type Distribution = Prisma.DistributionModel
 /**
  * Model FamilyReceivedParcel
- * 
+ *
  */
 export type FamilyReceivedParcel = Prisma.FamilyReceivedParcelModel
+/**
+ * Model ProjectMonetaryAid
+ *
+ */
+export type ProjectMonetaryAid = Prisma.ProjectMonetaryAidModel
+/**
+ * Model FamilyReceivedMonetary
+ *
+ */
+export type FamilyReceivedMonetary = Prisma.FamilyReceivedMonetaryModel
 /**
  * Model Donor
  * 

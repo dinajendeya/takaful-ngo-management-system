@@ -333,6 +333,7 @@ export type FamilyWhereInput = {
   assessment?: Prisma.XOR<Prisma.FamilyAssessmentNullableScalarRelationFilter, Prisma.FamilyAssessmentWhereInput> | null
   requests?: Prisma.FamilyRequestListRelationFilter
   receivedParcels?: Prisma.FamilyReceivedParcelListRelationFilter
+  receivedMonetaries?: Prisma.FamilyReceivedMonetaryListRelationFilter
 }
 
 export type FamilyOrderByWithRelationInput = {
@@ -361,6 +362,7 @@ export type FamilyOrderByWithRelationInput = {
   assessment?: Prisma.FamilyAssessmentOrderByWithRelationInput
   requests?: Prisma.FamilyRequestOrderByRelationAggregateInput
   receivedParcels?: Prisma.FamilyReceivedParcelOrderByRelationAggregateInput
+  receivedMonetaries?: Prisma.FamilyReceivedMonetaryOrderByRelationAggregateInput
 }
 
 export type FamilyWhereUniqueInput = Prisma.AtLeast<{
@@ -392,6 +394,7 @@ export type FamilyWhereUniqueInput = Prisma.AtLeast<{
   assessment?: Prisma.XOR<Prisma.FamilyAssessmentNullableScalarRelationFilter, Prisma.FamilyAssessmentWhereInput> | null
   requests?: Prisma.FamilyRequestListRelationFilter
   receivedParcels?: Prisma.FamilyReceivedParcelListRelationFilter
+  receivedMonetaries?: Prisma.FamilyReceivedMonetaryListRelationFilter
 }, "id" | "publicId" | "refreshToken" | "primaryPhone">
 
 export type FamilyOrderByWithAggregationInput = {
@@ -461,6 +464,7 @@ export type FamilyCreateInput = {
   assessment?: Prisma.FamilyAssessmentCreateNestedOneWithoutFamilyInput
   requests?: Prisma.FamilyRequestCreateNestedManyWithoutFamilyInput
   receivedParcels?: Prisma.FamilyReceivedParcelCreateNestedManyWithoutFamilyInput
+  receivedMonetaries?: Prisma.FamilyReceivedMonetaryCreateNestedManyWithoutFamilyInput
 }
 
 export type FamilyUncheckedCreateInput = {
@@ -484,6 +488,7 @@ export type FamilyUncheckedCreateInput = {
   assessment?: Prisma.FamilyAssessmentUncheckedCreateNestedOneWithoutFamilyInput
   requests?: Prisma.FamilyRequestUncheckedCreateNestedManyWithoutFamilyInput
   receivedParcels?: Prisma.FamilyReceivedParcelUncheckedCreateNestedManyWithoutFamilyInput
+  receivedMonetaries?: Prisma.FamilyReceivedMonetaryUncheckedCreateNestedManyWithoutFamilyInput
 }
 
 export type FamilyUpdateInput = {
@@ -507,6 +512,7 @@ export type FamilyUpdateInput = {
   assessment?: Prisma.FamilyAssessmentUpdateOneWithoutFamilyNestedInput
   requests?: Prisma.FamilyRequestUpdateManyWithoutFamilyNestedInput
   receivedParcels?: Prisma.FamilyReceivedParcelUpdateManyWithoutFamilyNestedInput
+  receivedMonetaries?: Prisma.FamilyReceivedMonetaryUpdateManyWithoutFamilyNestedInput
 }
 
 export type FamilyUncheckedUpdateInput = {
@@ -530,6 +536,7 @@ export type FamilyUncheckedUpdateInput = {
   assessment?: Prisma.FamilyAssessmentUncheckedUpdateOneWithoutFamilyNestedInput
   requests?: Prisma.FamilyRequestUncheckedUpdateManyWithoutFamilyNestedInput
   receivedParcels?: Prisma.FamilyReceivedParcelUncheckedUpdateManyWithoutFamilyNestedInput
+  receivedMonetaries?: Prisma.FamilyReceivedMonetaryUncheckedUpdateManyWithoutFamilyNestedInput
 }
 
 export type FamilyCreateManyInput = {
@@ -944,6 +951,20 @@ export type FamilyUpdateOneRequiredWithoutReceivedParcelsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.FamilyUpdateToOneWithWhereWithoutReceivedParcelsInput, Prisma.FamilyUpdateWithoutReceivedParcelsInput>, Prisma.FamilyUncheckedUpdateWithoutReceivedParcelsInput>
 }
 
+export type FamilyCreateNestedOneWithoutReceivedMonetariesInput = {
+  create?: Prisma.XOR<Prisma.FamilyCreateWithoutReceivedMonetariesInput, Prisma.FamilyUncheckedCreateWithoutReceivedMonetariesInput>
+  connectOrCreate?: Prisma.FamilyCreateOrConnectWithoutReceivedMonetariesInput
+  connect?: Prisma.FamilyWhereUniqueInput
+}
+
+export type FamilyUpdateOneRequiredWithoutReceivedMonetariesNestedInput = {
+  create?: Prisma.XOR<Prisma.FamilyCreateWithoutReceivedMonetariesInput, Prisma.FamilyUncheckedCreateWithoutReceivedMonetariesInput>
+  connectOrCreate?: Prisma.FamilyCreateOrConnectWithoutReceivedMonetariesInput
+  upsert?: Prisma.FamilyUpsertWithoutReceivedMonetariesInput
+  connect?: Prisma.FamilyWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.FamilyUpdateToOneWithWhereWithoutReceivedMonetariesInput, Prisma.FamilyUpdateWithoutReceivedMonetariesInput>, Prisma.FamilyUncheckedUpdateWithoutReceivedMonetariesInput>
+}
+
 export type FamilyCreateWithoutBranchInput = {
   id?: bigint | number
   publicId: string
@@ -964,6 +985,7 @@ export type FamilyCreateWithoutBranchInput = {
   assessment?: Prisma.FamilyAssessmentCreateNestedOneWithoutFamilyInput
   requests?: Prisma.FamilyRequestCreateNestedManyWithoutFamilyInput
   receivedParcels?: Prisma.FamilyReceivedParcelCreateNestedManyWithoutFamilyInput
+  receivedMonetaries?: Prisma.FamilyReceivedMonetaryCreateNestedManyWithoutFamilyInput
 }
 
 export type FamilyUncheckedCreateWithoutBranchInput = {
@@ -986,6 +1008,7 @@ export type FamilyUncheckedCreateWithoutBranchInput = {
   assessment?: Prisma.FamilyAssessmentUncheckedCreateNestedOneWithoutFamilyInput
   requests?: Prisma.FamilyRequestUncheckedCreateNestedManyWithoutFamilyInput
   receivedParcels?: Prisma.FamilyReceivedParcelUncheckedCreateNestedManyWithoutFamilyInput
+  receivedMonetaries?: Prisma.FamilyReceivedMonetaryUncheckedCreateNestedManyWithoutFamilyInput
 }
 
 export type FamilyCreateOrConnectWithoutBranchInput = {
@@ -1056,6 +1079,7 @@ export type FamilyCreateWithoutCreatedByInput = {
   assessment?: Prisma.FamilyAssessmentCreateNestedOneWithoutFamilyInput
   requests?: Prisma.FamilyRequestCreateNestedManyWithoutFamilyInput
   receivedParcels?: Prisma.FamilyReceivedParcelCreateNestedManyWithoutFamilyInput
+  receivedMonetaries?: Prisma.FamilyReceivedMonetaryCreateNestedManyWithoutFamilyInput
 }
 
 export type FamilyUncheckedCreateWithoutCreatedByInput = {
@@ -1078,6 +1102,7 @@ export type FamilyUncheckedCreateWithoutCreatedByInput = {
   assessment?: Prisma.FamilyAssessmentUncheckedCreateNestedOneWithoutFamilyInput
   requests?: Prisma.FamilyRequestUncheckedCreateNestedManyWithoutFamilyInput
   receivedParcels?: Prisma.FamilyReceivedParcelUncheckedCreateNestedManyWithoutFamilyInput
+  receivedMonetaries?: Prisma.FamilyReceivedMonetaryUncheckedCreateNestedManyWithoutFamilyInput
 }
 
 export type FamilyCreateOrConnectWithoutCreatedByInput = {
@@ -1110,6 +1135,7 @@ export type FamilyCreateWithoutVerifiedByInput = {
   assessment?: Prisma.FamilyAssessmentCreateNestedOneWithoutFamilyInput
   requests?: Prisma.FamilyRequestCreateNestedManyWithoutFamilyInput
   receivedParcels?: Prisma.FamilyReceivedParcelCreateNestedManyWithoutFamilyInput
+  receivedMonetaries?: Prisma.FamilyReceivedMonetaryCreateNestedManyWithoutFamilyInput
 }
 
 export type FamilyUncheckedCreateWithoutVerifiedByInput = {
@@ -1132,6 +1158,7 @@ export type FamilyUncheckedCreateWithoutVerifiedByInput = {
   assessment?: Prisma.FamilyAssessmentUncheckedCreateNestedOneWithoutFamilyInput
   requests?: Prisma.FamilyRequestUncheckedCreateNestedManyWithoutFamilyInput
   receivedParcels?: Prisma.FamilyReceivedParcelUncheckedCreateNestedManyWithoutFamilyInput
+  receivedMonetaries?: Prisma.FamilyReceivedMonetaryUncheckedCreateNestedManyWithoutFamilyInput
 }
 
 export type FamilyCreateOrConnectWithoutVerifiedByInput = {
@@ -1196,6 +1223,7 @@ export type FamilyCreateWithoutOriginalAddressInput = {
   assessment?: Prisma.FamilyAssessmentCreateNestedOneWithoutFamilyInput
   requests?: Prisma.FamilyRequestCreateNestedManyWithoutFamilyInput
   receivedParcels?: Prisma.FamilyReceivedParcelCreateNestedManyWithoutFamilyInput
+  receivedMonetaries?: Prisma.FamilyReceivedMonetaryCreateNestedManyWithoutFamilyInput
 }
 
 export type FamilyUncheckedCreateWithoutOriginalAddressInput = {
@@ -1218,6 +1246,7 @@ export type FamilyUncheckedCreateWithoutOriginalAddressInput = {
   assessment?: Prisma.FamilyAssessmentUncheckedCreateNestedOneWithoutFamilyInput
   requests?: Prisma.FamilyRequestUncheckedCreateNestedManyWithoutFamilyInput
   receivedParcels?: Prisma.FamilyReceivedParcelUncheckedCreateNestedManyWithoutFamilyInput
+  receivedMonetaries?: Prisma.FamilyReceivedMonetaryUncheckedCreateNestedManyWithoutFamilyInput
 }
 
 export type FamilyCreateOrConnectWithoutOriginalAddressInput = {
@@ -1250,6 +1279,7 @@ export type FamilyCreateWithoutCurrentAddressInput = {
   assessment?: Prisma.FamilyAssessmentCreateNestedOneWithoutFamilyInput
   requests?: Prisma.FamilyRequestCreateNestedManyWithoutFamilyInput
   receivedParcels?: Prisma.FamilyReceivedParcelCreateNestedManyWithoutFamilyInput
+  receivedMonetaries?: Prisma.FamilyReceivedMonetaryCreateNestedManyWithoutFamilyInput
 }
 
 export type FamilyUncheckedCreateWithoutCurrentAddressInput = {
@@ -1272,6 +1302,7 @@ export type FamilyUncheckedCreateWithoutCurrentAddressInput = {
   assessment?: Prisma.FamilyAssessmentUncheckedCreateNestedOneWithoutFamilyInput
   requests?: Prisma.FamilyRequestUncheckedCreateNestedManyWithoutFamilyInput
   receivedParcels?: Prisma.FamilyReceivedParcelUncheckedCreateNestedManyWithoutFamilyInput
+  receivedMonetaries?: Prisma.FamilyReceivedMonetaryUncheckedCreateNestedManyWithoutFamilyInput
 }
 
 export type FamilyCreateOrConnectWithoutCurrentAddressInput = {
@@ -1336,6 +1367,7 @@ export type FamilyCreateWithoutMembersInput = {
   assessment?: Prisma.FamilyAssessmentCreateNestedOneWithoutFamilyInput
   requests?: Prisma.FamilyRequestCreateNestedManyWithoutFamilyInput
   receivedParcels?: Prisma.FamilyReceivedParcelCreateNestedManyWithoutFamilyInput
+  receivedMonetaries?: Prisma.FamilyReceivedMonetaryCreateNestedManyWithoutFamilyInput
 }
 
 export type FamilyUncheckedCreateWithoutMembersInput = {
@@ -1358,6 +1390,7 @@ export type FamilyUncheckedCreateWithoutMembersInput = {
   assessment?: Prisma.FamilyAssessmentUncheckedCreateNestedOneWithoutFamilyInput
   requests?: Prisma.FamilyRequestUncheckedCreateNestedManyWithoutFamilyInput
   receivedParcels?: Prisma.FamilyReceivedParcelUncheckedCreateNestedManyWithoutFamilyInput
+  receivedMonetaries?: Prisma.FamilyReceivedMonetaryUncheckedCreateNestedManyWithoutFamilyInput
 }
 
 export type FamilyCreateOrConnectWithoutMembersInput = {
@@ -1396,6 +1429,7 @@ export type FamilyUpdateWithoutMembersInput = {
   assessment?: Prisma.FamilyAssessmentUpdateOneWithoutFamilyNestedInput
   requests?: Prisma.FamilyRequestUpdateManyWithoutFamilyNestedInput
   receivedParcels?: Prisma.FamilyReceivedParcelUpdateManyWithoutFamilyNestedInput
+  receivedMonetaries?: Prisma.FamilyReceivedMonetaryUpdateManyWithoutFamilyNestedInput
 }
 
 export type FamilyUncheckedUpdateWithoutMembersInput = {
@@ -1418,6 +1452,7 @@ export type FamilyUncheckedUpdateWithoutMembersInput = {
   assessment?: Prisma.FamilyAssessmentUncheckedUpdateOneWithoutFamilyNestedInput
   requests?: Prisma.FamilyRequestUncheckedUpdateManyWithoutFamilyNestedInput
   receivedParcels?: Prisma.FamilyReceivedParcelUncheckedUpdateManyWithoutFamilyNestedInput
+  receivedMonetaries?: Prisma.FamilyReceivedMonetaryUncheckedUpdateManyWithoutFamilyNestedInput
 }
 
 export type FamilyCreateWithoutAssessmentInput = {
@@ -1440,6 +1475,7 @@ export type FamilyCreateWithoutAssessmentInput = {
   members?: Prisma.FamilyMemberCreateNestedManyWithoutFamilyInput
   requests?: Prisma.FamilyRequestCreateNestedManyWithoutFamilyInput
   receivedParcels?: Prisma.FamilyReceivedParcelCreateNestedManyWithoutFamilyInput
+  receivedMonetaries?: Prisma.FamilyReceivedMonetaryCreateNestedManyWithoutFamilyInput
 }
 
 export type FamilyUncheckedCreateWithoutAssessmentInput = {
@@ -1462,6 +1498,7 @@ export type FamilyUncheckedCreateWithoutAssessmentInput = {
   members?: Prisma.FamilyMemberUncheckedCreateNestedManyWithoutFamilyInput
   requests?: Prisma.FamilyRequestUncheckedCreateNestedManyWithoutFamilyInput
   receivedParcels?: Prisma.FamilyReceivedParcelUncheckedCreateNestedManyWithoutFamilyInput
+  receivedMonetaries?: Prisma.FamilyReceivedMonetaryUncheckedCreateNestedManyWithoutFamilyInput
 }
 
 export type FamilyCreateOrConnectWithoutAssessmentInput = {
@@ -1500,6 +1537,7 @@ export type FamilyUpdateWithoutAssessmentInput = {
   members?: Prisma.FamilyMemberUpdateManyWithoutFamilyNestedInput
   requests?: Prisma.FamilyRequestUpdateManyWithoutFamilyNestedInput
   receivedParcels?: Prisma.FamilyReceivedParcelUpdateManyWithoutFamilyNestedInput
+  receivedMonetaries?: Prisma.FamilyReceivedMonetaryUpdateManyWithoutFamilyNestedInput
 }
 
 export type FamilyUncheckedUpdateWithoutAssessmentInput = {
@@ -1522,6 +1560,7 @@ export type FamilyUncheckedUpdateWithoutAssessmentInput = {
   members?: Prisma.FamilyMemberUncheckedUpdateManyWithoutFamilyNestedInput
   requests?: Prisma.FamilyRequestUncheckedUpdateManyWithoutFamilyNestedInput
   receivedParcels?: Prisma.FamilyReceivedParcelUncheckedUpdateManyWithoutFamilyNestedInput
+  receivedMonetaries?: Prisma.FamilyReceivedMonetaryUncheckedUpdateManyWithoutFamilyNestedInput
 }
 
 export type FamilyCreateWithoutRequestsInput = {
@@ -1544,6 +1583,7 @@ export type FamilyCreateWithoutRequestsInput = {
   members?: Prisma.FamilyMemberCreateNestedManyWithoutFamilyInput
   assessment?: Prisma.FamilyAssessmentCreateNestedOneWithoutFamilyInput
   receivedParcels?: Prisma.FamilyReceivedParcelCreateNestedManyWithoutFamilyInput
+  receivedMonetaries?: Prisma.FamilyReceivedMonetaryCreateNestedManyWithoutFamilyInput
 }
 
 export type FamilyUncheckedCreateWithoutRequestsInput = {
@@ -1566,6 +1606,7 @@ export type FamilyUncheckedCreateWithoutRequestsInput = {
   members?: Prisma.FamilyMemberUncheckedCreateNestedManyWithoutFamilyInput
   assessment?: Prisma.FamilyAssessmentUncheckedCreateNestedOneWithoutFamilyInput
   receivedParcels?: Prisma.FamilyReceivedParcelUncheckedCreateNestedManyWithoutFamilyInput
+  receivedMonetaries?: Prisma.FamilyReceivedMonetaryUncheckedCreateNestedManyWithoutFamilyInput
 }
 
 export type FamilyCreateOrConnectWithoutRequestsInput = {
@@ -1604,6 +1645,7 @@ export type FamilyUpdateWithoutRequestsInput = {
   members?: Prisma.FamilyMemberUpdateManyWithoutFamilyNestedInput
   assessment?: Prisma.FamilyAssessmentUpdateOneWithoutFamilyNestedInput
   receivedParcels?: Prisma.FamilyReceivedParcelUpdateManyWithoutFamilyNestedInput
+  receivedMonetaries?: Prisma.FamilyReceivedMonetaryUpdateManyWithoutFamilyNestedInput
 }
 
 export type FamilyUncheckedUpdateWithoutRequestsInput = {
@@ -1626,6 +1668,7 @@ export type FamilyUncheckedUpdateWithoutRequestsInput = {
   members?: Prisma.FamilyMemberUncheckedUpdateManyWithoutFamilyNestedInput
   assessment?: Prisma.FamilyAssessmentUncheckedUpdateOneWithoutFamilyNestedInput
   receivedParcels?: Prisma.FamilyReceivedParcelUncheckedUpdateManyWithoutFamilyNestedInput
+  receivedMonetaries?: Prisma.FamilyReceivedMonetaryUncheckedUpdateManyWithoutFamilyNestedInput
 }
 
 export type FamilyCreateWithoutReceivedParcelsInput = {
@@ -1648,6 +1691,7 @@ export type FamilyCreateWithoutReceivedParcelsInput = {
   members?: Prisma.FamilyMemberCreateNestedManyWithoutFamilyInput
   assessment?: Prisma.FamilyAssessmentCreateNestedOneWithoutFamilyInput
   requests?: Prisma.FamilyRequestCreateNestedManyWithoutFamilyInput
+  receivedMonetaries?: Prisma.FamilyReceivedMonetaryCreateNestedManyWithoutFamilyInput
 }
 
 export type FamilyUncheckedCreateWithoutReceivedParcelsInput = {
@@ -1670,6 +1714,7 @@ export type FamilyUncheckedCreateWithoutReceivedParcelsInput = {
   members?: Prisma.FamilyMemberUncheckedCreateNestedManyWithoutFamilyInput
   assessment?: Prisma.FamilyAssessmentUncheckedCreateNestedOneWithoutFamilyInput
   requests?: Prisma.FamilyRequestUncheckedCreateNestedManyWithoutFamilyInput
+  receivedMonetaries?: Prisma.FamilyReceivedMonetaryUncheckedCreateNestedManyWithoutFamilyInput
 }
 
 export type FamilyCreateOrConnectWithoutReceivedParcelsInput = {
@@ -1708,6 +1753,7 @@ export type FamilyUpdateWithoutReceivedParcelsInput = {
   members?: Prisma.FamilyMemberUpdateManyWithoutFamilyNestedInput
   assessment?: Prisma.FamilyAssessmentUpdateOneWithoutFamilyNestedInput
   requests?: Prisma.FamilyRequestUpdateManyWithoutFamilyNestedInput
+  receivedMonetaries?: Prisma.FamilyReceivedMonetaryUpdateManyWithoutFamilyNestedInput
 }
 
 export type FamilyUncheckedUpdateWithoutReceivedParcelsInput = {
@@ -1730,6 +1776,115 @@ export type FamilyUncheckedUpdateWithoutReceivedParcelsInput = {
   members?: Prisma.FamilyMemberUncheckedUpdateManyWithoutFamilyNestedInput
   assessment?: Prisma.FamilyAssessmentUncheckedUpdateOneWithoutFamilyNestedInput
   requests?: Prisma.FamilyRequestUncheckedUpdateManyWithoutFamilyNestedInput
+  receivedMonetaries?: Prisma.FamilyReceivedMonetaryUncheckedUpdateManyWithoutFamilyNestedInput
+}
+
+export type FamilyCreateWithoutReceivedMonetariesInput = {
+  id?: bigint | number
+  publicId: string
+  passwordHash: string
+  refreshToken?: string | null
+  mustChangePassword?: boolean
+  primaryPhone: string
+  emergencyPhone?: string | null
+  status?: $Enums.FamilyStatus
+  verifiedAt?: Date | string | null
+  createdAt?: Date | string
+  deletedAt?: Date | string | null
+  branch: Prisma.BranchCreateNestedOneWithoutFamiliesInput
+  originalAddress: Prisma.AddressCreateNestedOneWithoutOriginalFamiliesInput
+  currentAddress: Prisma.AddressCreateNestedOneWithoutCurrentFamiliesInput
+  createdBy: Prisma.UserCreateNestedOneWithoutCreatedFamiliesInput
+  verifiedBy?: Prisma.UserCreateNestedOneWithoutVerifiedFamiliesInput
+  members?: Prisma.FamilyMemberCreateNestedManyWithoutFamilyInput
+  assessment?: Prisma.FamilyAssessmentCreateNestedOneWithoutFamilyInput
+  requests?: Prisma.FamilyRequestCreateNestedManyWithoutFamilyInput
+  receivedParcels?: Prisma.FamilyReceivedParcelCreateNestedManyWithoutFamilyInput
+}
+
+export type FamilyUncheckedCreateWithoutReceivedMonetariesInput = {
+  id?: bigint | number
+  publicId: string
+  branchId: bigint | number
+  passwordHash: string
+  refreshToken?: string | null
+  mustChangePassword?: boolean
+  primaryPhone: string
+  emergencyPhone?: string | null
+  originalAddressId: bigint | number
+  currentAddressId: bigint | number
+  status?: $Enums.FamilyStatus
+  createdById: bigint | number
+  verifiedById?: bigint | number | null
+  verifiedAt?: Date | string | null
+  createdAt?: Date | string
+  deletedAt?: Date | string | null
+  members?: Prisma.FamilyMemberUncheckedCreateNestedManyWithoutFamilyInput
+  assessment?: Prisma.FamilyAssessmentUncheckedCreateNestedOneWithoutFamilyInput
+  requests?: Prisma.FamilyRequestUncheckedCreateNestedManyWithoutFamilyInput
+  receivedParcels?: Prisma.FamilyReceivedParcelUncheckedCreateNestedManyWithoutFamilyInput
+}
+
+export type FamilyCreateOrConnectWithoutReceivedMonetariesInput = {
+  where: Prisma.FamilyWhereUniqueInput
+  create: Prisma.XOR<Prisma.FamilyCreateWithoutReceivedMonetariesInput, Prisma.FamilyUncheckedCreateWithoutReceivedMonetariesInput>
+}
+
+export type FamilyUpsertWithoutReceivedMonetariesInput = {
+  update: Prisma.XOR<Prisma.FamilyUpdateWithoutReceivedMonetariesInput, Prisma.FamilyUncheckedUpdateWithoutReceivedMonetariesInput>
+  create: Prisma.XOR<Prisma.FamilyCreateWithoutReceivedMonetariesInput, Prisma.FamilyUncheckedCreateWithoutReceivedMonetariesInput>
+  where?: Prisma.FamilyWhereInput
+}
+
+export type FamilyUpdateToOneWithWhereWithoutReceivedMonetariesInput = {
+  where?: Prisma.FamilyWhereInput
+  data: Prisma.XOR<Prisma.FamilyUpdateWithoutReceivedMonetariesInput, Prisma.FamilyUncheckedUpdateWithoutReceivedMonetariesInput>
+}
+
+export type FamilyUpdateWithoutReceivedMonetariesInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  publicId?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  primaryPhone?: Prisma.StringFieldUpdateOperationsInput | string
+  emergencyPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumFamilyStatusFieldUpdateOperationsInput | $Enums.FamilyStatus
+  verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  branch?: Prisma.BranchUpdateOneRequiredWithoutFamiliesNestedInput
+  originalAddress?: Prisma.AddressUpdateOneRequiredWithoutOriginalFamiliesNestedInput
+  currentAddress?: Prisma.AddressUpdateOneRequiredWithoutCurrentFamiliesNestedInput
+  createdBy?: Prisma.UserUpdateOneRequiredWithoutCreatedFamiliesNestedInput
+  verifiedBy?: Prisma.UserUpdateOneWithoutVerifiedFamiliesNestedInput
+  members?: Prisma.FamilyMemberUpdateManyWithoutFamilyNestedInput
+  assessment?: Prisma.FamilyAssessmentUpdateOneWithoutFamilyNestedInput
+  requests?: Prisma.FamilyRequestUpdateManyWithoutFamilyNestedInput
+  receivedParcels?: Prisma.FamilyReceivedParcelUpdateManyWithoutFamilyNestedInput
+}
+
+export type FamilyUncheckedUpdateWithoutReceivedMonetariesInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  publicId?: Prisma.StringFieldUpdateOperationsInput | string
+  branchId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  primaryPhone?: Prisma.StringFieldUpdateOperationsInput | string
+  emergencyPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  originalAddressId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  currentAddressId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  status?: Prisma.EnumFamilyStatusFieldUpdateOperationsInput | $Enums.FamilyStatus
+  createdById?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  verifiedById?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  members?: Prisma.FamilyMemberUncheckedUpdateManyWithoutFamilyNestedInput
+  assessment?: Prisma.FamilyAssessmentUncheckedUpdateOneWithoutFamilyNestedInput
+  requests?: Prisma.FamilyRequestUncheckedUpdateManyWithoutFamilyNestedInput
+  receivedParcels?: Prisma.FamilyReceivedParcelUncheckedUpdateManyWithoutFamilyNestedInput
 }
 
 export type FamilyCreateManyBranchInput = {
@@ -1770,6 +1925,7 @@ export type FamilyUpdateWithoutBranchInput = {
   assessment?: Prisma.FamilyAssessmentUpdateOneWithoutFamilyNestedInput
   requests?: Prisma.FamilyRequestUpdateManyWithoutFamilyNestedInput
   receivedParcels?: Prisma.FamilyReceivedParcelUpdateManyWithoutFamilyNestedInput
+  receivedMonetaries?: Prisma.FamilyReceivedMonetaryUpdateManyWithoutFamilyNestedInput
 }
 
 export type FamilyUncheckedUpdateWithoutBranchInput = {
@@ -1792,6 +1948,7 @@ export type FamilyUncheckedUpdateWithoutBranchInput = {
   assessment?: Prisma.FamilyAssessmentUncheckedUpdateOneWithoutFamilyNestedInput
   requests?: Prisma.FamilyRequestUncheckedUpdateManyWithoutFamilyNestedInput
   receivedParcels?: Prisma.FamilyReceivedParcelUncheckedUpdateManyWithoutFamilyNestedInput
+  receivedMonetaries?: Prisma.FamilyReceivedMonetaryUncheckedUpdateManyWithoutFamilyNestedInput
 }
 
 export type FamilyUncheckedUpdateManyWithoutBranchInput = {
@@ -1868,6 +2025,7 @@ export type FamilyUpdateWithoutCreatedByInput = {
   assessment?: Prisma.FamilyAssessmentUpdateOneWithoutFamilyNestedInput
   requests?: Prisma.FamilyRequestUpdateManyWithoutFamilyNestedInput
   receivedParcels?: Prisma.FamilyReceivedParcelUpdateManyWithoutFamilyNestedInput
+  receivedMonetaries?: Prisma.FamilyReceivedMonetaryUpdateManyWithoutFamilyNestedInput
 }
 
 export type FamilyUncheckedUpdateWithoutCreatedByInput = {
@@ -1890,6 +2048,7 @@ export type FamilyUncheckedUpdateWithoutCreatedByInput = {
   assessment?: Prisma.FamilyAssessmentUncheckedUpdateOneWithoutFamilyNestedInput
   requests?: Prisma.FamilyRequestUncheckedUpdateManyWithoutFamilyNestedInput
   receivedParcels?: Prisma.FamilyReceivedParcelUncheckedUpdateManyWithoutFamilyNestedInput
+  receivedMonetaries?: Prisma.FamilyReceivedMonetaryUncheckedUpdateManyWithoutFamilyNestedInput
 }
 
 export type FamilyUncheckedUpdateManyWithoutCreatedByInput = {
@@ -1930,6 +2089,7 @@ export type FamilyUpdateWithoutVerifiedByInput = {
   assessment?: Prisma.FamilyAssessmentUpdateOneWithoutFamilyNestedInput
   requests?: Prisma.FamilyRequestUpdateManyWithoutFamilyNestedInput
   receivedParcels?: Prisma.FamilyReceivedParcelUpdateManyWithoutFamilyNestedInput
+  receivedMonetaries?: Prisma.FamilyReceivedMonetaryUpdateManyWithoutFamilyNestedInput
 }
 
 export type FamilyUncheckedUpdateWithoutVerifiedByInput = {
@@ -1952,6 +2112,7 @@ export type FamilyUncheckedUpdateWithoutVerifiedByInput = {
   assessment?: Prisma.FamilyAssessmentUncheckedUpdateOneWithoutFamilyNestedInput
   requests?: Prisma.FamilyRequestUncheckedUpdateManyWithoutFamilyNestedInput
   receivedParcels?: Prisma.FamilyReceivedParcelUncheckedUpdateManyWithoutFamilyNestedInput
+  receivedMonetaries?: Prisma.FamilyReceivedMonetaryUncheckedUpdateManyWithoutFamilyNestedInput
 }
 
 export type FamilyUncheckedUpdateManyWithoutVerifiedByInput = {
@@ -2028,6 +2189,7 @@ export type FamilyUpdateWithoutOriginalAddressInput = {
   assessment?: Prisma.FamilyAssessmentUpdateOneWithoutFamilyNestedInput
   requests?: Prisma.FamilyRequestUpdateManyWithoutFamilyNestedInput
   receivedParcels?: Prisma.FamilyReceivedParcelUpdateManyWithoutFamilyNestedInput
+  receivedMonetaries?: Prisma.FamilyReceivedMonetaryUpdateManyWithoutFamilyNestedInput
 }
 
 export type FamilyUncheckedUpdateWithoutOriginalAddressInput = {
@@ -2050,6 +2212,7 @@ export type FamilyUncheckedUpdateWithoutOriginalAddressInput = {
   assessment?: Prisma.FamilyAssessmentUncheckedUpdateOneWithoutFamilyNestedInput
   requests?: Prisma.FamilyRequestUncheckedUpdateManyWithoutFamilyNestedInput
   receivedParcels?: Prisma.FamilyReceivedParcelUncheckedUpdateManyWithoutFamilyNestedInput
+  receivedMonetaries?: Prisma.FamilyReceivedMonetaryUncheckedUpdateManyWithoutFamilyNestedInput
 }
 
 export type FamilyUncheckedUpdateManyWithoutOriginalAddressInput = {
@@ -2090,6 +2253,7 @@ export type FamilyUpdateWithoutCurrentAddressInput = {
   assessment?: Prisma.FamilyAssessmentUpdateOneWithoutFamilyNestedInput
   requests?: Prisma.FamilyRequestUpdateManyWithoutFamilyNestedInput
   receivedParcels?: Prisma.FamilyReceivedParcelUpdateManyWithoutFamilyNestedInput
+  receivedMonetaries?: Prisma.FamilyReceivedMonetaryUpdateManyWithoutFamilyNestedInput
 }
 
 export type FamilyUncheckedUpdateWithoutCurrentAddressInput = {
@@ -2112,6 +2276,7 @@ export type FamilyUncheckedUpdateWithoutCurrentAddressInput = {
   assessment?: Prisma.FamilyAssessmentUncheckedUpdateOneWithoutFamilyNestedInput
   requests?: Prisma.FamilyRequestUncheckedUpdateManyWithoutFamilyNestedInput
   receivedParcels?: Prisma.FamilyReceivedParcelUncheckedUpdateManyWithoutFamilyNestedInput
+  receivedMonetaries?: Prisma.FamilyReceivedMonetaryUncheckedUpdateManyWithoutFamilyNestedInput
 }
 
 export type FamilyUncheckedUpdateManyWithoutCurrentAddressInput = {
@@ -2141,12 +2306,14 @@ export type FamilyCountOutputType = {
   members: number
   requests: number
   receivedParcels: number
+  receivedMonetaries: number
 }
 
 export type FamilyCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   members?: boolean | FamilyCountOutputTypeCountMembersArgs
   requests?: boolean | FamilyCountOutputTypeCountRequestsArgs
   receivedParcels?: boolean | FamilyCountOutputTypeCountReceivedParcelsArgs
+  receivedMonetaries?: boolean | FamilyCountOutputTypeCountReceivedMonetariesArgs
 }
 
 /**
@@ -2180,6 +2347,13 @@ export type FamilyCountOutputTypeCountReceivedParcelsArgs<ExtArgs extends runtim
   where?: Prisma.FamilyReceivedParcelWhereInput
 }
 
+/**
+ * FamilyCountOutputType without action
+ */
+export type FamilyCountOutputTypeCountReceivedMonetariesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.FamilyReceivedMonetaryWhereInput
+}
+
 
 export type FamilySelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -2207,6 +2381,7 @@ export type FamilySelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   assessment?: boolean | Prisma.Family$assessmentArgs<ExtArgs>
   requests?: boolean | Prisma.Family$requestsArgs<ExtArgs>
   receivedParcels?: boolean | Prisma.Family$receivedParcelsArgs<ExtArgs>
+  receivedMonetaries?: boolean | Prisma.Family$receivedMonetariesArgs<ExtArgs>
   _count?: boolean | Prisma.FamilyCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["family"]>
 
@@ -2288,6 +2463,7 @@ export type FamilyInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   assessment?: boolean | Prisma.Family$assessmentArgs<ExtArgs>
   requests?: boolean | Prisma.Family$requestsArgs<ExtArgs>
   receivedParcels?: boolean | Prisma.Family$receivedParcelsArgs<ExtArgs>
+  receivedMonetaries?: boolean | Prisma.Family$receivedMonetariesArgs<ExtArgs>
   _count?: boolean | Prisma.FamilyCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type FamilyIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2317,6 +2493,7 @@ export type $FamilyPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
     assessment: Prisma.$FamilyAssessmentPayload<ExtArgs> | null
     requests: Prisma.$FamilyRequestPayload<ExtArgs>[]
     receivedParcels: Prisma.$FamilyReceivedParcelPayload<ExtArgs>[]
+    receivedMonetaries: Prisma.$FamilyReceivedMonetaryPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: bigint
@@ -2738,6 +2915,7 @@ export interface Prisma__FamilyClient<T, Null = never, ExtArgs extends runtime.T
   assessment<T extends Prisma.Family$assessmentArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Family$assessmentArgs<ExtArgs>>): Prisma.Prisma__FamilyAssessmentClient<runtime.Types.Result.GetResult<Prisma.$FamilyAssessmentPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   requests<T extends Prisma.Family$requestsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Family$requestsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$FamilyRequestPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   receivedParcels<T extends Prisma.Family$receivedParcelsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Family$receivedParcelsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$FamilyReceivedParcelPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  receivedMonetaries<T extends Prisma.Family$receivedMonetariesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Family$receivedMonetariesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$FamilyReceivedMonetaryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -3291,6 +3469,30 @@ export type Family$receivedParcelsArgs<ExtArgs extends runtime.Types.Extensions.
   take?: number
   skip?: number
   distinct?: Prisma.FamilyReceivedParcelScalarFieldEnum | Prisma.FamilyReceivedParcelScalarFieldEnum[]
+}
+
+/**
+ * Family.receivedMonetaries
+ */
+export type Family$receivedMonetariesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the FamilyReceivedMonetary
+   */
+  select?: Prisma.FamilyReceivedMonetarySelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the FamilyReceivedMonetary
+   */
+  omit?: Prisma.FamilyReceivedMonetaryOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.FamilyReceivedMonetaryInclude<ExtArgs> | null
+  where?: Prisma.FamilyReceivedMonetaryWhereInput
+  orderBy?: Prisma.FamilyReceivedMonetaryOrderByWithRelationInput | Prisma.FamilyReceivedMonetaryOrderByWithRelationInput[]
+  cursor?: Prisma.FamilyReceivedMonetaryWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.FamilyReceivedMonetaryScalarFieldEnum | Prisma.FamilyReceivedMonetaryScalarFieldEnum[]
 }
 
 /**

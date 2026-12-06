@@ -11,6 +11,7 @@ export type CreateProjectExpenseData = {
   category: ProjectExpenseCategory;
   amount: Prisma.Decimal | number;
   description?: string;
+  familyReceivedMonetaryId?: bigint;
   createdById: bigint;
 };
 
