@@ -84,6 +84,8 @@ export const ModelName = {
   FinancialAccount: 'FinancialAccount',
   ExpenseCategory: 'ExpenseCategory',
   FinancialTransaction: 'FinancialTransaction',
+  UserSalary: 'UserSalary',
+  SalaryPayment: 'SalaryPayment',
   ProjectFund: 'ProjectFund',
   ProjectExpense: 'ProjectExpense',
   AuditLog: 'AuditLog'
@@ -543,10 +545,44 @@ export const FinancialTransactionScalarFieldEnum = {
   donationId: 'donationId',
   projectFundId: 'projectFundId',
   projectExpenseId: 'projectExpenseId',
+  salaryPaymentId: 'salaryPaymentId',
   createdById: 'createdById'
 } as const
 
 export type FinancialTransactionScalarFieldEnum = (typeof FinancialTransactionScalarFieldEnum)[keyof typeof FinancialTransactionScalarFieldEnum]
+
+
+export const UserSalaryScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  baseAmount: 'baseAmount',
+  currency: 'currency',
+  effectiveFrom: 'effectiveFrom',
+  effectiveTo: 'effectiveTo',
+  createdAt: 'createdAt',
+  createdById: 'createdById'
+} as const
+
+export type UserSalaryScalarFieldEnum = (typeof UserSalaryScalarFieldEnum)[keyof typeof UserSalaryScalarFieldEnum]
+
+
+export const SalaryPaymentScalarFieldEnum = {
+  id: 'id',
+  userSalaryId: 'userSalaryId',
+  month: 'month',
+  year: 'year',
+  baseAmount: 'baseAmount',
+  deductions: 'deductions',
+  bonuses: 'bonuses',
+  netAmount: 'netAmount',
+  status: 'status',
+  paidAt: 'paidAt',
+  financialAccountId: 'financialAccountId',
+  createdAt: 'createdAt',
+  createdById: 'createdById'
+} as const
+
+export type SalaryPaymentScalarFieldEnum = (typeof SalaryPaymentScalarFieldEnum)[keyof typeof SalaryPaymentScalarFieldEnum]
 
 
 export const ProjectFundScalarFieldEnum = {

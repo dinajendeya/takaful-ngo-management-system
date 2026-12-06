@@ -267,10 +267,20 @@ export const FinancialTransactionType = {
   ALLOCATION: 'ALLOCATION',
   EXPENSE: 'EXPENSE',
   TRANSFER: 'TRANSFER',
-  PROJECT_EXPENSE: 'PROJECT_EXPENSE'
+  PROJECT_EXPENSE: 'PROJECT_EXPENSE',
+  SALARY: 'SALARY'
 } as const
 
 export type FinancialTransactionType = (typeof FinancialTransactionType)[keyof typeof FinancialTransactionType]
+
+
+export const SalaryStatus = {
+  PENDING: 'PENDING',
+  PAID: 'PAID',
+  CANCELLED: 'CANCELLED'
+} as const
+
+export type SalaryStatus = (typeof SalaryStatus)[keyof typeof SalaryStatus]
 
 
 export const InventoryTransactionType = {

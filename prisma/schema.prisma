@@ -213,6 +213,13 @@ enum FinancialTransactionType {
   EXPENSE
   TRANSFER
   PROJECT_EXPENSE
+  SALARY
+}
+
+enum SalaryStatus {
+  PENDING
+  PAID
+  CANCELLED
 }
 
 enum InventoryTransactionType {
@@ -321,6 +328,9 @@ model User {
   financialTransactions  FinancialTransaction[]
   createdProjectExpenses ProjectExpense[]
   inventoryTransactions  InventoryTransaction[]
+  salaryRecords          UserSalary[]           @relation("SalaryUser")
+  createdSalaries        UserSalary[]           @relation("SalaryCreatedBy")
+  salaryPaymentsCreated  SalaryPayment[]        @relation("PaymentCreatedBy")
 
   @@index([role])
   @@index([branchId])
@@ -863,6 +873,7 @@ model FinancialAccount {
   sourceTransactions      FinancialTransaction[] @relation("SourceAccount")
   destinationTransactions FinancialTransaction[] @relation("DestinationAccount")
   projectFunds            ProjectFund[]
+  salaryPayments          SalaryPayment[]
 
   @@map("financial_accounts")
 }
@@ -890,6 +901,7 @@ model FinancialTransaction {
   donationId           BigInt?                  @unique @map("donation_id")
   projectFundId        BigInt?                  @map("project_fund_id")
   projectExpenseId     BigInt?                  @unique @map("project_expense_id")
+  salaryPaymentId      BigInt?                  @unique @map("salary_payment_id")
   createdById          BigInt                   @map("created_by")
 
   sourceAccount      FinancialAccount? @relation("SourceAccount", fields: [sourceAccountId], references: [id])
@@ -898,11 +910,53 @@ model FinancialTransaction {
   donation           Donation?         @relation(fields: [donationId], references: [id])
   projectFund        ProjectFund?      @relation(fields: [projectFundId], references: [id], onDelete: SetNull)
   projectExpense     ProjectExpense?   @relation(fields: [projectExpenseId], references: [id], onDelete: Restrict)
+  salaryPayment      SalaryPayment?    @relation(fields: [salaryPaymentId], references: [id])
   createdBy          User              @relation(fields: [createdById], references: [id])
 
   @@index([donationId])
   @@index([projectFundId])
   @@map("financial_transactions")
+}
+
+model UserSalary {
+  id            BigInt    @id @default(autoincrement())
+  userId        BigInt    @map("user_id")
+  baseAmount    Decimal   @map("base_amount") @db.Decimal(15, 2)
+  currency      String    @db.VarChar(3)
+  effectiveFrom DateTime  @map("effective_from") @db.Date
+  effectiveTo   DateTime? @map("effective_to") @db.Date
+  createdAt     DateTime  @default(now()) @map("created_at")
+  createdById   BigInt    @map("created_by")
+
+  user      User            @relation("SalaryUser", fields: [userId], references: [id])
+  createdBy User            @relation("SalaryCreatedBy", fields: [createdById], references: [id])
+  payments  SalaryPayment[]
+
+  @@map("user_salaries")
+}
+
+model SalaryPayment {
+  id                 BigInt       @id @default(autoincrement())
+  userSalaryId       BigInt       @map("user_salary_id")
+  month              Int
+  year               Int
+  baseAmount         Decimal      @map("base_amount") @db.Decimal(15, 2)
+  deductions         Decimal      @default(0) @db.Decimal(15, 2)
+  bonuses            Decimal      @default(0) @db.Decimal(15, 2)
+  netAmount          Decimal      @map("net_amount") @db.Decimal(15, 2)
+  status             SalaryStatus @default(PENDING)
+  paidAt             DateTime?    @map("paid_at")
+  financialAccountId BigInt       @map("financial_account_id")
+  createdAt          DateTime     @default(now()) @map("created_at")
+  createdById        BigInt       @map("created_by")
+
+  userSalary           UserSalary           @relation(fields: [userSalaryId], references: [id])
+  financialAccount     FinancialAccount     @relation(fields: [financialAccountId], references: [id])
+  createdBy            User                 @relation("PaymentCreatedBy", fields: [createdById], references: [id])
+  financialTransaction FinancialTransaction?
+
+  @@unique([userSalaryId, month, year])
+  @@map("salary_payments")
 }
 
 model ProjectFund {
