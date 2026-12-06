@@ -1,8 +1,10 @@
 import { z } from "zod";
 import { DonorType } from "../../../generated/prisma/enums.js";
+import { idSchema } from "../../../common/schemas/common.schema.js";
 import { donorRegisterSchema } from "../donor-auth/donor-auth.schema.js";
 
 export const adminCreateDonorSchema = donorRegisterSchema;
+export const idParamsSchema = z.object({ id: idSchema });
 
 // Donor updating their own profile
 export const updateDonorProfileSchema = z.object({

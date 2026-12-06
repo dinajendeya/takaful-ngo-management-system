@@ -1,18 +1,20 @@
 import { Router } from "express";
 import * as donorAuthController from "./donor-auth.controller.js";
 import { authenticate } from "../../../common/middlewares/authenticate.middleware.js";
+import { validate } from "../../../common/middlewares/validate.middleware.js";
+import { donorChangePasswordSchema, donorLoginSchema, donorRefreshSchema, donorRegisterSchema } from "./donor-auth.schema.js";
 
 const router = Router();
 
 // Public routes
-router.post("/register", donorAuthController.register);
-router.post("/login", donorAuthController.login);
-router.post("/refresh", donorAuthController.refresh);
+router.post("/register", validate(donorRegisterSchema), donorAuthController.register);
+router.post("/login", validate(donorLoginSchema), donorAuthController.login);
+router.post("/refresh", validate(donorRefreshSchema), donorAuthController.refresh);
 
 // Protected routes (require DONOR token)
 router.use(authenticate);
 router.post("/logout", donorAuthController.logout);
 router.get("/me", donorAuthController.me);
-router.patch("/change-password", donorAuthController.changePassword);
+router.patch("/change-password", validate(donorChangePasswordSchema), donorAuthController.changePassword);
 
 export default router;
