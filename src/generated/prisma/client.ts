@@ -133,9 +133,19 @@ export type ProjectParcelAllocation = Prisma.ProjectParcelAllocationModel
 export type Distribution = Prisma.DistributionModel
 /**
  * Model FamilyReceivedParcel
- * 
+ *
  */
 export type FamilyReceivedParcel = Prisma.FamilyReceivedParcelModel
+/**
+ * Model ProjectMonetaryAid
+ *
+ */
+export type ProjectMonetaryAid = Prisma.ProjectMonetaryAidModel
+/**
+ * Model FamilyReceivedMonetary
+ *
+ */
+export type FamilyReceivedMonetary = Prisma.FamilyReceivedMonetaryModel
 /**
  * Model Donor
  * 

@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
 import request from "supertest";
-import app from "../../../../src/app.js";
-import { UserRole } from "../../../../src/generated/prisma/enums.js";
-import { createTestBranch } from "../../../builders/branch.builder.js";
-import { createTestInventory, createTestInventoryParcel } from "../../../builders/inventory.builder.js";
-import { createTestParcelTemplate } from "../../../builders/parcel.builder.js";
-import { createTestProject } from "../../../builders/project.builder.js";
-import { createTestAccessToken, createTestUser } from "../../../builders/user.builder.js";
+import app from "../../../../../src/app.js";
+import { UserRole } from "../../../../../src/generated/prisma/enums.js";
+import { createTestBranch } from "../../../../builders/branch.builder.js";
+import { createTestInventory, createTestInventoryParcel } from "../../../../builders/inventory.builder.js";
+import { createTestParcelTemplate } from "../../../../builders/parcel.builder.js";
+import { createTestProject } from "../../../../builders/project.builder.js";
+import { createTestAccessToken, createTestUser } from "../../../../builders/user.builder.js";
 
 const createProjectParcel = async (projectManagerId?: bigint) => {
   const admin = await createTestUser({ role: UserRole.ADMIN });

@@ -12,6 +12,8 @@ const clearTestDatabase = async () => {
     prisma.auditLog.deleteMany(),
     prisma.financialTransaction.deleteMany(),
     prisma.projectExpense.deleteMany(),
+    prisma.familyReceivedMonetary.deleteMany(),
+    prisma.projectMonetaryAid.deleteMany(),
     prisma.projectFund.deleteMany(),
     prisma.expenseCategory.deleteMany(),
     prisma.financialAccount.deleteMany(),

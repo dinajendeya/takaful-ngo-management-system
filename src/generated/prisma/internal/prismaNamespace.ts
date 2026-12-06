@@ -416,6 +416,8 @@ export const ModelName = {
   ProjectParcelAllocation: 'ProjectParcelAllocation',
   Distribution: 'Distribution',
   FamilyReceivedParcel: 'FamilyReceivedParcel',
+  ProjectMonetaryAid: 'ProjectMonetaryAid',
+  FamilyReceivedMonetary: 'FamilyReceivedMonetary',
   Donor: 'Donor',
   DonorAccount: 'DonorAccount',
   Donation: 'Donation',
@@ -446,7 +448,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "branch" | "user" | "address" | "family" | "familyMember" | "familyAssessment" | "familyRequest" | "category" | "item" | "inventory" | "inventoryParcel" | "inventoryItem" | "parcelTemplate" | "parcelItem" | "project" | "projectParcel" | "projectParcelAllocation" | "distribution" | "familyReceivedParcel" | "donor" | "donorAccount" | "donation" | "donationMonetary" | "donationItem" | "donationParcel" | "inventoryTransaction" | "inventoryTransactionItem" | "inventoryTransactionParcel" | "financialAccount" | "expenseCategory" | "financialTransaction" | "projectFund" | "projectExpense" | "auditLog"
+    modelProps: "branch" | "user" | "address" | "family" | "familyMember" | "familyAssessment" | "familyRequest" | "category" | "item" | "inventory" | "inventoryParcel" | "inventoryItem" | "parcelTemplate" | "parcelItem" | "project" | "projectParcel" | "projectParcelAllocation" | "distribution" | "familyReceivedParcel" | "projectMonetaryAid" | "familyReceivedMonetary" | "donor" | "donorAccount" | "donation" | "donationMonetary" | "donationItem" | "donationParcel" | "inventoryTransaction" | "inventoryTransactionItem" | "inventoryTransactionParcel" | "financialAccount" | "expenseCategory" | "financialTransaction" | "projectFund" | "projectExpense" | "auditLog"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1853,6 +1855,154 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.FamilyReceivedParcelCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.FamilyReceivedParcelCountAggregateOutputType> | number
+        }
+      }
+    }
+    ProjectMonetaryAid: {
+      payload: Prisma.$ProjectMonetaryAidPayload<ExtArgs>
+      fields: Prisma.ProjectMonetaryAidFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ProjectMonetaryAidFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProjectMonetaryAidPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ProjectMonetaryAidFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProjectMonetaryAidPayload>
+        }
+        findFirst: {
+          args: Prisma.ProjectMonetaryAidFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProjectMonetaryAidPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ProjectMonetaryAidFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProjectMonetaryAidPayload>
+        }
+        findMany: {
+          args: Prisma.ProjectMonetaryAidFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProjectMonetaryAidPayload>[]
+        }
+        create: {
+          args: Prisma.ProjectMonetaryAidCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProjectMonetaryAidPayload>
+        }
+        createMany: {
+          args: Prisma.ProjectMonetaryAidCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ProjectMonetaryAidCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProjectMonetaryAidPayload>[]
+        }
+        delete: {
+          args: Prisma.ProjectMonetaryAidDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProjectMonetaryAidPayload>
+        }
+        update: {
+          args: Prisma.ProjectMonetaryAidUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProjectMonetaryAidPayload>
+        }
+        deleteMany: {
+          args: Prisma.ProjectMonetaryAidDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ProjectMonetaryAidUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ProjectMonetaryAidUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProjectMonetaryAidPayload>[]
+        }
+        upsert: {
+          args: Prisma.ProjectMonetaryAidUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProjectMonetaryAidPayload>
+        }
+        aggregate: {
+          args: Prisma.ProjectMonetaryAidAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateProjectMonetaryAid>
+        }
+        groupBy: {
+          args: Prisma.ProjectMonetaryAidGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ProjectMonetaryAidGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ProjectMonetaryAidCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ProjectMonetaryAidCountAggregateOutputType> | number
+        }
+      }
+    }
+    FamilyReceivedMonetary: {
+      payload: Prisma.$FamilyReceivedMonetaryPayload<ExtArgs>
+      fields: Prisma.FamilyReceivedMonetaryFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.FamilyReceivedMonetaryFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FamilyReceivedMonetaryPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.FamilyReceivedMonetaryFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FamilyReceivedMonetaryPayload>
+        }
+        findFirst: {
+          args: Prisma.FamilyReceivedMonetaryFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FamilyReceivedMonetaryPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.FamilyReceivedMonetaryFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FamilyReceivedMonetaryPayload>
+        }
+        findMany: {
+          args: Prisma.FamilyReceivedMonetaryFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FamilyReceivedMonetaryPayload>[]
+        }
+        create: {
+          args: Prisma.FamilyReceivedMonetaryCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FamilyReceivedMonetaryPayload>
+        }
+        createMany: {
+          args: Prisma.FamilyReceivedMonetaryCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.FamilyReceivedMonetaryCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FamilyReceivedMonetaryPayload>[]
+        }
+        delete: {
+          args: Prisma.FamilyReceivedMonetaryDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FamilyReceivedMonetaryPayload>
+        }
+        update: {
+          args: Prisma.FamilyReceivedMonetaryUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FamilyReceivedMonetaryPayload>
+        }
+        deleteMany: {
+          args: Prisma.FamilyReceivedMonetaryDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.FamilyReceivedMonetaryUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.FamilyReceivedMonetaryUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FamilyReceivedMonetaryPayload>[]
+        }
+        upsert: {
+          args: Prisma.FamilyReceivedMonetaryUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FamilyReceivedMonetaryPayload>
+        }
+        aggregate: {
+          args: Prisma.FamilyReceivedMonetaryAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateFamilyReceivedMonetary>
+        }
+        groupBy: {
+          args: Prisma.FamilyReceivedMonetaryGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.FamilyReceivedMonetaryGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.FamilyReceivedMonetaryCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.FamilyReceivedMonetaryCountAggregateOutputType> | number
         }
       }
     }
@@ -3277,6 +3427,28 @@ export const FamilyReceivedParcelScalarFieldEnum = {
 export type FamilyReceivedParcelScalarFieldEnum = (typeof FamilyReceivedParcelScalarFieldEnum)[keyof typeof FamilyReceivedParcelScalarFieldEnum]
 
 
+export const ProjectMonetaryAidScalarFieldEnum = {
+  id: 'id',
+  projectId: 'projectId',
+  projectFundId: 'projectFundId',
+  amount: 'amount',
+  currency: 'currency',
+  description: 'description'
+} as const
+
+export type ProjectMonetaryAidScalarFieldEnum = (typeof ProjectMonetaryAidScalarFieldEnum)[keyof typeof ProjectMonetaryAidScalarFieldEnum]
+
+
+export const FamilyReceivedMonetaryScalarFieldEnum = {
+  id: 'id',
+  distributionId: 'distributionId',
+  familyId: 'familyId',
+  projectMonetaryAidId: 'projectMonetaryAidId'
+} as const
+
+export type FamilyReceivedMonetaryScalarFieldEnum = (typeof FamilyReceivedMonetaryScalarFieldEnum)[keyof typeof FamilyReceivedMonetaryScalarFieldEnum]
+
+
 export const DonorScalarFieldEnum = {
   id: 'id',
   name: 'name',
@@ -3440,6 +3612,7 @@ export type ProjectFundScalarFieldEnum = (typeof ProjectFundScalarFieldEnum)[key
 export const ProjectExpenseScalarFieldEnum = {
   id: 'id',
   projectFundId: 'projectFundId',
+  familyReceivedMonetaryId: 'familyReceivedMonetaryId',
   category: 'category',
   amount: 'amount',
   description: 'description',
@@ -4145,6 +4318,8 @@ export type GlobalOmitConfig = {
   projectParcelAllocation?: Prisma.ProjectParcelAllocationOmit
   distribution?: Prisma.DistributionOmit
   familyReceivedParcel?: Prisma.FamilyReceivedParcelOmit
+  projectMonetaryAid?: Prisma.ProjectMonetaryAidOmit
+  familyReceivedMonetary?: Prisma.FamilyReceivedMonetaryOmit
   donor?: Prisma.DonorOmit
   donorAccount?: Prisma.DonorAccountOmit
   donation?: Prisma.DonationOmit

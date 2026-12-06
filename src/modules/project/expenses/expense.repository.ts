@@ -3,6 +3,9 @@ import type { Prisma } from "../../../generated/prisma/client.js";
 import type { CreateProjectExpenseData, ProjectExpenseFilters } from "./expense.types.js";
 
 const includeRelations = {
+  familyReceivedMonetary: {
+    include: { family: true, projectMonetaryAid: true },
+  },
   financialTransaction: {
     include: { projectFund: { include: { project: true, financialAccount: true } }, sourceAccount: true },
   },
