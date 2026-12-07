@@ -1,5 +1,11 @@
 import { z } from "zod";
-import { idSchema } from "../../../common/schemas/common.schema.js";
+import {
+  idParamsSchema as commonIdParamsSchema,
+  idSchema,
+} from "../../../common/schemas/common.schema.js";
+
+export const idParamsSchema = commonIdParamsSchema;
+export const donorIdParamsSchema = z.object({ donorId: idSchema });
 import { DonationStatus } from "../../../generated/prisma/enums.js";
 
 export const createDonationSchema = z.object({

@@ -1,6 +1,9 @@
 import { z } from "zod";
-import { idSchema } from "../../../common/schemas/common.schema.js";
+import { idParamsSchema, idSchema } from "../../../common/schemas/common.schema.js";
 import { paginationSchema } from "../../../common/schemas/pagination.schema.js";
+
+export const contractUserParamsSchema = z.object({ userId: idSchema });
+export const contractIdParamsSchema = idParamsSchema;
 
 export const createContractSchema = z.object({
   userId: idSchema,

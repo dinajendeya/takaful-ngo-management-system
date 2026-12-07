@@ -6,6 +6,8 @@ export const projectParcelParamsSchema = z.object({
   parcelTemplateId: idSchema,
 });
 
+export const projectParcelsParamsSchema = z.object({ projectId: idSchema });
+
 export const projectParcelAidParamsSchema = z.object({
   projectId: idSchema,
   aidId: idSchema,

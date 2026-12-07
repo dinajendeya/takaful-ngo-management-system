@@ -1,6 +1,8 @@
 import { z } from "zod";
 import { ProjectStatus } from "../../../generated/prisma/enums.js";
-import { idSchema } from "../../../common/schemas/common.schema.js";
+import { idParamsSchema, idSchema } from "../../../common/schemas/common.schema.js";
+
+export const projectParamsSchema = idParamsSchema;
 import { paginationSchema } from "../../../common/schemas/pagination.schema.js";
 
 export const createProjectSchema = z.object({
