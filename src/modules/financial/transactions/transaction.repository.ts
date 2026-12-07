@@ -9,7 +9,7 @@ const includeRelations = {
   destinationAccount: true,
   projectFund: { include: { project: true, financialAccount: true } },
   projectExpense: true,
-  expenseCategory: true,
+  expense: true,
   donation: true,
   createdBy: { select: { id: true, fullName: true } },
 };

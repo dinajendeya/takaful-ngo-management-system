@@ -216,6 +216,18 @@ enum FinancialTransactionType {
   SALARY
 }
 
+enum ExpenseCategoryEnum {
+  RENT
+  UTILITIES
+  FUEL
+  MAINTENANCE
+  SALARIES
+  TRANSPORT
+  OFFICE_SUPPLIES
+  TRAINING
+  OTHER
+}
+
 enum SalaryStatus {
   PENDING
   PAID
@@ -249,6 +261,7 @@ enum AuditAction {
   TRANSFER
   PROCESS
   PAY_SALARY
+  EXPENSE
 }
 
 enum AuditEntityType {
@@ -273,6 +286,7 @@ enum AuditEntityType {
   EXPENSE_CATEGORY
   FINANCIAL_TRANSACTION
   SALARY
+  EXPENSE
 }
 
 // ─────────────────────────────────────────────
@@ -330,6 +344,7 @@ model User {
   financialTransactions  FinancialTransaction[]
   createdProjectExpenses ProjectExpense[]
   inventoryTransactions  InventoryTransaction[]
+  createdExpenses        Expense[]              @relation("ExpenseCreatedBy")
   salaryRecords          UserSalary[]           @relation("SalaryUser")
   createdSalaries        UserSalary[]           @relation("SalaryCreatedBy")
   salaryPaymentsCreated  SalaryPayment[]        @relation("PaymentCreatedBy")
@@ -876,18 +891,29 @@ model FinancialAccount {
   destinationTransactions FinancialTransaction[] @relation("DestinationAccount")
   projectFunds            ProjectFund[]
   salaryPayments          SalaryPayment[]
+  expenses                Expense[]
 
   @@map("financial_accounts")
 }
 
-model ExpenseCategory {
-  id          BigInt  @id @default(autoincrement())
-  name        String  @unique @db.VarChar(100)
-  description String? @db.Text
+model Expense {
+  id                 BigInt             @id @default(autoincrement())
+  category           ExpenseCategoryEnum
+  amount             Decimal            @db.Decimal(15, 2)
+  financialAccountId BigInt             @map("financial_account_id")
+  createdById        BigInt             @map("created_by")
+  createdAt          DateTime           @default(now()) @map("created_at")
+  description        String?            @db.Text
 
-  transactions FinancialTransaction[]
+  financialAccount     FinancialAccount      @relation(fields: [financialAccountId], references: [id], onDelete: Restrict)
+  createdBy            User                  @relation("ExpenseCreatedBy", fields: [createdById], references: [id], onDelete: Restrict)
+  financialTransaction FinancialTransaction?
 
-  @@map("expense_categories")
+  @@index([category])
+  @@index([financialAccountId])
+  @@index([createdById])
+  @@index([createdAt])
+  @@map("expenses")
 }
 
 model FinancialTransaction {
@@ -899,7 +925,7 @@ model FinancialTransaction {
   createdAt            DateTime                 @default(now()) @map("created_at")
   sourceAccountId      BigInt?                  @map("source_account_id")
   destinationAccountId BigInt?                  @map("destination_account_id")
-  expenseCategoryId    BigInt?                  @map("expense_category_id")
+  expenseCategoryId    BigInt?                  @unique @map("expense_category_id")
   donationId           BigInt?                  @unique @map("donation_id")
   projectFundId        BigInt?                  @map("project_fund_id")
   projectExpenseId     BigInt?                  @unique @map("project_expense_id")
@@ -908,7 +934,7 @@ model FinancialTransaction {
 
   sourceAccount      FinancialAccount? @relation("SourceAccount", fields: [sourceAccountId], references: [id])
   destinationAccount FinancialAccount? @relation("DestinationAccount", fields: [destinationAccountId], references: [id])
-  expenseCategory    ExpenseCategory?  @relation(fields: [expenseCategoryId], references: [id])
+  expense              Expense?          @relation(fields: [expenseCategoryId], references: [id], onDelete: Restrict)
   donation           Donation?         @relation(fields: [donationId], references: [id])
   projectFund        ProjectFund?      @relation(fields: [projectFundId], references: [id], onDelete: SetNull)
   projectExpense     ProjectExpense?   @relation(fields: [projectExpenseId], references: [id], onDelete: Restrict)

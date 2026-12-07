@@ -691,6 +691,23 @@ export type EnumInventoryTransactionTypeWithAggregatesFilter<$PrismaModel = neve
   _max?: Prisma.NestedEnumInventoryTransactionTypeFilter<$PrismaModel>
 }
 
+export type EnumExpenseCategoryEnumFilter<$PrismaModel = never> = {
+  equals?: $Enums.ExpenseCategoryEnum | Prisma.EnumExpenseCategoryEnumFieldRefInput<$PrismaModel>
+  in?: $Enums.ExpenseCategoryEnum[] | Prisma.ListEnumExpenseCategoryEnumFieldRefInput<$PrismaModel>
+  notIn?: $Enums.ExpenseCategoryEnum[] | Prisma.ListEnumExpenseCategoryEnumFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumExpenseCategoryEnumFilter<$PrismaModel> | $Enums.ExpenseCategoryEnum
+}
+
+export type EnumExpenseCategoryEnumWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.ExpenseCategoryEnum | Prisma.EnumExpenseCategoryEnumFieldRefInput<$PrismaModel>
+  in?: $Enums.ExpenseCategoryEnum[] | Prisma.ListEnumExpenseCategoryEnumFieldRefInput<$PrismaModel>
+  notIn?: $Enums.ExpenseCategoryEnum[] | Prisma.ListEnumExpenseCategoryEnumFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumExpenseCategoryEnumWithAggregatesFilter<$PrismaModel> | $Enums.ExpenseCategoryEnum
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumExpenseCategoryEnumFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumExpenseCategoryEnumFilter<$PrismaModel>
+}
+
 export type EnumFinancialTransactionTypeFilter<$PrismaModel = never> = {
   equals?: $Enums.FinancialTransactionType | Prisma.EnumFinancialTransactionTypeFieldRefInput<$PrismaModel>
   in?: $Enums.FinancialTransactionType[] | Prisma.ListEnumFinancialTransactionTypeFieldRefInput<$PrismaModel>
@@ -1516,6 +1533,23 @@ export type NestedEnumInventoryTransactionTypeWithAggregatesFilter<$PrismaModel 
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumInventoryTransactionTypeFilter<$PrismaModel>
   _max?: Prisma.NestedEnumInventoryTransactionTypeFilter<$PrismaModel>
+}
+
+export type NestedEnumExpenseCategoryEnumFilter<$PrismaModel = never> = {
+  equals?: $Enums.ExpenseCategoryEnum | Prisma.EnumExpenseCategoryEnumFieldRefInput<$PrismaModel>
+  in?: $Enums.ExpenseCategoryEnum[] | Prisma.ListEnumExpenseCategoryEnumFieldRefInput<$PrismaModel>
+  notIn?: $Enums.ExpenseCategoryEnum[] | Prisma.ListEnumExpenseCategoryEnumFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumExpenseCategoryEnumFilter<$PrismaModel> | $Enums.ExpenseCategoryEnum
+}
+
+export type NestedEnumExpenseCategoryEnumWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.ExpenseCategoryEnum | Prisma.EnumExpenseCategoryEnumFieldRefInput<$PrismaModel>
+  in?: $Enums.ExpenseCategoryEnum[] | Prisma.ListEnumExpenseCategoryEnumFieldRefInput<$PrismaModel>
+  notIn?: $Enums.ExpenseCategoryEnum[] | Prisma.ListEnumExpenseCategoryEnumFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumExpenseCategoryEnumWithAggregatesFilter<$PrismaModel> | $Enums.ExpenseCategoryEnum
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumExpenseCategoryEnumFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumExpenseCategoryEnumFilter<$PrismaModel>
 }
 
 export type NestedEnumFinancialTransactionTypeFilter<$PrismaModel = never> = {

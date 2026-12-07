@@ -1,67 +1,98 @@
 import { parseId } from "../../../common/utils/parseId.js";
 import * as expenseRepository from "./expense.repository.js";
-import type { CreateExpenseDto, ListExpensesQuery, UpdateExpenseDto } from "./expense.type.js";
+import * as transactionRepository from "../transactions/transaction.repository.js";
+import * as accountRepository from "../accounts/account.repository.js";
+import type { CreateExpenseDto, ListExpensesQuery } from "./expense.type.js";
 import type { AuthUser } from "../../../common/types/auth-user.js";
 import { recordAudit } from "../../../common/utils/audit.js";
-import { prisma } from "../../../lib/prisma.js";
 import { AuditAction, AuditEntityType } from "../../../generated/prisma/enums.js";
+import type { Prisma } from "../../../generated/prisma/client.js";
 import { buildPaginationMeta, getPagination } from "../../../common/utils/pagination.js";
 
+const accountSnapshot = async (id: bigint, tx: Prisma.TransactionClient) => {
+  const account = await accountRepository.findById(id, tx);
+  if (!account) throw new Error("Financial account not found");
+  const [balance, totalReceived, totalSpent] = await Promise.all([
+    accountRepository.calculateBalance(id, tx),
+    accountRepository.calculateTotalReceived(id, tx),
+    accountRepository.calculateTotalSpent(id, tx),
+  ]);
+  return { ...account, balance, totalReceived, totalSpent };
+};
+
 export const create = async (data: CreateExpenseDto, requestUser: AuthUser) => {
-  if (await expenseRepository.findByName(data.name)) {
-    throw new Error("An expense category with this name already exists");
-  }
-  return prisma.$transaction(async (tx) => {
-    const category = await expenseRepository.create(data, tx);
-    await recordAudit({
-      userId: parseId(requestUser.sub),
-      principalType: requestUser.principalType,
-      action: AuditAction.CREATE,
-      entityType: AuditEntityType.EXPENSE_CATEGORY,
-      entityId: category.id,
-      newValues: category,
+
+  const financialAccountId = parseId(data.financialAccountId);
+  const createdById = parseId(requestUser.sub);
+
+  return expenseRepository.withTransaction(async (tx) => {
+    await accountRepository.lockForPosting(financialAccountId, tx);
+    const account = await accountRepository.findById(financialAccountId, tx);
+    if (!account || !account.isActive) {
+      throw new Error("Financial account not found or inactive");
+    }
+
+    const oldAccount = await accountSnapshot(financialAccountId, tx);
+    if (oldAccount.balance.lessThan(data.amount)) {
+      throw new Error("Insufficient funds");
+    }
+
+    const expense = await expenseRepository.create({
+      category: data.category,
+      amount: data.amount,
+      financialAccountId,
+      ...(data.description !== undefined && { description: data.description }),
+      createdById,
     }, tx);
-    return category;
+    const transaction = await transactionRepository.create({
+      transactionType: "EXPENSE",
+      amount: data.amount,
+      currency: account.currency,
+      sourceAccountId: financialAccountId,
+      expenseCategoryId: expense.id,
+      createdById,
+    }, tx);
+    const newAccount = await accountSnapshot(financialAccountId, tx);
+
+    await recordAudit({
+      userId: createdById,
+      principalType: requestUser.principalType,
+      action: AuditAction.EXPENSE,
+      entityType: AuditEntityType.EXPENSE,
+      entityId: expense.id,
+      oldValues: {
+        financialAccount: oldAccount,
+      },
+      newValues: {
+        expense,
+        financialTransaction: transaction,
+        financialAccount: newAccount,
+      },
+    }, tx);
+
+    return { ...expense, financialTransaction: transaction };
   });
 };
 
 export const list = async (query: ListExpensesQuery) => {
   const { skip, take, page, limit } = getPagination(query.page, query.limit);
-  const filters = { ...(query.search !== undefined && { search: query.search }) };
+  const filters = {
+    ...(query.category !== undefined && { category: query.category }),
+    ...(query.financialAccountId !== undefined && { financialAccountId: parseId(query.financialAccountId) }),
+    ...(query.createdById !== undefined && { createdById: parseId(query.createdById) }),
+    ...(query.currency !== undefined && { currency: query.currency }),
+    ...(query.after !== undefined && { after: query.after }),
+    ...(query.before !== undefined && { before: query.before }),
+  };
   const [data, total] = await Promise.all([
-    expenseRepository.findMany(filters, skip, take),
+    expenseRepository.findMany(filters, query.sortBy, query.sortOrder, skip, take),
     expenseRepository.count(filters),
   ]);
   return { data, meta: buildPaginationMeta(total, page, limit) };
 };
 
 export const getById = async (id: string) => {
-  const category = await expenseRepository.findById(parseId(id));
-  if (!category) throw new Error("Expense category not found");
-  return category;
-};
-
-export const update = async (id: string, data: UpdateExpenseDto, requestUser: AuthUser) => {
-  const categoryId = parseId(id);
-  if (data.name) {
-    const existing = await expenseRepository.findByName(data.name);
-    if (existing && existing.id !== categoryId) {
-      throw new Error("An expense category with this name already exists");
-    }
-  }
-  return prisma.$transaction(async (tx) => {
-    const oldCategory = await expenseRepository.findById(categoryId, tx);
-    if (!oldCategory) throw new Error("Expense category not found");
-    const updatedCategory = await expenseRepository.update(categoryId, data, tx);
-    await recordAudit({
-      userId: parseId(requestUser.sub),
-      principalType: requestUser.principalType,
-      action: AuditAction.UPDATE,
-      entityType: AuditEntityType.EXPENSE_CATEGORY,
-      entityId: categoryId,
-      oldValues: oldCategory,
-      newValues: updatedCategory,
-    }, tx);
-    return updatedCategory;
-  });
+  const expense = await expenseRepository.findById(parseId(id));
+  if (!expense) throw new Error("Expense not found");
+  return expense;
 };

@@ -1,7 +1,6 @@
 import { parseId } from "../../../common/utils/parseId.js";
 import * as transactionRepository from "./transaction.repository.js";
 import * as accountRepository from "../accounts/account.repository.js";
-import * as expenseRepository from "../expenses/expense.repository.js";
 import * as projectFundRepository from "../../project/project-funds/fund.repository.js";
 import * as projectRepository from "../../project/projects/project.repository.js";
 import type { CreateTransactionDto, ListTransactionsQuery } from "./transaction.type.js";
@@ -72,7 +71,6 @@ export const create = async (data: CreateTransactionDto, requestUser: AuthUser) 
     let destinationAccountId: bigint | undefined;
     let projectFundId: bigint | undefined;
     let projectId: bigint | undefined;
-    let expenseCategoryId: bigint | undefined;
     let currency: string;
 
     if (data.transactionType === FinancialTransactionType.TRANSFER) {
@@ -98,18 +96,6 @@ export const create = async (data: CreateTransactionDto, requestUser: AuthUser) 
       }
       oldValues.sourceAccount = await financialAccountSnapshot(sourceAccountId, tx);
       oldValues.destinationAccount = await financialAccountSnapshot(destinationAccountId, tx);
-    } else if (data.transactionType === FinancialTransactionType.EXPENSE) {
-      sourceAccountId = requiredId(data.sourceAccountId, "Source account");
-      expenseCategoryId = requiredId(data.expenseCategoryId, "Expense category");
-      await accountRepository.lockForPosting(sourceAccountId, tx);
-      const sourceAccount = await getActiveAccount(tx, sourceAccountId, "Source");
-      const category = await expenseRepository.findById(expenseCategoryId, tx);
-      if (!category) throw new Error("Expense category not found");
-      assertCurrencyMatches(data.currency, sourceAccount.currency);
-      currency = sourceAccount.currency;
-      const balance = await accountRepository.calculateBalance(sourceAccountId, tx);
-      if (balance.lessThan(data.amount)) throw new Error("Source account has insufficient funds");
-      oldValues.sourceAccount = await financialAccountSnapshot(sourceAccountId, tx);
     } else {
       sourceAccountId = requiredId(data.sourceAccountId, "Source account");
       projectId = requiredId(data.projectId, "Project");
@@ -139,7 +125,6 @@ export const create = async (data: CreateTransactionDto, requestUser: AuthUser) 
       ...(sourceAccountId !== undefined && { sourceAccountId }),
       ...(destinationAccountId !== undefined && { destinationAccountId }),
       ...(projectFundId !== undefined && { projectFundId }),
-      ...(expenseCategoryId !== undefined && { expenseCategoryId }),
       createdById: userId,
     }, tx);
     if (projectFundId !== undefined) await projectFundRepository.touch(projectFundId, tx);
