@@ -5,7 +5,7 @@ import { AuditAction, AuditEntityType } from "../../../generated/prisma/enums.js
 import { prisma } from "../../../lib/prisma.js";
 import * as assessmentRepository from "./family-assessment.repository.js";
 import { createAssessmentSchema, updateAssessmentSchema } from "./family-assessment.schema.js";
-import { assertFamilyAccess } from "../family/family.service.js";
+import { assertFamilyAccess } from "../families/family.service.js";
 
 export const createAssessment = async (familyId: string, data: unknown, actor: AuthUser) => {
   const id = parseId(familyId);

@@ -6,10 +6,10 @@ import { validate } from "../../../common/middlewares/validate.middleware.js";
 import { UserRole } from "../../../generated/prisma/enums.js";
 import {
   createExpenseSchema,
-  expenseParamsSchema,
   listExpensesQuerySchema,
   updateExpenseSchema,
 } from "./expense.schema.js";
+import { idParamsSchema } from "../../../common/schemas/common.schema.js";
 
 const router = Router();
 router.use(authenticate);
@@ -23,7 +23,7 @@ router.get(
 router.get(
   "/:id",
   authorize(UserRole.ADMIN, UserRole.FINANCE_MANAGER),
-  validate(expenseParamsSchema, "params"),
+  validate(idParamsSchema, "params"),
   expenseController.findOne,
 );
 
@@ -36,7 +36,7 @@ router.post(
 router.patch(
   "/:id",
   authorize(UserRole.ADMIN, UserRole.FINANCE_MANAGER),
-  validate(expenseParamsSchema, "params"),
+  validate(idParamsSchema, "params"),
   validate(updateExpenseSchema),
   expenseController.update,
 );

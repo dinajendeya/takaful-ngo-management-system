@@ -10,7 +10,7 @@ import {
 } from "../../../generated/prisma/enums.js";
 import * as distributionRepository from "../distributions/distribution.repository.js";
 import * as parcelDistributionRepository from "./parcel-distribution.repository.js";
-import * as familyService from "../../family/family/family.service.js";
+import * as familyService from "../../family/families/family.service.js";
 import type { CreateParcelDistributionDto } from "./parcel-distribution.types.js";
 import type { DistributionFilters, ListDistributionsQuery } from "../distributions/distribution.types.js";
 

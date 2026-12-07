@@ -1,26 +1,8 @@
 import { prisma } from "../../lib/prisma.js";
 import type { Prisma } from "../../generated/prisma/client.js";
-
+import type {BranchFilters, CreateBranchData, UpdateBranchData} from "./branch.types.js"
 type DbClient = Prisma.TransactionClient | typeof prisma;
-type BranchFilters = {
-  search?: string;
-  governorate?: Prisma.BranchWhereInput["governorate"];
-  isActive?: boolean;
-};
 
-type CreateBranchData = {
-  name: string;
-  governorate: Prisma.BranchCreateInput["governorate"];
-  address?: string | undefined;
-  phone?: string | undefined;
-};
-
-type UpdateBranchData = {
-  name?: string | undefined;
-  governorate?: Prisma.BranchCreateInput["governorate"] | undefined;
-  address?: string | undefined;
-  phone?: string | undefined;
-};
 
 const branchDetails = {
   users: {

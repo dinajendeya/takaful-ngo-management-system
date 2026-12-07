@@ -1,6 +1,6 @@
 import { z } from "zod";
-import { CategoryType } from "../../../generated/prisma/enums.js";
-import { idSchema } from "../../../common/schemas/common.schema.js";
+import { CategoryType } from "../../../../generated/prisma/enums.js";
+import { idSchema } from "../../../../common/schemas/common.schema.js";
 
 export const idParamsSchema = z.object({ id: idSchema });
 

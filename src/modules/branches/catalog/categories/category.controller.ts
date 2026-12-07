@@ -1,6 +1,6 @@
 import type { Request, Response } from "express";
 import * as categoryService from "./category.service.js";
-import { serialize } from "../../../common/utils/serializer.js";
+import { serialize } from "../../../../common/utils/serializer.js";
 import type { CreateCategoryDto, ListCategoriesQuery, UpdateCategoryDto } from "./category.types.js";
 
 type CategoryParams = { id: string };

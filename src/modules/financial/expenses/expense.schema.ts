@@ -1,6 +1,6 @@
 import { z } from "zod";
-import { idParamsSchema } from "../../../common/schemas/common.schema.js";
 import { paginationSchema } from "../../../common/schemas/pagination.schema.js";
+import { idParamsSchema } from "../../../common/schemas/common.schema.js";
 
 export const expenseParamsSchema = idParamsSchema;
 

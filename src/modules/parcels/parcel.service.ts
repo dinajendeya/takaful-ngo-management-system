@@ -5,7 +5,7 @@ import { AuditAction, AuditEntityType } from "../../generated/prisma/enums.js";
 import { prisma } from "../../lib/prisma.js";
 import { buildPaginationMeta, getPagination } from "../../common/utils/pagination.js";
 import * as templateRepository from "./parcel.repository.js";
-import * as itemRepository from "../catalog/items/item.repository.js";
+import * as itemRepository from "../branches/catalog/items/item.repository.js";
 import type { CreateTemplateDto, UpdateTemplateDto, CreateTemplateData, UpdateTemplateData, ListParcelTemplatesQuery } from "./parcel.types.js";
 
 const validateItems = async (items: { itemId: string; quantity: number }[]) => {

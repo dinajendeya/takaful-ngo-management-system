@@ -8,9 +8,9 @@ import {
   generatePayrollSchema,
   listPaymentsQuerySchema,
   paySalarySchema,
-  paymentParamsSchema,
   updatePendingPaymentSchema,
 } from "./payment.schema.js";
+import { idParamsSchema } from "../../../common/schemas/common.schema.js";
 
 const router = Router();
 router.use(authenticate);
@@ -30,20 +30,20 @@ router.get(
 router.get(
   "/:id",
   authorize(UserRole.ADMIN, UserRole.FINANCE_MANAGER),
-  validate(paymentParamsSchema, "params"),
+  validate(idParamsSchema, "params"),
   paymentController.findOne,
 );
 router.patch(
   "/:id",
   authorize(UserRole.ADMIN, UserRole.FINANCE_MANAGER),
-  validate(paymentParamsSchema, "params"),
+  validate(idParamsSchema, "params"),
   validate(updatePendingPaymentSchema),
   paymentController.updatePending,
 );
 router.patch(
   "/:id/pay",
   authorize(UserRole.ADMIN, UserRole.FINANCE_MANAGER),
-  validate(paymentParamsSchema, "params"),
+  validate(idParamsSchema, "params"),
   validate(paySalarySchema),
   paymentController.pay,
 );

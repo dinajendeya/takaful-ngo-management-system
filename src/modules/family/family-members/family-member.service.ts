@@ -6,7 +6,7 @@ import { PrincipalType, type AuthUser } from "../../../common/types/auth-user.js
 import { prisma } from "../../../lib/prisma.js";
 import { createFamilyMemberSchema } from "./family-member.schema.js";
 import type { CreateFamilyMemberDto, MemberChangesInput, UpdateFamilyMemberDto } from "./family-member.types.js";
-import { assertFamilyAccess } from "../family/family.service.js";
+import { assertFamilyAccess } from "../families/family.service.js";
 import { buildPaginationMeta, getPagination } from "../../../common/utils/pagination.js";
 import type { ListFamilyMembersQuery } from "./family-member.types.js";
 

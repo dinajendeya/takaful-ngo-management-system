@@ -1,5 +1,5 @@
-import { prisma } from "../../../lib/prisma.js";
-import type { Prisma } from "../../../generated/prisma/client.js";
+import { prisma } from "../../../../lib/prisma.js";
+import type { Prisma } from "../../../../generated/prisma/client.js";
 import type { CreateCategoryDto, UpdateCategoryDto } from "./category.types.js";
 
 type DbClient = Prisma.TransactionClient | typeof prisma;

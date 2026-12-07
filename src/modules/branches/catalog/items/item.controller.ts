@@ -1,6 +1,6 @@
 import type { Request, Response } from "express";
 import * as itemService from "./item.service.js";
-import { serialize } from "../../../common/utils/serializer.js";
+import { serialize } from "../../../../common/utils/serializer.js";
 import type { CreateItemDto, ListItemsQuery, UpdateItemDto } from "./item.types.js";
 
 type ItemParams = { id: string };

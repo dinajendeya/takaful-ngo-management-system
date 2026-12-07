@@ -1,9 +1,6 @@
 import { z } from "zod";
 import { idSchema } from "../../../common/schemas/common.schema.js";
 
-export const projectIdParamsSchema = z.object({
-  projectId: idSchema,
-});
 
 export const projectMonetaryAidParamsSchema = z.object({
   projectId: idSchema,

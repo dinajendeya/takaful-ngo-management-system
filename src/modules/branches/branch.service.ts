@@ -5,7 +5,7 @@ import { parseId } from "../../common/utils/parseId.js";
 import { AuditAction, AuditEntityType, UserRole } from "../../generated/prisma/enums.js";
 import { prisma } from "../../lib/prisma.js";
 import { buildPaginationMeta, getPagination } from "../../common/utils/pagination.js";
-import type { CreateBranchDto, ListBranchesQuery, UpdateBranchDto } from "./branch.schema.js";
+import type { CreateBranchDto, ListBranchesQuery, UpdateBranchDto } from "./branch.types.js";
 
 const getManagerBranchId = (requestUser: AuthUser) =>
   requestUser.branchId ? parseId(requestUser.branchId) : null;

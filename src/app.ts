@@ -6,9 +6,10 @@ import morgan from "morgan";
 import branchRoutes from "./modules/branches/branch.routes.js";
 import authRoutes from "./modules/auth/user-auth/auth.routes.js";
 import userRoutes from "./modules/auth/users/user.routes.js";
-import familyRoutes from "./modules/family/family.index.route.js";
-import categoryRoutes from "./modules/catalog/categories/category.routes.js";
-import itemRoutes from "./modules/catalog/items/item.routes.js";
+import familyRoutes from "./modules/family/families/family.routes.js";
+import familyRequestRoutes from "./modules/family/family-requests/family-request.routes.js";
+import categoryRoutes from "./modules/branches/catalog/categories/category.routes.js";
+import itemRoutes from "./modules/branches/catalog/items/item.routes.js";
 import parcelRoutes from "./modules/parcels/parcel.routes.js"
 import inventoryRoutes from "./modules/inventory/inventories/inventory.routes.js"
 import inventoryTransactionRoutes from "./modules/inventory/transactions/transaction.routes.js"
@@ -16,7 +17,6 @@ import projectRoutes from "./modules/project/projects/project.routes.js";
 import distributionRoutes from "./modules/distribution/distributions/distribution.route.js";
 import projectFundRoutes from "./modules/project/project-funds/fund.routes.js";
 import projectExpenseRoutes from "./modules/project/expenses/expense.routes.js";
-import donorAuthRoutes from "./modules/donation/donor-auth/donor-auth.routes.js";
 import donorRoutes from "./modules/donation/donors/donor.routes.js";
 import donationRoutes from "./modules/donation/donations/donation.routes.js";
 import accountRoutes from "./modules/financial/accounts/account.route.js";
@@ -33,7 +33,8 @@ app.use(morgan("dev"));
 
 app.use("/api/auth", authRoutes);
 app.use("/api/users", userRoutes);
-app.use("/api", familyRoutes);
+app.use("/families", familyRoutes);
+app.use("/family-requests", familyRequestRoutes);
 app.use("/api/branches", branchRoutes);
 app.use("/api/categories", categoryRoutes);
 app.use("/api/items", itemRoutes);
@@ -44,7 +45,6 @@ app.use("/api/projects", projectRoutes);
 app.use("/api/distributions", distributionRoutes);
 app.use("/api/project-funds", projectFundRoutes);
 app.use("/api/project-expenses", projectExpenseRoutes);
-app.use("/api/donor-auth", donorAuthRoutes);
 app.use("/api/donors", donorRoutes);
 app.use("/api/donations", donationRoutes);
 app.use("/api/financial/accounts", accountRoutes);

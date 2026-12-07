@@ -3,7 +3,7 @@ import type {
   FamilyRequestSnapshot,
   UpdatingFamilyRequestDto,
 } from "./family-request.types.js";
-import * as familyService from "../family/family.service.js";
+import * as familyService from "../families/family.service.js";
 
 export const serializeSnapshot = (value: unknown) =>
   JSON.parse(JSON.stringify(value, (_, item) =>

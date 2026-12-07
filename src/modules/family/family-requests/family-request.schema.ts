@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { updateFamilySchema } from "../family/family.schema.js";
+import { updateFamilySchema } from "../families/family.schema.js";
 import { updateAssessmentSchema } from "../family-assessments/family-assessment.schema.js";
 import { createFamilyMemberSchema, updateFamilyMemberSchema } from "../family-members/family-member.schema.js";
 import { idSchema } from "../../../common/schemas/common.schema.js";

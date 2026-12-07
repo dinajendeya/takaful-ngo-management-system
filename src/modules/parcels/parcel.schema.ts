@@ -2,8 +2,6 @@ import { z } from "zod";
 import { ParcelTemplateStatus } from "../../generated/prisma/enums.js";
 import { idSchema } from "../../common/schemas/common.schema.js";
 
-export const idParamsSchema = z.object({ id: idSchema });
-
 const parcelItemSchema = z.object({
   itemId: idSchema,
   quantity: z.number().positive(),

@@ -37,3 +37,4 @@ export const listFamiliesQuerySchema = paginationSchema.extend({
   branchId: idSchema.optional(),
   primaryPhone: z.string().optional(),
 });
+

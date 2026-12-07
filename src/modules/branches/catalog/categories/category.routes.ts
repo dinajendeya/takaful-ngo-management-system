@@ -1,9 +1,9 @@
 import { Router } from "express";
 import * as categoryController from "./category.controller.js";
-import { authenticate } from "../../../common/middlewares/authenticate.middleware.js";
-import { authorize } from "../../../common/middlewares/authorize.middleware.js";
-import { validate } from "../../../common/middlewares/validate.middleware.js";
-import { UserRole } from "../../../generated/prisma/enums.js";
+import { authenticate } from "../../../../common/middlewares/authenticate.middleware.js";
+import { authorize } from "../../../../common/middlewares/authorize.middleware.js";
+import { validate } from "../../../../common/middlewares/validate.middleware.js";
+import { UserRole } from "../../../../generated/prisma/enums.js";
 import { createCategorySchema, idParamsSchema, listCategoriesQuerySchema, updateCategorySchema } from "./category.schema.js";
 
 const router = Router();

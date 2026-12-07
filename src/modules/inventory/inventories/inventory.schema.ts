@@ -1,8 +1,6 @@
 import { z } from "zod";
 import { idSchema } from "../../../common/schemas/common.schema.js";
 
-export const idParamsSchema = z.object({ id: idSchema });
-
 export const createInventorySchema = z.object({
   name: z.string().min(1).max(150),
   branchId: idSchema,

@@ -113,14 +113,6 @@ export const logout = async (id: string) => {
   return loggedOut;
 };
 
-export const me = async (id: string) => {
-  const donor = await donorAuthRepository.findById(parseId(id));
-  if (!donor) throw new Error("Donor not found");
-
-  const { passwordHash: _passwordHash, refreshToken: _refreshToken, ...safeDonor } = donor;
-  return safeDonor;
-};
-
 export const changePassword = async (id: string, currentPassword: string, newPassword: string) => {
   const donor = await donorAuthRepository.findById(parseId(id));
   if (!donor) throw new Error("Donor not found");
