@@ -1,7 +1,6 @@
 import { Router } from "express";
 import * as donorAccountController from "./donor-account.controller.js";
-import { authorize } from "../../../common/middlewares/authorize.middleware.js";
-import { requirePrincipal } from "../../../common/middlewares/require-principle-type.middleware.js";
+import { authorize, authorizePrincipal } from "../../../common/middlewares/authorize.middleware.js";
 import { PrincipalType } from "../../../common/types/auth-user.js";
 import { UserRole } from "../../../generated/prisma/enums.js";
 import { validate } from "../../../common/middlewares/validate.middleware.js";
@@ -18,25 +17,25 @@ const router = Router({ mergeParams: true });
 
 router.get(
   "/me/accounts",
-  requirePrincipal(PrincipalType.DONOR),
+  authorizePrincipal(PrincipalType.DONOR),
   validate(listDonorAccountsQuerySchema, "query"),
   donorAccountController.listMyAccounts,
 );
 router.get(
   "/me/accounts/:accountId",
-  requirePrincipal(PrincipalType.DONOR),
+  authorizePrincipal(PrincipalType.DONOR),
   validate(idParamsSchema, "params"),
   donorAccountController.getMyAccount,
 );
 router.post(
   "/me/accounts",
-  requirePrincipal(PrincipalType.DONOR),
+  authorizePrincipal(PrincipalType.DONOR),
   validate(createDonorAccountSchema),
   donorAccountController.createMyAccount,
 );
 router.patch(
   "/me/accounts/:accountId",
-  requirePrincipal(PrincipalType.DONOR),
+  authorizePrincipal(PrincipalType.DONOR),
   validate(idParamsSchema, "params"),
   validate(closeDonorAccountSchema),
   donorAccountController.closeMyAccount,
