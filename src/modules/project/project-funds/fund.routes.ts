@@ -4,7 +4,8 @@ import { authenticate } from "../../../common/middlewares/authenticate.middlewar
 import { authorize } from "../../../common/middlewares/authorize.middleware.js";
 import { validate } from "../../../common/middlewares/validate.middleware.js";
 import { UserRole } from "../../../generated/prisma/enums.js";
-import { listProjectFundsQuerySchema, projectFundParamsSchema } from "./fund.schema.js";
+import { listProjectFundsQuerySchema } from "./fund.schema.js";
+import { idParamsSchema } from "../../../common/schemas/common.schema.js";
 
 const router = Router();
 
@@ -21,7 +22,7 @@ router.get(
 router.get(
   "/:id",
   authorize(UserRole.ADMIN, UserRole.FINANCE_MANAGER, UserRole.PROJECT_MANAGER),
-  validate(projectFundParamsSchema, "params"),
+  validate(idParamsSchema, "params"),
   fundController.findOne
 );
 

@@ -6,16 +6,16 @@ import * as parcelAidController from "./parcel-aid.controller.js";
 import {
   createParcelAidSchema,
   projectParcelAidParamsSchema,
-  projectParcelsParamsSchema,
   updateParcelAidSchema,
 } from "./parcel-aid.schema.js";
+import { idParamsSchema } from "../../../common/schemas/common.schema.js";
 
 const router = Router({ mergeParams: true });
 
 router.post(
   "/",
   authorize(UserRole.ADMIN, UserRole.INVENTORY_MANAGER),
-  validate(projectParcelsParamsSchema, "params"),
+  validate(idParamsSchema, "params"),
   validate(createParcelAidSchema),
   parcelAidController.create,
 );
@@ -53,7 +53,7 @@ router.get(
     UserRole.DISTRIBUTOR,
     UserRole.PROJECT_MANAGER,
   ),
-  validate(projectParcelsParamsSchema, "params"),
+  validate(idParamsSchema, "params"),
   parcelAidController.listByProject,
 );
 

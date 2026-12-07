@@ -6,7 +6,8 @@ import { requirePrincipal } from "../../../common/middlewares/require-principle-
 import { UserRole } from "../../../generated/prisma/enums.js";
 import { PrincipalType } from "../../../common/types/auth-user.js";
 import { validate } from "../../../common/middlewares/validate.middleware.js";
-import { createDonationSchema, donorIdParamsSchema, idParamsSchema, listDonationsQuerySchema, receiveFinancialSchema, receiveInventorySchema } from "./donation.schema.js";
+import { createDonationSchema, listDonationsQuerySchema, receiveFinancialSchema, receiveInventorySchema } from "./donation.schema.js";
+import { idParamsSchema } from "../../../common/schemas/common.schema.js";
 import type { Request, Response, NextFunction } from "express";
 
 const router = Router();
@@ -31,7 +32,7 @@ router.patch("/:id/cancel", requirePrincipal(PrincipalType.DONOR), validate(idPa
 
 // Admin Portal
 router.get("/", authorize(UserRole.ADMIN), validate(listDonationsQuerySchema, "query"), donationController.findAll);
-router.get("/donor/:donorId", authorize(UserRole.ADMIN), validate(donorIdParamsSchema, "params"), validate(listDonationsQuerySchema, "query"), donationController.findDonorDonationsByAdmin);
+router.get("/donor/:donorId", authorize(UserRole.ADMIN), validate(idParamsSchema, "params"), validate(listDonationsQuerySchema, "query"), donationController.findDonorDonationsByAdmin);
 router.get("/:id", authorizeDonationReader, validate(idParamsSchema, "params"), donationController.findOne);
 
 // Inventory Manager View

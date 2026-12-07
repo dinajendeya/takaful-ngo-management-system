@@ -27,9 +27,6 @@ export const donorAccountParamsSchema = z.object({
   accountId: idSchema,
 });
 
-export const donorIdParamsSchema = z.object({ donorId: idSchema });
-export const accountIdParamsSchema = z.object({ accountId: idSchema });
-
 export const listDonorAccountsQuerySchema = z.object({
   page: z.coerce.number().int().positive().default(1),
   limit: z.coerce.number().int().positive().max(100).default(20),

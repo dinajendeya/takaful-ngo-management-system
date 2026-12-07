@@ -8,7 +8,3 @@ export const createParcelDistributionSchema = z.object({
   notes: z.string().max(5000).optional(),
 });
 
-export const parcelDistributionIdParamsSchema = z.object({ id: idSchema });
-export const parcelDistributionProjectParamsSchema = z.object({ projectId: idSchema });
-export const parcelDistributionDistributorParamsSchema = z.object({ distributorId: idSchema });
-

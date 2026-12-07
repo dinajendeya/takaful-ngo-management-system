@@ -4,7 +4,8 @@ import { authenticate } from "../../../common/middlewares/authenticate.middlewar
 import { authorize } from "../../../common/middlewares/authorize.middleware.js";
 import { validate } from "../../../common/middlewares/validate.middleware.js";
 import { UserRole } from "../../../generated/prisma/enums.js";
-import { createTransactionSchema, idParamsSchema, listTransactionsQuerySchema } from "./transaction.schema.js";
+import { createTransactionSchema, listTransactionsQuerySchema } from "./transaction.schema.js";
+import { idParamsSchema } from "../../../common/schemas/common.schema.js";
 
 const router = Router();
 

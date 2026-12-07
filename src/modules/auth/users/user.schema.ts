@@ -4,10 +4,6 @@ import { phoneSchema } from "../../../common/schemas/common.schema.js";
 
 const emailSchema = z.email({ message: "Please provide a valid email address" }).trim().toLowerCase();
 
-export const userIdParamsSchema = z.object({
-  id: z.string().regex(/^[1-9]\d*$/, { message: "User ID must be a positive integer" }),
-});
-
 export const createUserSchema = z.object({
   fullName: z.string({ message: "Full name is required" })
     .min(3, { message: "Full name must be at least 3 characters" })

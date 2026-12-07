@@ -7,8 +7,8 @@ import { UserRole } from "../../../generated/prisma/enums.js";
 import {
   createTransactionSchema,
   listTransactionsQuerySchema,
-  transactionParamsSchema,
 } from "./transaction.schema.js";
+import { idParamsSchema } from "../../../common/schemas/common.schema.js";
 
 const router = Router();
 router.use(authenticate);
@@ -23,7 +23,7 @@ router.get(
 router.get(
   "/:id",
   authorize(UserRole.ADMIN, UserRole.FINANCE_MANAGER, UserRole.PROJECT_MANAGER),
-  validate(transactionParamsSchema, "params"),
+  validate(idParamsSchema, "params"),
   transactionController.findOne,
 );
 

@@ -6,14 +6,13 @@ import { PrincipalType } from "../../../common/types/auth-user.js";
 import { UserRole } from "../../../generated/prisma/enums.js";
 import { validate } from "../../../common/middlewares/validate.middleware.js";
 import {
-  accountIdParamsSchema,
   closeDonorAccountSchema,
   createDonorAccountSchema,
   donorAccountParamsSchema,
-  donorIdParamsSchema,
   listDonorAccountsQuerySchema,
   updateDonorAccountSchema,
 } from "./donor-account.schema.js";
+import { idParamsSchema } from "../../../common/schemas/common.schema.js";
 
 const router = Router({ mergeParams: true });
 
@@ -26,7 +25,7 @@ router.get(
 router.get(
   "/me/accounts/:accountId",
   requirePrincipal(PrincipalType.DONOR),
-  validate(accountIdParamsSchema, "params"),
+  validate(idParamsSchema, "params"),
   donorAccountController.getMyAccount,
 );
 router.post(
@@ -38,14 +37,14 @@ router.post(
 router.patch(
   "/me/accounts/:accountId",
   requirePrincipal(PrincipalType.DONOR),
-  validate(accountIdParamsSchema, "params"),
+  validate(idParamsSchema, "params"),
   validate(closeDonorAccountSchema),
   donorAccountController.closeMyAccount,
 );
 router.get(
   "/:donorId/accounts",
   authorize(UserRole.ADMIN, UserRole.FINANCE_MANAGER),
-  validate(donorIdParamsSchema, "params"),
+  validate(idParamsSchema, "params"),
   validate(listDonorAccountsQuerySchema, "query"),
   donorAccountController.listAccountsForDonor,
 );

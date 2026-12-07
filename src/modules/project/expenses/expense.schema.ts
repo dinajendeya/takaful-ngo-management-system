@@ -1,9 +1,7 @@
 import { z } from "zod";
 import { ProjectExpenseCategory } from "../../../generated/prisma/enums.js";
-import { idParamsSchema, idSchema } from "../../../common/schemas/common.schema.js";
+import { idSchema } from "../../../common/schemas/common.schema.js";
 import { paginationSchema } from "../../../common/schemas/pagination.schema.js";
-
-export const projectExpenseParamsSchema = idParamsSchema;
 
 export const createProjectExpenseSchema = z.object({
   projectFundId: idSchema,

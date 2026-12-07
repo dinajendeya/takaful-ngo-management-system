@@ -7,8 +7,8 @@ import { UserRole } from "../../../generated/prisma/enums.js";
 import {
   createProjectExpenseSchema,
   listProjectExpensesQuerySchema,
-  projectExpenseParamsSchema,
 } from "./expense.schema.js";
+import { idParamsSchema } from "../../../common/schemas/common.schema.js";
 
 const router = Router();
 
@@ -25,7 +25,7 @@ router.get(
 router.get(
   "/:id",
   authorize(UserRole.ADMIN, UserRole.FINANCE_MANAGER, UserRole.PROJECT_MANAGER),
-  validate(projectExpenseParamsSchema, "params"),
+  validate(idParamsSchema, "params"),
   expenseController.findOne
 );
 

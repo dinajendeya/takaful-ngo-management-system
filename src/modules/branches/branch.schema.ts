@@ -1,6 +1,5 @@
 import { z } from "zod";
 import { GazaGovernorate } from "../../generated/prisma/enums.js";
-import { idSchema } from "../../common/schemas/common.schema.js";
 
 export const createBranchSchema = z.object({
   name: z
@@ -14,10 +13,6 @@ export const createBranchSchema = z.object({
 
 export const updateBranchSchema =
   createBranchSchema.partial();
-
-export const branchIdParamsSchema = z.object({
-  id: idSchema,
-});
 
 export const listBranchesQuerySchema = z.object({
   page: z.coerce.number().int().positive().default(1),

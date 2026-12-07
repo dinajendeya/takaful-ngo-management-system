@@ -6,8 +6,10 @@ import { requirePrincipal } from "../../../common/middlewares/require-principle-
 import { UserRole } from "../../../generated/prisma/enums.js";
 import { PrincipalType } from "../../../common/types/auth-user.js";
 import { validate } from "../../../common/middlewares/validate.middleware.js";
-import { adminCreateDonorSchema, adminUpdateDonorSchema, idParamsSchema, listDonorsQuerySchema, updateDonorProfileSchema } from "./donor.schema.js";
+import { adminCreateDonorSchema, adminUpdateDonorSchema, listDonorsQuerySchema, updateDonorProfileSchema } from "./donor.schema.js";
+import { idParamsSchema } from "../../../common/schemas/common.schema.js";
 import donorAccountRoutes from "../donor-accounts/donor-account.route.js";
+
 
 const router = Router();
 

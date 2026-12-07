@@ -5,11 +5,11 @@ import { authorize } from "../../../common/middlewares/authorize.middleware.js";
 import { validate } from "../../../common/middlewares/validate.middleware.js";
 import { UserRole } from "../../../generated/prisma/enums.js";
 import {
-  accountParamsSchema,
   createAccountSchema,
   listAccountsQuerySchema,
   updateAccountSchema,
 } from "./account.schema.js";
+import { idParamsSchema } from "../../../common/schemas/common.schema.js";
 
 const router = Router();
 router.use(authenticate);
@@ -23,7 +23,7 @@ router.get(
 router.get(
   "/:id",
   authorize(UserRole.ADMIN, UserRole.FINANCE_MANAGER),
-  validate(accountParamsSchema, "params"),
+  validate(idParamsSchema, "params"),
   accountController.findOne,
 );
 
@@ -36,14 +36,14 @@ router.post(
 router.patch(
   "/:id",
   authorize(UserRole.ADMIN, UserRole.FINANCE_MANAGER),
-  validate(accountParamsSchema, "params"),
+  validate(idParamsSchema, "params"),
   validate(updateAccountSchema),
   accountController.update,
 );
 router.delete(
   "/:id",
   authorize(UserRole.ADMIN, UserRole.FINANCE_MANAGER),
-  validate(accountParamsSchema, "params"),
+  validate(idParamsSchema, "params"),
   accountController.deactivate,
 );
 
