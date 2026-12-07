@@ -1,6 +1,6 @@
 import { z } from "zod";
-import { Unit } from "../../../generated/prisma/enums.js";
-import { idSchema } from "../../../common/schemas/common.schema.js";
+import { Unit } from "../../../../generated/prisma/enums.js";
+import { idSchema } from "../../../../common/schemas/common.schema.js";
 
 const idString = z.string().regex(/^\d+$/, "Invalid id");
 

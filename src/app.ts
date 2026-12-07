@@ -8,8 +8,8 @@ import authRoutes from "./modules/auth/user-auth/auth.routes.js";
 import userRoutes from "./modules/auth/users/user.routes.js";
 import familyRoutes from "./modules/family/families/family.routes.js";
 import familyRequestRoutes from "./modules/family/family-requests/family-request.routes.js";
-import categoryRoutes from "./modules/catalog/categories/category.routes.js";
-import itemRoutes from "./modules/catalog/items/item.routes.js";
+import categoryRoutes from "./modules/branches/catalog/categories/category.routes.js";
+import itemRoutes from "./modules/branches/catalog/items/item.routes.js";
 import parcelRoutes from "./modules/parcels/parcel.routes.js"
 import inventoryRoutes from "./modules/inventory/inventories/inventory.routes.js"
 import inventoryTransactionRoutes from "./modules/inventory/transactions/transaction.routes.js"

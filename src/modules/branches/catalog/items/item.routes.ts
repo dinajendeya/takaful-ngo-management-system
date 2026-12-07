@@ -1,9 +1,9 @@
 import { Router } from "express";
 import * as itemController from "./item.controller.js";
-import { authenticate } from "../../../common/middlewares/authenticate.middleware.js";
-import { authorize } from "../../../common/middlewares/authorize.middleware.js";
-import { validate } from "../../../common/middlewares/validate.middleware.js";
-import { UserRole } from "../../../generated/prisma/enums.js";
+import { authenticate } from "../../../../common/middlewares/authenticate.middleware.js";
+import { authorize } from "../../../../common/middlewares/authorize.middleware.js";
+import { validate } from "../../../../common/middlewares/validate.middleware.js";
+import { UserRole } from "../../../../generated/prisma/enums.js";
 import { createItemSchema, idParamsSchema, listItemsQuerySchema, updateItemSchema } from "./item.schema.js";
 
 const router = Router();
