@@ -12,7 +12,7 @@ import {
 } from "../../../generated/prisma/enums.js";
 import * as distributionRepository from "../distributions/distribution.repository.js";
 import * as monetaryDistributionRepository from "./monetary-distribution.repository.js";
-import * as familyService from "../../family/family/family.service.js";
+import * as familyService from "../../family/families/family.service.js";
 import * as projectRepository from "../../project/projects/project.repository.js";
 import * as projectFundRepository from "../../project/project-funds/fund.repository.js";
 import * as monetaryAidRepository from "../../project/monetary-aids/monetary-aid.repository.js";

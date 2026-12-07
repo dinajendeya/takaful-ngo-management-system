@@ -6,7 +6,8 @@ import morgan from "morgan";
 import branchRoutes from "./modules/branches/branch.routes.js";
 import authRoutes from "./modules/auth/user-auth/auth.routes.js";
 import userRoutes from "./modules/auth/users/user.routes.js";
-import familyRoutes from "./modules/family/family.index.route.js";
+import familyRoutes from "./modules/family/families/family.routes.js";
+import familyRequestRoutes from "./modules/family/family-requests/family-request.routes.js";
 import categoryRoutes from "./modules/catalog/categories/category.routes.js";
 import itemRoutes from "./modules/catalog/items/item.routes.js";
 import parcelRoutes from "./modules/parcels/parcel.routes.js"
@@ -33,7 +34,8 @@ app.use(morgan("dev"));
 
 app.use("/api/auth", authRoutes);
 app.use("/api/users", userRoutes);
-app.use("/api", familyRoutes);
+app.use("/families", familyRoutes);
+app.use("/family-requests", familyRequestRoutes);
 app.use("/api/branches", branchRoutes);
 app.use("/api/categories", categoryRoutes);
 app.use("/api/items", itemRoutes);

@@ -8,7 +8,7 @@ import {
 } from "./family-request.schema.js";
 import type { CreateFamilyMemberDto, UpdateFamilyMemberDto } from "../family-members/family-member.types.js";
 import type { FamilyRequestStatus, GazaGovernorate } from "../../../generated/prisma/enums.js";
-import type { FamilyUpdateAggregateData } from "../family/family.types.js";
+import type { FamilyUpdateAggregateData } from "../families/family.types.js";
 
 export type UpdatingFamilyRequestDto = z.infer<typeof updatingFamilyRequestSchema>;
 export type ApproveFamilyRequestDto = z.infer<typeof approveFamilyRequestSchema>;

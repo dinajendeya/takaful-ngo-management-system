@@ -6,7 +6,7 @@ import { prisma } from "../../../lib/prisma.js";
 import { Relationship } from "../../../generated/prisma/enums.js";
 import * as userService from "../../auth/users/user.service.js";
 import * as familyMemberService from "../family-members/family-member.service.js";
-import * as familyService from "../family/family.service.js";
+import * as familyService from "../families/family.service.js";
 import * as familyRequestRepository from "./family-request.repository.js";
 import { cancelFamilyRequestSchema, rejectFamilyRequestSchema, updatingFamilyRequestSchema } from "./family-request.schema.js";
 import type { CancelFamilyRequestDto, FamilyRequestApprovalData, FamilyRequestChanges, RejectFamilyRequestDto, UpdatingFamilyRequestDto } from "./family-request.types.js";
