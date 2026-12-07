@@ -43,6 +43,16 @@ export const count = async (filters: AccountFilters) =>
 export const findById = async (id: bigint, tx: DbClient = prisma) =>
   tx.financialAccount.findUnique({ where: { id } });
 
+export const findByNameAndCurrency = async (
+  name: string,
+  currency: string,
+  tx: DbClient = prisma,
+) =>
+  tx.financialAccount.findFirst({
+    where: { name, currency },
+    select: { id: true },
+  });
+
 export const update = async (id: bigint, data: UpdateAccountDto, tx: DbClient = prisma) =>
   tx.financialAccount.update({ where: { id }, data });
 

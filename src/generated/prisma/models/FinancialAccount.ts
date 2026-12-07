@@ -247,6 +247,7 @@ export type FinancialAccountOrderByWithRelationInput = {
 
 export type FinancialAccountWhereUniqueInput = Prisma.AtLeast<{
   id?: bigint | number
+  name_currency?: Prisma.FinancialAccountNameCurrencyCompoundUniqueInput
   AND?: Prisma.FinancialAccountWhereInput | Prisma.FinancialAccountWhereInput[]
   OR?: Prisma.FinancialAccountWhereInput[]
   NOT?: Prisma.FinancialAccountWhereInput | Prisma.FinancialAccountWhereInput[]
@@ -260,7 +261,7 @@ export type FinancialAccountWhereUniqueInput = Prisma.AtLeast<{
   projectFunds?: Prisma.ProjectFundListRelationFilter
   salaryPayments?: Prisma.SalaryPaymentListRelationFilter
   expenses?: Prisma.ExpenseListRelationFilter
-}, "id">
+}, "id" | "name_currency">
 
 export type FinancialAccountOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
@@ -369,6 +370,11 @@ export type FinancialAccountUncheckedUpdateManyInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type FinancialAccountNameCurrencyCompoundUniqueInput = {
+  name: string
+  currency: string
 }
 
 export type FinancialAccountCountOrderByAggregateInput = {

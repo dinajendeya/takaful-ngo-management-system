@@ -893,6 +893,7 @@ model FinancialAccount {
   salaryPayments          SalaryPayment[]
   expenses                Expense[]
 
+  @@unique([name, currency])
   @@map("financial_accounts")
 }
 
