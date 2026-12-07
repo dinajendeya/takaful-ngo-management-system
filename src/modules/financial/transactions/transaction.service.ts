@@ -11,6 +11,13 @@ import { AuditAction, AuditEntityType, FinancialTransactionType, UserRole } from
 import type { Prisma } from "../../../generated/prisma/client.js";
 import { buildPaginationMeta, getPagination } from "../../../common/utils/pagination.js";
 
+export class TransactionWorkflowError extends Error {
+  constructor(message: string, readonly statusCode: number) {
+    super(message);
+    this.name = "TransactionWorkflowError";
+  }
+}
+
 const getActiveAccount = async (
   tx: Prisma.TransactionClient,
   accountId: bigint,
@@ -63,7 +70,10 @@ export const create = async (data: CreateTransactionDto, requestUser: AuthUser) 
     data.transactionType !== FinancialTransactionType.ALLOCATION &&
     data.transactionType !== FinancialTransactionType.TRANSFER
   ) {
-    throw new Error(`${data.transactionType} transactions must be created by their dedicated module`);
+    throw new TransactionWorkflowError(
+      `${data.transactionType} transactions must be created by their dedicated module`,
+      400,
+    );
   }
 
   return prisma.$transaction(async (tx) => {
@@ -99,7 +109,7 @@ export const create = async (data: CreateTransactionDto, requestUser: AuthUser) 
       currency = sourceAccount.currency;
       const sourceBalance = await accountRepository.calculateBalance(sourceAccountId, tx);
       if (sourceBalance.lessThan(data.amount)) {
-        throw new Error("Source account has insufficient funds");
+        throw new TransactionWorkflowError("Insufficient funds", 400);
       }
       oldValues.sourceAccount = await financialAccountSnapshot(sourceAccountId, tx);
       oldValues.destinationAccount = await financialAccountSnapshot(destinationAccountId, tx);
@@ -131,7 +141,7 @@ export const create = async (data: CreateTransactionDto, requestUser: AuthUser) 
       currency = sourceAccount.currency;
       const availableForAllocation = await accountRepository.calculateAvailableForAllocation(sourceAccountId, tx);
       if (availableForAllocation.lessThan(data.amount)) {
-        throw new Error("Financial account has insufficient unallocated funds");
+        throw new TransactionWorkflowError("Insufficient funds", 400);
       }
       const fundAccountId = destinationAccountId ?? sourceAccountId;
       const existingFund = await projectFundRepository.findByProjectFinancialAccount(projectId, fundAccountId, tx);
