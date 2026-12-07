@@ -6,7 +6,7 @@ import type { AuthUser } from "../../../common/types/auth-user.js";
 import { recordAudit } from "../../../common/utils/audit.js";
 import { prisma } from "../../../lib/prisma.js";
 import { Prisma } from "../../../generated/prisma/client.js";
-import { AuditAction, AuditEntityType } from "../../../generated/prisma/enums.js";
+import { AuditAction, AuditEntityType, UserRole } from "../../../generated/prisma/enums.js";
 import { buildPaginationMeta, getPagination } from "../../../common/utils/pagination.js";
 
 export class AccountConflictError extends Error {
@@ -31,6 +31,12 @@ const ensureAccountNameCurrencyAvailable = async (
   if (existing && existing.id !== excludedAccountId) throw new AccountConflictError();
 };
 
+const assertAccountManagementPermission = (requestUser: AuthUser) => {
+  if (requestUser.role !== UserRole.ADMIN && requestUser.role !== UserRole.FINANCE_MANAGER) {
+    throw new Error("Forbidden");
+  }
+};
+
 const withCalculatedAmounts = async <T extends { id: bigint }>(account: T) => {
   const [balance, totalReceived, totalSpent] = await Promise.all([
     accountRepository.calculateBalance(account.id),
@@ -41,6 +47,7 @@ const withCalculatedAmounts = async <T extends { id: bigint }>(account: T) => {
 };
 
 export const create = async (data: CreateAccountDto, requestUser: AuthUser) => {
+  assertAccountManagementPermission(requestUser);
   try {
     return await prisma.$transaction(async (tx) => {
       await ensureAccountNameCurrencyAvailable(data.name, data.currency, tx);
@@ -81,6 +88,7 @@ export const getById = async (id: string) => {
 };
 
 export const update = async (id: string, data: UpdateAccountDto, requestUser: AuthUser) => {
+  assertAccountManagementPermission(requestUser);
   const accountId = parseId(id);
   try {
     return await prisma.$transaction(async (tx) => {

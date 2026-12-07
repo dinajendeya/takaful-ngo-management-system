@@ -59,6 +59,13 @@ const projectFundSnapshot = async (id: bigint, tx: Prisma.TransactionClient) => 
 };
 
 export const create = async (data: CreateTransactionDto, requestUser: AuthUser) => {
+  if (
+    data.transactionType !== FinancialTransactionType.ALLOCATION &&
+    data.transactionType !== FinancialTransactionType.TRANSFER
+  ) {
+    throw new Error(`${data.transactionType} transactions must be created by their dedicated module`);
+  }
+
   return prisma.$transaction(async (tx) => {
     const userId = parseId(requestUser.sub);
     const oldValues: Record<string, unknown> = {
@@ -99,8 +106,25 @@ export const create = async (data: CreateTransactionDto, requestUser: AuthUser) 
     } else {
       sourceAccountId = requiredId(data.sourceAccountId, "Source account");
       projectId = requiredId(data.projectId, "Project");
-      await accountRepository.lockForPosting(sourceAccountId, tx);
+      if (data.destinationAccountId !== undefined) {
+        destinationAccountId = parseId(data.destinationAccountId);
+        if (sourceAccountId === destinationAccountId) {
+          throw new Error("Source and destination accounts must be different");
+        }
+      }
+      const accountIdsToLock = [sourceAccountId, destinationAccountId]
+        .filter((id): id is bigint => id !== undefined)
+        .sort((a, b) => a < b ? -1 : a > b ? 1 : 0);
+      for (const id of accountIdsToLock) {
+        await accountRepository.lockForPosting(id, tx);
+      }
       const sourceAccount = await getActiveAccount(tx, sourceAccountId, "Source");
+      const destinationAccount = destinationAccountId === undefined
+        ? undefined
+        : await getActiveAccount(tx, destinationAccountId, "Destination");
+      if (destinationAccount && destinationAccount.currency !== sourceAccount.currency) {
+        throw new Error("Source and destination accounts must use the same currency");
+      }
       const project = await projectRepository.findById(projectId, tx);
       if (!project) throw new Error("Project not found");
       assertCurrencyMatches(data.currency, sourceAccount.currency);
@@ -109,11 +133,15 @@ export const create = async (data: CreateTransactionDto, requestUser: AuthUser) 
       if (availableForAllocation.lessThan(data.amount)) {
         throw new Error("Financial account has insufficient unallocated funds");
       }
-      const existingFund = await projectFundRepository.findByProjectFinancialAccount(projectId, sourceAccountId, tx);
-      const fund = await projectFundRepository.upsertForDonation(projectId, sourceAccountId, tx);
+      const fundAccountId = destinationAccountId ?? sourceAccountId;
+      const existingFund = await projectFundRepository.findByProjectFinancialAccount(projectId, fundAccountId, tx);
+      const fund = await projectFundRepository.upsertForDonation(projectId, fundAccountId, tx);
       projectFundId = fund.id;
       await projectFundRepository.lockForPosting(projectFundId, tx);
       oldValues.sourceAccount = await financialAccountSnapshot(sourceAccountId, tx);
+      if (destinationAccountId !== undefined) {
+        oldValues.destinationAccount = await financialAccountSnapshot(destinationAccountId, tx);
+      }
       oldValues.projectFund = existingFund ? await projectFundSnapshot(projectFundId, tx) : null;
     }
 

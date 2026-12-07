@@ -26,13 +26,6 @@ export const createTransactionSchema = z.object({
     if (!data.destinationAccountId) {
       context.addIssue({ code: "custom", path: ["destinationAccountId"], message: "Destination account is required for transfers" });
     }
-    if (data.sourceAccountId && data.sourceAccountId === data.destinationAccountId) {
-      context.addIssue({
-        code: "custom",
-        path: ["destinationAccountId"],
-        message: "Source and destination accounts must be different",
-      });
-    }
     if (data.projectId) {
       context.addIssue({ code: "custom", path: ["projectId"], message: "Project is only valid for allocations" });
     }
@@ -43,9 +36,17 @@ export const createTransactionSchema = z.object({
     if (!data.projectId) {
       context.addIssue({ code: "custom", path: ["projectId"], message: "Project is required for allocations" });
     }
-    if (data.destinationAccountId) {
-      context.addIssue({ code: "custom", path: ["destinationAccountId"], message: "Destination account is only valid for transfers" });
-    }
+  }
+  if (
+    data.sourceAccountId !== undefined &&
+    data.destinationAccountId !== undefined &&
+    data.sourceAccountId === data.destinationAccountId
+  ) {
+    context.addIssue({
+      code: "custom",
+      path: ["destinationAccountId"],
+      message: "Source and destination accounts must be different",
+    });
   }
 });
 

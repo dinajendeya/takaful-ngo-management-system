@@ -1,17 +1,17 @@
 import { describe, expect, it } from "vitest";
 import request from "supertest";
-import app from "../../../../src/app.js";
-import { FinancialTransactionType, UserRole } from "../../../../src/generated/prisma/enums.js";
-import * as transactionService from "../../../../src/modules/financial/transactions/transaction.service.js";
+import app from "../../../../../src/app.js";
+import { FinancialTransactionType, UserRole } from "../../../../../src/generated/prisma/enums.js";
+import * as transactionService from "../../../../../src/modules/financial/transactions/transaction.service.js";
 import {
   createTestAccessToken,
   createTestAuthUser,
   createTestUser,
-} from "../../../builders/user.builder.js";
-import { createTestFinancialAccount } from "../../../builders/financial-account.builder.js";
-import { createTestProject } from "../../../builders/project.builder.js";
-import { createTestProjectFund } from "../../../builders/project-fund.builder.js";
-import { createTestFinancialTransaction } from "../../../builders/financial-transaction.builder.js";
+} from "../../../../builders/user.builder.js";
+import { createTestFinancialAccount } from "../../../../builders/financial-account.builder.js";
+import { createTestProject } from "../../../../builders/project.builder.js";
+import { createTestProjectFund } from "../../../../builders/project-fund.builder.js";
+import { createTestFinancialTransaction } from "../../../../builders/financial-transaction.builder.js";
 
 describe("project manager financial ledger access", () => {
   it("lists only assigned-project ledger entries and hides unrelated entries by id", async () => {

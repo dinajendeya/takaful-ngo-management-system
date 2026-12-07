@@ -9,12 +9,14 @@ const receivedTypes = [
   FinancialTransactionType.DONATION,
   FinancialTransactionType.PROJECT_DESIGNATED_DONATION,
   FinancialTransactionType.TRANSFER,
+  FinancialTransactionType.ALLOCATION,
 ];
 const spentTypes = [
   FinancialTransactionType.EXPENSE,
   FinancialTransactionType.PROJECT_EXPENSE,
   FinancialTransactionType.SALARY,
   FinancialTransactionType.TRANSFER,
+  FinancialTransactionType.ALLOCATION,
 ];
 
 const buildWhere = (filters: AccountFilters): Prisma.FinancialAccountWhereInput => ({
@@ -75,7 +77,14 @@ export const calculateTotalSpent = async (
   tx: DbClient = prisma,
 ) => {
   const spent = await tx.financialTransaction.aggregate({
-    where: { sourceAccountId: id, transactionType: { in: spentTypes } },
+    where: {
+      sourceAccountId: id,
+      transactionType: { in: spentTypes },
+      OR: [
+        { transactionType: { not: FinancialTransactionType.ALLOCATION } },
+        { destinationAccountId: { not: null } },
+      ],
+    },
     _sum: { amount: true },
   });
   return spent._sum.amount ?? new Prisma.Decimal(0);

@@ -5,7 +5,7 @@ import * as accountRepository from "../accounts/account.repository.js";
 import type { CreateExpenseDto, ListExpensesQuery } from "./expense.type.js";
 import type { AuthUser } from "../../../common/types/auth-user.js";
 import { recordAudit } from "../../../common/utils/audit.js";
-import { AuditAction, AuditEntityType } from "../../../generated/prisma/enums.js";
+import { AuditAction, AuditEntityType, ExpenseCategoryEnum } from "../../../generated/prisma/enums.js";
 import type { Prisma } from "../../../generated/prisma/client.js";
 import { buildPaginationMeta, getPagination } from "../../../common/utils/pagination.js";
 
@@ -21,7 +21,12 @@ const accountSnapshot = async (id: bigint, tx: Prisma.TransactionClient) => {
 };
 
 export const create = async (data: CreateExpenseDto, requestUser: AuthUser) => {
-
+  if (
+    data.category === ExpenseCategoryEnum.OTHER &&
+    (data.description === undefined || data.description.trim().length === 0)
+  ) {
+    throw new Error("Description is required for OTHER expenses");
+  }
   const financialAccountId = parseId(data.financialAccountId);
   const createdById = parseId(requestUser.sub);
 
