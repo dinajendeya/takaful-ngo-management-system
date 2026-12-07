@@ -267,10 +267,20 @@ export const FinancialTransactionType = {
   ALLOCATION: 'ALLOCATION',
   EXPENSE: 'EXPENSE',
   TRANSFER: 'TRANSFER',
-  PROJECT_EXPENSE: 'PROJECT_EXPENSE'
+  PROJECT_EXPENSE: 'PROJECT_EXPENSE',
+  SALARY: 'SALARY'
 } as const
 
 export type FinancialTransactionType = (typeof FinancialTransactionType)[keyof typeof FinancialTransactionType]
+
+
+export const SalaryStatus = {
+  PENDING: 'PENDING',
+  PAID: 'PAID',
+  CANCELLED: 'CANCELLED'
+} as const
+
+export type SalaryStatus = (typeof SalaryStatus)[keyof typeof SalaryStatus]
 
 
 export const InventoryTransactionType = {
@@ -301,7 +311,8 @@ export const AuditAction = {
   DISTRIBUTE: 'DISTRIBUTE',
   RECEIVE: 'RECEIVE',
   TRANSFER: 'TRANSFER',
-  PROCESS: 'PROCESS'
+  PROCESS: 'PROCESS',
+  PAY_SALARY: 'PAY_SALARY'
 } as const
 
 export type AuditAction = (typeof AuditAction)[keyof typeof AuditAction]
@@ -327,7 +338,8 @@ export const AuditEntityType = {
   DONATION: 'DONATION',
   FINANCIAL_ACCOUNT: 'FINANCIAL_ACCOUNT',
   EXPENSE_CATEGORY: 'EXPENSE_CATEGORY',
-  FINANCIAL_TRANSACTION: 'FINANCIAL_TRANSACTION'
+  FINANCIAL_TRANSACTION: 'FINANCIAL_TRANSACTION',
+  SALARY: 'SALARY'
 } as const
 
 export type AuditEntityType = (typeof AuditEntityType)[keyof typeof AuditEntityType]

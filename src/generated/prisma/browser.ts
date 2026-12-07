@@ -104,22 +104,22 @@ export type ProjectParcel = Prisma.ProjectParcelModel
 export type ProjectParcelAllocation = Prisma.ProjectParcelAllocationModel
 /**
  * Model Distribution
- *
+ * 
  */
 export type Distribution = Prisma.DistributionModel
 /**
  * Model FamilyReceivedParcel
- *
+ * 
  */
 export type FamilyReceivedParcel = Prisma.FamilyReceivedParcelModel
 /**
  * Model ProjectMonetaryAid
- *
+ * 
  */
 export type ProjectMonetaryAid = Prisma.ProjectMonetaryAidModel
 /**
  * Model FamilyReceivedMonetary
- *
+ * 
  */
 export type FamilyReceivedMonetary = Prisma.FamilyReceivedMonetaryModel
 /**
@@ -182,6 +182,16 @@ export type ExpenseCategory = Prisma.ExpenseCategoryModel
  * 
  */
 export type FinancialTransaction = Prisma.FinancialTransactionModel
+/**
+ * Model UserSalary
+ * 
+ */
+export type UserSalary = Prisma.UserSalaryModel
+/**
+ * Model SalaryPayment
+ * 
+ */
+export type SalaryPayment = Prisma.SalaryPaymentModel
 /**
  * Model ProjectFund
  * 

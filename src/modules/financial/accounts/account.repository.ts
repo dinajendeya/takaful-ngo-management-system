@@ -13,6 +13,7 @@ const receivedTypes = [
 const spentTypes = [
   FinancialTransactionType.EXPENSE,
   FinancialTransactionType.PROJECT_EXPENSE,
+  FinancialTransactionType.SALARY,
   FinancialTransactionType.TRANSFER,
 ];
 

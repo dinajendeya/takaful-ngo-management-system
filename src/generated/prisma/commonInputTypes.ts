@@ -708,6 +708,23 @@ export type EnumFinancialTransactionTypeWithAggregatesFilter<$PrismaModel = neve
   _max?: Prisma.NestedEnumFinancialTransactionTypeFilter<$PrismaModel>
 }
 
+export type EnumSalaryStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.SalaryStatus | Prisma.EnumSalaryStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.SalaryStatus[] | Prisma.ListEnumSalaryStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.SalaryStatus[] | Prisma.ListEnumSalaryStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumSalaryStatusFilter<$PrismaModel> | $Enums.SalaryStatus
+}
+
+export type EnumSalaryStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.SalaryStatus | Prisma.EnumSalaryStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.SalaryStatus[] | Prisma.ListEnumSalaryStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.SalaryStatus[] | Prisma.ListEnumSalaryStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumSalaryStatusWithAggregatesFilter<$PrismaModel> | $Enums.SalaryStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumSalaryStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumSalaryStatusFilter<$PrismaModel>
+}
+
 export type EnumProjectExpenseCategoryFilter<$PrismaModel = never> = {
   equals?: $Enums.ProjectExpenseCategory | Prisma.EnumProjectExpenseCategoryFieldRefInput<$PrismaModel>
   in?: $Enums.ProjectExpenseCategory[] | Prisma.ListEnumProjectExpenseCategoryFieldRefInput<$PrismaModel>
@@ -1516,6 +1533,23 @@ export type NestedEnumFinancialTransactionTypeWithAggregatesFilter<$PrismaModel 
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumFinancialTransactionTypeFilter<$PrismaModel>
   _max?: Prisma.NestedEnumFinancialTransactionTypeFilter<$PrismaModel>
+}
+
+export type NestedEnumSalaryStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.SalaryStatus | Prisma.EnumSalaryStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.SalaryStatus[] | Prisma.ListEnumSalaryStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.SalaryStatus[] | Prisma.ListEnumSalaryStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumSalaryStatusFilter<$PrismaModel> | $Enums.SalaryStatus
+}
+
+export type NestedEnumSalaryStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.SalaryStatus | Prisma.EnumSalaryStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.SalaryStatus[] | Prisma.ListEnumSalaryStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.SalaryStatus[] | Prisma.ListEnumSalaryStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumSalaryStatusWithAggregatesFilter<$PrismaModel> | $Enums.SalaryStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumSalaryStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumSalaryStatusFilter<$PrismaModel>
 }
 
 export type NestedEnumProjectExpenseCategoryFilter<$PrismaModel = never> = {

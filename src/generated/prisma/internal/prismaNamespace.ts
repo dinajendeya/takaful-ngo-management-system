@@ -430,6 +430,8 @@ export const ModelName = {
   FinancialAccount: 'FinancialAccount',
   ExpenseCategory: 'ExpenseCategory',
   FinancialTransaction: 'FinancialTransaction',
+  UserSalary: 'UserSalary',
+  SalaryPayment: 'SalaryPayment',
   ProjectFund: 'ProjectFund',
   ProjectExpense: 'ProjectExpense',
   AuditLog: 'AuditLog'
@@ -448,7 +450,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "branch" | "user" | "address" | "family" | "familyMember" | "familyAssessment" | "familyRequest" | "category" | "item" | "inventory" | "inventoryParcel" | "inventoryItem" | "parcelTemplate" | "parcelItem" | "project" | "projectParcel" | "projectParcelAllocation" | "distribution" | "familyReceivedParcel" | "projectMonetaryAid" | "familyReceivedMonetary" | "donor" | "donorAccount" | "donation" | "donationMonetary" | "donationItem" | "donationParcel" | "inventoryTransaction" | "inventoryTransactionItem" | "inventoryTransactionParcel" | "financialAccount" | "expenseCategory" | "financialTransaction" | "projectFund" | "projectExpense" | "auditLog"
+    modelProps: "branch" | "user" | "address" | "family" | "familyMember" | "familyAssessment" | "familyRequest" | "category" | "item" | "inventory" | "inventoryParcel" | "inventoryItem" | "parcelTemplate" | "parcelItem" | "project" | "projectParcel" | "projectParcelAllocation" | "distribution" | "familyReceivedParcel" | "projectMonetaryAid" | "familyReceivedMonetary" | "donor" | "donorAccount" | "donation" | "donationMonetary" | "donationItem" | "donationParcel" | "inventoryTransaction" | "inventoryTransactionItem" | "inventoryTransactionParcel" | "financialAccount" | "expenseCategory" | "financialTransaction" | "userSalary" | "salaryPayment" | "projectFund" | "projectExpense" | "auditLog"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -2894,6 +2896,154 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    UserSalary: {
+      payload: Prisma.$UserSalaryPayload<ExtArgs>
+      fields: Prisma.UserSalaryFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.UserSalaryFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserSalaryPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.UserSalaryFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserSalaryPayload>
+        }
+        findFirst: {
+          args: Prisma.UserSalaryFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserSalaryPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.UserSalaryFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserSalaryPayload>
+        }
+        findMany: {
+          args: Prisma.UserSalaryFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserSalaryPayload>[]
+        }
+        create: {
+          args: Prisma.UserSalaryCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserSalaryPayload>
+        }
+        createMany: {
+          args: Prisma.UserSalaryCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.UserSalaryCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserSalaryPayload>[]
+        }
+        delete: {
+          args: Prisma.UserSalaryDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserSalaryPayload>
+        }
+        update: {
+          args: Prisma.UserSalaryUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserSalaryPayload>
+        }
+        deleteMany: {
+          args: Prisma.UserSalaryDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.UserSalaryUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.UserSalaryUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserSalaryPayload>[]
+        }
+        upsert: {
+          args: Prisma.UserSalaryUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserSalaryPayload>
+        }
+        aggregate: {
+          args: Prisma.UserSalaryAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateUserSalary>
+        }
+        groupBy: {
+          args: Prisma.UserSalaryGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.UserSalaryGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.UserSalaryCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.UserSalaryCountAggregateOutputType> | number
+        }
+      }
+    }
+    SalaryPayment: {
+      payload: Prisma.$SalaryPaymentPayload<ExtArgs>
+      fields: Prisma.SalaryPaymentFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.SalaryPaymentFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SalaryPaymentPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.SalaryPaymentFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SalaryPaymentPayload>
+        }
+        findFirst: {
+          args: Prisma.SalaryPaymentFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SalaryPaymentPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.SalaryPaymentFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SalaryPaymentPayload>
+        }
+        findMany: {
+          args: Prisma.SalaryPaymentFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SalaryPaymentPayload>[]
+        }
+        create: {
+          args: Prisma.SalaryPaymentCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SalaryPaymentPayload>
+        }
+        createMany: {
+          args: Prisma.SalaryPaymentCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.SalaryPaymentCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SalaryPaymentPayload>[]
+        }
+        delete: {
+          args: Prisma.SalaryPaymentDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SalaryPaymentPayload>
+        }
+        update: {
+          args: Prisma.SalaryPaymentUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SalaryPaymentPayload>
+        }
+        deleteMany: {
+          args: Prisma.SalaryPaymentDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.SalaryPaymentUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.SalaryPaymentUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SalaryPaymentPayload>[]
+        }
+        upsert: {
+          args: Prisma.SalaryPaymentUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SalaryPaymentPayload>
+        }
+        aggregate: {
+          args: Prisma.SalaryPaymentAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateSalaryPayment>
+        }
+        groupBy: {
+          args: Prisma.SalaryPaymentGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SalaryPaymentGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.SalaryPaymentCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SalaryPaymentCountAggregateOutputType> | number
+        }
+      }
+    }
     ProjectFund: {
       payload: Prisma.$ProjectFundPayload<ExtArgs>
       fields: Prisma.ProjectFundFieldRefs
@@ -3593,10 +3743,44 @@ export const FinancialTransactionScalarFieldEnum = {
   donationId: 'donationId',
   projectFundId: 'projectFundId',
   projectExpenseId: 'projectExpenseId',
+  salaryPaymentId: 'salaryPaymentId',
   createdById: 'createdById'
 } as const
 
 export type FinancialTransactionScalarFieldEnum = (typeof FinancialTransactionScalarFieldEnum)[keyof typeof FinancialTransactionScalarFieldEnum]
+
+
+export const UserSalaryScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  baseAmount: 'baseAmount',
+  currency: 'currency',
+  effectiveFrom: 'effectiveFrom',
+  effectiveTo: 'effectiveTo',
+  createdAt: 'createdAt',
+  createdById: 'createdById'
+} as const
+
+export type UserSalaryScalarFieldEnum = (typeof UserSalaryScalarFieldEnum)[keyof typeof UserSalaryScalarFieldEnum]
+
+
+export const SalaryPaymentScalarFieldEnum = {
+  id: 'id',
+  userSalaryId: 'userSalaryId',
+  month: 'month',
+  year: 'year',
+  baseAmount: 'baseAmount',
+  deductions: 'deductions',
+  bonuses: 'bonuses',
+  netAmount: 'netAmount',
+  status: 'status',
+  paidAt: 'paidAt',
+  financialAccountId: 'financialAccountId',
+  createdAt: 'createdAt',
+  createdById: 'createdById'
+} as const
+
+export type SalaryPaymentScalarFieldEnum = (typeof SalaryPaymentScalarFieldEnum)[keyof typeof SalaryPaymentScalarFieldEnum]
 
 
 export const ProjectFundScalarFieldEnum = {
@@ -4000,14 +4184,14 @@ export type ListEnumProjectParcelStatusFieldRefInput<$PrismaModel> = FieldRefInp
  * Reference to a field of type 'ProjectMonetaryAidStatus'
  */
 export type EnumProjectMonetaryAidStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ProjectMonetaryAidStatus'>
-
+    
 
 
 /**
  * Reference to a field of type 'ProjectMonetaryAidStatus[]'
  */
 export type ListEnumProjectMonetaryAidStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ProjectMonetaryAidStatus[]'>
-
+    
 
 
 /**
@@ -4091,6 +4275,20 @@ export type EnumFinancialTransactionTypeFieldRefInput<$PrismaModel> = FieldRefIn
  * Reference to a field of type 'FinancialTransactionType[]'
  */
 export type ListEnumFinancialTransactionTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'FinancialTransactionType[]'>
+    
+
+
+/**
+ * Reference to a field of type 'SalaryStatus'
+ */
+export type EnumSalaryStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'SalaryStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'SalaryStatus[]'
+ */
+export type ListEnumSalaryStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'SalaryStatus[]'>
     
 
 
@@ -4347,6 +4545,8 @@ export type GlobalOmitConfig = {
   financialAccount?: Prisma.FinancialAccountOmit
   expenseCategory?: Prisma.ExpenseCategoryOmit
   financialTransaction?: Prisma.FinancialTransactionOmit
+  userSalary?: Prisma.UserSalaryOmit
+  salaryPayment?: Prisma.SalaryPaymentOmit
   projectFund?: Prisma.ProjectFundOmit
   projectExpense?: Prisma.ProjectExpenseOmit
   auditLog?: Prisma.AuditLogOmit

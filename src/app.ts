@@ -22,6 +22,7 @@ import donationRoutes from "./modules/donation/donations/donation.routes.js";
 import accountRoutes from "./modules/financial/accounts/account.route.js";
 import expenseRoutes from "./modules/financial/expenses/expense.route.js";
 import transactionRoutes from "./modules/financial/transactions/transaction.route.js";
+import salariesRoutes from "./modules/salaries/salaries.route.js";
 
 const app = express();
 
@@ -49,6 +50,7 @@ app.use("/api/donations", donationRoutes);
 app.use("/api/financial/accounts", accountRoutes);
 app.use("/api/financial/expenses", expenseRoutes);
 app.use("/api/financial/transactions", transactionRoutes);
+app.use("/api/salaries", salariesRoutes);
 
 app.get("/api/health", (_req, res) => {
   res.status(200).json({
