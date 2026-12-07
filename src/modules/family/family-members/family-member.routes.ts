@@ -12,4 +12,5 @@ router.get("/", authenticate, requireFamilyPasswordChanged, validate(paramsSchem
 router.get("/:memberId", authenticate, requireFamilyPasswordChanged, validate(memberParamsSchema, "params"), controller.get);
 router.patch("/:memberId", authenticate, requireFamilyPasswordChanged, validate(memberParamsSchema, "params"), validate(updateFamilyMemberSchema), controller.update);
 router.delete("/:memberId", authenticate, requireFamilyPasswordChanged, validate(memberParamsSchema, "params"), controller.remove);
+
 export default router;

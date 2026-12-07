@@ -7,7 +7,9 @@ import * as controller from "./family-assessment.controller.js";
 import { createAssessmentSchema, updateAssessmentSchema } from "./family-assessment.schema.js";
 
 const router = Router({ mergeParams: true });
+
 router.post("/", authenticate, requireFamilyPasswordChanged, validate(idParamsSchema, "params"), validate(createAssessmentSchema), controller.create);
 router.get("/", authenticate, requireFamilyPasswordChanged, validate(idParamsSchema, "params"), controller.get);
 router.patch("/", authenticate, requireFamilyPasswordChanged, validate(idParamsSchema, "params"), validate(updateAssessmentSchema), controller.update);
+
 export default router;

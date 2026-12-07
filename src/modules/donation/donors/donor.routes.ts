@@ -8,12 +8,11 @@ import { validate } from "../../../common/middlewares/validate.middleware.js";
 import { adminCreateDonorSchema, adminUpdateDonorSchema, listDonorsQuerySchema, updateDonorProfileSchema } from "./donor.schema.js";
 import { idParamsSchema } from "../../../common/schemas/common.schema.js";
 import donorAccountRoutes from "../donor-accounts/donor-account.route.js";
-
+import donorAuth from "../donor-auth/donor-auth.routes.js";
 
 const router = Router();
 
 router.use(authenticate);
-router.use("/", donorAccountRoutes);
 
 // Donor Portal Routes (DONOR principal only)
 router.get("/me", authorizePrincipal(PrincipalType.DONOR), donorController.getMyProfile);
@@ -24,5 +23,8 @@ router.post("/", authorize(UserRole.ADMIN, UserRole.FINANCE_MANAGER), validate(a
 router.get("/", authorize(UserRole.ADMIN, UserRole.FINANCE_MANAGER), validate(listDonorsQuerySchema, "query"), donorController.listAllDonors);
 router.get("/:id", authorize(UserRole.ADMIN, UserRole.FINANCE_MANAGER), validate(idParamsSchema, "params"), donorController.getDonorById);
 router.patch("/:id", authorize(UserRole.ADMIN, UserRole.FINANCE_MANAGER), validate(idParamsSchema, "params"), validate(adminUpdateDonorSchema), donorController.adminUpdateDonor);
+
+router.use("/", donorAccountRoutes);
+router.use("/", donorAuth)
 
 export default router;

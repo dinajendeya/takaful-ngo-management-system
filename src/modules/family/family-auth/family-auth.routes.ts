@@ -13,4 +13,5 @@ router.post("/refresh", validate(familyRefreshSchema), controller.refresh);
 router.get("/me", authenticate, authorizePrincipal(PrincipalType.FAMILY), controller.me);
 router.post("/logout", authenticate, authorizePrincipal(PrincipalType.FAMILY), controller.logout);
 router.patch("/password", authenticate, authorizePrincipal(PrincipalType.FAMILY), validate(familyPasswordSchema), controller.changePassword);
+
 export default router;
