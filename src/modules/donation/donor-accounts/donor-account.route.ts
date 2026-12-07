@@ -12,8 +12,11 @@ import {
   updateDonorAccountSchema,
 } from "./donor-account.schema.js";
 import { idParamsSchema } from "../../../common/schemas/common.schema.js";
+import { authenticate } from "../../../common/middlewares/authenticate.middleware.js";
 
 const router = Router({ mergeParams: true });
+
+router.use(authenticate);
 
 router.get(
   "/me/accounts",
