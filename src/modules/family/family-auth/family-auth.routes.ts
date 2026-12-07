@@ -6,7 +6,8 @@ import { validate } from "../../../common/middlewares/validate.middleware.js";
 import * as controller from "./family-auth.controller.js";
 import { familyLoginSchema, familyPasswordSchema, familyRefreshSchema } from "./family-auth.schema.js";
 
-const router = Router();
+const router = Router({mergeParams: true});
+
 router.post("/login", validate(familyLoginSchema), controller.login);
 router.post("/refresh", validate(familyRefreshSchema), controller.refresh);
 router.get("/me", authenticate, authorizePrincipal(PrincipalType.FAMILY), controller.me);
