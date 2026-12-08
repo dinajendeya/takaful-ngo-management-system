@@ -6,8 +6,11 @@ import { UserRole } from "../../../generated/prisma/enums.js";
 import * as distributionController from "./distribution.controller.js";
 import monetaryDistributionRoutes from "../monetary-distributions/monetary-distribution.routes.js";
 import parcelDistributionRoutes from "../parcel-distributions/parcel-distribution.routes.js";
-import { listDistributionsQuerySchema } from "./distribution.schema.js";
-import { idParamsSchema } from "../../../common/schemas/common.schema.js";
+import {
+  distributorIdParamsSchema,
+  listDistributionsQuerySchema,
+  projectIdParamsSchema,
+} from "./distribution.schema.js";
 
 const router = Router();
 
@@ -16,14 +19,14 @@ router.use(authenticate);
 router.get(
   "/project/:projectId",
   authorize(UserRole.ADMIN, UserRole.BRANCH_MANAGER, UserRole.DISTRIBUTOR, UserRole.PROJECT_MANAGER),
-  validate(idParamsSchema, "params"),
+  validate(projectIdParamsSchema, "params"),
   validate(listDistributionsQuerySchema, "query"),
   distributionController.findByProject,
 );
 router.get(
   "/distributor/:distributorId",
   authorize(UserRole.ADMIN, UserRole.BRANCH_MANAGER, UserRole.DISTRIBUTOR),
-  validate(idParamsSchema, "params"),
+  validate(distributorIdParamsSchema, "params"),
   validate(listDistributionsQuerySchema, "query"),
   distributionController.findByDistributor,
 );

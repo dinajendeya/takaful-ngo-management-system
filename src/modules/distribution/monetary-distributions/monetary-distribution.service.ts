@@ -1,4 +1,5 @@
 import { parseId } from "../../../common/utils/parseId.js";
+import { AppError } from "../../../common/utils/AppError.js";
 import { getPagination, buildPaginationMeta } from "../../../common/utils/pagination.js";
 import type { AuthUser } from "../../../common/types/auth-user.js";
 import {
@@ -22,15 +23,9 @@ import * as financialTransactionRepository from "../../financial/transactions/tr
 import type { CreateMonetaryDistributionDto } from "./monetary-distribution.types.js";
 import type { DistributionFilters, ListDistributionsQuery } from "../distributions/distribution.types.js";
 
-const forbidden = () => Object.assign(new Error("Forbidden"), { status: 403 });
-
-const requireRole = (actor: AuthUser, ...roles: UserRole[]) => {
-  if (!actor.role || !roles.includes(actor.role)) throw forbidden();
-};
-
 const getScope = (actor: AuthUser): DistributionFilters => {
   if (actor.role === UserRole.BRANCH_MANAGER || actor.role === UserRole.DISTRIBUTOR) {
-    if (!actor.branchId) throw forbidden();
+    if (!actor.branchId) throw new AppError("Forbidden", 403);
     return {
       branchId: parseId(actor.branchId),
       ...(actor.role === UserRole.DISTRIBUTOR && { distributedById: parseId(actor.sub) }),
@@ -58,18 +53,17 @@ const projectScope = async (
 ): Promise<DistributionFilters> => {
   const projectId = parseId(projectIdValue);
   const project = await distributionRepository.findProject(projectId);
-  if (!project) throw new Error("Project not found");
+  if (!project) throw new AppError("Project not found", 404);
   if (
     actor.role === UserRole.PROJECT_MANAGER
     && project.projectManagerId !== parseId(actor.sub)
   ) {
-    throw forbidden();
+    throw new AppError("Forbidden", 403);
   }
   return { ...getScope(actor), projectId };
 };
 
 export const findAll = async (query: ListDistributionsQuery, actor: AuthUser) => {
-  requireRole(actor, UserRole.ADMIN, UserRole.FINANCE_MANAGER, UserRole.BRANCH_MANAGER, UserRole.DISTRIBUTOR);
   return findMany(query, getScope(actor));
 };
 
@@ -78,14 +72,6 @@ export const findByProject = async (
   query: ListDistributionsQuery,
   actor: AuthUser,
 ) => {
-  requireRole(
-    actor,
-    UserRole.ADMIN,
-    UserRole.FINANCE_MANAGER,
-    UserRole.BRANCH_MANAGER,
-    UserRole.DISTRIBUTOR,
-    UserRole.PROJECT_MANAGER,
-  );
   return findMany(query, await projectScope(projectId, actor));
 };
 
@@ -94,25 +80,25 @@ export const findByDistributor = async (
   query: ListDistributionsQuery,
   actor: AuthUser,
 ) => {
-  requireRole(actor, UserRole.ADMIN, UserRole.FINANCE_MANAGER, UserRole.BRANCH_MANAGER, UserRole.DISTRIBUTOR);
   const distributorId = parseId(distributorIdValue);
-  if (actor.role === UserRole.DISTRIBUTOR && distributorId !== parseId(actor.sub)) throw forbidden();
+  if (actor.role === UserRole.DISTRIBUTOR && distributorId !== parseId(actor.sub)) {
+    throw new AppError("Forbidden", 403);
+  }
   return findMany(query, { ...getScope(actor), distributedById: distributorId });
 };
 
 export const findOne = async (idValue: string, actor: AuthUser) => {
-  requireRole(actor, UserRole.ADMIN, UserRole.FINANCE_MANAGER, UserRole.BRANCH_MANAGER, UserRole.DISTRIBUTOR);
   const distribution = await distributionRepository.findById(
     parseId(idValue),
     { ...getScope(actor), monetaryOnly: true },
   );
-  if (!distribution) throw new Error("Distribution record not found");
+  if (!distribution) throw new AppError("Distribution record not found", 404);
   return distribution;
 };
 
 const financialAccountSnapshot = async (id: bigint, tx: Parameters<typeof financialAccountRepository.findById>[1]) => {
   const account = await financialAccountRepository.findById(id, tx);
-  if (!account) throw new Error("Financial account not found");
+  if (!account) throw new AppError("Financial account not found", 404);
   const [balance, totalReceived, totalSpent] = await Promise.all([
     financialAccountRepository.calculateBalance(id, tx),
     financialAccountRepository.calculateTotalReceived(id, tx),
@@ -123,7 +109,7 @@ const financialAccountSnapshot = async (id: bigint, tx: Parameters<typeof financ
 
 const projectFundSnapshot = async (id: bigint, tx: Parameters<typeof projectFundRepository.findById>[1]) => {
   const fund = await projectFundRepository.findById(id, tx);
-  if (!fund) throw new Error("Project fund not found");
+  if (!fund) throw new AppError("Project fund not found", 404);
   const [allocatedBalance, totalReceived, totalSpent] = await Promise.all([
     projectFundRepository.calculateBalance(id, tx),
     projectFundRepository.calculateTotalReceived(id, tx),
@@ -133,36 +119,31 @@ const projectFundSnapshot = async (id: bigint, tx: Parameters<typeof projectFund
 };
 
 export const create = async (data: CreateMonetaryDistributionDto, requestUser: AuthUser) => {
-  requireRole(requestUser, UserRole.ADMIN, UserRole.FINANCE_MANAGER, UserRole.BRANCH_MANAGER, UserRole.DISTRIBUTOR);
   const projectId = parseId(data.projectId);
   const familyId = parseId(data.familyId);
   const userId = parseId(requestUser.sub);
   const aidIds = data.monetaries.map((aid) => parseId(aid.projectMonetaryAidId));
-  if (new Set(aidIds.map((id) => id.toString())).size !== aidIds.length) {
-    throw new Error("Duplicate monetary aids are not allowed");
-  }
-
   return distributionRepository.withTransaction(async (tx) => {
     const family = await familyService.getFamilyForDistribution(familyId.toString());
-    if (!family) throw new Error("Family not found");
+    if (!family) throw new AppError("Family not found", 404);
     const scope = getScope(requestUser);
     if (scope.branchId !== undefined && family.branchId !== scope.branchId) {
-      throw new Error("You can only distribute aid to families within your own branch");
+      throw new AppError("Forbidden", 403);
     }
 
     const project = await monetaryDistributionRepository.findProjectForDistribution(projectId, tx);
-    if (!project) throw new Error("Project not found");
+    if (!project) throw new AppError("Project not found", 404);
     if (project.status !== ProjectStatus.ACTIVE) {
-      throw new Error("Only active projects can distribute monetary aid");
+      throw new AppError("Only active projects can distribute monetary aid", 400);
     }
 
     const initialAids = await monetaryDistributionRepository.findAidsForDistribution(aidIds, tx);
-    if (initialAids.length !== aidIds.length) throw new Error("A selected monetary aid was not found");
+    if (initialAids.length !== aidIds.length) throw new AppError("A selected monetary aid was not found", 404);
     if (initialAids.some((aid) => aid.status === ProjectMonetaryAidStatus.CANCELLED)) {
-      throw new Error("Cancelled monetary aid cannot be distributed");
+      throw new AppError("Cancelled monetary aid cannot be distributed", 400);
     }
     if (initialAids.some((aid) => aid.projectId !== projectId)) {
-      throw new Error("A selected monetary aid does not belong to the selected project");
+      throw new AppError("A selected monetary aid does not belong to the selected project", 400);
     }
 
     const accountIds = [...new Set(initialAids.map((aid) => aid.projectFund.financialAccountId))]
@@ -178,19 +159,19 @@ export const create = async (data: CreateMonetaryDistributionDto, requestUser: A
 
     const aids = await monetaryDistributionRepository.findAidsForDistribution(aidIds, tx);
     if (aids.some((aid) => aid.status === ProjectMonetaryAidStatus.CANCELLED)) {
-      throw new Error("Cancelled monetary aid cannot be distributed");
+      throw new AppError("Cancelled monetary aid cannot be distributed", 400);
     }
     if (await monetaryDistributionRepository.findExistingReceipt(familyId, aidIds, tx)) {
-      throw new Error("Family has already received this monetary aid");
+      throw new AppError("Family has already received this monetary aid", 400);
     }
 
     const totalByFund = new Map<string, (typeof aids)[number]["amount"]>();
     const totalByAccount = new Map<string, (typeof aids)[number]["amount"]>();
     for (const aid of aids) {
       const account = aid.projectFund.financialAccount;
-      if (!account.isActive) throw new Error("Financial account is not active");
+      if (!account.isActive) throw new AppError("Financial account is not active", 400);
       if (account.currency !== aid.currency) {
-        throw new Error("Monetary aid currency must match its project fund account currency");
+        throw new AppError("Monetary aid currency must match its project fund account currency", 400);
       }
       const fundKey = aid.projectFundId.toString();
       const accountKey = account.id.toString();
@@ -206,11 +187,15 @@ export const create = async (data: CreateMonetaryDistributionDto, requestUser: A
     const oldAccountsById = new Map(oldAccountSnapshots);
     for (const [fundKey, amount] of totalByFund) {
       const snapshot = oldFundsById.get(fundKey);
-      if (!snapshot || snapshot.allocatedBalance.lessThan(amount)) throw new Error("Insufficient funds in Project Fund");
+      if (!snapshot || snapshot.allocatedBalance.lessThan(amount)) {
+        throw new AppError("Insufficient funds in Project Fund", 400);
+      }
     }
     for (const [accountKey, amount] of totalByAccount) {
       const snapshot = oldAccountsById.get(accountKey);
-      if (!snapshot || snapshot.balance.lessThan(amount)) throw new Error("Insufficient funds in Project Fund");
+      if (!snapshot || snapshot.balance.lessThan(amount)) {
+        throw new AppError("Insufficient funds in Project Fund", 400);
+      }
     }
 
     const distribution = await distributionRepository.create({
@@ -228,7 +213,7 @@ export const create = async (data: CreateMonetaryDistributionDto, requestUser: A
       const receipt = distribution.receivedMonetaries.find(
         (receivedAid) => receivedAid.projectMonetaryAidId === aid.id,
       );
-      if (!receipt) throw new Error("Monetary aid receipt was not created");
+      if (!receipt) throw new AppError("Monetary aid receipt was not created", 500);
       const expense = await projectExpenseRepository.create({
         projectFundId: aid.projectFundId,
         category: ProjectExpenseCategory.DIRECT_AID,
@@ -256,7 +241,9 @@ export const create = async (data: CreateMonetaryDistributionDto, requestUser: A
       Promise.all(accountIds.map(async (accountId) => [accountId.toString(), await financialAccountSnapshot(accountId, tx)] as const)),
       distributionRepository.findById(distribution.id, {}, tx),
     ]);
-    if (!updatedDistribution) throw new Error("Distribution record not found after monetary aid posting");
+    if (!updatedDistribution) {
+      throw new AppError("Distribution record could not be retrieved after posting monetary aid", 500);
+    }
     const newFundsById = new Map(newFundSnapshots);
     const newAccountsById = new Map(newAccountSnapshots);
 

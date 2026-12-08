@@ -1,4 +1,5 @@
 import { parseId } from "../../../common/utils/parseId.js";
+import { AppError } from "../../../common/utils/AppError.js";
 import { getPagination, buildPaginationMeta } from "../../../common/utils/pagination.js";
 import type { AuthUser } from "../../../common/types/auth-user.js";
 import {
@@ -14,15 +15,9 @@ import * as familyService from "../../family/families/family.service.js";
 import type { CreateParcelDistributionDto } from "./parcel-distribution.types.js";
 import type { DistributionFilters, ListDistributionsQuery } from "../distributions/distribution.types.js";
 
-const forbidden = () => Object.assign(new Error("Forbidden"), { status: 403 });
-
-const requireRole = (actor: AuthUser, ...roles: UserRole[]) => {
-  if (!actor.role || !roles.includes(actor.role)) throw forbidden();
-};
-
 const getScope = (actor: AuthUser): DistributionFilters => {
   if (actor.role === UserRole.BRANCH_MANAGER || actor.role === UserRole.DISTRIBUTOR) {
-    if (!actor.branchId) throw forbidden();
+    if (!actor.branchId) throw new AppError("Forbidden", 403);
     return {
       branchId: parseId(actor.branchId),
       ...(actor.role === UserRole.DISTRIBUTOR && { distributedById: parseId(actor.sub) }),
@@ -50,18 +45,17 @@ const projectScope = async (
 ): Promise<DistributionFilters> => {
   const projectId = parseId(projectIdValue);
   const project = await distributionRepository.findProject(projectId);
-  if (!project) throw new Error("Project not found");
+  if (!project) throw new AppError("Project not found", 404);
   if (
     actor.role === UserRole.PROJECT_MANAGER
     && project.projectManagerId !== parseId(actor.sub)
   ) {
-    throw forbidden();
+    throw new AppError("Forbidden", 403);
   }
   return { ...getScope(actor), projectId };
 };
 
 export const findAll = async (query: ListDistributionsQuery, actor: AuthUser) => {
-  requireRole(actor, UserRole.ADMIN, UserRole.INVENTORY_MANAGER, UserRole.BRANCH_MANAGER, UserRole.DISTRIBUTOR);
   return findMany(query, getScope(actor));
 };
 
@@ -70,13 +64,6 @@ export const findByProject = async (
   query: ListDistributionsQuery,
   actor: AuthUser,
 ) => {
-  requireRole(
-    actor,
-    UserRole.ADMIN,
-    UserRole.BRANCH_MANAGER,
-    UserRole.DISTRIBUTOR,
-    UserRole.PROJECT_MANAGER,
-  );
   return findMany(query, await projectScope(projectId, actor));
 };
 
@@ -85,44 +72,40 @@ export const findByDistributor = async (
   query: ListDistributionsQuery,
   actor: AuthUser,
 ) => {
-  requireRole(actor, UserRole.ADMIN, UserRole.INVENTORY_MANAGER, UserRole.BRANCH_MANAGER, UserRole.DISTRIBUTOR);
   const distributorId = parseId(distributorIdValue);
-  if (actor.role === UserRole.DISTRIBUTOR && distributorId !== parseId(actor.sub)) throw forbidden();
+  if (actor.role === UserRole.DISTRIBUTOR && distributorId !== parseId(actor.sub)) {
+    throw new AppError("Forbidden", 403);
+  }
   return findMany(query, { ...getScope(actor), distributedById: distributorId });
 };
 
 export const findOne = async (idValue: string, actor: AuthUser) => {
-  requireRole(actor, UserRole.ADMIN, UserRole.INVENTORY_MANAGER, UserRole.BRANCH_MANAGER, UserRole.DISTRIBUTOR);
   const distribution = await distributionRepository.findById(
     parseId(idValue),
     { ...getScope(actor), parcelOnly: true },
   );
-  if (!distribution) throw new Error("Distribution record not found");
+  if (!distribution) throw new AppError("Distribution record not found", 404);
   return distribution;
 };
 
 export const create = async (data: CreateParcelDistributionDto, requestUser: AuthUser) => {
-  requireRole(requestUser, UserRole.ADMIN, UserRole.BRANCH_MANAGER, UserRole.DISTRIBUTOR);
   const familyId = parseId(data.familyId);
   const projectId = parseId(data.projectId);
   const parcelTemplateIds = data.parcelTemplateIds.map(parseId);
-  if (new Set(parcelTemplateIds.map((id) => id.toString())).size !== parcelTemplateIds.length) {
-    throw new Error("Duplicate parcel templates are not allowed");
-  }
 
   return parcelDistributionRepository.withTransaction(async (tx) => {
     const family = await familyService.getFamilyForDistribution(familyId.toString());
-    if (!family) throw new Error("Family not found");
+    if (!family) throw new AppError("Family not found", 404);
 
     const branchScope = getScope(requestUser).branchId;
     if (branchScope !== undefined && family.branchId !== branchScope) {
-      throw new Error("You can only distribute aid to families within your own branch");
+      throw new AppError("Forbidden", 403);
     }
 
     const project = await parcelDistributionRepository.findProjectForDistribution(projectId, tx);
-    if (!project) throw new Error("Project not found");
+    if (!project) throw new AppError("Project not found", 404);
     if (project.status !== ProjectStatus.ACTIVE) {
-      throw new Error("Only active projects can distribute parcels");
+      throw new AppError("Only active projects can distribute parcels", 400);
     }
 
     await parcelDistributionRepository.lockDistributionRows(projectId, parcelTemplateIds, family.branchId, tx);
@@ -145,8 +128,10 @@ export const create = async (data: CreateParcelDistributionDto, requestUser: Aut
 
     for (const parcelTemplateId of parcelTemplateIds) {
       const projectParcel = projectParcelByTemplate.get(parcelTemplateId.toString());
-      if (!projectParcel) throw new Error("This parcel is not part of the selected project");
-      if (projectParcel.status !== ProjectParcelStatus.ACTIVE) throw new Error("A selected parcel is not active");
+      if (!projectParcel) throw new AppError("This parcel is not part of the selected project", 400);
+      if (projectParcel.status !== ProjectParcelStatus.ACTIVE) {
+        throw new AppError("A selected parcel is not active", 400);
+      }
 
       const allocation = projectParcel.allocations.find((candidate) =>
         candidate.availableQuantity > 0
@@ -154,11 +139,11 @@ export const create = async (data: CreateParcelDistributionDto, requestUser: Aut
           stock.parcelTemplateId === parcelTemplateId && stock.quantity > 0,
         ),
       );
-      if (!allocation) throw new Error("No available parcels in this branch's inventories");
+      if (!allocation) throw new AppError("No available parcels in this branch's inventories", 400);
       const inventoryStock = allocation.inventory.inventoryParcels.find(
         (stock) => stock.parcelTemplateId === parcelTemplateId,
       );
-      if (!inventoryStock) throw new Error("Inventory parcel stock was not found");
+      if (!inventoryStock) throw new AppError("Inventory parcel stock was not found", 500);
       oldInventoryStocks.push(inventoryStock);
       allocationByTemplate.set(parcelTemplateId.toString(), {
         id: allocation.id,
@@ -172,7 +157,7 @@ export const create = async (data: CreateParcelDistributionDto, requestUser: Aut
         projectParcel.id,
         tx,
       )) {
-        throw new Error("This family has already received a selected parcel for this project");
+        throw new AppError("This family has already received a selected parcel for this project", 400);
       }
     }
 
@@ -182,7 +167,7 @@ export const create = async (data: CreateParcelDistributionDto, requestUser: Aut
       projectId,
       projectParcelAllocationIds: parcelTemplateIds.map((parcelTemplateId) => {
         const allocation = allocationByTemplate.get(parcelTemplateId.toString());
-        if (!allocation) throw new Error("Project parcel allocation was not selected");
+        if (!allocation) throw new AppError("Project parcel allocation was not selected", 500);
         return allocation.id;
       }),
       distributedById: parseId(requestUser.sub),
@@ -192,18 +177,20 @@ export const create = async (data: CreateParcelDistributionDto, requestUser: Aut
     for (const parcelTemplateId of parcelTemplateIds) {
       const allocation = allocationByTemplate.get(parcelTemplateId.toString());
       const projectParcel = projectParcelByTemplate.get(parcelTemplateId.toString());
-      if (!allocation || !projectParcel) throw new Error("Project parcel allocation was not selected");
+      if (!allocation || !projectParcel) throw new AppError("Project parcel allocation was not selected", 500);
 
       const inventoryDecrement = await parcelDistributionRepository.decrementInventoryStock(
         allocation.inventoryId,
         parcelTemplateId,
         tx,
       );
-      if (inventoryDecrement.count !== 1) throw new Error("No inventory stock remains for the selected parcel");
+      if (inventoryDecrement.count !== 1) {
+        throw new AppError("No inventory stock remains for the selected parcel", 400);
+      }
 
       const allocationDecrement = await parcelDistributionRepository.decrementAllocation(allocation.id, tx);
       if (allocationDecrement.count !== 1) {
-        throw new Error("No project-allocated stock remains for the selected parcel");
+        throw new AppError("No project-allocated stock remains for the selected parcel", 400);
       }
       await parcelDistributionRepository.recalculateParcelStatus(projectParcel.id, tx);
     }

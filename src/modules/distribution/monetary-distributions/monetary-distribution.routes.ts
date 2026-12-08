@@ -4,7 +4,11 @@ import { validate } from "../../../common/middlewares/validate.middleware.js";
 import { UserRole } from "../../../generated/prisma/enums.js";
 import * as monetaryDistributionController from "./monetary-distribution.controller.js";
 import { createMonetaryDistributionSchema } from "./monetary-distribution.schema.js";
-import { listDistributionsQuerySchema } from "../distributions/distribution.schema.js";
+import {
+  distributorIdParamsSchema,
+  listDistributionsQuerySchema,
+  projectIdParamsSchema,
+} from "../distributions/distribution.schema.js";
 import { idParamsSchema } from "../../../common/schemas/common.schema.js";
 
 const router = Router();
@@ -18,14 +22,14 @@ router.get(
     UserRole.DISTRIBUTOR,
     UserRole.PROJECT_MANAGER,
   ),
-  validate(idParamsSchema, "params"),
+  validate(projectIdParamsSchema, "params"),
   validate(listDistributionsQuerySchema, "query"),
   monetaryDistributionController.findByProject,
 );
 router.get(
   "/distributor/:distributorId",
   authorize(UserRole.ADMIN, UserRole.FINANCE_MANAGER, UserRole.BRANCH_MANAGER, UserRole.DISTRIBUTOR),
-  validate(idParamsSchema, "params"),
+  validate(distributorIdParamsSchema, "params"),
   validate(listDistributionsQuerySchema, "query"),
   monetaryDistributionController.findByDistributor,
 );
