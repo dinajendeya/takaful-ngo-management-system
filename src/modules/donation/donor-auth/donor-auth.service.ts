@@ -3,6 +3,7 @@ import { hashRefreshToken, signAccessToken, signRefreshToken, verifyRefreshToken
 import { hashPassword, verifyPassword } from "../../../common/utils/password.js";
 import { PrincipalType, type AuthUser } from "../../../common/types/auth-user.js";
 import { parseId } from "../../../common/utils/parseId.js";
+import { AppError } from "../../../common/utils/AppError.js";
 import type { DonorLoginDto, DonorRegisterDto } from "./donor-auth.type.js";
 import { prisma } from "../../../lib/prisma.js";
 import * as donorAccountRepository from "../donor-accounts/donor-account.repository.js";
@@ -16,7 +17,7 @@ export const register = async (data: DonorRegisterDto) => {
   const passwordHash = await hashPassword(password);
   return prisma.$transaction(async (tx) => {
     const existing = await donorAuthRepository.findByEmail(data.email, tx);
-    if (existing) throw new Error("Email already registered");
+    if (existing) throw new AppError("Email already registered", 409);
 
     const donor = await donorAuthRepository.create({ ...donorData, passwordHash }, tx);
     const account = currency
@@ -61,7 +62,7 @@ export const login = async (data: DonorLoginDto) => {
       entityId: BigInt(0),
       newValues: { message: `Failed login attempt for ${data.email}` },
     });
-    throw new Error("Invalid email or password");
+    throw new AppError("Invalid email or password", 401);
   }
 
   const user = authUser(donor.id);
@@ -83,17 +84,17 @@ export const login = async (data: DonorLoginDto) => {
 export const refresh = async (token: string) => {
   let tokenUser: AuthUser;
   try { tokenUser = verifyRefreshToken(token); } 
-  catch { throw new Error("Invalid refresh token"); }
+  catch { throw new AppError("Invalid refresh token", 401); }
 
-  if (tokenUser.principalType !== PrincipalType.DONOR) throw new Error("Invalid refresh token");
+  if (tokenUser.principalType !== PrincipalType.DONOR) throw new AppError("Invalid refresh token", 401);
 
   const currentHash = hashRefreshToken(token);
   const donor = await donorAuthRepository.findByRefreshToken(currentHash);
-  if (!donor || donor.id !== parseId(tokenUser.sub)) throw new Error("Invalid refresh token");
+  if (!donor || donor.id !== parseId(tokenUser.sub)) throw new AppError("Invalid refresh token", 401);
 
   const nextToken = signRefreshToken(authUser(donor.id));
   const rotated = await donorAuthRepository.rotateRefreshToken(donor.id, currentHash, hashRefreshToken(nextToken));
-  if (rotated.count !== 1) throw new Error("Invalid refresh token");
+  if (rotated.count !== 1) throw new AppError("Invalid refresh token", 401);
 
   return { accessToken: signAccessToken(authUser(donor.id)), refreshToken: nextToken };
 };
@@ -115,11 +116,13 @@ export const logout = async (id: string) => {
 
 export const changePassword = async (id: string, currentPassword: string, newPassword: string) => {
   const donor = await donorAuthRepository.findById(parseId(id));
-  if (!donor) throw new Error("Donor not found");
-  if (!(await verifyPassword(currentPassword, donor.passwordHash))) throw new Error("Current password is incorrect");
+  if (!donor) throw new AppError("Donor not found", 404);
+  if (!(await verifyPassword(currentPassword, donor.passwordHash))) {
+    throw new AppError("Current password is incorrect", 400);
+  }
 
   const oldDonor = await donorAuthRepository.findById(donor.id);
-  if (!oldDonor) throw new Error("Donor not found");
+  if (!oldDonor) throw new AppError("Donor not found", 404);
   await prisma.$transaction(async (tx) => {
     await donorAuthRepository.updateAuth( donor.id, 
       { passwordHash: await hashPassword(newPassword) },

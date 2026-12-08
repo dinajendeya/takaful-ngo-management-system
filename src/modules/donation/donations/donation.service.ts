@@ -1,8 +1,9 @@
-import { AuditAction, AuditEntityType, DonationDetailStatus, DonationStatus, DonorAccountStatus, FinancialTransactionType, InventoryTransactionType, ProjectParcelStatus, ProjectStatus, UserRole } from "../../../generated/prisma/enums.js";
+import { AuditAction, AuditEntityType, DonationDetailStatus, DonationStatus, DonorAccountStatus, FinancialTransactionType, InventoryTransactionType, ProjectParcelStatus, ProjectStatus } from "../../../generated/prisma/enums.js";
 import type { Prisma } from "../../../generated/prisma/client.js";
 import type { AuthUser } from "../../../common/types/auth-user.js";
 import { PrincipalType } from "../../../common/types/auth-user.js";
 import { parseId } from "../../../common/utils/parseId.js";
+import { AppError } from "../../../common/utils/AppError.js";
 import { prisma } from "../../../lib/prisma.js";
 import { recordAudit } from "../../../common/utils/audit.js";
 import * as donationRepository from "./donation.repository.js";
@@ -16,15 +17,9 @@ import * as parcelAidRepository from "../../project/parcel-aids/parcel-aid.repos
 import type { CreateDonationDto, DonationFilters, ListDonationsQuery, ReceiveFinancialDto, ReceiveInventoryDto } from "./donation.types.js";
 import { buildPaginationMeta, getPagination } from "../../../common/utils/pagination.js";
 
-const requireRole = (requestUser: AuthUser, ...roles: UserRole[]) => {
-  if (!requestUser.role || !roles.includes(requestUser.role)) {
-    throw new Error("You are not authorized to perform this action");
-  }
-};
-
 const financialAccountSnapshot = async (id: bigint, tx: Prisma.TransactionClient) => {
   const account = await accountRepository.findById(id, tx);
-  if (!account) throw new Error("Financial account not found");
+  if (!account) throw new AppError("Financial account not found", 404);
   const [balance, totalReceived, totalSpent] = await Promise.all([
     accountRepository.calculateBalance(id, tx),
     accountRepository.calculateTotalReceived(id, tx),
@@ -35,7 +30,7 @@ const financialAccountSnapshot = async (id: bigint, tx: Prisma.TransactionClient
 
 const projectFundSnapshot = async (id: bigint, tx: Prisma.TransactionClient) => {
   const fund = await projectFundRepository.findById(id, tx);
-  if (!fund) throw new Error("Project fund not found");
+  if (!fund) throw new AppError("Project fund not found", 404);
   const [allocatedBalance, totalReceived, totalSpent] = await Promise.all([
     projectFundRepository.calculateBalance(id, tx),
     projectFundRepository.calculateTotalReceived(id, tx),
@@ -63,7 +58,7 @@ export const recalculateDonationStatus = async (tx: Prisma.TransactionClient, do
       select: { status: true },
     }),
   ]);
-  if (!donation) throw new Error("Donation not found");
+  if (!donation) throw new AppError("Donation not found", 404);
 
   const statuses = [
     ...(monetary ? [monetary.status] : []),
@@ -123,11 +118,10 @@ export const create = async (data: CreateDonationDto, donorId: string) => {
       where: { id: createData.monetary.donorAccountId },
       select: { donorId: true, status: true },
     });
-    if (!account || account.donorId !== parsedDonorId) {
-      throw new Error("You can only donate from your own accounts");
-    }
+    if (!account) throw new AppError("Donor account not found", 404);
+    if (account.donorId !== parsedDonorId) throw new AppError("Forbidden", 403);
     if (account.status !== DonorAccountStatus.ACTIVE) {
-      throw new Error("Only active donor accounts can be used for monetary donations");
+      throw new AppError("Only active donor accounts can be used for monetary donations", 400);
     }
   }
 
@@ -187,18 +181,11 @@ export const listFinancialDonations = async (query: ListDonationsQuery) =>
 
 export const getById = async (id: string, requestUser: AuthUser) => {
   const donation = await donationRepository.findById(parseId(id));
-  if (!donation) return null;
-  if (
-    requestUser.principalType === PrincipalType.DONOR
-    && donation.donorId.toString() === requestUser.sub
-  ) {
-    return donation;
-  }
-  if (
-    requestUser.principalType !== PrincipalType.USER
-    || requestUser.role !== UserRole.ADMIN
-  ) {
-    return null;
+  if (!donation) throw new AppError("Donation not found", 404);
+  if (requestUser.principalType === PrincipalType.DONOR) {
+    if (donation.donorId.toString() !== requestUser.sub) {
+      throw new AppError("Forbidden", 403);
+    }
   }
   return donation;
 };
@@ -208,7 +195,6 @@ export const receiveFinancial = async (
   data: ReceiveFinancialDto,
   requestUser: AuthUser,
 ) => {
-  requireRole(requestUser, UserRole.ADMIN, UserRole.FINANCE_MANAGER);
   const id = parseId(donationId);
   const destinationAccountId = parseId(data.destinationAccountId);
   return prisma.$transaction(async (tx) => {
@@ -217,29 +203,28 @@ export const receiveFinancial = async (
       where: { id },
       include: { monetary: { include: { donorAccount: true } } },
     });
-    if (!donation) throw new Error("Donation not found");
+    if (!donation) throw new AppError("Donation not found", 404);
     if (donation.status === DonationStatus.CANCELLED) {
-      throw new Error("The donation has been cancelled");
+      throw new AppError("The donation has been cancelled", 400);
     }
-    if (!donation.monetary) throw new Error("This donation has no monetary pledge");
+    if (!donation.monetary) throw new AppError("This donation has no monetary pledge", 400);
     if (donation.monetary.status === DonationDetailStatus.CANCELLED) {
-      throw new Error("The donation has been cancelled");
+      throw new AppError("The donation has been cancelled", 400);
     }
     if (donation.monetary.status !== DonationDetailStatus.PENDING) {
-      throw new Error("The monetary pledge has already been processed");
+      throw new AppError("The monetary pledge has already been processed", 400);
     }
     if (donation.monetary.donorAccount.status !== DonorAccountStatus.ACTIVE) {
-      throw new Error("The donor account is not active");
+      throw new AppError("The donor account is not active", 400);
     }
     const oldDonorAccount = donation.monetary.donorAccount;
 
     await accountRepository.lockForPosting(destinationAccountId, tx);
     const destinationAccount = await accountRepository.findById(destinationAccountId, tx);
-    if (!destinationAccount || !destinationAccount.isActive) {
-      throw new Error("Active destination financial account not found");
-    }
+    if (!destinationAccount) throw new AppError("Financial account not found", 404);
+    if (!destinationAccount.isActive) throw new AppError("Destination financial account is inactive", 400);
     if (destinationAccount.currency !== donation.monetary.donorAccount.currency) {
-      throw new Error("The destination account currency must match the donor account currency");
+      throw new AppError("The destination account currency must match the donor account currency", 400);
     }
     const oldDestinationAccount = await financialAccountSnapshot(destinationAccountId, tx);
 
@@ -247,7 +232,7 @@ export const receiveFinancial = async (
       where: { donationId: id, status: DonationDetailStatus.PENDING },
       data: { status: DonationDetailStatus.RECEIVED },
     });
-    if (detailUpdate.count !== 1) throw new Error("The monetary pledge has already been processed");
+    if (detailUpdate.count !== 1) throw new AppError("The monetary pledge has already been processed", 400);
 
     const existingProjectFund = donation.projectId === null
       ? null
@@ -293,7 +278,7 @@ export const receiveFinancial = async (
 
     await recalculateDonationStatus(tx, id);
     const updatedDonation = await donationRepository.findById(id, tx);
-    if (!oldDonation || !updatedDonation) throw new Error("Donation not found");
+    if (!oldDonation || !updatedDonation) throw new AppError("Donation state could not be retrieved after receipt", 500);
     await recordAudit({
       userId: parseId(requestUser.sub),
       principalType: requestUser.principalType,
@@ -324,7 +309,6 @@ export const receiveInventory = async (
   data: ReceiveInventoryDto,
   requestUser: AuthUser,
 ) => {
-  requireRole(requestUser, UserRole.ADMIN, UserRole.INVENTORY_MANAGER);
   const id = parseId(donationId);
   const destinationInventoryId = parseId(data.destinationInventoryId);
   return prisma.$transaction(async (tx) => {
@@ -333,37 +317,38 @@ export const receiveInventory = async (
       where: { id },
       include: { pledgedItems: true, pledgedParcels: true },
     });
-    if (!donation) throw new Error("Donation not found");
+    if (!donation) throw new AppError("Donation not found", 404);
     if (donation.status === DonationStatus.CANCELLED) {
-      throw new Error("The donation has been cancelled");
+      throw new AppError("The donation has been cancelled", 400);
     }
     const inventoryPledges = [...donation.pledgedItems, ...donation.pledgedParcels];
     if (
       inventoryPledges.length > 0
       && inventoryPledges.every((pledge) => pledge.status === DonationDetailStatus.CANCELLED)
     ) {
-      throw new Error("The donation has been cancelled");
+      throw new AppError("The donation has been cancelled", 400);
     }
     if (donation.pledgedItems.length === 0 && donation.pledgedParcels.length === 0) {
-      throw new Error("This donation has no inventory pledges");
+      throw new AppError("This donation has no inventory pledges", 400);
     }
     if (
       donation.pledgedItems.some((item) => item.status !== DonationDetailStatus.PENDING)
       || donation.pledgedParcels.some((parcel) => parcel.status !== DonationDetailStatus.PENDING)
     ) {
-      throw new Error("All inventory pledges must be pending before they can be received");
+      throw new AppError("All inventory pledges must be pending before they can be received", 400);
     }
 
     const inventory = await tx.inventory.findUnique({
       where: { id: destinationInventoryId },
       select: { id: true, isActive: true },
     });
-    if (!inventory || !inventory.isActive) throw new Error("Active destination inventory not found");
+    if (!inventory) throw new AppError("Destination inventory not found", 404);
+    if (!inventory.isActive) throw new AppError("Destination inventory is inactive", 400);
     const oldInventory = await inventoryRepository.findById(destinationInventoryId, tx);
-    if (!oldInventory) throw new Error("Destination inventory not found");
+    if (!oldInventory) throw new AppError("Destination inventory not found", 404);
 
     if (data.projectId && donation.projectId && parseId(data.projectId) !== donation.projectId) {
-      throw new Error("The selected project does not match the donation project");
+      throw new AppError("The selected project does not match the donation project", 400);
     }
     const projectId = data.projectId
       ? parseId(data.projectId)
@@ -377,20 +362,20 @@ export const receiveInventory = async (
         where: { id: projectId },
         select: { id: true, status: true },
       });
-      if (!project) throw new Error("Project not found");
+      if (!project) throw new AppError("Project not found", 404);
       if (project.status === ProjectStatus.CANCELLED || project.status === ProjectStatus.COMPLETED) {
-        throw new Error("Inventory cannot be allocated to a completed or cancelled project");
+        throw new AppError("Inventory cannot be allocated to a completed or cancelled project", 400);
       }
 
       for (const parcel of orderedPledgedParcels) {
         await parcelAidRepository.lockParcel(projectId, parcel.parcelTemplateId, tx);
         const projectParcel = await parcelAidRepository.findParcel(projectId, parcel.parcelTemplateId, tx);
-        if (!projectParcel) throw new Error("A pledged parcel is not configured for the selected project");
+        if (!projectParcel) throw new AppError("A pledged parcel is not configured for the selected project", 400);
         if (
           projectParcel.status === ProjectParcelStatus.CANCELLED
           || projectParcel.status === ProjectParcelStatus.COMPLETED
         ) {
-          throw new Error("A pledged parcel cannot receive inventory for the selected project");
+          throw new AppError("A pledged parcel cannot receive inventory for the selected project", 400);
         }
         oldProjectParcels.push(projectParcel);
       }
@@ -421,7 +406,7 @@ export const receiveInventory = async (
       itemUpdate.count !== donation.pledgedItems.length
       || parcelUpdate.count !== donation.pledgedParcels.length
     ) {
-      throw new Error("Inventory pledges have already been processed");
+      throw new AppError("Inventory pledges have already been processed", 400);
     }
 
     const createdInventoryTransaction = await tx.inventoryTransaction.create({
@@ -482,7 +467,7 @@ export const receiveInventory = async (
         const projectParcel = oldProjectParcels.find(
           (existing) => existing.parcelTemplateId === parcel.parcelTemplateId,
         );
-        if (!projectParcel) throw new Error("Project parcel was not validated for inventory receipt");
+        if (!projectParcel) throw new AppError("Project parcel was not validated for inventory receipt", 500);
         await parcelAidRepository.receiveDonationAllocation(
           projectParcel.id,
           destinationInventoryId,
@@ -501,9 +486,9 @@ export const receiveInventory = async (
 
     await recalculateDonationStatus(tx, id);
     const updatedDonation = await donationRepository.findByIdForInventory(id, tx);
-    if (!oldDonation || !updatedDonation) throw new Error("Donation not found");
+    if (!oldDonation || !updatedDonation) throw new AppError("Donation state could not be retrieved after receipt", 500);
     const updatedInventory = await inventoryRepository.findById(destinationInventoryId, tx);
-    if (!updatedInventory) throw new Error("Destination inventory not found after receipt");
+    if (!updatedInventory) throw new AppError("Destination inventory could not be retrieved after receipt", 500);
     const updatedProjectParcels = await Promise.all(
       oldProjectParcels.map(async (projectParcel) => {
         const updatedProjectParcel = await parcelAidRepository.findParcel(
@@ -511,7 +496,7 @@ export const receiveInventory = async (
           projectParcel.parcelTemplateId,
           tx,
         );
-        if (!updatedProjectParcel) throw new Error("Project parcel not found after receipt");
+        if (!updatedProjectParcel) throw new AppError("Project parcel could not be retrieved after receipt", 500);
         return updatedProjectParcel;
       }),
     );
@@ -519,7 +504,7 @@ export const receiveInventory = async (
       createdInventoryTransaction.id,
       tx,
     );
-    if (!inventoryTransaction) throw new Error("Inventory transaction not found after receipt");
+    if (!inventoryTransaction) throw new AppError("Inventory transaction could not be retrieved after receipt", 500);
     await recordAudit({
       userId: parseId(requestUser.sub),
       principalType: requestUser.principalType,
@@ -544,18 +529,15 @@ export const receiveInventory = async (
 };
 
 export const cancel = async (donationId: string, requestUser: AuthUser) => {
-  if (requestUser.principalType !== PrincipalType.DONOR) {
-    throw new Error("Only the donor can cancel this donation");
-  }
   const id = parseId(donationId);
   const donorId = parseId(requestUser.sub);
   return prisma.$transaction(async (tx) => {
     const oldDonation = await donationRepository.findById(id, tx);
-    if (!oldDonation) throw new Error("Donation not found");
+    if (!oldDonation) throw new AppError("Donation not found", 404);
     const donation = oldDonation;
-    if (donation.donorId !== donorId) throw new Error("You can only cancel your own donations");
+    if (donation.donorId !== donorId) throw new AppError("Forbidden", 403);
     if (donation.status !== DonationStatus.PENDING) {
-      throw new Error("Only pending donations can be cancelled");
+      throw new AppError("Only pending donations can be cancelled", 400);
     }
 
     const [monetaryCancellation, itemCancellation, parcelCancellation] = await Promise.all([
@@ -581,11 +563,11 @@ export const cancel = async (donationId: string, requestUser: AuthUser) => {
         (parcel) => parcel.status === DonationDetailStatus.PENDING,
       ).length
     ) {
-      throw new Error("Only pending donations can be cancelled");
+      throw new AppError("Only pending donations can be cancelled", 400);
     }
     await recalculateDonationStatus(tx, id);
     const updatedDonation = await donationRepository.findById(id, tx);
-    if (!updatedDonation) throw new Error("Donation not found");
+    if (!updatedDonation) throw new AppError("Donation state could not be retrieved after cancellation", 500);
     await recordAudit({
       userId: donorId,
       principalType: requestUser.principalType,

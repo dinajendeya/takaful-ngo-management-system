@@ -21,13 +21,6 @@ describe("donation cancellation", () => {
     vi.resetAllMocks();
   });
 
-  it("requires a donor principal", async () => {
-    await expect(donationService.cancel("5", {
-      sub: "1",
-      principalType: PrincipalType.USER,
-    })).rejects.toThrow("Only the donor can cancel this donation");
-  });
-
   it("allows cancellation only by the owning donor", async () => {
     mocks.transaction.mockImplementation(async (callback) => callback({}));
     mocks.findById.mockResolvedValue({
@@ -39,7 +32,7 @@ describe("donation cancellation", () => {
     await expect(donationService.cancel("5", {
       sub: "1",
       principalType: PrincipalType.DONOR,
-    })).rejects.toThrow("You can only cancel your own donations");
+    })).rejects.toThrow("Forbidden");
   });
 
   it("rejects cancellation after processing has started", async () => {

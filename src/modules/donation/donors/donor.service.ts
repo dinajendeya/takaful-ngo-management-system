@@ -1,5 +1,6 @@
 import { hashPassword } from "../../../common/utils/password.js";
 import { parseId } from "../../../common/utils/parseId.js";
+import { AppError } from "../../../common/utils/AppError.js";
 import { prisma } from "../../../lib/prisma.js";
 import * as donorRepository from "./donor.repository.js";
 import * as donorAccountRepository from "../donor-accounts/donor-account.repository.js";
@@ -15,7 +16,7 @@ import { buildPaginationMeta, getPagination } from "../../../common/utils/pagina
 
 export const getMyProfile = async (id: string) => {
   const donor = await donorRepository.findById(parseId(id));
-  if (!donor) throw new Error("Donor not found");
+  if (!donor) throw new AppError("Donor not found", 404);
   return donor;
 };
 
@@ -27,7 +28,7 @@ export const updateMyProfile = async (
   const donorId = parseId(id);
   return prisma.$transaction(async (tx) => {
     const oldDonor = await donorRepository.findById(donorId, tx);
-    if (!oldDonor) throw new Error("Donor not found");
+    if (!oldDonor) throw new AppError("Donor not found", 404);
     const updatedDonor = await donorRepository.update(donorId, data, tx);
     await recordAudit({
       userId: parseId(requestUser.sub),
@@ -54,7 +55,7 @@ export const listAllDonors = async (query: ListDonorsQuery) => {
 
 export const getDonorById = async (id: string) => {
   const donor = await donorRepository.findById(parseId(id));
-  if (!donor) throw new Error("Donor not found");
+  if (!donor) throw new AppError("Donor not found", 404);
   return donor;
 };
 
@@ -62,13 +63,13 @@ export const adminCreateDonor = async (data: AdminCreateDonorDto, requestUser: A
   const { currency, password, ...donorData } = data;
   const passwordHash = await hashPassword(password);
   return prisma.$transaction(async (tx) => {
-    if (await donorRepository.findByEmail(data.email, tx)) throw new Error("Email already registered");
+    if (await donorRepository.findByEmail(data.email, tx)) throw new AppError("Email already registered", 409);
     const donor = await donorRepository.create({ ...donorData, passwordHash }, tx);
     const account = currency
       ? await donorAccountRepository.createAccount(donor.id, currency, tx)
       : undefined;
     const createdDonor = await donorRepository.findById(donor.id, tx);
-    if (!createdDonor) throw new Error("Donor not found");
+    if (!createdDonor) throw new AppError("Donor could not be retrieved after creation", 500);
     if (account) {
       await recordAudit({
         userId: parseId(requestUser.sub),
@@ -95,7 +96,7 @@ export const adminUpdateDonor = async (id: string, data: AdminUpdateDonorDto, re
   const donorId = parseId(id);
   return prisma.$transaction(async (tx) => {
     const oldDonor = await donorRepository.findById(donorId, tx);
-    if (!oldDonor) throw new Error("Donor not found");
+    if (!oldDonor) throw new AppError("Donor not found", 404);
     const updatedDonor = await donorRepository.update(donorId, data, tx);
     await recordAudit({
       userId: parseId(requestUser.sub),

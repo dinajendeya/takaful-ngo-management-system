@@ -21,9 +21,6 @@ export const getMyAccount = async (req: Request<AccountIdParams>, res: Response)
     (req as any).user.sub,
     req.params.accountId,
   );
-  if (!account) {
-    return res.status(404).json({ success: false, message: "Donor account not found" });
-  }
   return res.status(200).json({ success: true, data: serialize(account) });
 };
 
@@ -57,9 +54,6 @@ export const getAccountForDonor = async (req: Request<DonorAccountParams>, res: 
     req.params.donorId,
     req.params.accountId,
   );
-  if (!account) {
-    return res.status(404).json({ success: false, message: "Donor account not found" });
-  }
   return res.status(200).json({ success: true, data: serialize(account) });
 };
 

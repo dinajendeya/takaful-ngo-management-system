@@ -1,4 +1,5 @@
 import { parseId } from "../../../common/utils/parseId.js";
+import { AppError } from "../../../common/utils/AppError.js";
 import { DonorAccountStatus, AuditAction, AuditEntityType } from "../../../generated/prisma/enums.js";
 import { prisma } from "../../../lib/prisma.js";
 import * as donorRepository from "../donors/donor.repository.js";
@@ -12,7 +13,7 @@ import { recordAudit } from "../../../common/utils/audit.js";
 import { buildPaginationMeta, getPagination } from "../../../common/utils/pagination.js";
 
 const ensureDonorExists = async (donorId: bigint) => {
-  if (!(await donorRepository.findById(donorId))) throw new Error("Donor not found");
+  if (!(await donorRepository.findById(donorId))) throw new AppError("Donor not found", 404);
 };
 
 const listAccounts = async (donorId: bigint, query: ListDonorAccountsQuery) => {
@@ -33,7 +34,9 @@ export const listMyAccounts = async (donorId: string, query: ListDonorAccountsQu
 
 export const getMyAccount = async (donorId: string, accountId: string) => {
   const account = await donorAccountRepository.findById(parseId(accountId));
-  return account && account.donorId === parseId(donorId) ? account : null;
+  if (!account) throw new AppError("Donor account not found", 404);
+  if (account.donorId !== parseId(donorId)) throw new AppError("Forbidden", 403);
+  return account;
 };
 
 export const createMyAccount = async (donorId: string, currency: string, requestUser: AuthUser) => {
@@ -41,7 +44,7 @@ export const createMyAccount = async (donorId: string, currency: string, request
   await ensureDonorExists(id);
   return prisma.$transaction(async (tx) => {
     if (await donorAccountRepository.findByCurrency(id, currency, tx)) {
-      throw new Error(`An account for ${currency} already exists`);
+      throw new AppError(`An account for ${currency} already exists`, 409);
     }
     const account = await donorAccountRepository.createAccount(id, currency, tx);
     await recordAudit({
@@ -58,10 +61,9 @@ export const createMyAccount = async (donorId: string, currency: string, request
 
 export const updateMyAccount = async (donorId: string, accountId: string, requestUser: AuthUser) => {
   const donorAccount = await getMyAccount(donorId, accountId);
-  if (!donorAccount) throw new Error("Donor account not found");
   return prisma.$transaction(async (tx) => {
     const oldAccount = await donorAccountRepository.findById(donorAccount.id, tx);
-    if (!oldAccount) throw new Error("Donor account not found");
+    if (!oldAccount) throw new AppError("Donor account not found", 404);
     const updatedAccount = await donorAccountRepository.update(
       oldAccount.id,
       { status: DonorAccountStatus.CLOSED },
@@ -88,7 +90,10 @@ export const listAccountsForDonor = async (donorId: string, query: ListDonorAcco
 
 export const getAccountForDonor = async (donorId: string, accountId: string) => {
   const account = await donorAccountRepository.findById(parseId(accountId));
-  return account && account.donorId === parseId(donorId) ? account : null;
+  if (!account || account.donorId !== parseId(donorId)) {
+    throw new AppError("Donor account not found", 404);
+  }
+  return account;
 };
 
 export const updateDonorAccount = async (
@@ -98,7 +103,6 @@ export const updateDonorAccount = async (
   requestUser: AuthUser,
 ) => {
   const account = await getAccountForDonor(donorId, accountId);
-  if (!account) throw new Error("Donor account not found");
   const status = data.status
     ?? (data.flagged === undefined
       ? undefined
@@ -107,7 +111,7 @@ export const updateDonorAccount = async (
         : DonorAccountStatus.ACTIVE);
   return prisma.$transaction(async (tx) => {
     const oldAccount = await donorAccountRepository.findById(account.id, tx);
-    if (!oldAccount) throw new Error("Donor account not found");
+    if (!oldAccount) throw new AppError("Donor account not found", 404);
     const updatedAccount = await donorAccountRepository.update(account.id, {
       ...(status !== undefined && { status }),
       ...(data.flaggedReason !== undefined && { suspendedReason: data.flaggedReason }),
@@ -134,10 +138,10 @@ export const suspendAccount = async (
   flaggedReason?: string,
 ) => {
   const id = parseId(accountId);
-  if (!(await donorAccountRepository.findById(id))) throw new Error("Donor account not found");
+  if (!(await donorAccountRepository.findById(id))) throw new AppError("Donor account not found", 404);
   return prisma.$transaction(async (tx) => {
     const oldAccount = await donorAccountRepository.findById(id, tx);
-    if (!oldAccount) throw new Error("Donor account not found");
+    if (!oldAccount) throw new AppError("Donor account not found", 404);
     const updatedAccount = await donorAccountRepository.update(id, {
       status: DonorAccountStatus.SUSPENDED,
       ...(flaggedReason !== undefined && { suspendedReason: flaggedReason }),

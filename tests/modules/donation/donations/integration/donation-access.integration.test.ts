@@ -25,7 +25,7 @@ describe("donation detail access", () => {
     expect(response.body.data.id).toBe(donation.id.toString());
   });
 
-  it("does not return another donor's donation", async () => {
+  it("forbids a donor from viewing another donor's donation", async () => {
     const owner = await createTestDonor();
     const otherDonor = await createTestDonor();
     const donation = await createTestDonation(owner.id);
@@ -37,7 +37,7 @@ describe("donation detail access", () => {
     const response = await request(app)
       .get(`/api/donations/${donation.id}`)
       .set("Authorization", `Bearer ${token}`)
-      .expect(404);
+      .expect(403);
 
     expect(response.body.data).toBeUndefined();
   });
