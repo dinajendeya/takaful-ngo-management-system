@@ -45,7 +45,7 @@ export const findParcel = async (
   tx: DbClient = prisma,
   inventoryBranchId?: bigint,
 ) =>
-  tx.projectParcel.findUnique({
+  tx.projectParcelAid.findUnique({
     where: { projectId_parcelTemplateId: { projectId, parcelTemplateId } },
     include: {
       ...parcelDetailsInclude,
@@ -87,7 +87,7 @@ export const findProjectParcels = async (
   inventoryBranchId?: bigint,
   tx: DbClient = prisma,
 ) =>
-  tx.projectParcel.findMany({
+  tx.projectParcelAid.findMany({
     where: { projectId },
     include: {
       ...parcelDetailsInclude,
@@ -203,7 +203,7 @@ export const findParcelsForDistribution = async (
   branchId: bigint,
   tx: Prisma.TransactionClient,
 ) =>
-  tx.projectParcel.findMany({
+  tx.projectParcelAid.findMany({
     where: { projectId, parcelTemplateId: { in: parcelTemplateIds } },
     include: {
       allocations: {
@@ -243,7 +243,7 @@ export const findForInventoryAllocation = async (
   tx: Prisma.TransactionClient,
 ) => {
   await lockParcel(projectId, parcelTemplateId, tx);
-  return tx.projectParcel.findUnique({
+  return tx.projectParcelAid.findUnique({
     where: { projectId_parcelTemplateId: { projectId, parcelTemplateId } },
     select: { id: true, status: true },
   });
@@ -275,7 +275,7 @@ export const addInventoryAllocation = async (
     update: { availableQuantity: { increment: quantity } },
     create: { projectParcelId, inventoryId, availableQuantity: quantity },
   });
-  await tx.projectParcel.update({
+  await tx.projectParcelAid.update({
     where: { id: projectParcelId },
     data: { status: ProjectParcelStatus.ACTIVE },
   });
@@ -309,7 +309,7 @@ export const recalculateParcelStatus = async (
   projectParcelId: bigint,
   tx: Prisma.TransactionClient,
 ) => {
-  const projectParcel = await tx.projectParcel.findUniqueOrThrow({
+  const projectParcel = await tx.projectParcelAid.findUniqueOrThrow({
     where: { id: projectParcelId },
     select: { targetQuantity: true, status: true },
   });
@@ -325,7 +325,7 @@ export const recalculateParcelStatus = async (
     : totalAvailable === 0
       ? ProjectParcelStatus.PAUSED
       : ProjectParcelStatus.ACTIVE;
-  await tx.projectParcel.update({ where: { id: projectParcelId }, data: { status } });
+  await tx.projectParcelAid.update({ where: { id: projectParcelId }, data: { status } });
   return status;
 };
 
@@ -344,7 +344,7 @@ export const evaluateProjectStatus = (statuses: ProjectParcelState[]): ProjectSt
 };
 
 export const findStatuses = async (projectId: bigint, tx: DbClient) =>
-  tx.projectParcel.findMany({ where: { projectId }, select: { status: true } });
+  tx.projectParcelAid.findMany({ where: { projectId }, select: { status: true } });
 
 export const findParcelTemplate = async (id: bigint, tx: DbClient = prisma) =>
   tx.parcelTemplate.findUnique({ where: { id }, select: { id: true } });
@@ -354,7 +354,7 @@ export const findAidById = async (
   aidId: bigint,
   tx: DbClient = prisma,
 ) =>
-  tx.projectParcel.findFirst({
+  tx.projectParcelAid.findFirst({
     where: { id: aidId, projectId },
     include: parcelDetailsInclude,
   });
@@ -364,7 +364,7 @@ export const findAidByProjectTemplate = async (
   parcelTemplateId: bigint,
   tx: DbClient = prisma,
 ) =>
-  tx.projectParcel.findUnique({
+  tx.projectParcelAid.findUnique({
     where: { projectId_parcelTemplateId: { projectId, parcelTemplateId } },
     select: { id: true },
   });
@@ -397,7 +397,7 @@ export const createAid = async (
   targetQuantity: number,
   tx: Prisma.TransactionClient,
 ) =>
-  tx.projectParcel.create({
+  tx.projectParcelAid.create({
     data: { projectId, parcelTemplateId, targetQuantity, status: ProjectParcelStatus.PENDING },
     include: parcelDetailsInclude,
   });
@@ -453,7 +453,7 @@ export const updateAid = async (
           ? ProjectParcelStatus.PAUSED
           : ProjectParcelStatus.PENDING;
 
-  const aid = await tx.projectParcel.update({
+  const aid = await tx.projectParcelAid.update({
     where: { id: aidId },
     data: {
       ...(data.parcelTemplateId !== undefined && { parcelTemplateId: data.parcelTemplateId }),
@@ -482,7 +482,7 @@ export const cancelProjectTargets = async (
   tx: Prisma.TransactionClient,
 ) => {
   await lockProjectParcels(projectId, tx);
-  await tx.projectParcel.updateMany({
+  await tx.projectParcelAid.updateMany({
     where: { projectId },
     data: { status: ProjectParcelStatus.CANCELLED },
   });
@@ -498,11 +498,11 @@ export const cancelTarget = async (
   tx: Prisma.TransactionClient,
 ) => {
   await lockParcel(projectId, parcelTemplateId, tx);
-  await tx.projectParcel.update({
+  await tx.projectParcelAid.update({
     where: { projectId_parcelTemplateId: { projectId, parcelTemplateId } },
     data: { status: ProjectParcelStatus.CANCELLED },
   });
-  const projectParcel = await tx.projectParcel.findUniqueOrThrow({
+  const projectParcel = await tx.projectParcelAid.findUniqueOrThrow({
     where: { projectId_parcelTemplateId: { projectId, parcelTemplateId } },
     select: { id: true },
   });
@@ -530,7 +530,7 @@ export const cancelAid = async (
   if (aid.status === ProjectParcelStatus.CANCELLED) {
     throw new AppError("Project parcel aid is already cancelled", 400);
   }
-  await tx.projectParcel.update({
+  await tx.projectParcelAid.update({
     where: { id: aidId },
     data: { status: ProjectParcelStatus.CANCELLED },
   });

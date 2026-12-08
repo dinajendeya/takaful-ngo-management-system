@@ -301,7 +301,7 @@ describe("monetary aid distribution", () => {
         familyId: family.id.toString(),
         monetaries: [{ projectMonetaryAidId: aid.id.toString() }],
       }, createTestAuthUser({ ...actor, branchId: ownBranch.id })))
-        .rejects.toThrow("You can only distribute aid to families within your own branch");
+        .rejects.toThrow("Forbidden");
       await expect(prisma.distribution.count()).resolves.toBe(0);
     },
   );

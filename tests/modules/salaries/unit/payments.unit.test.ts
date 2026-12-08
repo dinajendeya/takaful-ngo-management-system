@@ -44,6 +44,7 @@ import * as paymentService from "../../../../src/modules/salaries/payments/payme
 import { Prisma } from "../../../../src/generated/prisma/client.js";
 import { AuditAction, SalaryStatus } from "../../../../src/generated/prisma/enums.js";
 import { PrincipalType } from "../../../../src/common/types/auth-user.js";
+import { AppError } from "../../../../src/common/utils/AppError.js";
 
 const financeActor = {
   sub: "10",
@@ -134,11 +135,17 @@ describe("salary payments", () => {
     mocks.findPaymentById.mockResolvedValue(pendingPayment);
     mocks.calculateBalance.mockResolvedValue(new Prisma.Decimal(100));
 
-    await expect(paymentService.paySalary(
+    const error = await paymentService.paySalary(
       "5",
       { financialAccountId: "7" },
       financeActor,
-    )).rejects.toThrow("Financial account has insufficient funds");
+    ).catch((caught: unknown) => caught);
+
+    expect(error).toBeInstanceOf(AppError);
+    expect(error).toMatchObject({
+      message: "Financial account has insufficient funds",
+      statusCode: 400,
+    });
 
     expect(mocks.createSalaryTransaction).not.toHaveBeenCalled();
     expect(mocks.markPaid).not.toHaveBeenCalled();

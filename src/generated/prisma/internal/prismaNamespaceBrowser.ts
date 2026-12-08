@@ -66,7 +66,7 @@ export const ModelName = {
   ParcelTemplate: 'ParcelTemplate',
   ParcelItem: 'ParcelItem',
   Project: 'Project',
-  ProjectParcel: 'ProjectParcel',
+  ProjectParcelAid: 'ProjectParcelAid',
   ProjectParcelAllocation: 'ProjectParcelAllocation',
   Distribution: 'Distribution',
   FamilyReceivedParcel: 'FamilyReceivedParcel',
@@ -335,7 +335,7 @@ export const ProjectScalarFieldEnum = {
 export type ProjectScalarFieldEnum = (typeof ProjectScalarFieldEnum)[keyof typeof ProjectScalarFieldEnum]
 
 
-export const ProjectParcelScalarFieldEnum = {
+export const ProjectParcelAidScalarFieldEnum = {
   id: 'id',
   projectId: 'projectId',
   parcelTemplateId: 'parcelTemplateId',
@@ -343,7 +343,7 @@ export const ProjectParcelScalarFieldEnum = {
   status: 'status'
 } as const
 
-export type ProjectParcelScalarFieldEnum = (typeof ProjectParcelScalarFieldEnum)[keyof typeof ProjectParcelScalarFieldEnum]
+export type ProjectParcelAidScalarFieldEnum = (typeof ProjectParcelAidScalarFieldEnum)[keyof typeof ProjectParcelAidScalarFieldEnum]
 
 
 export const ProjectParcelAllocationScalarFieldEnum = {

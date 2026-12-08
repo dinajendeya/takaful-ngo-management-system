@@ -93,10 +93,10 @@ export type ParcelItem = Prisma.ParcelItemModel
  */
 export type Project = Prisma.ProjectModel
 /**
- * Model ProjectParcel
+ * Model ProjectParcelAid
  * 
  */
-export type ProjectParcel = Prisma.ProjectParcelModel
+export type ProjectParcelAid = Prisma.ProjectParcelAidModel
 /**
  * Model ProjectParcelAllocation
  * 

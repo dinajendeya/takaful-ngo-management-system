@@ -2,6 +2,7 @@ import * as branchRepository from "./branch.repository.js";
 import type { AuthUser } from "../../common/types/auth-user.js";
 import { recordAudit } from "../../common/utils/audit.js";
 import { parseId } from "../../common/utils/parseId.js";
+import { AppError } from "../../common/utils/AppError.js";
 import { AuditAction, AuditEntityType, UserRole } from "../../generated/prisma/enums.js";
 import { prisma } from "../../lib/prisma.js";
 import { buildPaginationMeta, getPagination } from "../../common/utils/pagination.js";
@@ -16,7 +17,7 @@ const toBranchSummary = ({ id: _id, ...branch }: NonNullable<Awaited<ReturnType<
 
 export const createBranch = async (data: CreateBranchDto, requestUser: AuthUser) => {
   const existingBranch = await branchRepository.findByName(data.name);
-  if (existingBranch) throw new Error("Branch with this name already exists");
+  if (existingBranch) throw new AppError("Branch with this name already exists", 409);
 
   const userId = parseId(requestUser.sub);
   return prisma.$transaction(async (tx) => {
@@ -74,7 +75,7 @@ export const getBranchById = async (id: string, requestUser: AuthUser) => {
     ? await branchRepository.findByIdWithDetails(branchId)
     : await branchRepository.findById(branchId);
     
-  if (!branch) throw new Error("Branch not found");
+  if (!branch) throw new AppError("Branch not found", 404);
 
   return requestUser.role === UserRole.BRANCH_MANAGER && managerBranchId !== branchId
     ? toBranchSummary(branch)
@@ -90,7 +91,7 @@ export const updateBranch = async (id: string, data: UpdateBranchDto, requestUse
   
   return prisma.$transaction(async (tx) => {
     const oldBranch = await branchRepository.findById(branchId, tx);
-    if (!oldBranch) throw new Error("Branch not found");
+    if (!oldBranch) throw new AppError("Branch not found", 404);
     
     const updatedBranch = await branchRepository.update(branchId, data, tx);
     
@@ -114,7 +115,7 @@ export const activateBranch = async (id: string, requestUser: AuthUser) => {
   
   return prisma.$transaction(async (tx) => {
     const oldBranch = await branchRepository.findById(branchId, tx);
-    if (!oldBranch) throw new Error("Branch not found");
+    if (!oldBranch) throw new AppError("Branch not found", 404);
     
     const branch = await branchRepository.activate(branchId, tx);
     
@@ -138,7 +139,7 @@ export const deactivateBranch = async (id: string, requestUser: AuthUser) => {
   
   return prisma.$transaction(async (tx) => {
     const oldBranch = await branchRepository.findById(branchId, tx);
-    if (!oldBranch) throw new Error("Branch not found");
+    if (!oldBranch) throw new AppError("Branch not found", 404);
     
     const branch = await branchRepository.deactivate(branchId, tx);
     

@@ -58,7 +58,7 @@ describe("donor account closure", () => {
     await request(app)
       .get(`/api/donors/me/accounts/${account.id}`)
       .set("Authorization", `Bearer ${createTestDonorAccessToken(otherDonor)}`)
-      .expect(404);
+      .expect(403);
     await request(app)
       .get(`/api/donors/${donor.id}/accounts`)
       .set("Authorization", `Bearer ${createTestAccessToken(financeManager)}`)

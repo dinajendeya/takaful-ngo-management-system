@@ -15,7 +15,7 @@ export type CreateTestProjectParcelAidInput = {
 };
 
 export const createTestProjectParcelAid = (input: CreateTestProjectParcelAidInput) =>
-  prisma.projectParcel.create({
+  prisma.projectParcelAid.create({
     data: {
       projectId: input.projectId,
       parcelTemplateId: input.parcelTemplateId,

@@ -75,7 +75,7 @@ describe("distribution inventory allocation", () => {
           },
         },
       }),
-      prisma.projectParcel.findUniqueOrThrow({
+      prisma.projectParcelAid.findUniqueOrThrow({
         where: {
           projectId_parcelTemplateId: {
             projectId: project.id,
