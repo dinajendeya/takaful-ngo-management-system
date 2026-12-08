@@ -5,6 +5,7 @@ import type { CreateProjectDto, ListProjectsQuery, UpdateProjectDto } from "./pr
 import type { AuthUser } from "../../../common/types/auth-user.js";
 import { AuditAction, AuditEntityType, UserRole } from "../../../generated/prisma/enums.js";
 import { getPagination, buildPaginationMeta } from "../../../common/utils/pagination.js";
+import { AppError } from "../../../common/utils/AppError.js";
 
 export const create = async (data: CreateProjectDto, requestUser: AuthUser) => {
   const projectManagerId = data.projectManagerId === undefined || data.projectManagerId === null
@@ -14,10 +15,12 @@ export const create = async (data: CreateProjectDto, requestUser: AuthUser) => {
     projectManagerId !== undefined
     && projectManagerId !== null
   ) {
-    const projectManager = await userRepository.findById(projectManagerId, UserRole.PROJECT_MANAGER);
-    if (!projectManager || !projectManager.isActive) {
-      throw new Error("Assigned project manager not found or inactive");
+    const projectManager = await userRepository.findById(projectManagerId);
+    if (!projectManager) throw new AppError("Assigned project manager not found", 404);
+    if (projectManager.role !== UserRole.PROJECT_MANAGER) {
+      throw new AppError("Assigned user is not a project manager", 400);
     }
+    if (!projectManager.isActive) throw new AppError("Assigned project manager is inactive", 400);
   }
 
   return projectRepository.withTransaction(async (tx) => {
@@ -56,25 +59,25 @@ export const list = async (query: ListProjectsQuery) => {
 
 export const getById = async (id: string) => {
   const project = await projectRepository.findById(parseId(id));
-  if (!project) throw new Error("Project not found");
+  if (!project) throw new AppError("Project not found", 404);
   return project;
 };
 
 export const update = async (id: string, data: UpdateProjectDto, requestUser: AuthUser) => {
   const projectId = parseId(id);
   const oldProject = await projectRepository.findById(projectId);
-  if (!oldProject) {
-    throw new Error("Project not found");
-  }
+  if (!oldProject) throw new AppError("Project not found", 404);
 
   const projectManagerId = data.projectManagerId === undefined || data.projectManagerId === null
     ? data.projectManagerId
     : parseId(data.projectManagerId);
-  if ( projectManagerId !== undefined && projectManagerId !== null) {
-    const projectManager = await userRepository.findById(projectManagerId, UserRole.PROJECT_MANAGER);
-    if (!projectManager || !projectManager.isActive) {
-      throw new Error("Assigned project manager not found or inactive");
+  if (projectManagerId !== undefined && projectManagerId !== null) {
+    const projectManager = await userRepository.findById(projectManagerId);
+    if (!projectManager) throw new AppError("Assigned project manager not found", 404);
+    if (projectManager.role !== UserRole.PROJECT_MANAGER) {
+      throw new AppError("Assigned user is not a project manager", 400);
     }
+    if (!projectManager.isActive) throw new AppError("Assigned project manager is inactive", 400);
   }
 
   return projectRepository.withTransaction(async (tx) => {
@@ -102,7 +105,7 @@ export const update = async (id: string, data: UpdateProjectDto, requestUser: Au
 export const cancel = async (id: string, requestUser: AuthUser) => {
   const projectId = parseId(id);
   const oldProject = await projectRepository.findById(projectId);
-  if (!oldProject) throw new Error("Project not found");
+  if (!oldProject) throw new AppError("Project not found", 404);
   return projectRepository.withTransaction(async (tx) => {
     const cancelledProject = await projectRepository.cancelProject(projectId, tx);
     await projectRepository.recordProjectAudit({

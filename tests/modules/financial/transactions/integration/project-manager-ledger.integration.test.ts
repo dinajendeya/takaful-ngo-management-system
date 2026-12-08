@@ -49,6 +49,6 @@ describe("project manager financial ledger access", () => {
       .not.toContain(otherEntry.id.toString());
 
     await expect(transactionService.getById(otherEntry.id.toString(), managerAuthUser))
-      .rejects.toThrow("Transaction not found");
+      .rejects.toThrow("Forbidden");
   });
 });

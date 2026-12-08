@@ -8,7 +8,10 @@ import { createProjectSchema, listProjectsQuerySchema, updateProjectSchema } fro
 import monetaryAidRoutes from "../monetary-aids/monetary-aid.routes.js";
 import parcelAidRoutes from "../parcel-aids/parcel-aid.routes.js";
 import * as parcelAidController from "../parcel-aids/parcel-aid.controller.js";
-import { projectParcelParamsSchema } from "../parcel-aids/parcel-aid.schema.js";
+import {
+  projectParcelParamsSchema,
+  projectParcelsParamsSchema,
+} from "../parcel-aids/parcel-aid.schema.js";
 import { idParamsSchema } from "../../../common/schemas/common.schema.js";
 const router = Router();
 
@@ -49,7 +52,7 @@ router.get(
     UserRole.INVENTORY_MANAGER,
     UserRole.PROJECT_MANAGER,
   ),
-  validate(idParamsSchema, "params"),
+  validate(projectParcelsParamsSchema, "params"),
   parcelAidController.findAll,
 );
 router.get(

@@ -7,6 +7,10 @@ export const projectMonetaryAidParamsSchema = z.object({
   aidId: idSchema,
 });
 
+export const projectMonetaryAidsParamsSchema = z.object({
+  projectId: idSchema,
+});
+
 export const createProjectMonetaryAidSchema = z.object({
   projectFundId: idSchema,
   amount: z.number().positive("Amount must be greater than 0"),
