@@ -2,6 +2,7 @@ import { PrincipalType, type AuthUser } from "../../../common/types/auth-user.js
 import { hashRefreshToken, signAccessToken, signRefreshToken, verifyRefreshToken } from "../../../common/utils/jwt.js";
 import { recordAudit } from "../../../common/utils/audit.js";
 import { parseId } from "../../../common/utils/parseId.js";
+import { AppError } from "../../../common/utils/AppError.js";
 import { hashPassword, verifyPassword } from "../../../common/utils/password.js";
 import { AuditAction, AuditEntityType } from "../../../generated/prisma/enums.js";
 import { prisma } from "../../../lib/prisma.js";
@@ -12,11 +13,7 @@ const authUser = (id: bigint): AuthUser => ({ sub: id.toString(), principalType:
 
 export const login = async (data: FamilyLoginDto) => {
   const family = await familyAuthRepository.findFamilyByPublicId(data.publicId);
-  try {
-    if (!family || !(await verifyPassword(data.password, family.passwordHash))) {
-      throw new Error("Invalid family ID or password");
-    }
-  } catch (error) {
+  if (!family || !(await verifyPassword(data.password, family.passwordHash))) {
     await recordAudit({
       userId: null,
       principalType: PrincipalType.FAMILY,
@@ -25,7 +22,7 @@ export const login = async (data: FamilyLoginDto) => {
       entityId: null,
       newValues: {message: `Failed login attempt for family ID ${family?.publicId} at ${new Date()}`},
     });
-    throw error;
+    throw new AppError("Invalid family ID or password", 401);
   }
   const user = authUser(family.id);
   const accessToken = signAccessToken(user);
@@ -45,13 +42,15 @@ export const login = async (data: FamilyLoginDto) => {
 export const refresh = async (token: string) => {
   let tokenUser: AuthUser;
   try { tokenUser = verifyRefreshToken(token); } 
-    catch { throw new Error("Invalid refresh token"); }
-  if (tokenUser.principalType !== PrincipalType.FAMILY) throw new Error("Invalid refresh token");
+    catch { throw new AppError("Invalid refresh token", 401); }
+  if (tokenUser.principalType !== PrincipalType.FAMILY) throw new AppError("Invalid refresh token", 401);
   const currentHash = hashRefreshToken(token);
   const family = await familyAuthRepository.findFamilyByRefreshToken(currentHash);
-  if (!family || family.id !== parseId(tokenUser.sub)) throw new Error("Invalid refresh token");
+  if (!family || family.id !== parseId(tokenUser.sub)) throw new AppError("Invalid refresh token", 401);
   const nextToken = signRefreshToken(authUser(family.id));
-  if (!(await familyAuthRepository.rotateFamilyRefreshToken(family.id, currentHash, hashRefreshToken(nextToken)))) throw new Error("Invalid refresh token");
+  if (!(await familyAuthRepository.rotateFamilyRefreshToken(family.id, currentHash, hashRefreshToken(nextToken)))) {
+    throw new AppError("Invalid refresh token", 401);
+  }
   return { accessToken: signAccessToken(authUser(family.id)), refreshToken: nextToken };
 };
 
@@ -70,14 +69,16 @@ export const logout = async (id: string) => {
 
 export const me = async (id: string) => {
   const family = await familyAuthRepository.findFamilyById(parseId(id));
-  if (!family) throw new Error("Family not found");
+  if (!family) throw new AppError("Family not found", 404);
   return family;
 };
 
 export const changePassword = async (id: string, currentPassword: string, newPassword: string) => {
   const family = await familyAuthRepository.findFamilyByIdForAuth(parseId(id));
-  if (!family) throw new Error("Family not found");
-  if (!(await verifyPassword(currentPassword, family.passwordHash))) throw new Error("Current password is incorrect");
+  if (!family) throw new AppError("Family not found", 404);
+  if (!(await verifyPassword(currentPassword, family.passwordHash))) {
+    throw new AppError("Current password is incorrect", 400);
+  }
   const passwordHash = await hashPassword(newPassword);
   await prisma.$transaction(async (tx) => {
     await familyAuthRepository.updateFamilyAuth(family.id, {

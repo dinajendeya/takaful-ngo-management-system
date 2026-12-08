@@ -6,6 +6,7 @@ import { authorize, authorizePrincipal } from "../../../common/middlewares/autho
 import { PrincipalType } from "../../../common/types/auth-user.js";
 import { idParamsSchema } from "../../../common/schemas/common.schema.js";
 import { validate } from "../../../common/middlewares/validate.middleware.js";
+import { authorizeFamilyOrStaff } from "../family-authorization.middleware.js";
 import * as controller from "./family-request.controller.js";
 import { approveFamilyRequestSchema, cancelFamilyRequestSchema, listFamilyRequestsQuerySchema, rejectFamilyRequestSchema, updatingFamilyRequestSchema } from "./family-request.schema.js";
 
@@ -13,7 +14,7 @@ const router = Router();
 router.post("/", authenticate, authorizePrincipal(PrincipalType.FAMILY), requireFamilyPasswordChanged, validate(updatingFamilyRequestSchema), controller.create);
 router.get("/my", authenticate, authorizePrincipal(PrincipalType.FAMILY), requireFamilyPasswordChanged, validate(listFamilyRequestsQuerySchema, "query"), controller.my);
 router.get("/pending", authenticate, authorize(UserRole.ADMIN, UserRole.BRANCH_MANAGER), validate(listFamilyRequestsQuerySchema, "query"), controller.pending);
-router.get("/:id", authenticate, requireFamilyPasswordChanged, validate(idParamsSchema, "params"), controller.get);
+router.get("/:id", authenticate, authorizeFamilyOrStaff(UserRole.ADMIN, UserRole.BRANCH_MANAGER), requireFamilyPasswordChanged, validate(idParamsSchema, "params"), controller.get);
 router.patch("/:id/cancel", authenticate, authorizePrincipal(PrincipalType.FAMILY), requireFamilyPasswordChanged, validate(idParamsSchema, "params"), validate(cancelFamilyRequestSchema), controller.cancel);
 router.patch("/:id/approve", authenticate, authorize(UserRole.ADMIN, UserRole.BRANCH_MANAGER), validate(idParamsSchema, "params"), validate(approveFamilyRequestSchema), controller.approve);
 router.patch("/:id/reject", authenticate, authorize(UserRole.ADMIN, UserRole.BRANCH_MANAGER), validate(idParamsSchema, "params"), validate(rejectFamilyRequestSchema), controller.reject);

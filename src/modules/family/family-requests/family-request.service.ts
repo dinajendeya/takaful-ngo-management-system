@@ -1,45 +1,48 @@
 import { parseId } from "../../../common/utils/parseId.js";
+import { AppError } from "../../../common/utils/AppError.js";
 import { recordAudit } from "../../../common/utils/audit.js";
 import { PrincipalType, type AuthUser } from "../../../common/types/auth-user.js";
 import { AuditAction, AuditEntityType, FamilyRequestStatus, UserRole } from "../../../generated/prisma/enums.js";
 import { prisma } from "../../../lib/prisma.js";
 import { Relationship } from "../../../generated/prisma/enums.js";
-import * as userService from "../../auth/users/user.service.js";
 import * as familyMemberService from "../family-members/family-member.service.js";
 import * as familyService from "../families/family.service.js";
 import * as familyRequestRepository from "./family-request.repository.js";
-import { cancelFamilyRequestSchema, rejectFamilyRequestSchema, updatingFamilyRequestSchema } from "./family-request.schema.js";
 import type { CancelFamilyRequestDto, FamilyRequestApprovalData, FamilyRequestChanges, RejectFamilyRequestDto, UpdatingFamilyRequestDto } from "./family-request.types.js";
 import { buildUpdateFamilyChanges, createBeforeSnapshot, createUpdateSnapshot, serializeSnapshot, toFamilyRequestSnapshot } from "./family-request.mapper.js";
 import { buildPaginationMeta, getPagination } from "../../../common/utils/pagination.js";
 import type { ListFamilyRequestsQuery } from "./family-request.types.js";
 
-const ensureReviewer = async (reviewerId: string) => {
-  const reviewer = await userService.findUserById(reviewerId);
-  if (!reviewer || !reviewer.isActive || (reviewer.role !== UserRole.ADMIN && reviewer.role !== UserRole.BRANCH_MANAGER)) throw new Error("Only admin or branch manager users can review requests");
-  return reviewer;
-};
-
-const ensureBranchAccess = (reviewer: { role: UserRole; branchId: bigint | null }, branchId: bigint) => {
-  if (reviewer.role === UserRole.BRANCH_MANAGER && reviewer.branchId !== branchId) throw new Error("Family is outside your branch");
+const ensureBranchAccess = (reviewer: AuthUser, branchId: bigint) => {
+  if (
+    reviewer.role === UserRole.BRANCH_MANAGER
+    && (!reviewer.branchId || parseId(reviewer.branchId) !== branchId)
+  ) {
+    throw new AppError("Forbidden", 403);
+  }
 };
 
 export const createUpdateRequest = async (data: UpdatingFamilyRequestDto, actor: AuthUser) => {
-  if (actor.principalType !== PrincipalType.FAMILY) throw new Error("Forbidden");
-  const payload = updatingFamilyRequestSchema.parse(data);
+  const payload = data;
   const id = parseId(actor.sub);
   const family = await familyService.getFamilyForRequest(id.toString());
-  if (!family) throw new Error("Family not found");
-  if (await familyRequestRepository.findPendingRequestByFamilyId(id)) throw new Error("A pending update request already exists for this family");
+  if (!family) throw new AppError("Family not found", 404);
+  if (await familyRequestRepository.findPendingRequestByFamilyId(id)) {
+    throw new AppError("A pending update request already exists for this family", 409);
+  }
 
   // Validate unique phone numbers before preserving the request snapshot.
   if (payload.family?.primaryPhone) {
     const existing = await familyService.findFamilyByPrimaryPhone(payload.family.primaryPhone);
-    if (existing && existing.id !== id) throw new Error("Family with this primary phone already exists");
+    if (existing && existing.id !== id) {
+      throw new AppError("Family with this primary phone already exists", 409);
+    }
   }
   if (payload.family?.emergencyPhone) {
     const existing = await familyService.findFamilyByEmergencyPhone(payload.family.emergencyPhone);
-    if (existing && existing.id !== id) throw new Error("Family with this emergency phone already exists");
+    if (existing && existing.id !== id) {
+      throw new AppError("Family with this emergency phone already exists", 409);
+    }
   }
 
   const before = createBeforeSnapshot(family);
@@ -70,30 +73,23 @@ type FamilyRequestRecord = NonNullable<Awaited<ReturnType<typeof familyRequestRe
 
 const prepareApprovalData = async (
   request: FamilyRequestRecord,
-  reviewer: NonNullable<Awaited<ReturnType<typeof userService.findUserById>>>,
+  reviewer: AuthUser,
 ): Promise<FamilyRequestApprovalData> => {
   const snapshot = toFamilyRequestSnapshot(request.afterData);
   const updateFamilyId = request.familyId;
-  if (!updateFamilyId) throw new Error("Update request is missing its family");
-  if (!(await familyService.getFamilyForRequest(updateFamilyId.toString()))) throw new Error("Family no longer exists");
+  if (!updateFamilyId) throw new AppError("Update request is missing its family", 500);
+  if (!(await familyService.getFamilyForRequest(updateFamilyId.toString()))) {
+    throw new AppError("Family no longer exists", 404);
+  }
   const storedChanges = snapshot.changes;
-  if (!storedChanges) throw new Error("Update request is missing its changes");
-  const familyData = storedChanges.family ?? {};
-  const validatedChanges = updatingFamilyRequestSchema.parse({
-    title: request.title,
-    ...(Object.keys(familyData).length > 0 && { family: familyData }),
-    ...(storedChanges.assessment && { assessment: storedChanges.assessment }),
-    membersToCreate: storedChanges.membersToCreate,
-    membersToUpdate: storedChanges.membersToUpdate,
-    membersToDelete: storedChanges.membersToDelete,
-  });
-  const changes: FamilyRequestChanges = validatedChanges;
+  if (!storedChanges) throw new AppError("Update request is missing its changes", 500);
+  const changes: FamilyRequestChanges = storedChanges;
   const family = await familyService.getFamilyForRequest(updateFamilyId.toString());
-  if (!family) throw new Error("Family no longer exists");
+  if (!family) throw new AppError("Family no longer exists", 404);
   if (changes.membersToDelete.some((memberId) =>
     family.members.some((member) => member.id.toString() === memberId && member.relationship === Relationship.HEAD)
   )) {
-    throw new Error("Family head cannot be deleted");
+    throw new AppError("Family head cannot be deleted", 400);
   }
   await familyMemberService.validateMemberChanges({
     familyId: updateFamilyId,
@@ -105,24 +101,28 @@ const prepareApprovalData = async (
   if (changes.family?.branchId) {
     const branchId = parseId(changes.family.branchId);
     const branch = await familyService.findBranchById(branchId.toString());
-    if (!branch) throw new Error("Update request branch no longer exists");
-    if (reviewer.role === UserRole.BRANCH_MANAGER && reviewer.branchId !== branchId) throw new Error("Branch is outside your access");
+    if (!branch) throw new AppError("Update request branch no longer exists", 404);
+    ensureBranchAccess(reviewer, branchId);
   }
 
   // Recheck unique phone numbers immediately before applying the request.
   if (changes.family?.primaryPhone) {
     const existing = await familyService.findFamilyByPrimaryPhone(changes.family.primaryPhone);
-    if (existing && existing.id !== updateFamilyId) throw new Error("Family with this primary phone already exists");
+    if (existing && existing.id !== updateFamilyId) {
+      throw new AppError("Family with this primary phone already exists", 409);
+    }
   }
   if (changes.family?.emergencyPhone) {
     const existing = await familyService.findFamilyByEmergencyPhone(changes.family.emergencyPhone);
-    if (existing && existing.id !== updateFamilyId) throw new Error("Family with this emergency phone already exists");
+    if (existing && existing.id !== updateFamilyId) {
+      throw new AppError("Family with this emergency phone already exists", 409);
+    }
   }
 
   const { originalAddress, currentAddress, ...fields } = changes.family ?? {};
   return {
     familyId: updateFamilyId,
-    reviewerId: reviewer.id,
+    reviewerId: parseId(reviewer.sub),
     family: {
       ...(fields.primaryPhone !== undefined || fields.emergencyPhone !== undefined || fields.branchId !== undefined
         ? { family: { ...(fields.primaryPhone !== undefined && { primaryPhone: fields.primaryPhone }), ...(fields.emergencyPhone !== undefined && { emergencyPhone: fields.emergencyPhone }), ...(fields.branchId !== undefined && { branchId: parseId(fields.branchId) }) } }
@@ -138,24 +138,27 @@ const prepareApprovalData = async (
   };
 };
 
-export const approveRequest = async (requestId: string, reviewerId: string) => {
-  const reviewer = await ensureReviewer(reviewerId);
+export const approveRequest = async (requestId: string, reviewer: AuthUser) => {
   const request = await familyRequestRepository.findFamilyRequestById(parseId(requestId));
-  if (!request) throw new Error("Family request not found");
-  if (request.status !== FamilyRequestStatus.PENDING) throw new Error("Only pending requests can be approved");
+  if (!request) throw new AppError("Family request not found", 404);
+  if (request.status !== FamilyRequestStatus.PENDING) {
+    throw new AppError("Only pending requests can be approved", 400);
+  }
   ensureBranchAccess(reviewer, request.family.branchId);
   const approvalData = await prepareApprovalData(request, reviewer);
   return prisma.$transaction(async (tx) => {
     const result = await familyRequestRepository.approveFamilyRequest(request.id, approvalData, tx);
     if ("error" in result) {
-      if (result.error === "family_not_found") throw new Error("Family no longer exists");
-      if (result.error === "member_not_found") throw new Error("Family member not found in this family");
-      throw new Error("Request is no longer pending");
+      if (result.error === "family_not_found") throw new AppError("Family no longer exists", 404);
+      if (result.error === "member_not_found") {
+        throw new AppError("Family member not found in this family", 404);
+      }
+      throw new AppError("Request is no longer pending", 400);
     }
-    if (!result.request) throw new Error("Family request not found");
+    if (!result.request) throw new AppError("Family request could not be retrieved after approval", 500);
     const approvedRequest = result.request;
     await recordAudit({
-      userId: parseId(reviewer.id.toString()),
+      userId: parseId(reviewer.sub),
       principalType: PrincipalType.USER,
       action: AuditAction.APPROVE,
       entityType: AuditEntityType.FAMILY_REQUEST,
@@ -167,25 +170,24 @@ export const approveRequest = async (requestId: string, reviewerId: string) => {
   });
 };
 
-export const rejectRequest = async (requestId: string, reviewerId: string, data: RejectFamilyRequestDto) => {
-  const reviewer = await ensureReviewer(reviewerId);
-  const payload = rejectFamilyRequestSchema.parse(data);
+export const rejectRequest = async (requestId: string, reviewer: AuthUser, data: RejectFamilyRequestDto) => {
+  const payload = data;
   const id = parseId(requestId);
   return prisma.$transaction(async (tx) => {
     const oldRequest = await familyRequestRepository.findFamilyRequestById(id, tx);
-    if (!oldRequest) throw new Error("Family request not found");
+    if (!oldRequest) throw new AppError("Family request not found", 404);
     ensureBranchAccess(reviewer, oldRequest.family.branchId);
     const result = await familyRequestRepository.rejectPendingFamilyRequest(
       id,
-      reviewer.id,
+      parseId(reviewer.sub),
       payload.rejectionReason,
       tx,
     );
-    if (result.count !== 1) throw new Error("Request not found or is no longer pending");
+    if (result.count !== 1) throw new AppError("Request is no longer pending", 400);
     const rejectedRequest = await familyRequestRepository.findFamilyRequestById(id, tx);
-    if (!rejectedRequest) throw new Error("Family request not found");
+    if (!rejectedRequest) throw new AppError("Family request could not be retrieved after rejection", 500);
     await recordAudit({
-      userId: parseId(reviewer.id.toString()),
+      userId: parseId(reviewer.sub),
       principalType: PrincipalType.USER,
       action: AuditAction.REJECT,
       entityType: AuditEntityType.FAMILY_REQUEST,
@@ -198,18 +200,15 @@ export const rejectRequest = async (requestId: string, reviewerId: string, data:
 };
 
 export const cancelRequest = async (requestId: string, actor: AuthUser, data: CancelFamilyRequestDto) => {
-  if (actor.principalType !== PrincipalType.FAMILY) throw new Error("Forbidden");
-  const payload = cancelFamilyRequestSchema.parse(data);
+  const payload = data;
   const id = parseId(requestId);
   const familyId = parseId(actor.sub);
   return prisma.$transaction(async (tx) => {
     const oldRequest = await familyRequestRepository.findFamilyRequestById(id, tx);
-    if (
-      !oldRequest ||
-      oldRequest.familyId !== familyId ||
-      oldRequest.status !== FamilyRequestStatus.PENDING
-    ) {
-      throw new Error("Only pending requests can be cancelled");
+    if (!oldRequest) throw new AppError("Family request not found", 404);
+    if (oldRequest.familyId !== familyId) throw new AppError("Forbidden", 403);
+    if (oldRequest.status !== FamilyRequestStatus.PENDING) {
+      throw new AppError("Only pending requests can be cancelled", 400);
     }
     const result = await familyRequestRepository.cancelPendingFamilyRequest(
       id,
@@ -217,9 +216,9 @@ export const cancelRequest = async (requestId: string, actor: AuthUser, data: Ca
       payload.reason,
       tx,
     );
-    if (result.count !== 1) throw new Error("Only pending requests can be cancelled");
+    if (result.count !== 1) throw new AppError("Only pending requests can be cancelled", 400);
     const cancelledRequest = await familyRequestRepository.findFamilyRequestById(id, tx);
-    if (!cancelledRequest) throw new Error("Family request not found");
+    if (!cancelledRequest) throw new AppError("Family request not found", 404);
     await recordAudit({
       userId: familyId,
       principalType: actor.principalType,
@@ -235,19 +234,15 @@ export const cancelRequest = async (requestId: string, actor: AuthUser, data: Ca
 
 export const getRequestById = async (requestId: string, actor: AuthUser) => {
   const request = await familyRequestRepository.findFamilyRequestById(parseId(requestId));
-  if (!request) throw new Error("Family request not found");
-  if (actor.principalType === PrincipalType.FAMILY && request.familyId !== parseId(actor.sub)) throw new Error("Family request not found");
-  if (actor.principalType === PrincipalType.USER) {
-    const user = await userService.findUserById(actor.sub);
-    if (!user || !user.isActive) throw new Error("Forbidden");
-    if (user.role === UserRole.BRANCH_MANAGER && user.branchId !== request.family.branchId) throw new Error("Family request not found");
-    if (user.role !== UserRole.ADMIN && user.role !== UserRole.BRANCH_MANAGER) throw new Error("Forbidden");
-  } else if (actor.principalType !== PrincipalType.FAMILY) throw new Error("Forbidden");
+  if (!request) throw new AppError("Family request not found", 404);
+  if (actor.principalType === PrincipalType.FAMILY && request.familyId !== parseId(actor.sub)) {
+    throw new AppError("Forbidden", 403);
+  }
+  ensureBranchAccess(actor, request.family.branchId);
   return request;
 };
 
 export const listMyRequests = async (actor: AuthUser, query: ListFamilyRequestsQuery) => {
-  if (actor.principalType !== PrincipalType.FAMILY) throw new Error("Forbidden");
   const { skip, take, page, limit } = getPagination(query.page, query.limit);
   const filters = { familyId: parseId(actor.sub) };
   const [data, total] = await Promise.all([
@@ -262,9 +257,12 @@ export const listRequests = async (
   status: FamilyRequestStatus | undefined,
   query: ListFamilyRequestsQuery,
 ) => {
-  const reviewer = await ensureReviewer(actor.sub);
-  const branchId = reviewer.role === UserRole.BRANCH_MANAGER ? reviewer.branchId : undefined;
-  if (reviewer.role === UserRole.BRANCH_MANAGER && !branchId) throw new Error("Branch manager is not assigned to a branch");
+  const branchId = actor.role === UserRole.BRANCH_MANAGER
+    ? actor.branchId ? parseId(actor.branchId) : undefined
+    : undefined;
+  if (actor.role === UserRole.BRANCH_MANAGER && !branchId) {
+    throw new AppError("Forbidden", 403);
+  }
   const { skip, take, page, limit } = getPagination(query.page, query.limit);
   const filters = { ...(status && { status }), ...(branchId && { branchId }) };
   const [data, total] = await Promise.all([
