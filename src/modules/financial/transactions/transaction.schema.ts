@@ -7,7 +7,6 @@ export const transactionParamsSchema = idParamsSchema;
 
 const creatableTransactionTypes = [
   FinancialTransactionType.ALLOCATION,
-  FinancialTransactionType.EXPENSE,
   FinancialTransactionType.TRANSFER,
 ] as const;
 
@@ -19,41 +18,35 @@ export const createTransactionSchema = z.object({
   sourceAccountId: idSchema.optional(),
   destinationAccountId: idSchema.optional(),
   projectId: idSchema.optional(),
-  expenseCategoryId: idSchema.optional(),
 }).superRefine((data, context) => {
-  const requireField = (condition: boolean, field: string, message: string) => {
-    if (!condition) {
-      context.addIssue({ code: "custom", path: [field], message });
-    }
-  };
-  const forbidField = (condition: boolean, field: string, message: string) => {
-    if (condition) {
-      context.addIssue({ code: "custom", path: [field], message });
-    }
-  };
-
   if (data.transactionType === FinancialTransactionType.TRANSFER) {
-    requireField(!!data.sourceAccountId, "sourceAccountId", "Source account is required for transfers");
-    requireField(!!data.destinationAccountId, "destinationAccountId", "Destination account is required for transfers");
-    if (data.sourceAccountId && data.sourceAccountId === data.destinationAccountId) {
-      context.addIssue({
-        code: "custom",
-        path: ["destinationAccountId"],
-        message: "Source and destination accounts must be different",
-      });
+    if (!data.sourceAccountId) {
+      context.addIssue({ code: "custom", path: ["sourceAccountId"], message: "Source account is required for transfers" });
     }
-    forbidField(!!data.projectId, "projectId", "Project is only valid for allocations");
-    forbidField(!!data.expenseCategoryId, "expenseCategoryId", "Expense category is only valid for expenses");
-  } else if (data.transactionType === FinancialTransactionType.EXPENSE) {
-    requireField(!!data.sourceAccountId, "sourceAccountId", "Source account is required for expenses");
-    requireField(!!data.expenseCategoryId, "expenseCategoryId", "Expense category is required for expenses");
-    forbidField(!!data.destinationAccountId, "destinationAccountId", "Destination account is only valid for transfers");
-    forbidField(!!data.projectId, "projectId", "Project is only valid for allocations");
+    if (!data.destinationAccountId) {
+      context.addIssue({ code: "custom", path: ["destinationAccountId"], message: "Destination account is required for transfers" });
+    }
+    if (data.projectId) {
+      context.addIssue({ code: "custom", path: ["projectId"], message: "Project is only valid for allocations" });
+    }
   } else {
-    requireField(!!data.sourceAccountId, "sourceAccountId", "Source account is required for allocations");
-    requireField(!!data.projectId, "projectId", "Project is required for allocations");
-    forbidField(!!data.destinationAccountId, "destinationAccountId", "Destination account is only valid for transfers");
-    forbidField(!!data.expenseCategoryId, "expenseCategoryId", "Expense category is only valid for expenses");
+    if (!data.sourceAccountId) {
+      context.addIssue({ code: "custom", path: ["sourceAccountId"], message: "Source account is required for allocations" });
+    }
+    if (!data.projectId) {
+      context.addIssue({ code: "custom", path: ["projectId"], message: "Project is required for allocations" });
+    }
+  }
+  if (
+    data.sourceAccountId !== undefined &&
+    data.destinationAccountId !== undefined &&
+    data.sourceAccountId === data.destinationAccountId
+  ) {
+    context.addIssue({
+      code: "custom",
+      path: ["destinationAccountId"],
+      message: "Source and destination accounts must be different",
+    });
   }
 });
 

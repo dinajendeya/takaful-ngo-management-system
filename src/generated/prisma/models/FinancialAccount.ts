@@ -228,6 +228,7 @@ export type FinancialAccountWhereInput = {
   destinationTransactions?: Prisma.FinancialTransactionListRelationFilter
   projectFunds?: Prisma.ProjectFundListRelationFilter
   salaryPayments?: Prisma.SalaryPaymentListRelationFilter
+  expenses?: Prisma.ExpenseListRelationFilter
 }
 
 export type FinancialAccountOrderByWithRelationInput = {
@@ -241,10 +242,12 @@ export type FinancialAccountOrderByWithRelationInput = {
   destinationTransactions?: Prisma.FinancialTransactionOrderByRelationAggregateInput
   projectFunds?: Prisma.ProjectFundOrderByRelationAggregateInput
   salaryPayments?: Prisma.SalaryPaymentOrderByRelationAggregateInput
+  expenses?: Prisma.ExpenseOrderByRelationAggregateInput
 }
 
 export type FinancialAccountWhereUniqueInput = Prisma.AtLeast<{
   id?: bigint | number
+  name_currency?: Prisma.FinancialAccountNameCurrencyCompoundUniqueInput
   AND?: Prisma.FinancialAccountWhereInput | Prisma.FinancialAccountWhereInput[]
   OR?: Prisma.FinancialAccountWhereInput[]
   NOT?: Prisma.FinancialAccountWhereInput | Prisma.FinancialAccountWhereInput[]
@@ -257,7 +260,8 @@ export type FinancialAccountWhereUniqueInput = Prisma.AtLeast<{
   destinationTransactions?: Prisma.FinancialTransactionListRelationFilter
   projectFunds?: Prisma.ProjectFundListRelationFilter
   salaryPayments?: Prisma.SalaryPaymentListRelationFilter
-}, "id">
+  expenses?: Prisma.ExpenseListRelationFilter
+}, "id" | "name_currency">
 
 export type FinancialAccountOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
@@ -296,6 +300,7 @@ export type FinancialAccountCreateInput = {
   destinationTransactions?: Prisma.FinancialTransactionCreateNestedManyWithoutDestinationAccountInput
   projectFunds?: Prisma.ProjectFundCreateNestedManyWithoutFinancialAccountInput
   salaryPayments?: Prisma.SalaryPaymentCreateNestedManyWithoutFinancialAccountInput
+  expenses?: Prisma.ExpenseCreateNestedManyWithoutFinancialAccountInput
 }
 
 export type FinancialAccountUncheckedCreateInput = {
@@ -309,6 +314,7 @@ export type FinancialAccountUncheckedCreateInput = {
   destinationTransactions?: Prisma.FinancialTransactionUncheckedCreateNestedManyWithoutDestinationAccountInput
   projectFunds?: Prisma.ProjectFundUncheckedCreateNestedManyWithoutFinancialAccountInput
   salaryPayments?: Prisma.SalaryPaymentUncheckedCreateNestedManyWithoutFinancialAccountInput
+  expenses?: Prisma.ExpenseUncheckedCreateNestedManyWithoutFinancialAccountInput
 }
 
 export type FinancialAccountUpdateInput = {
@@ -322,6 +328,7 @@ export type FinancialAccountUpdateInput = {
   destinationTransactions?: Prisma.FinancialTransactionUpdateManyWithoutDestinationAccountNestedInput
   projectFunds?: Prisma.ProjectFundUpdateManyWithoutFinancialAccountNestedInput
   salaryPayments?: Prisma.SalaryPaymentUpdateManyWithoutFinancialAccountNestedInput
+  expenses?: Prisma.ExpenseUpdateManyWithoutFinancialAccountNestedInput
 }
 
 export type FinancialAccountUncheckedUpdateInput = {
@@ -335,6 +342,7 @@ export type FinancialAccountUncheckedUpdateInput = {
   destinationTransactions?: Prisma.FinancialTransactionUncheckedUpdateManyWithoutDestinationAccountNestedInput
   projectFunds?: Prisma.ProjectFundUncheckedUpdateManyWithoutFinancialAccountNestedInput
   salaryPayments?: Prisma.SalaryPaymentUncheckedUpdateManyWithoutFinancialAccountNestedInput
+  expenses?: Prisma.ExpenseUncheckedUpdateManyWithoutFinancialAccountNestedInput
 }
 
 export type FinancialAccountCreateManyInput = {
@@ -362,6 +370,11 @@ export type FinancialAccountUncheckedUpdateManyInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type FinancialAccountNameCurrencyCompoundUniqueInput = {
+  name: string
+  currency: string
 }
 
 export type FinancialAccountCountOrderByAggregateInput = {
@@ -399,14 +412,28 @@ export type FinancialAccountSumOrderByAggregateInput = {
   id?: Prisma.SortOrder
 }
 
+export type FinancialAccountScalarRelationFilter = {
+  is?: Prisma.FinancialAccountWhereInput
+  isNot?: Prisma.FinancialAccountWhereInput
+}
+
 export type FinancialAccountNullableScalarRelationFilter = {
   is?: Prisma.FinancialAccountWhereInput | null
   isNot?: Prisma.FinancialAccountWhereInput | null
 }
 
-export type FinancialAccountScalarRelationFilter = {
-  is?: Prisma.FinancialAccountWhereInput
-  isNot?: Prisma.FinancialAccountWhereInput
+export type FinancialAccountCreateNestedOneWithoutExpensesInput = {
+  create?: Prisma.XOR<Prisma.FinancialAccountCreateWithoutExpensesInput, Prisma.FinancialAccountUncheckedCreateWithoutExpensesInput>
+  connectOrCreate?: Prisma.FinancialAccountCreateOrConnectWithoutExpensesInput
+  connect?: Prisma.FinancialAccountWhereUniqueInput
+}
+
+export type FinancialAccountUpdateOneRequiredWithoutExpensesNestedInput = {
+  create?: Prisma.XOR<Prisma.FinancialAccountCreateWithoutExpensesInput, Prisma.FinancialAccountUncheckedCreateWithoutExpensesInput>
+  connectOrCreate?: Prisma.FinancialAccountCreateOrConnectWithoutExpensesInput
+  upsert?: Prisma.FinancialAccountUpsertWithoutExpensesInput
+  connect?: Prisma.FinancialAccountWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.FinancialAccountUpdateToOneWithWhereWithoutExpensesInput, Prisma.FinancialAccountUpdateWithoutExpensesInput>, Prisma.FinancialAccountUncheckedUpdateWithoutExpensesInput>
 }
 
 export type FinancialAccountCreateNestedOneWithoutSourceTransactionsInput = {
@@ -471,6 +498,74 @@ export type FinancialAccountUpdateOneRequiredWithoutProjectFundsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.FinancialAccountUpdateToOneWithWhereWithoutProjectFundsInput, Prisma.FinancialAccountUpdateWithoutProjectFundsInput>, Prisma.FinancialAccountUncheckedUpdateWithoutProjectFundsInput>
 }
 
+export type FinancialAccountCreateWithoutExpensesInput = {
+  id?: bigint | number
+  name: string
+  currency?: string
+  description?: string | null
+  isActive?: boolean
+  createdAt?: Date | string
+  sourceTransactions?: Prisma.FinancialTransactionCreateNestedManyWithoutSourceAccountInput
+  destinationTransactions?: Prisma.FinancialTransactionCreateNestedManyWithoutDestinationAccountInput
+  projectFunds?: Prisma.ProjectFundCreateNestedManyWithoutFinancialAccountInput
+  salaryPayments?: Prisma.SalaryPaymentCreateNestedManyWithoutFinancialAccountInput
+}
+
+export type FinancialAccountUncheckedCreateWithoutExpensesInput = {
+  id?: bigint | number
+  name: string
+  currency?: string
+  description?: string | null
+  isActive?: boolean
+  createdAt?: Date | string
+  sourceTransactions?: Prisma.FinancialTransactionUncheckedCreateNestedManyWithoutSourceAccountInput
+  destinationTransactions?: Prisma.FinancialTransactionUncheckedCreateNestedManyWithoutDestinationAccountInput
+  projectFunds?: Prisma.ProjectFundUncheckedCreateNestedManyWithoutFinancialAccountInput
+  salaryPayments?: Prisma.SalaryPaymentUncheckedCreateNestedManyWithoutFinancialAccountInput
+}
+
+export type FinancialAccountCreateOrConnectWithoutExpensesInput = {
+  where: Prisma.FinancialAccountWhereUniqueInput
+  create: Prisma.XOR<Prisma.FinancialAccountCreateWithoutExpensesInput, Prisma.FinancialAccountUncheckedCreateWithoutExpensesInput>
+}
+
+export type FinancialAccountUpsertWithoutExpensesInput = {
+  update: Prisma.XOR<Prisma.FinancialAccountUpdateWithoutExpensesInput, Prisma.FinancialAccountUncheckedUpdateWithoutExpensesInput>
+  create: Prisma.XOR<Prisma.FinancialAccountCreateWithoutExpensesInput, Prisma.FinancialAccountUncheckedCreateWithoutExpensesInput>
+  where?: Prisma.FinancialAccountWhereInput
+}
+
+export type FinancialAccountUpdateToOneWithWhereWithoutExpensesInput = {
+  where?: Prisma.FinancialAccountWhereInput
+  data: Prisma.XOR<Prisma.FinancialAccountUpdateWithoutExpensesInput, Prisma.FinancialAccountUncheckedUpdateWithoutExpensesInput>
+}
+
+export type FinancialAccountUpdateWithoutExpensesInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sourceTransactions?: Prisma.FinancialTransactionUpdateManyWithoutSourceAccountNestedInput
+  destinationTransactions?: Prisma.FinancialTransactionUpdateManyWithoutDestinationAccountNestedInput
+  projectFunds?: Prisma.ProjectFundUpdateManyWithoutFinancialAccountNestedInput
+  salaryPayments?: Prisma.SalaryPaymentUpdateManyWithoutFinancialAccountNestedInput
+}
+
+export type FinancialAccountUncheckedUpdateWithoutExpensesInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sourceTransactions?: Prisma.FinancialTransactionUncheckedUpdateManyWithoutSourceAccountNestedInput
+  destinationTransactions?: Prisma.FinancialTransactionUncheckedUpdateManyWithoutDestinationAccountNestedInput
+  projectFunds?: Prisma.ProjectFundUncheckedUpdateManyWithoutFinancialAccountNestedInput
+  salaryPayments?: Prisma.SalaryPaymentUncheckedUpdateManyWithoutFinancialAccountNestedInput
+}
+
 export type FinancialAccountCreateWithoutSourceTransactionsInput = {
   id?: bigint | number
   name: string
@@ -481,6 +576,7 @@ export type FinancialAccountCreateWithoutSourceTransactionsInput = {
   destinationTransactions?: Prisma.FinancialTransactionCreateNestedManyWithoutDestinationAccountInput
   projectFunds?: Prisma.ProjectFundCreateNestedManyWithoutFinancialAccountInput
   salaryPayments?: Prisma.SalaryPaymentCreateNestedManyWithoutFinancialAccountInput
+  expenses?: Prisma.ExpenseCreateNestedManyWithoutFinancialAccountInput
 }
 
 export type FinancialAccountUncheckedCreateWithoutSourceTransactionsInput = {
@@ -493,6 +589,7 @@ export type FinancialAccountUncheckedCreateWithoutSourceTransactionsInput = {
   destinationTransactions?: Prisma.FinancialTransactionUncheckedCreateNestedManyWithoutDestinationAccountInput
   projectFunds?: Prisma.ProjectFundUncheckedCreateNestedManyWithoutFinancialAccountInput
   salaryPayments?: Prisma.SalaryPaymentUncheckedCreateNestedManyWithoutFinancialAccountInput
+  expenses?: Prisma.ExpenseUncheckedCreateNestedManyWithoutFinancialAccountInput
 }
 
 export type FinancialAccountCreateOrConnectWithoutSourceTransactionsInput = {
@@ -510,6 +607,7 @@ export type FinancialAccountCreateWithoutDestinationTransactionsInput = {
   sourceTransactions?: Prisma.FinancialTransactionCreateNestedManyWithoutSourceAccountInput
   projectFunds?: Prisma.ProjectFundCreateNestedManyWithoutFinancialAccountInput
   salaryPayments?: Prisma.SalaryPaymentCreateNestedManyWithoutFinancialAccountInput
+  expenses?: Prisma.ExpenseCreateNestedManyWithoutFinancialAccountInput
 }
 
 export type FinancialAccountUncheckedCreateWithoutDestinationTransactionsInput = {
@@ -522,6 +620,7 @@ export type FinancialAccountUncheckedCreateWithoutDestinationTransactionsInput =
   sourceTransactions?: Prisma.FinancialTransactionUncheckedCreateNestedManyWithoutSourceAccountInput
   projectFunds?: Prisma.ProjectFundUncheckedCreateNestedManyWithoutFinancialAccountInput
   salaryPayments?: Prisma.SalaryPaymentUncheckedCreateNestedManyWithoutFinancialAccountInput
+  expenses?: Prisma.ExpenseUncheckedCreateNestedManyWithoutFinancialAccountInput
 }
 
 export type FinancialAccountCreateOrConnectWithoutDestinationTransactionsInput = {
@@ -550,6 +649,7 @@ export type FinancialAccountUpdateWithoutSourceTransactionsInput = {
   destinationTransactions?: Prisma.FinancialTransactionUpdateManyWithoutDestinationAccountNestedInput
   projectFunds?: Prisma.ProjectFundUpdateManyWithoutFinancialAccountNestedInput
   salaryPayments?: Prisma.SalaryPaymentUpdateManyWithoutFinancialAccountNestedInput
+  expenses?: Prisma.ExpenseUpdateManyWithoutFinancialAccountNestedInput
 }
 
 export type FinancialAccountUncheckedUpdateWithoutSourceTransactionsInput = {
@@ -562,6 +662,7 @@ export type FinancialAccountUncheckedUpdateWithoutSourceTransactionsInput = {
   destinationTransactions?: Prisma.FinancialTransactionUncheckedUpdateManyWithoutDestinationAccountNestedInput
   projectFunds?: Prisma.ProjectFundUncheckedUpdateManyWithoutFinancialAccountNestedInput
   salaryPayments?: Prisma.SalaryPaymentUncheckedUpdateManyWithoutFinancialAccountNestedInput
+  expenses?: Prisma.ExpenseUncheckedUpdateManyWithoutFinancialAccountNestedInput
 }
 
 export type FinancialAccountUpsertWithoutDestinationTransactionsInput = {
@@ -585,6 +686,7 @@ export type FinancialAccountUpdateWithoutDestinationTransactionsInput = {
   sourceTransactions?: Prisma.FinancialTransactionUpdateManyWithoutSourceAccountNestedInput
   projectFunds?: Prisma.ProjectFundUpdateManyWithoutFinancialAccountNestedInput
   salaryPayments?: Prisma.SalaryPaymentUpdateManyWithoutFinancialAccountNestedInput
+  expenses?: Prisma.ExpenseUpdateManyWithoutFinancialAccountNestedInput
 }
 
 export type FinancialAccountUncheckedUpdateWithoutDestinationTransactionsInput = {
@@ -597,6 +699,7 @@ export type FinancialAccountUncheckedUpdateWithoutDestinationTransactionsInput =
   sourceTransactions?: Prisma.FinancialTransactionUncheckedUpdateManyWithoutSourceAccountNestedInput
   projectFunds?: Prisma.ProjectFundUncheckedUpdateManyWithoutFinancialAccountNestedInput
   salaryPayments?: Prisma.SalaryPaymentUncheckedUpdateManyWithoutFinancialAccountNestedInput
+  expenses?: Prisma.ExpenseUncheckedUpdateManyWithoutFinancialAccountNestedInput
 }
 
 export type FinancialAccountCreateWithoutSalaryPaymentsInput = {
@@ -609,6 +712,7 @@ export type FinancialAccountCreateWithoutSalaryPaymentsInput = {
   sourceTransactions?: Prisma.FinancialTransactionCreateNestedManyWithoutSourceAccountInput
   destinationTransactions?: Prisma.FinancialTransactionCreateNestedManyWithoutDestinationAccountInput
   projectFunds?: Prisma.ProjectFundCreateNestedManyWithoutFinancialAccountInput
+  expenses?: Prisma.ExpenseCreateNestedManyWithoutFinancialAccountInput
 }
 
 export type FinancialAccountUncheckedCreateWithoutSalaryPaymentsInput = {
@@ -621,6 +725,7 @@ export type FinancialAccountUncheckedCreateWithoutSalaryPaymentsInput = {
   sourceTransactions?: Prisma.FinancialTransactionUncheckedCreateNestedManyWithoutSourceAccountInput
   destinationTransactions?: Prisma.FinancialTransactionUncheckedCreateNestedManyWithoutDestinationAccountInput
   projectFunds?: Prisma.ProjectFundUncheckedCreateNestedManyWithoutFinancialAccountInput
+  expenses?: Prisma.ExpenseUncheckedCreateNestedManyWithoutFinancialAccountInput
 }
 
 export type FinancialAccountCreateOrConnectWithoutSalaryPaymentsInput = {
@@ -649,6 +754,7 @@ export type FinancialAccountUpdateWithoutSalaryPaymentsInput = {
   sourceTransactions?: Prisma.FinancialTransactionUpdateManyWithoutSourceAccountNestedInput
   destinationTransactions?: Prisma.FinancialTransactionUpdateManyWithoutDestinationAccountNestedInput
   projectFunds?: Prisma.ProjectFundUpdateManyWithoutFinancialAccountNestedInput
+  expenses?: Prisma.ExpenseUpdateManyWithoutFinancialAccountNestedInput
 }
 
 export type FinancialAccountUncheckedUpdateWithoutSalaryPaymentsInput = {
@@ -661,6 +767,7 @@ export type FinancialAccountUncheckedUpdateWithoutSalaryPaymentsInput = {
   sourceTransactions?: Prisma.FinancialTransactionUncheckedUpdateManyWithoutSourceAccountNestedInput
   destinationTransactions?: Prisma.FinancialTransactionUncheckedUpdateManyWithoutDestinationAccountNestedInput
   projectFunds?: Prisma.ProjectFundUncheckedUpdateManyWithoutFinancialAccountNestedInput
+  expenses?: Prisma.ExpenseUncheckedUpdateManyWithoutFinancialAccountNestedInput
 }
 
 export type FinancialAccountCreateWithoutProjectFundsInput = {
@@ -673,6 +780,7 @@ export type FinancialAccountCreateWithoutProjectFundsInput = {
   sourceTransactions?: Prisma.FinancialTransactionCreateNestedManyWithoutSourceAccountInput
   destinationTransactions?: Prisma.FinancialTransactionCreateNestedManyWithoutDestinationAccountInput
   salaryPayments?: Prisma.SalaryPaymentCreateNestedManyWithoutFinancialAccountInput
+  expenses?: Prisma.ExpenseCreateNestedManyWithoutFinancialAccountInput
 }
 
 export type FinancialAccountUncheckedCreateWithoutProjectFundsInput = {
@@ -685,6 +793,7 @@ export type FinancialAccountUncheckedCreateWithoutProjectFundsInput = {
   sourceTransactions?: Prisma.FinancialTransactionUncheckedCreateNestedManyWithoutSourceAccountInput
   destinationTransactions?: Prisma.FinancialTransactionUncheckedCreateNestedManyWithoutDestinationAccountInput
   salaryPayments?: Prisma.SalaryPaymentUncheckedCreateNestedManyWithoutFinancialAccountInput
+  expenses?: Prisma.ExpenseUncheckedCreateNestedManyWithoutFinancialAccountInput
 }
 
 export type FinancialAccountCreateOrConnectWithoutProjectFundsInput = {
@@ -713,6 +822,7 @@ export type FinancialAccountUpdateWithoutProjectFundsInput = {
   sourceTransactions?: Prisma.FinancialTransactionUpdateManyWithoutSourceAccountNestedInput
   destinationTransactions?: Prisma.FinancialTransactionUpdateManyWithoutDestinationAccountNestedInput
   salaryPayments?: Prisma.SalaryPaymentUpdateManyWithoutFinancialAccountNestedInput
+  expenses?: Prisma.ExpenseUpdateManyWithoutFinancialAccountNestedInput
 }
 
 export type FinancialAccountUncheckedUpdateWithoutProjectFundsInput = {
@@ -725,6 +835,7 @@ export type FinancialAccountUncheckedUpdateWithoutProjectFundsInput = {
   sourceTransactions?: Prisma.FinancialTransactionUncheckedUpdateManyWithoutSourceAccountNestedInput
   destinationTransactions?: Prisma.FinancialTransactionUncheckedUpdateManyWithoutDestinationAccountNestedInput
   salaryPayments?: Prisma.SalaryPaymentUncheckedUpdateManyWithoutFinancialAccountNestedInput
+  expenses?: Prisma.ExpenseUncheckedUpdateManyWithoutFinancialAccountNestedInput
 }
 
 
@@ -737,6 +848,7 @@ export type FinancialAccountCountOutputType = {
   destinationTransactions: number
   projectFunds: number
   salaryPayments: number
+  expenses: number
 }
 
 export type FinancialAccountCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -744,6 +856,7 @@ export type FinancialAccountCountOutputTypeSelect<ExtArgs extends runtime.Types.
   destinationTransactions?: boolean | FinancialAccountCountOutputTypeCountDestinationTransactionsArgs
   projectFunds?: boolean | FinancialAccountCountOutputTypeCountProjectFundsArgs
   salaryPayments?: boolean | FinancialAccountCountOutputTypeCountSalaryPaymentsArgs
+  expenses?: boolean | FinancialAccountCountOutputTypeCountExpensesArgs
 }
 
 /**
@@ -784,6 +897,13 @@ export type FinancialAccountCountOutputTypeCountSalaryPaymentsArgs<ExtArgs exten
   where?: Prisma.SalaryPaymentWhereInput
 }
 
+/**
+ * FinancialAccountCountOutputType without action
+ */
+export type FinancialAccountCountOutputTypeCountExpensesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ExpenseWhereInput
+}
+
 
 export type FinancialAccountSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -796,6 +916,7 @@ export type FinancialAccountSelect<ExtArgs extends runtime.Types.Extensions.Inte
   destinationTransactions?: boolean | Prisma.FinancialAccount$destinationTransactionsArgs<ExtArgs>
   projectFunds?: boolean | Prisma.FinancialAccount$projectFundsArgs<ExtArgs>
   salaryPayments?: boolean | Prisma.FinancialAccount$salaryPaymentsArgs<ExtArgs>
+  expenses?: boolean | Prisma.FinancialAccount$expensesArgs<ExtArgs>
   _count?: boolean | Prisma.FinancialAccountCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["financialAccount"]>
 
@@ -832,6 +953,7 @@ export type FinancialAccountInclude<ExtArgs extends runtime.Types.Extensions.Int
   destinationTransactions?: boolean | Prisma.FinancialAccount$destinationTransactionsArgs<ExtArgs>
   projectFunds?: boolean | Prisma.FinancialAccount$projectFundsArgs<ExtArgs>
   salaryPayments?: boolean | Prisma.FinancialAccount$salaryPaymentsArgs<ExtArgs>
+  expenses?: boolean | Prisma.FinancialAccount$expensesArgs<ExtArgs>
   _count?: boolean | Prisma.FinancialAccountCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type FinancialAccountIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -844,6 +966,7 @@ export type $FinancialAccountPayload<ExtArgs extends runtime.Types.Extensions.In
     destinationTransactions: Prisma.$FinancialTransactionPayload<ExtArgs>[]
     projectFunds: Prisma.$ProjectFundPayload<ExtArgs>[]
     salaryPayments: Prisma.$SalaryPaymentPayload<ExtArgs>[]
+    expenses: Prisma.$ExpensePayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: bigint
@@ -1250,6 +1373,7 @@ export interface Prisma__FinancialAccountClient<T, Null = never, ExtArgs extends
   destinationTransactions<T extends Prisma.FinancialAccount$destinationTransactionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.FinancialAccount$destinationTransactionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$FinancialTransactionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   projectFunds<T extends Prisma.FinancialAccount$projectFundsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.FinancialAccount$projectFundsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProjectFundPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   salaryPayments<T extends Prisma.FinancialAccount$salaryPaymentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.FinancialAccount$salaryPaymentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SalaryPaymentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  expenses<T extends Prisma.FinancialAccount$expensesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.FinancialAccount$expensesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ExpensePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1771,6 +1895,30 @@ export type FinancialAccount$salaryPaymentsArgs<ExtArgs extends runtime.Types.Ex
   take?: number
   skip?: number
   distinct?: Prisma.SalaryPaymentScalarFieldEnum | Prisma.SalaryPaymentScalarFieldEnum[]
+}
+
+/**
+ * FinancialAccount.expenses
+ */
+export type FinancialAccount$expensesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Expense
+   */
+  select?: Prisma.ExpenseSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Expense
+   */
+  omit?: Prisma.ExpenseOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ExpenseInclude<ExtArgs> | null
+  where?: Prisma.ExpenseWhereInput
+  orderBy?: Prisma.ExpenseOrderByWithRelationInput | Prisma.ExpenseOrderByWithRelationInput[]
+  cursor?: Prisma.ExpenseWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ExpenseScalarFieldEnum | Prisma.ExpenseScalarFieldEnum[]
 }
 
 /**

@@ -274,6 +274,21 @@ export const FinancialTransactionType = {
 export type FinancialTransactionType = (typeof FinancialTransactionType)[keyof typeof FinancialTransactionType]
 
 
+export const ExpenseCategoryEnum = {
+  RENT: 'RENT',
+  UTILITIES: 'UTILITIES',
+  FUEL: 'FUEL',
+  MAINTENANCE: 'MAINTENANCE',
+  SALARIES: 'SALARIES',
+  TRANSPORT: 'TRANSPORT',
+  OFFICE_SUPPLIES: 'OFFICE_SUPPLIES',
+  TRAINING: 'TRAINING',
+  OTHER: 'OTHER'
+} as const
+
+export type ExpenseCategoryEnum = (typeof ExpenseCategoryEnum)[keyof typeof ExpenseCategoryEnum]
+
+
 export const SalaryStatus = {
   PENDING: 'PENDING',
   PAID: 'PAID',
@@ -312,7 +327,8 @@ export const AuditAction = {
   RECEIVE: 'RECEIVE',
   TRANSFER: 'TRANSFER',
   PROCESS: 'PROCESS',
-  PAY_SALARY: 'PAY_SALARY'
+  PAY_SALARY: 'PAY_SALARY',
+  EXPENSE: 'EXPENSE'
 } as const
 
 export type AuditAction = (typeof AuditAction)[keyof typeof AuditAction]
@@ -339,7 +355,8 @@ export const AuditEntityType = {
   FINANCIAL_ACCOUNT: 'FINANCIAL_ACCOUNT',
   EXPENSE_CATEGORY: 'EXPENSE_CATEGORY',
   FINANCIAL_TRANSACTION: 'FINANCIAL_TRANSACTION',
-  SALARY: 'SALARY'
+  SALARY: 'SALARY',
+  EXPENSE: 'EXPENSE'
 } as const
 
 export type AuditEntityType = (typeof AuditEntityType)[keyof typeof AuditEntityType]

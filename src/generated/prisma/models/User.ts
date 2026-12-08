@@ -306,6 +306,7 @@ export type UserWhereInput = {
   financialTransactions?: Prisma.FinancialTransactionListRelationFilter
   createdProjectExpenses?: Prisma.ProjectExpenseListRelationFilter
   inventoryTransactions?: Prisma.InventoryTransactionListRelationFilter
+  createdExpenses?: Prisma.ExpenseListRelationFilter
   salaryRecords?: Prisma.UserSalaryListRelationFilter
   createdSalaries?: Prisma.UserSalaryListRelationFilter
   salaryPaymentsCreated?: Prisma.SalaryPaymentListRelationFilter
@@ -340,6 +341,7 @@ export type UserOrderByWithRelationInput = {
   financialTransactions?: Prisma.FinancialTransactionOrderByRelationAggregateInput
   createdProjectExpenses?: Prisma.ProjectExpenseOrderByRelationAggregateInput
   inventoryTransactions?: Prisma.InventoryTransactionOrderByRelationAggregateInput
+  createdExpenses?: Prisma.ExpenseOrderByRelationAggregateInput
   salaryRecords?: Prisma.UserSalaryOrderByRelationAggregateInput
   createdSalaries?: Prisma.UserSalaryOrderByRelationAggregateInput
   salaryPaymentsCreated?: Prisma.SalaryPaymentOrderByRelationAggregateInput
@@ -377,6 +379,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   financialTransactions?: Prisma.FinancialTransactionListRelationFilter
   createdProjectExpenses?: Prisma.ProjectExpenseListRelationFilter
   inventoryTransactions?: Prisma.InventoryTransactionListRelationFilter
+  createdExpenses?: Prisma.ExpenseListRelationFilter
   salaryRecords?: Prisma.UserSalaryListRelationFilter
   createdSalaries?: Prisma.UserSalaryListRelationFilter
   salaryPaymentsCreated?: Prisma.SalaryPaymentListRelationFilter
@@ -452,6 +455,7 @@ export type UserCreateInput = {
   financialTransactions?: Prisma.FinancialTransactionCreateNestedManyWithoutCreatedByInput
   createdProjectExpenses?: Prisma.ProjectExpenseCreateNestedManyWithoutCreatedByInput
   inventoryTransactions?: Prisma.InventoryTransactionCreateNestedManyWithoutCreatedByInput
+  createdExpenses?: Prisma.ExpenseCreateNestedManyWithoutCreatedByInput
   salaryRecords?: Prisma.UserSalaryCreateNestedManyWithoutUserInput
   createdSalaries?: Prisma.UserSalaryCreateNestedManyWithoutCreatedByInput
   salaryPaymentsCreated?: Prisma.SalaryPaymentCreateNestedManyWithoutCreatedByInput
@@ -485,6 +489,7 @@ export type UserUncheckedCreateInput = {
   financialTransactions?: Prisma.FinancialTransactionUncheckedCreateNestedManyWithoutCreatedByInput
   createdProjectExpenses?: Prisma.ProjectExpenseUncheckedCreateNestedManyWithoutCreatedByInput
   inventoryTransactions?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutCreatedByInput
+  createdExpenses?: Prisma.ExpenseUncheckedCreateNestedManyWithoutCreatedByInput
   salaryRecords?: Prisma.UserSalaryUncheckedCreateNestedManyWithoutUserInput
   createdSalaries?: Prisma.UserSalaryUncheckedCreateNestedManyWithoutCreatedByInput
   salaryPaymentsCreated?: Prisma.SalaryPaymentUncheckedCreateNestedManyWithoutCreatedByInput
@@ -518,6 +523,7 @@ export type UserUpdateInput = {
   financialTransactions?: Prisma.FinancialTransactionUpdateManyWithoutCreatedByNestedInput
   createdProjectExpenses?: Prisma.ProjectExpenseUpdateManyWithoutCreatedByNestedInput
   inventoryTransactions?: Prisma.InventoryTransactionUpdateManyWithoutCreatedByNestedInput
+  createdExpenses?: Prisma.ExpenseUpdateManyWithoutCreatedByNestedInput
   salaryRecords?: Prisma.UserSalaryUpdateManyWithoutUserNestedInput
   createdSalaries?: Prisma.UserSalaryUpdateManyWithoutCreatedByNestedInput
   salaryPaymentsCreated?: Prisma.SalaryPaymentUpdateManyWithoutCreatedByNestedInput
@@ -551,6 +557,7 @@ export type UserUncheckedUpdateInput = {
   financialTransactions?: Prisma.FinancialTransactionUncheckedUpdateManyWithoutCreatedByNestedInput
   createdProjectExpenses?: Prisma.ProjectExpenseUncheckedUpdateManyWithoutCreatedByNestedInput
   inventoryTransactions?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutCreatedByNestedInput
+  createdExpenses?: Prisma.ExpenseUncheckedUpdateManyWithoutCreatedByNestedInput
   salaryRecords?: Prisma.UserSalaryUncheckedUpdateManyWithoutUserNestedInput
   createdSalaries?: Prisma.UserSalaryUncheckedUpdateManyWithoutCreatedByNestedInput
   salaryPaymentsCreated?: Prisma.SalaryPaymentUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -905,6 +912,20 @@ export type UserUpdateOneRequiredWithoutInventoryTransactionsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutInventoryTransactionsInput, Prisma.UserUpdateWithoutInventoryTransactionsInput>, Prisma.UserUncheckedUpdateWithoutInventoryTransactionsInput>
 }
 
+export type UserCreateNestedOneWithoutCreatedExpensesInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutCreatedExpensesInput, Prisma.UserUncheckedCreateWithoutCreatedExpensesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutCreatedExpensesInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutCreatedExpensesNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutCreatedExpensesInput, Prisma.UserUncheckedCreateWithoutCreatedExpensesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutCreatedExpensesInput
+  upsert?: Prisma.UserUpsertWithoutCreatedExpensesInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutCreatedExpensesInput, Prisma.UserUpdateWithoutCreatedExpensesInput>, Prisma.UserUncheckedUpdateWithoutCreatedExpensesInput>
+}
+
 export type UserCreateNestedOneWithoutFinancialTransactionsInput = {
   create?: Prisma.XOR<Prisma.UserCreateWithoutFinancialTransactionsInput, Prisma.UserUncheckedCreateWithoutFinancialTransactionsInput>
   connectOrCreate?: Prisma.UserCreateOrConnectWithoutFinancialTransactionsInput
@@ -1002,6 +1023,7 @@ export type UserCreateWithoutBranchInput = {
   financialTransactions?: Prisma.FinancialTransactionCreateNestedManyWithoutCreatedByInput
   createdProjectExpenses?: Prisma.ProjectExpenseCreateNestedManyWithoutCreatedByInput
   inventoryTransactions?: Prisma.InventoryTransactionCreateNestedManyWithoutCreatedByInput
+  createdExpenses?: Prisma.ExpenseCreateNestedManyWithoutCreatedByInput
   salaryRecords?: Prisma.UserSalaryCreateNestedManyWithoutUserInput
   createdSalaries?: Prisma.UserSalaryCreateNestedManyWithoutCreatedByInput
   salaryPaymentsCreated?: Prisma.SalaryPaymentCreateNestedManyWithoutCreatedByInput
@@ -1034,6 +1056,7 @@ export type UserUncheckedCreateWithoutBranchInput = {
   financialTransactions?: Prisma.FinancialTransactionUncheckedCreateNestedManyWithoutCreatedByInput
   createdProjectExpenses?: Prisma.ProjectExpenseUncheckedCreateNestedManyWithoutCreatedByInput
   inventoryTransactions?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutCreatedByInput
+  createdExpenses?: Prisma.ExpenseUncheckedCreateNestedManyWithoutCreatedByInput
   salaryRecords?: Prisma.UserSalaryUncheckedCreateNestedManyWithoutUserInput
   createdSalaries?: Prisma.UserSalaryUncheckedCreateNestedManyWithoutCreatedByInput
   salaryPaymentsCreated?: Prisma.SalaryPaymentUncheckedCreateNestedManyWithoutCreatedByInput
@@ -1112,6 +1135,7 @@ export type UserCreateWithoutCreatedFamiliesInput = {
   financialTransactions?: Prisma.FinancialTransactionCreateNestedManyWithoutCreatedByInput
   createdProjectExpenses?: Prisma.ProjectExpenseCreateNestedManyWithoutCreatedByInput
   inventoryTransactions?: Prisma.InventoryTransactionCreateNestedManyWithoutCreatedByInput
+  createdExpenses?: Prisma.ExpenseCreateNestedManyWithoutCreatedByInput
   salaryRecords?: Prisma.UserSalaryCreateNestedManyWithoutUserInput
   createdSalaries?: Prisma.UserSalaryCreateNestedManyWithoutCreatedByInput
   salaryPaymentsCreated?: Prisma.SalaryPaymentCreateNestedManyWithoutCreatedByInput
@@ -1144,6 +1168,7 @@ export type UserUncheckedCreateWithoutCreatedFamiliesInput = {
   financialTransactions?: Prisma.FinancialTransactionUncheckedCreateNestedManyWithoutCreatedByInput
   createdProjectExpenses?: Prisma.ProjectExpenseUncheckedCreateNestedManyWithoutCreatedByInput
   inventoryTransactions?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutCreatedByInput
+  createdExpenses?: Prisma.ExpenseUncheckedCreateNestedManyWithoutCreatedByInput
   salaryRecords?: Prisma.UserSalaryUncheckedCreateNestedManyWithoutUserInput
   createdSalaries?: Prisma.UserSalaryUncheckedCreateNestedManyWithoutCreatedByInput
   salaryPaymentsCreated?: Prisma.SalaryPaymentUncheckedCreateNestedManyWithoutCreatedByInput
@@ -1181,6 +1206,7 @@ export type UserCreateWithoutVerifiedFamiliesInput = {
   financialTransactions?: Prisma.FinancialTransactionCreateNestedManyWithoutCreatedByInput
   createdProjectExpenses?: Prisma.ProjectExpenseCreateNestedManyWithoutCreatedByInput
   inventoryTransactions?: Prisma.InventoryTransactionCreateNestedManyWithoutCreatedByInput
+  createdExpenses?: Prisma.ExpenseCreateNestedManyWithoutCreatedByInput
   salaryRecords?: Prisma.UserSalaryCreateNestedManyWithoutUserInput
   createdSalaries?: Prisma.UserSalaryCreateNestedManyWithoutCreatedByInput
   salaryPaymentsCreated?: Prisma.SalaryPaymentCreateNestedManyWithoutCreatedByInput
@@ -1213,6 +1239,7 @@ export type UserUncheckedCreateWithoutVerifiedFamiliesInput = {
   financialTransactions?: Prisma.FinancialTransactionUncheckedCreateNestedManyWithoutCreatedByInput
   createdProjectExpenses?: Prisma.ProjectExpenseUncheckedCreateNestedManyWithoutCreatedByInput
   inventoryTransactions?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutCreatedByInput
+  createdExpenses?: Prisma.ExpenseUncheckedCreateNestedManyWithoutCreatedByInput
   salaryRecords?: Prisma.UserSalaryUncheckedCreateNestedManyWithoutUserInput
   createdSalaries?: Prisma.UserSalaryUncheckedCreateNestedManyWithoutCreatedByInput
   salaryPaymentsCreated?: Prisma.SalaryPaymentUncheckedCreateNestedManyWithoutCreatedByInput
@@ -1261,6 +1288,7 @@ export type UserUpdateWithoutCreatedFamiliesInput = {
   financialTransactions?: Prisma.FinancialTransactionUpdateManyWithoutCreatedByNestedInput
   createdProjectExpenses?: Prisma.ProjectExpenseUpdateManyWithoutCreatedByNestedInput
   inventoryTransactions?: Prisma.InventoryTransactionUpdateManyWithoutCreatedByNestedInput
+  createdExpenses?: Prisma.ExpenseUpdateManyWithoutCreatedByNestedInput
   salaryRecords?: Prisma.UserSalaryUpdateManyWithoutUserNestedInput
   createdSalaries?: Prisma.UserSalaryUpdateManyWithoutCreatedByNestedInput
   salaryPaymentsCreated?: Prisma.SalaryPaymentUpdateManyWithoutCreatedByNestedInput
@@ -1293,6 +1321,7 @@ export type UserUncheckedUpdateWithoutCreatedFamiliesInput = {
   financialTransactions?: Prisma.FinancialTransactionUncheckedUpdateManyWithoutCreatedByNestedInput
   createdProjectExpenses?: Prisma.ProjectExpenseUncheckedUpdateManyWithoutCreatedByNestedInput
   inventoryTransactions?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutCreatedByNestedInput
+  createdExpenses?: Prisma.ExpenseUncheckedUpdateManyWithoutCreatedByNestedInput
   salaryRecords?: Prisma.UserSalaryUncheckedUpdateManyWithoutUserNestedInput
   createdSalaries?: Prisma.UserSalaryUncheckedUpdateManyWithoutCreatedByNestedInput
   salaryPaymentsCreated?: Prisma.SalaryPaymentUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -1336,6 +1365,7 @@ export type UserUpdateWithoutVerifiedFamiliesInput = {
   financialTransactions?: Prisma.FinancialTransactionUpdateManyWithoutCreatedByNestedInput
   createdProjectExpenses?: Prisma.ProjectExpenseUpdateManyWithoutCreatedByNestedInput
   inventoryTransactions?: Prisma.InventoryTransactionUpdateManyWithoutCreatedByNestedInput
+  createdExpenses?: Prisma.ExpenseUpdateManyWithoutCreatedByNestedInput
   salaryRecords?: Prisma.UserSalaryUpdateManyWithoutUserNestedInput
   createdSalaries?: Prisma.UserSalaryUpdateManyWithoutCreatedByNestedInput
   salaryPaymentsCreated?: Prisma.SalaryPaymentUpdateManyWithoutCreatedByNestedInput
@@ -1368,6 +1398,7 @@ export type UserUncheckedUpdateWithoutVerifiedFamiliesInput = {
   financialTransactions?: Prisma.FinancialTransactionUncheckedUpdateManyWithoutCreatedByNestedInput
   createdProjectExpenses?: Prisma.ProjectExpenseUncheckedUpdateManyWithoutCreatedByNestedInput
   inventoryTransactions?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutCreatedByNestedInput
+  createdExpenses?: Prisma.ExpenseUncheckedUpdateManyWithoutCreatedByNestedInput
   salaryRecords?: Prisma.UserSalaryUncheckedUpdateManyWithoutUserNestedInput
   createdSalaries?: Prisma.UserSalaryUncheckedUpdateManyWithoutCreatedByNestedInput
   salaryPaymentsCreated?: Prisma.SalaryPaymentUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -1400,6 +1431,7 @@ export type UserCreateWithoutCreatedFamilyMembersInput = {
   financialTransactions?: Prisma.FinancialTransactionCreateNestedManyWithoutCreatedByInput
   createdProjectExpenses?: Prisma.ProjectExpenseCreateNestedManyWithoutCreatedByInput
   inventoryTransactions?: Prisma.InventoryTransactionCreateNestedManyWithoutCreatedByInput
+  createdExpenses?: Prisma.ExpenseCreateNestedManyWithoutCreatedByInput
   salaryRecords?: Prisma.UserSalaryCreateNestedManyWithoutUserInput
   createdSalaries?: Prisma.UserSalaryCreateNestedManyWithoutCreatedByInput
   salaryPaymentsCreated?: Prisma.SalaryPaymentCreateNestedManyWithoutCreatedByInput
@@ -1432,6 +1464,7 @@ export type UserUncheckedCreateWithoutCreatedFamilyMembersInput = {
   financialTransactions?: Prisma.FinancialTransactionUncheckedCreateNestedManyWithoutCreatedByInput
   createdProjectExpenses?: Prisma.ProjectExpenseUncheckedCreateNestedManyWithoutCreatedByInput
   inventoryTransactions?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutCreatedByInput
+  createdExpenses?: Prisma.ExpenseUncheckedCreateNestedManyWithoutCreatedByInput
   salaryRecords?: Prisma.UserSalaryUncheckedCreateNestedManyWithoutUserInput
   createdSalaries?: Prisma.UserSalaryUncheckedCreateNestedManyWithoutCreatedByInput
   salaryPaymentsCreated?: Prisma.SalaryPaymentUncheckedCreateNestedManyWithoutCreatedByInput
@@ -1480,6 +1513,7 @@ export type UserUpdateWithoutCreatedFamilyMembersInput = {
   financialTransactions?: Prisma.FinancialTransactionUpdateManyWithoutCreatedByNestedInput
   createdProjectExpenses?: Prisma.ProjectExpenseUpdateManyWithoutCreatedByNestedInput
   inventoryTransactions?: Prisma.InventoryTransactionUpdateManyWithoutCreatedByNestedInput
+  createdExpenses?: Prisma.ExpenseUpdateManyWithoutCreatedByNestedInput
   salaryRecords?: Prisma.UserSalaryUpdateManyWithoutUserNestedInput
   createdSalaries?: Prisma.UserSalaryUpdateManyWithoutCreatedByNestedInput
   salaryPaymentsCreated?: Prisma.SalaryPaymentUpdateManyWithoutCreatedByNestedInput
@@ -1512,6 +1546,7 @@ export type UserUncheckedUpdateWithoutCreatedFamilyMembersInput = {
   financialTransactions?: Prisma.FinancialTransactionUncheckedUpdateManyWithoutCreatedByNestedInput
   createdProjectExpenses?: Prisma.ProjectExpenseUncheckedUpdateManyWithoutCreatedByNestedInput
   inventoryTransactions?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutCreatedByNestedInput
+  createdExpenses?: Prisma.ExpenseUncheckedUpdateManyWithoutCreatedByNestedInput
   salaryRecords?: Prisma.UserSalaryUncheckedUpdateManyWithoutUserNestedInput
   createdSalaries?: Prisma.UserSalaryUncheckedUpdateManyWithoutCreatedByNestedInput
   salaryPaymentsCreated?: Prisma.SalaryPaymentUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -1544,6 +1579,7 @@ export type UserCreateWithoutAssessmentsInput = {
   financialTransactions?: Prisma.FinancialTransactionCreateNestedManyWithoutCreatedByInput
   createdProjectExpenses?: Prisma.ProjectExpenseCreateNestedManyWithoutCreatedByInput
   inventoryTransactions?: Prisma.InventoryTransactionCreateNestedManyWithoutCreatedByInput
+  createdExpenses?: Prisma.ExpenseCreateNestedManyWithoutCreatedByInput
   salaryRecords?: Prisma.UserSalaryCreateNestedManyWithoutUserInput
   createdSalaries?: Prisma.UserSalaryCreateNestedManyWithoutCreatedByInput
   salaryPaymentsCreated?: Prisma.SalaryPaymentCreateNestedManyWithoutCreatedByInput
@@ -1576,6 +1612,7 @@ export type UserUncheckedCreateWithoutAssessmentsInput = {
   financialTransactions?: Prisma.FinancialTransactionUncheckedCreateNestedManyWithoutCreatedByInput
   createdProjectExpenses?: Prisma.ProjectExpenseUncheckedCreateNestedManyWithoutCreatedByInput
   inventoryTransactions?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutCreatedByInput
+  createdExpenses?: Prisma.ExpenseUncheckedCreateNestedManyWithoutCreatedByInput
   salaryRecords?: Prisma.UserSalaryUncheckedCreateNestedManyWithoutUserInput
   createdSalaries?: Prisma.UserSalaryUncheckedCreateNestedManyWithoutCreatedByInput
   salaryPaymentsCreated?: Prisma.SalaryPaymentUncheckedCreateNestedManyWithoutCreatedByInput
@@ -1624,6 +1661,7 @@ export type UserUpdateWithoutAssessmentsInput = {
   financialTransactions?: Prisma.FinancialTransactionUpdateManyWithoutCreatedByNestedInput
   createdProjectExpenses?: Prisma.ProjectExpenseUpdateManyWithoutCreatedByNestedInput
   inventoryTransactions?: Prisma.InventoryTransactionUpdateManyWithoutCreatedByNestedInput
+  createdExpenses?: Prisma.ExpenseUpdateManyWithoutCreatedByNestedInput
   salaryRecords?: Prisma.UserSalaryUpdateManyWithoutUserNestedInput
   createdSalaries?: Prisma.UserSalaryUpdateManyWithoutCreatedByNestedInput
   salaryPaymentsCreated?: Prisma.SalaryPaymentUpdateManyWithoutCreatedByNestedInput
@@ -1656,6 +1694,7 @@ export type UserUncheckedUpdateWithoutAssessmentsInput = {
   financialTransactions?: Prisma.FinancialTransactionUncheckedUpdateManyWithoutCreatedByNestedInput
   createdProjectExpenses?: Prisma.ProjectExpenseUncheckedUpdateManyWithoutCreatedByNestedInput
   inventoryTransactions?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutCreatedByNestedInput
+  createdExpenses?: Prisma.ExpenseUncheckedUpdateManyWithoutCreatedByNestedInput
   salaryRecords?: Prisma.UserSalaryUncheckedUpdateManyWithoutUserNestedInput
   createdSalaries?: Prisma.UserSalaryUncheckedUpdateManyWithoutCreatedByNestedInput
   salaryPaymentsCreated?: Prisma.SalaryPaymentUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -1688,6 +1727,7 @@ export type UserCreateWithoutReviewedFamilyRequestsInput = {
   financialTransactions?: Prisma.FinancialTransactionCreateNestedManyWithoutCreatedByInput
   createdProjectExpenses?: Prisma.ProjectExpenseCreateNestedManyWithoutCreatedByInput
   inventoryTransactions?: Prisma.InventoryTransactionCreateNestedManyWithoutCreatedByInput
+  createdExpenses?: Prisma.ExpenseCreateNestedManyWithoutCreatedByInput
   salaryRecords?: Prisma.UserSalaryCreateNestedManyWithoutUserInput
   createdSalaries?: Prisma.UserSalaryCreateNestedManyWithoutCreatedByInput
   salaryPaymentsCreated?: Prisma.SalaryPaymentCreateNestedManyWithoutCreatedByInput
@@ -1720,6 +1760,7 @@ export type UserUncheckedCreateWithoutReviewedFamilyRequestsInput = {
   financialTransactions?: Prisma.FinancialTransactionUncheckedCreateNestedManyWithoutCreatedByInput
   createdProjectExpenses?: Prisma.ProjectExpenseUncheckedCreateNestedManyWithoutCreatedByInput
   inventoryTransactions?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutCreatedByInput
+  createdExpenses?: Prisma.ExpenseUncheckedCreateNestedManyWithoutCreatedByInput
   salaryRecords?: Prisma.UserSalaryUncheckedCreateNestedManyWithoutUserInput
   createdSalaries?: Prisma.UserSalaryUncheckedCreateNestedManyWithoutCreatedByInput
   salaryPaymentsCreated?: Prisma.SalaryPaymentUncheckedCreateNestedManyWithoutCreatedByInput
@@ -1768,6 +1809,7 @@ export type UserUpdateWithoutReviewedFamilyRequestsInput = {
   financialTransactions?: Prisma.FinancialTransactionUpdateManyWithoutCreatedByNestedInput
   createdProjectExpenses?: Prisma.ProjectExpenseUpdateManyWithoutCreatedByNestedInput
   inventoryTransactions?: Prisma.InventoryTransactionUpdateManyWithoutCreatedByNestedInput
+  createdExpenses?: Prisma.ExpenseUpdateManyWithoutCreatedByNestedInput
   salaryRecords?: Prisma.UserSalaryUpdateManyWithoutUserNestedInput
   createdSalaries?: Prisma.UserSalaryUpdateManyWithoutCreatedByNestedInput
   salaryPaymentsCreated?: Prisma.SalaryPaymentUpdateManyWithoutCreatedByNestedInput
@@ -1800,6 +1842,7 @@ export type UserUncheckedUpdateWithoutReviewedFamilyRequestsInput = {
   financialTransactions?: Prisma.FinancialTransactionUncheckedUpdateManyWithoutCreatedByNestedInput
   createdProjectExpenses?: Prisma.ProjectExpenseUncheckedUpdateManyWithoutCreatedByNestedInput
   inventoryTransactions?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutCreatedByNestedInput
+  createdExpenses?: Prisma.ExpenseUncheckedUpdateManyWithoutCreatedByNestedInput
   salaryRecords?: Prisma.UserSalaryUncheckedUpdateManyWithoutUserNestedInput
   createdSalaries?: Prisma.UserSalaryUncheckedUpdateManyWithoutCreatedByNestedInput
   salaryPaymentsCreated?: Prisma.SalaryPaymentUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -1832,6 +1875,7 @@ export type UserCreateWithoutCreatedInventoriesInput = {
   financialTransactions?: Prisma.FinancialTransactionCreateNestedManyWithoutCreatedByInput
   createdProjectExpenses?: Prisma.ProjectExpenseCreateNestedManyWithoutCreatedByInput
   inventoryTransactions?: Prisma.InventoryTransactionCreateNestedManyWithoutCreatedByInput
+  createdExpenses?: Prisma.ExpenseCreateNestedManyWithoutCreatedByInput
   salaryRecords?: Prisma.UserSalaryCreateNestedManyWithoutUserInput
   createdSalaries?: Prisma.UserSalaryCreateNestedManyWithoutCreatedByInput
   salaryPaymentsCreated?: Prisma.SalaryPaymentCreateNestedManyWithoutCreatedByInput
@@ -1864,6 +1908,7 @@ export type UserUncheckedCreateWithoutCreatedInventoriesInput = {
   financialTransactions?: Prisma.FinancialTransactionUncheckedCreateNestedManyWithoutCreatedByInput
   createdProjectExpenses?: Prisma.ProjectExpenseUncheckedCreateNestedManyWithoutCreatedByInput
   inventoryTransactions?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutCreatedByInput
+  createdExpenses?: Prisma.ExpenseUncheckedCreateNestedManyWithoutCreatedByInput
   salaryRecords?: Prisma.UserSalaryUncheckedCreateNestedManyWithoutUserInput
   createdSalaries?: Prisma.UserSalaryUncheckedCreateNestedManyWithoutCreatedByInput
   salaryPaymentsCreated?: Prisma.SalaryPaymentUncheckedCreateNestedManyWithoutCreatedByInput
@@ -1912,6 +1957,7 @@ export type UserUpdateWithoutCreatedInventoriesInput = {
   financialTransactions?: Prisma.FinancialTransactionUpdateManyWithoutCreatedByNestedInput
   createdProjectExpenses?: Prisma.ProjectExpenseUpdateManyWithoutCreatedByNestedInput
   inventoryTransactions?: Prisma.InventoryTransactionUpdateManyWithoutCreatedByNestedInput
+  createdExpenses?: Prisma.ExpenseUpdateManyWithoutCreatedByNestedInput
   salaryRecords?: Prisma.UserSalaryUpdateManyWithoutUserNestedInput
   createdSalaries?: Prisma.UserSalaryUpdateManyWithoutCreatedByNestedInput
   salaryPaymentsCreated?: Prisma.SalaryPaymentUpdateManyWithoutCreatedByNestedInput
@@ -1944,6 +1990,7 @@ export type UserUncheckedUpdateWithoutCreatedInventoriesInput = {
   financialTransactions?: Prisma.FinancialTransactionUncheckedUpdateManyWithoutCreatedByNestedInput
   createdProjectExpenses?: Prisma.ProjectExpenseUncheckedUpdateManyWithoutCreatedByNestedInput
   inventoryTransactions?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutCreatedByNestedInput
+  createdExpenses?: Prisma.ExpenseUncheckedUpdateManyWithoutCreatedByNestedInput
   salaryRecords?: Prisma.UserSalaryUncheckedUpdateManyWithoutUserNestedInput
   createdSalaries?: Prisma.UserSalaryUncheckedUpdateManyWithoutCreatedByNestedInput
   salaryPaymentsCreated?: Prisma.SalaryPaymentUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -1976,6 +2023,7 @@ export type UserCreateWithoutCreatedParcelTemplatesInput = {
   financialTransactions?: Prisma.FinancialTransactionCreateNestedManyWithoutCreatedByInput
   createdProjectExpenses?: Prisma.ProjectExpenseCreateNestedManyWithoutCreatedByInput
   inventoryTransactions?: Prisma.InventoryTransactionCreateNestedManyWithoutCreatedByInput
+  createdExpenses?: Prisma.ExpenseCreateNestedManyWithoutCreatedByInput
   salaryRecords?: Prisma.UserSalaryCreateNestedManyWithoutUserInput
   createdSalaries?: Prisma.UserSalaryCreateNestedManyWithoutCreatedByInput
   salaryPaymentsCreated?: Prisma.SalaryPaymentCreateNestedManyWithoutCreatedByInput
@@ -2008,6 +2056,7 @@ export type UserUncheckedCreateWithoutCreatedParcelTemplatesInput = {
   financialTransactions?: Prisma.FinancialTransactionUncheckedCreateNestedManyWithoutCreatedByInput
   createdProjectExpenses?: Prisma.ProjectExpenseUncheckedCreateNestedManyWithoutCreatedByInput
   inventoryTransactions?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutCreatedByInput
+  createdExpenses?: Prisma.ExpenseUncheckedCreateNestedManyWithoutCreatedByInput
   salaryRecords?: Prisma.UserSalaryUncheckedCreateNestedManyWithoutUserInput
   createdSalaries?: Prisma.UserSalaryUncheckedCreateNestedManyWithoutCreatedByInput
   salaryPaymentsCreated?: Prisma.SalaryPaymentUncheckedCreateNestedManyWithoutCreatedByInput
@@ -2056,6 +2105,7 @@ export type UserUpdateWithoutCreatedParcelTemplatesInput = {
   financialTransactions?: Prisma.FinancialTransactionUpdateManyWithoutCreatedByNestedInput
   createdProjectExpenses?: Prisma.ProjectExpenseUpdateManyWithoutCreatedByNestedInput
   inventoryTransactions?: Prisma.InventoryTransactionUpdateManyWithoutCreatedByNestedInput
+  createdExpenses?: Prisma.ExpenseUpdateManyWithoutCreatedByNestedInput
   salaryRecords?: Prisma.UserSalaryUpdateManyWithoutUserNestedInput
   createdSalaries?: Prisma.UserSalaryUpdateManyWithoutCreatedByNestedInput
   salaryPaymentsCreated?: Prisma.SalaryPaymentUpdateManyWithoutCreatedByNestedInput
@@ -2088,6 +2138,7 @@ export type UserUncheckedUpdateWithoutCreatedParcelTemplatesInput = {
   financialTransactions?: Prisma.FinancialTransactionUncheckedUpdateManyWithoutCreatedByNestedInput
   createdProjectExpenses?: Prisma.ProjectExpenseUncheckedUpdateManyWithoutCreatedByNestedInput
   inventoryTransactions?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutCreatedByNestedInput
+  createdExpenses?: Prisma.ExpenseUncheckedUpdateManyWithoutCreatedByNestedInput
   salaryRecords?: Prisma.UserSalaryUncheckedUpdateManyWithoutUserNestedInput
   createdSalaries?: Prisma.UserSalaryUncheckedUpdateManyWithoutCreatedByNestedInput
   salaryPaymentsCreated?: Prisma.SalaryPaymentUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -2120,6 +2171,7 @@ export type UserCreateWithoutCreatedProjectsInput = {
   financialTransactions?: Prisma.FinancialTransactionCreateNestedManyWithoutCreatedByInput
   createdProjectExpenses?: Prisma.ProjectExpenseCreateNestedManyWithoutCreatedByInput
   inventoryTransactions?: Prisma.InventoryTransactionCreateNestedManyWithoutCreatedByInput
+  createdExpenses?: Prisma.ExpenseCreateNestedManyWithoutCreatedByInput
   salaryRecords?: Prisma.UserSalaryCreateNestedManyWithoutUserInput
   createdSalaries?: Prisma.UserSalaryCreateNestedManyWithoutCreatedByInput
   salaryPaymentsCreated?: Prisma.SalaryPaymentCreateNestedManyWithoutCreatedByInput
@@ -2152,6 +2204,7 @@ export type UserUncheckedCreateWithoutCreatedProjectsInput = {
   financialTransactions?: Prisma.FinancialTransactionUncheckedCreateNestedManyWithoutCreatedByInput
   createdProjectExpenses?: Prisma.ProjectExpenseUncheckedCreateNestedManyWithoutCreatedByInput
   inventoryTransactions?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutCreatedByInput
+  createdExpenses?: Prisma.ExpenseUncheckedCreateNestedManyWithoutCreatedByInput
   salaryRecords?: Prisma.UserSalaryUncheckedCreateNestedManyWithoutUserInput
   createdSalaries?: Prisma.UserSalaryUncheckedCreateNestedManyWithoutCreatedByInput
   salaryPaymentsCreated?: Prisma.SalaryPaymentUncheckedCreateNestedManyWithoutCreatedByInput
@@ -2189,6 +2242,7 @@ export type UserCreateWithoutManagedProjectsInput = {
   financialTransactions?: Prisma.FinancialTransactionCreateNestedManyWithoutCreatedByInput
   createdProjectExpenses?: Prisma.ProjectExpenseCreateNestedManyWithoutCreatedByInput
   inventoryTransactions?: Prisma.InventoryTransactionCreateNestedManyWithoutCreatedByInput
+  createdExpenses?: Prisma.ExpenseCreateNestedManyWithoutCreatedByInput
   salaryRecords?: Prisma.UserSalaryCreateNestedManyWithoutUserInput
   createdSalaries?: Prisma.UserSalaryCreateNestedManyWithoutCreatedByInput
   salaryPaymentsCreated?: Prisma.SalaryPaymentCreateNestedManyWithoutCreatedByInput
@@ -2221,6 +2275,7 @@ export type UserUncheckedCreateWithoutManagedProjectsInput = {
   financialTransactions?: Prisma.FinancialTransactionUncheckedCreateNestedManyWithoutCreatedByInput
   createdProjectExpenses?: Prisma.ProjectExpenseUncheckedCreateNestedManyWithoutCreatedByInput
   inventoryTransactions?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutCreatedByInput
+  createdExpenses?: Prisma.ExpenseUncheckedCreateNestedManyWithoutCreatedByInput
   salaryRecords?: Prisma.UserSalaryUncheckedCreateNestedManyWithoutUserInput
   createdSalaries?: Prisma.UserSalaryUncheckedCreateNestedManyWithoutCreatedByInput
   salaryPaymentsCreated?: Prisma.SalaryPaymentUncheckedCreateNestedManyWithoutCreatedByInput
@@ -2269,6 +2324,7 @@ export type UserUpdateWithoutCreatedProjectsInput = {
   financialTransactions?: Prisma.FinancialTransactionUpdateManyWithoutCreatedByNestedInput
   createdProjectExpenses?: Prisma.ProjectExpenseUpdateManyWithoutCreatedByNestedInput
   inventoryTransactions?: Prisma.InventoryTransactionUpdateManyWithoutCreatedByNestedInput
+  createdExpenses?: Prisma.ExpenseUpdateManyWithoutCreatedByNestedInput
   salaryRecords?: Prisma.UserSalaryUpdateManyWithoutUserNestedInput
   createdSalaries?: Prisma.UserSalaryUpdateManyWithoutCreatedByNestedInput
   salaryPaymentsCreated?: Prisma.SalaryPaymentUpdateManyWithoutCreatedByNestedInput
@@ -2301,6 +2357,7 @@ export type UserUncheckedUpdateWithoutCreatedProjectsInput = {
   financialTransactions?: Prisma.FinancialTransactionUncheckedUpdateManyWithoutCreatedByNestedInput
   createdProjectExpenses?: Prisma.ProjectExpenseUncheckedUpdateManyWithoutCreatedByNestedInput
   inventoryTransactions?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutCreatedByNestedInput
+  createdExpenses?: Prisma.ExpenseUncheckedUpdateManyWithoutCreatedByNestedInput
   salaryRecords?: Prisma.UserSalaryUncheckedUpdateManyWithoutUserNestedInput
   createdSalaries?: Prisma.UserSalaryUncheckedUpdateManyWithoutCreatedByNestedInput
   salaryPaymentsCreated?: Prisma.SalaryPaymentUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -2344,6 +2401,7 @@ export type UserUpdateWithoutManagedProjectsInput = {
   financialTransactions?: Prisma.FinancialTransactionUpdateManyWithoutCreatedByNestedInput
   createdProjectExpenses?: Prisma.ProjectExpenseUpdateManyWithoutCreatedByNestedInput
   inventoryTransactions?: Prisma.InventoryTransactionUpdateManyWithoutCreatedByNestedInput
+  createdExpenses?: Prisma.ExpenseUpdateManyWithoutCreatedByNestedInput
   salaryRecords?: Prisma.UserSalaryUpdateManyWithoutUserNestedInput
   createdSalaries?: Prisma.UserSalaryUpdateManyWithoutCreatedByNestedInput
   salaryPaymentsCreated?: Prisma.SalaryPaymentUpdateManyWithoutCreatedByNestedInput
@@ -2376,6 +2434,7 @@ export type UserUncheckedUpdateWithoutManagedProjectsInput = {
   financialTransactions?: Prisma.FinancialTransactionUncheckedUpdateManyWithoutCreatedByNestedInput
   createdProjectExpenses?: Prisma.ProjectExpenseUncheckedUpdateManyWithoutCreatedByNestedInput
   inventoryTransactions?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutCreatedByNestedInput
+  createdExpenses?: Prisma.ExpenseUncheckedUpdateManyWithoutCreatedByNestedInput
   salaryRecords?: Prisma.UserSalaryUncheckedUpdateManyWithoutUserNestedInput
   createdSalaries?: Prisma.UserSalaryUncheckedUpdateManyWithoutCreatedByNestedInput
   salaryPaymentsCreated?: Prisma.SalaryPaymentUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -2408,6 +2467,7 @@ export type UserCreateWithoutDistributionsInput = {
   financialTransactions?: Prisma.FinancialTransactionCreateNestedManyWithoutCreatedByInput
   createdProjectExpenses?: Prisma.ProjectExpenseCreateNestedManyWithoutCreatedByInput
   inventoryTransactions?: Prisma.InventoryTransactionCreateNestedManyWithoutCreatedByInput
+  createdExpenses?: Prisma.ExpenseCreateNestedManyWithoutCreatedByInput
   salaryRecords?: Prisma.UserSalaryCreateNestedManyWithoutUserInput
   createdSalaries?: Prisma.UserSalaryCreateNestedManyWithoutCreatedByInput
   salaryPaymentsCreated?: Prisma.SalaryPaymentCreateNestedManyWithoutCreatedByInput
@@ -2440,6 +2500,7 @@ export type UserUncheckedCreateWithoutDistributionsInput = {
   financialTransactions?: Prisma.FinancialTransactionUncheckedCreateNestedManyWithoutCreatedByInput
   createdProjectExpenses?: Prisma.ProjectExpenseUncheckedCreateNestedManyWithoutCreatedByInput
   inventoryTransactions?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutCreatedByInput
+  createdExpenses?: Prisma.ExpenseUncheckedCreateNestedManyWithoutCreatedByInput
   salaryRecords?: Prisma.UserSalaryUncheckedCreateNestedManyWithoutUserInput
   createdSalaries?: Prisma.UserSalaryUncheckedCreateNestedManyWithoutCreatedByInput
   salaryPaymentsCreated?: Prisma.SalaryPaymentUncheckedCreateNestedManyWithoutCreatedByInput
@@ -2488,6 +2549,7 @@ export type UserUpdateWithoutDistributionsInput = {
   financialTransactions?: Prisma.FinancialTransactionUpdateManyWithoutCreatedByNestedInput
   createdProjectExpenses?: Prisma.ProjectExpenseUpdateManyWithoutCreatedByNestedInput
   inventoryTransactions?: Prisma.InventoryTransactionUpdateManyWithoutCreatedByNestedInput
+  createdExpenses?: Prisma.ExpenseUpdateManyWithoutCreatedByNestedInput
   salaryRecords?: Prisma.UserSalaryUpdateManyWithoutUserNestedInput
   createdSalaries?: Prisma.UserSalaryUpdateManyWithoutCreatedByNestedInput
   salaryPaymentsCreated?: Prisma.SalaryPaymentUpdateManyWithoutCreatedByNestedInput
@@ -2520,6 +2582,7 @@ export type UserUncheckedUpdateWithoutDistributionsInput = {
   financialTransactions?: Prisma.FinancialTransactionUncheckedUpdateManyWithoutCreatedByNestedInput
   createdProjectExpenses?: Prisma.ProjectExpenseUncheckedUpdateManyWithoutCreatedByNestedInput
   inventoryTransactions?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutCreatedByNestedInput
+  createdExpenses?: Prisma.ExpenseUncheckedUpdateManyWithoutCreatedByNestedInput
   salaryRecords?: Prisma.UserSalaryUncheckedUpdateManyWithoutUserNestedInput
   createdSalaries?: Prisma.UserSalaryUncheckedUpdateManyWithoutCreatedByNestedInput
   salaryPaymentsCreated?: Prisma.SalaryPaymentUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -2552,6 +2615,7 @@ export type UserCreateWithoutInventoryTransactionsInput = {
   distributions?: Prisma.DistributionCreateNestedManyWithoutDistributedByInput
   financialTransactions?: Prisma.FinancialTransactionCreateNestedManyWithoutCreatedByInput
   createdProjectExpenses?: Prisma.ProjectExpenseCreateNestedManyWithoutCreatedByInput
+  createdExpenses?: Prisma.ExpenseCreateNestedManyWithoutCreatedByInput
   salaryRecords?: Prisma.UserSalaryCreateNestedManyWithoutUserInput
   createdSalaries?: Prisma.UserSalaryCreateNestedManyWithoutCreatedByInput
   salaryPaymentsCreated?: Prisma.SalaryPaymentCreateNestedManyWithoutCreatedByInput
@@ -2584,6 +2648,7 @@ export type UserUncheckedCreateWithoutInventoryTransactionsInput = {
   distributions?: Prisma.DistributionUncheckedCreateNestedManyWithoutDistributedByInput
   financialTransactions?: Prisma.FinancialTransactionUncheckedCreateNestedManyWithoutCreatedByInput
   createdProjectExpenses?: Prisma.ProjectExpenseUncheckedCreateNestedManyWithoutCreatedByInput
+  createdExpenses?: Prisma.ExpenseUncheckedCreateNestedManyWithoutCreatedByInput
   salaryRecords?: Prisma.UserSalaryUncheckedCreateNestedManyWithoutUserInput
   createdSalaries?: Prisma.UserSalaryUncheckedCreateNestedManyWithoutCreatedByInput
   salaryPaymentsCreated?: Prisma.SalaryPaymentUncheckedCreateNestedManyWithoutCreatedByInput
@@ -2632,6 +2697,7 @@ export type UserUpdateWithoutInventoryTransactionsInput = {
   distributions?: Prisma.DistributionUpdateManyWithoutDistributedByNestedInput
   financialTransactions?: Prisma.FinancialTransactionUpdateManyWithoutCreatedByNestedInput
   createdProjectExpenses?: Prisma.ProjectExpenseUpdateManyWithoutCreatedByNestedInput
+  createdExpenses?: Prisma.ExpenseUpdateManyWithoutCreatedByNestedInput
   salaryRecords?: Prisma.UserSalaryUpdateManyWithoutUserNestedInput
   createdSalaries?: Prisma.UserSalaryUpdateManyWithoutCreatedByNestedInput
   salaryPaymentsCreated?: Prisma.SalaryPaymentUpdateManyWithoutCreatedByNestedInput
@@ -2664,6 +2730,155 @@ export type UserUncheckedUpdateWithoutInventoryTransactionsInput = {
   distributions?: Prisma.DistributionUncheckedUpdateManyWithoutDistributedByNestedInput
   financialTransactions?: Prisma.FinancialTransactionUncheckedUpdateManyWithoutCreatedByNestedInput
   createdProjectExpenses?: Prisma.ProjectExpenseUncheckedUpdateManyWithoutCreatedByNestedInput
+  createdExpenses?: Prisma.ExpenseUncheckedUpdateManyWithoutCreatedByNestedInput
+  salaryRecords?: Prisma.UserSalaryUncheckedUpdateManyWithoutUserNestedInput
+  createdSalaries?: Prisma.UserSalaryUncheckedUpdateManyWithoutCreatedByNestedInput
+  salaryPaymentsCreated?: Prisma.SalaryPaymentUncheckedUpdateManyWithoutCreatedByNestedInput
+}
+
+export type UserCreateWithoutCreatedExpensesInput = {
+  id?: bigint | number
+  fullName: string
+  email: string
+  passwordHash: string
+  refreshToken?: string | null
+  role: $Enums.UserRole
+  phone?: string | null
+  avatarUrl?: string | null
+  isActive?: boolean
+  mustChangePassword?: boolean
+  lastLoginAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  branch?: Prisma.BranchCreateNestedOneWithoutUsersInput
+  createdFamilies?: Prisma.FamilyCreateNestedManyWithoutCreatedByInput
+  verifiedFamilies?: Prisma.FamilyCreateNestedManyWithoutVerifiedByInput
+  createdFamilyMembers?: Prisma.FamilyMemberCreateNestedManyWithoutCreatedByInput
+  assessments?: Prisma.FamilyAssessmentCreateNestedManyWithoutAssessedByInput
+  reviewedFamilyRequests?: Prisma.FamilyRequestCreateNestedManyWithoutReviewedByInput
+  createdInventories?: Prisma.InventoryCreateNestedManyWithoutCreatedByInput
+  createdParcelTemplates?: Prisma.ParcelTemplateCreateNestedManyWithoutCreatedByInput
+  createdProjects?: Prisma.ProjectCreateNestedManyWithoutCreatedByInput
+  managedProjects?: Prisma.ProjectCreateNestedManyWithoutProjectManagerInput
+  distributions?: Prisma.DistributionCreateNestedManyWithoutDistributedByInput
+  financialTransactions?: Prisma.FinancialTransactionCreateNestedManyWithoutCreatedByInput
+  createdProjectExpenses?: Prisma.ProjectExpenseCreateNestedManyWithoutCreatedByInput
+  inventoryTransactions?: Prisma.InventoryTransactionCreateNestedManyWithoutCreatedByInput
+  salaryRecords?: Prisma.UserSalaryCreateNestedManyWithoutUserInput
+  createdSalaries?: Prisma.UserSalaryCreateNestedManyWithoutCreatedByInput
+  salaryPaymentsCreated?: Prisma.SalaryPaymentCreateNestedManyWithoutCreatedByInput
+}
+
+export type UserUncheckedCreateWithoutCreatedExpensesInput = {
+  id?: bigint | number
+  branchId?: bigint | number | null
+  fullName: string
+  email: string
+  passwordHash: string
+  refreshToken?: string | null
+  role: $Enums.UserRole
+  phone?: string | null
+  avatarUrl?: string | null
+  isActive?: boolean
+  mustChangePassword?: boolean
+  lastLoginAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  createdFamilies?: Prisma.FamilyUncheckedCreateNestedManyWithoutCreatedByInput
+  verifiedFamilies?: Prisma.FamilyUncheckedCreateNestedManyWithoutVerifiedByInput
+  createdFamilyMembers?: Prisma.FamilyMemberUncheckedCreateNestedManyWithoutCreatedByInput
+  assessments?: Prisma.FamilyAssessmentUncheckedCreateNestedManyWithoutAssessedByInput
+  reviewedFamilyRequests?: Prisma.FamilyRequestUncheckedCreateNestedManyWithoutReviewedByInput
+  createdInventories?: Prisma.InventoryUncheckedCreateNestedManyWithoutCreatedByInput
+  createdParcelTemplates?: Prisma.ParcelTemplateUncheckedCreateNestedManyWithoutCreatedByInput
+  createdProjects?: Prisma.ProjectUncheckedCreateNestedManyWithoutCreatedByInput
+  managedProjects?: Prisma.ProjectUncheckedCreateNestedManyWithoutProjectManagerInput
+  distributions?: Prisma.DistributionUncheckedCreateNestedManyWithoutDistributedByInput
+  financialTransactions?: Prisma.FinancialTransactionUncheckedCreateNestedManyWithoutCreatedByInput
+  createdProjectExpenses?: Prisma.ProjectExpenseUncheckedCreateNestedManyWithoutCreatedByInput
+  inventoryTransactions?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutCreatedByInput
+  salaryRecords?: Prisma.UserSalaryUncheckedCreateNestedManyWithoutUserInput
+  createdSalaries?: Prisma.UserSalaryUncheckedCreateNestedManyWithoutCreatedByInput
+  salaryPaymentsCreated?: Prisma.SalaryPaymentUncheckedCreateNestedManyWithoutCreatedByInput
+}
+
+export type UserCreateOrConnectWithoutCreatedExpensesInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutCreatedExpensesInput, Prisma.UserUncheckedCreateWithoutCreatedExpensesInput>
+}
+
+export type UserUpsertWithoutCreatedExpensesInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutCreatedExpensesInput, Prisma.UserUncheckedUpdateWithoutCreatedExpensesInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutCreatedExpensesInput, Prisma.UserUncheckedCreateWithoutCreatedExpensesInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutCreatedExpensesInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutCreatedExpensesInput, Prisma.UserUncheckedUpdateWithoutCreatedExpensesInput>
+}
+
+export type UserUpdateWithoutCreatedExpensesInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  fullName?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  branch?: Prisma.BranchUpdateOneWithoutUsersNestedInput
+  createdFamilies?: Prisma.FamilyUpdateManyWithoutCreatedByNestedInput
+  verifiedFamilies?: Prisma.FamilyUpdateManyWithoutVerifiedByNestedInput
+  createdFamilyMembers?: Prisma.FamilyMemberUpdateManyWithoutCreatedByNestedInput
+  assessments?: Prisma.FamilyAssessmentUpdateManyWithoutAssessedByNestedInput
+  reviewedFamilyRequests?: Prisma.FamilyRequestUpdateManyWithoutReviewedByNestedInput
+  createdInventories?: Prisma.InventoryUpdateManyWithoutCreatedByNestedInput
+  createdParcelTemplates?: Prisma.ParcelTemplateUpdateManyWithoutCreatedByNestedInput
+  createdProjects?: Prisma.ProjectUpdateManyWithoutCreatedByNestedInput
+  managedProjects?: Prisma.ProjectUpdateManyWithoutProjectManagerNestedInput
+  distributions?: Prisma.DistributionUpdateManyWithoutDistributedByNestedInput
+  financialTransactions?: Prisma.FinancialTransactionUpdateManyWithoutCreatedByNestedInput
+  createdProjectExpenses?: Prisma.ProjectExpenseUpdateManyWithoutCreatedByNestedInput
+  inventoryTransactions?: Prisma.InventoryTransactionUpdateManyWithoutCreatedByNestedInput
+  salaryRecords?: Prisma.UserSalaryUpdateManyWithoutUserNestedInput
+  createdSalaries?: Prisma.UserSalaryUpdateManyWithoutCreatedByNestedInput
+  salaryPaymentsCreated?: Prisma.SalaryPaymentUpdateManyWithoutCreatedByNestedInput
+}
+
+export type UserUncheckedUpdateWithoutCreatedExpensesInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  branchId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  fullName?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdFamilies?: Prisma.FamilyUncheckedUpdateManyWithoutCreatedByNestedInput
+  verifiedFamilies?: Prisma.FamilyUncheckedUpdateManyWithoutVerifiedByNestedInput
+  createdFamilyMembers?: Prisma.FamilyMemberUncheckedUpdateManyWithoutCreatedByNestedInput
+  assessments?: Prisma.FamilyAssessmentUncheckedUpdateManyWithoutAssessedByNestedInput
+  reviewedFamilyRequests?: Prisma.FamilyRequestUncheckedUpdateManyWithoutReviewedByNestedInput
+  createdInventories?: Prisma.InventoryUncheckedUpdateManyWithoutCreatedByNestedInput
+  createdParcelTemplates?: Prisma.ParcelTemplateUncheckedUpdateManyWithoutCreatedByNestedInput
+  createdProjects?: Prisma.ProjectUncheckedUpdateManyWithoutCreatedByNestedInput
+  managedProjects?: Prisma.ProjectUncheckedUpdateManyWithoutProjectManagerNestedInput
+  distributions?: Prisma.DistributionUncheckedUpdateManyWithoutDistributedByNestedInput
+  financialTransactions?: Prisma.FinancialTransactionUncheckedUpdateManyWithoutCreatedByNestedInput
+  createdProjectExpenses?: Prisma.ProjectExpenseUncheckedUpdateManyWithoutCreatedByNestedInput
+  inventoryTransactions?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutCreatedByNestedInput
   salaryRecords?: Prisma.UserSalaryUncheckedUpdateManyWithoutUserNestedInput
   createdSalaries?: Prisma.UserSalaryUncheckedUpdateManyWithoutCreatedByNestedInput
   salaryPaymentsCreated?: Prisma.SalaryPaymentUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -2696,6 +2911,7 @@ export type UserCreateWithoutFinancialTransactionsInput = {
   distributions?: Prisma.DistributionCreateNestedManyWithoutDistributedByInput
   createdProjectExpenses?: Prisma.ProjectExpenseCreateNestedManyWithoutCreatedByInput
   inventoryTransactions?: Prisma.InventoryTransactionCreateNestedManyWithoutCreatedByInput
+  createdExpenses?: Prisma.ExpenseCreateNestedManyWithoutCreatedByInput
   salaryRecords?: Prisma.UserSalaryCreateNestedManyWithoutUserInput
   createdSalaries?: Prisma.UserSalaryCreateNestedManyWithoutCreatedByInput
   salaryPaymentsCreated?: Prisma.SalaryPaymentCreateNestedManyWithoutCreatedByInput
@@ -2728,6 +2944,7 @@ export type UserUncheckedCreateWithoutFinancialTransactionsInput = {
   distributions?: Prisma.DistributionUncheckedCreateNestedManyWithoutDistributedByInput
   createdProjectExpenses?: Prisma.ProjectExpenseUncheckedCreateNestedManyWithoutCreatedByInput
   inventoryTransactions?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutCreatedByInput
+  createdExpenses?: Prisma.ExpenseUncheckedCreateNestedManyWithoutCreatedByInput
   salaryRecords?: Prisma.UserSalaryUncheckedCreateNestedManyWithoutUserInput
   createdSalaries?: Prisma.UserSalaryUncheckedCreateNestedManyWithoutCreatedByInput
   salaryPaymentsCreated?: Prisma.SalaryPaymentUncheckedCreateNestedManyWithoutCreatedByInput
@@ -2776,6 +2993,7 @@ export type UserUpdateWithoutFinancialTransactionsInput = {
   distributions?: Prisma.DistributionUpdateManyWithoutDistributedByNestedInput
   createdProjectExpenses?: Prisma.ProjectExpenseUpdateManyWithoutCreatedByNestedInput
   inventoryTransactions?: Prisma.InventoryTransactionUpdateManyWithoutCreatedByNestedInput
+  createdExpenses?: Prisma.ExpenseUpdateManyWithoutCreatedByNestedInput
   salaryRecords?: Prisma.UserSalaryUpdateManyWithoutUserNestedInput
   createdSalaries?: Prisma.UserSalaryUpdateManyWithoutCreatedByNestedInput
   salaryPaymentsCreated?: Prisma.SalaryPaymentUpdateManyWithoutCreatedByNestedInput
@@ -2808,6 +3026,7 @@ export type UserUncheckedUpdateWithoutFinancialTransactionsInput = {
   distributions?: Prisma.DistributionUncheckedUpdateManyWithoutDistributedByNestedInput
   createdProjectExpenses?: Prisma.ProjectExpenseUncheckedUpdateManyWithoutCreatedByNestedInput
   inventoryTransactions?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutCreatedByNestedInput
+  createdExpenses?: Prisma.ExpenseUncheckedUpdateManyWithoutCreatedByNestedInput
   salaryRecords?: Prisma.UserSalaryUncheckedUpdateManyWithoutUserNestedInput
   createdSalaries?: Prisma.UserSalaryUncheckedUpdateManyWithoutCreatedByNestedInput
   salaryPaymentsCreated?: Prisma.SalaryPaymentUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -2841,6 +3060,7 @@ export type UserCreateWithoutSalaryRecordsInput = {
   financialTransactions?: Prisma.FinancialTransactionCreateNestedManyWithoutCreatedByInput
   createdProjectExpenses?: Prisma.ProjectExpenseCreateNestedManyWithoutCreatedByInput
   inventoryTransactions?: Prisma.InventoryTransactionCreateNestedManyWithoutCreatedByInput
+  createdExpenses?: Prisma.ExpenseCreateNestedManyWithoutCreatedByInput
   createdSalaries?: Prisma.UserSalaryCreateNestedManyWithoutCreatedByInput
   salaryPaymentsCreated?: Prisma.SalaryPaymentCreateNestedManyWithoutCreatedByInput
 }
@@ -2873,6 +3093,7 @@ export type UserUncheckedCreateWithoutSalaryRecordsInput = {
   financialTransactions?: Prisma.FinancialTransactionUncheckedCreateNestedManyWithoutCreatedByInput
   createdProjectExpenses?: Prisma.ProjectExpenseUncheckedCreateNestedManyWithoutCreatedByInput
   inventoryTransactions?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutCreatedByInput
+  createdExpenses?: Prisma.ExpenseUncheckedCreateNestedManyWithoutCreatedByInput
   createdSalaries?: Prisma.UserSalaryUncheckedCreateNestedManyWithoutCreatedByInput
   salaryPaymentsCreated?: Prisma.SalaryPaymentUncheckedCreateNestedManyWithoutCreatedByInput
 }
@@ -2910,6 +3131,7 @@ export type UserCreateWithoutCreatedSalariesInput = {
   financialTransactions?: Prisma.FinancialTransactionCreateNestedManyWithoutCreatedByInput
   createdProjectExpenses?: Prisma.ProjectExpenseCreateNestedManyWithoutCreatedByInput
   inventoryTransactions?: Prisma.InventoryTransactionCreateNestedManyWithoutCreatedByInput
+  createdExpenses?: Prisma.ExpenseCreateNestedManyWithoutCreatedByInput
   salaryRecords?: Prisma.UserSalaryCreateNestedManyWithoutUserInput
   salaryPaymentsCreated?: Prisma.SalaryPaymentCreateNestedManyWithoutCreatedByInput
 }
@@ -2942,6 +3164,7 @@ export type UserUncheckedCreateWithoutCreatedSalariesInput = {
   financialTransactions?: Prisma.FinancialTransactionUncheckedCreateNestedManyWithoutCreatedByInput
   createdProjectExpenses?: Prisma.ProjectExpenseUncheckedCreateNestedManyWithoutCreatedByInput
   inventoryTransactions?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutCreatedByInput
+  createdExpenses?: Prisma.ExpenseUncheckedCreateNestedManyWithoutCreatedByInput
   salaryRecords?: Prisma.UserSalaryUncheckedCreateNestedManyWithoutUserInput
   salaryPaymentsCreated?: Prisma.SalaryPaymentUncheckedCreateNestedManyWithoutCreatedByInput
 }
@@ -2990,6 +3213,7 @@ export type UserUpdateWithoutSalaryRecordsInput = {
   financialTransactions?: Prisma.FinancialTransactionUpdateManyWithoutCreatedByNestedInput
   createdProjectExpenses?: Prisma.ProjectExpenseUpdateManyWithoutCreatedByNestedInput
   inventoryTransactions?: Prisma.InventoryTransactionUpdateManyWithoutCreatedByNestedInput
+  createdExpenses?: Prisma.ExpenseUpdateManyWithoutCreatedByNestedInput
   createdSalaries?: Prisma.UserSalaryUpdateManyWithoutCreatedByNestedInput
   salaryPaymentsCreated?: Prisma.SalaryPaymentUpdateManyWithoutCreatedByNestedInput
 }
@@ -3022,6 +3246,7 @@ export type UserUncheckedUpdateWithoutSalaryRecordsInput = {
   financialTransactions?: Prisma.FinancialTransactionUncheckedUpdateManyWithoutCreatedByNestedInput
   createdProjectExpenses?: Prisma.ProjectExpenseUncheckedUpdateManyWithoutCreatedByNestedInput
   inventoryTransactions?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutCreatedByNestedInput
+  createdExpenses?: Prisma.ExpenseUncheckedUpdateManyWithoutCreatedByNestedInput
   createdSalaries?: Prisma.UserSalaryUncheckedUpdateManyWithoutCreatedByNestedInput
   salaryPaymentsCreated?: Prisma.SalaryPaymentUncheckedUpdateManyWithoutCreatedByNestedInput
 }
@@ -3065,6 +3290,7 @@ export type UserUpdateWithoutCreatedSalariesInput = {
   financialTransactions?: Prisma.FinancialTransactionUpdateManyWithoutCreatedByNestedInput
   createdProjectExpenses?: Prisma.ProjectExpenseUpdateManyWithoutCreatedByNestedInput
   inventoryTransactions?: Prisma.InventoryTransactionUpdateManyWithoutCreatedByNestedInput
+  createdExpenses?: Prisma.ExpenseUpdateManyWithoutCreatedByNestedInput
   salaryRecords?: Prisma.UserSalaryUpdateManyWithoutUserNestedInput
   salaryPaymentsCreated?: Prisma.SalaryPaymentUpdateManyWithoutCreatedByNestedInput
 }
@@ -3097,6 +3323,7 @@ export type UserUncheckedUpdateWithoutCreatedSalariesInput = {
   financialTransactions?: Prisma.FinancialTransactionUncheckedUpdateManyWithoutCreatedByNestedInput
   createdProjectExpenses?: Prisma.ProjectExpenseUncheckedUpdateManyWithoutCreatedByNestedInput
   inventoryTransactions?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutCreatedByNestedInput
+  createdExpenses?: Prisma.ExpenseUncheckedUpdateManyWithoutCreatedByNestedInput
   salaryRecords?: Prisma.UserSalaryUncheckedUpdateManyWithoutUserNestedInput
   salaryPaymentsCreated?: Prisma.SalaryPaymentUncheckedUpdateManyWithoutCreatedByNestedInput
 }
@@ -3129,6 +3356,7 @@ export type UserCreateWithoutSalaryPaymentsCreatedInput = {
   financialTransactions?: Prisma.FinancialTransactionCreateNestedManyWithoutCreatedByInput
   createdProjectExpenses?: Prisma.ProjectExpenseCreateNestedManyWithoutCreatedByInput
   inventoryTransactions?: Prisma.InventoryTransactionCreateNestedManyWithoutCreatedByInput
+  createdExpenses?: Prisma.ExpenseCreateNestedManyWithoutCreatedByInput
   salaryRecords?: Prisma.UserSalaryCreateNestedManyWithoutUserInput
   createdSalaries?: Prisma.UserSalaryCreateNestedManyWithoutCreatedByInput
 }
@@ -3161,6 +3389,7 @@ export type UserUncheckedCreateWithoutSalaryPaymentsCreatedInput = {
   financialTransactions?: Prisma.FinancialTransactionUncheckedCreateNestedManyWithoutCreatedByInput
   createdProjectExpenses?: Prisma.ProjectExpenseUncheckedCreateNestedManyWithoutCreatedByInput
   inventoryTransactions?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutCreatedByInput
+  createdExpenses?: Prisma.ExpenseUncheckedCreateNestedManyWithoutCreatedByInput
   salaryRecords?: Prisma.UserSalaryUncheckedCreateNestedManyWithoutUserInput
   createdSalaries?: Prisma.UserSalaryUncheckedCreateNestedManyWithoutCreatedByInput
 }
@@ -3209,6 +3438,7 @@ export type UserUpdateWithoutSalaryPaymentsCreatedInput = {
   financialTransactions?: Prisma.FinancialTransactionUpdateManyWithoutCreatedByNestedInput
   createdProjectExpenses?: Prisma.ProjectExpenseUpdateManyWithoutCreatedByNestedInput
   inventoryTransactions?: Prisma.InventoryTransactionUpdateManyWithoutCreatedByNestedInput
+  createdExpenses?: Prisma.ExpenseUpdateManyWithoutCreatedByNestedInput
   salaryRecords?: Prisma.UserSalaryUpdateManyWithoutUserNestedInput
   createdSalaries?: Prisma.UserSalaryUpdateManyWithoutCreatedByNestedInput
 }
@@ -3241,6 +3471,7 @@ export type UserUncheckedUpdateWithoutSalaryPaymentsCreatedInput = {
   financialTransactions?: Prisma.FinancialTransactionUncheckedUpdateManyWithoutCreatedByNestedInput
   createdProjectExpenses?: Prisma.ProjectExpenseUncheckedUpdateManyWithoutCreatedByNestedInput
   inventoryTransactions?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutCreatedByNestedInput
+  createdExpenses?: Prisma.ExpenseUncheckedUpdateManyWithoutCreatedByNestedInput
   salaryRecords?: Prisma.UserSalaryUncheckedUpdateManyWithoutUserNestedInput
   createdSalaries?: Prisma.UserSalaryUncheckedUpdateManyWithoutCreatedByNestedInput
 }
@@ -3272,6 +3503,7 @@ export type UserCreateWithoutCreatedProjectExpensesInput = {
   distributions?: Prisma.DistributionCreateNestedManyWithoutDistributedByInput
   financialTransactions?: Prisma.FinancialTransactionCreateNestedManyWithoutCreatedByInput
   inventoryTransactions?: Prisma.InventoryTransactionCreateNestedManyWithoutCreatedByInput
+  createdExpenses?: Prisma.ExpenseCreateNestedManyWithoutCreatedByInput
   salaryRecords?: Prisma.UserSalaryCreateNestedManyWithoutUserInput
   createdSalaries?: Prisma.UserSalaryCreateNestedManyWithoutCreatedByInput
   salaryPaymentsCreated?: Prisma.SalaryPaymentCreateNestedManyWithoutCreatedByInput
@@ -3304,6 +3536,7 @@ export type UserUncheckedCreateWithoutCreatedProjectExpensesInput = {
   distributions?: Prisma.DistributionUncheckedCreateNestedManyWithoutDistributedByInput
   financialTransactions?: Prisma.FinancialTransactionUncheckedCreateNestedManyWithoutCreatedByInput
   inventoryTransactions?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutCreatedByInput
+  createdExpenses?: Prisma.ExpenseUncheckedCreateNestedManyWithoutCreatedByInput
   salaryRecords?: Prisma.UserSalaryUncheckedCreateNestedManyWithoutUserInput
   createdSalaries?: Prisma.UserSalaryUncheckedCreateNestedManyWithoutCreatedByInput
   salaryPaymentsCreated?: Prisma.SalaryPaymentUncheckedCreateNestedManyWithoutCreatedByInput
@@ -3352,6 +3585,7 @@ export type UserUpdateWithoutCreatedProjectExpensesInput = {
   distributions?: Prisma.DistributionUpdateManyWithoutDistributedByNestedInput
   financialTransactions?: Prisma.FinancialTransactionUpdateManyWithoutCreatedByNestedInput
   inventoryTransactions?: Prisma.InventoryTransactionUpdateManyWithoutCreatedByNestedInput
+  createdExpenses?: Prisma.ExpenseUpdateManyWithoutCreatedByNestedInput
   salaryRecords?: Prisma.UserSalaryUpdateManyWithoutUserNestedInput
   createdSalaries?: Prisma.UserSalaryUpdateManyWithoutCreatedByNestedInput
   salaryPaymentsCreated?: Prisma.SalaryPaymentUpdateManyWithoutCreatedByNestedInput
@@ -3384,6 +3618,7 @@ export type UserUncheckedUpdateWithoutCreatedProjectExpensesInput = {
   distributions?: Prisma.DistributionUncheckedUpdateManyWithoutDistributedByNestedInput
   financialTransactions?: Prisma.FinancialTransactionUncheckedUpdateManyWithoutCreatedByNestedInput
   inventoryTransactions?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutCreatedByNestedInput
+  createdExpenses?: Prisma.ExpenseUncheckedUpdateManyWithoutCreatedByNestedInput
   salaryRecords?: Prisma.UserSalaryUncheckedUpdateManyWithoutUserNestedInput
   createdSalaries?: Prisma.UserSalaryUncheckedUpdateManyWithoutCreatedByNestedInput
   salaryPaymentsCreated?: Prisma.SalaryPaymentUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -3432,6 +3667,7 @@ export type UserUpdateWithoutBranchInput = {
   financialTransactions?: Prisma.FinancialTransactionUpdateManyWithoutCreatedByNestedInput
   createdProjectExpenses?: Prisma.ProjectExpenseUpdateManyWithoutCreatedByNestedInput
   inventoryTransactions?: Prisma.InventoryTransactionUpdateManyWithoutCreatedByNestedInput
+  createdExpenses?: Prisma.ExpenseUpdateManyWithoutCreatedByNestedInput
   salaryRecords?: Prisma.UserSalaryUpdateManyWithoutUserNestedInput
   createdSalaries?: Prisma.UserSalaryUpdateManyWithoutCreatedByNestedInput
   salaryPaymentsCreated?: Prisma.SalaryPaymentUpdateManyWithoutCreatedByNestedInput
@@ -3464,6 +3700,7 @@ export type UserUncheckedUpdateWithoutBranchInput = {
   financialTransactions?: Prisma.FinancialTransactionUncheckedUpdateManyWithoutCreatedByNestedInput
   createdProjectExpenses?: Prisma.ProjectExpenseUncheckedUpdateManyWithoutCreatedByNestedInput
   inventoryTransactions?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutCreatedByNestedInput
+  createdExpenses?: Prisma.ExpenseUncheckedUpdateManyWithoutCreatedByNestedInput
   salaryRecords?: Prisma.UserSalaryUncheckedUpdateManyWithoutUserNestedInput
   createdSalaries?: Prisma.UserSalaryUncheckedUpdateManyWithoutCreatedByNestedInput
   salaryPaymentsCreated?: Prisma.SalaryPaymentUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -3504,6 +3741,7 @@ export type UserCountOutputType = {
   financialTransactions: number
   createdProjectExpenses: number
   inventoryTransactions: number
+  createdExpenses: number
   salaryRecords: number
   createdSalaries: number
   salaryPaymentsCreated: number
@@ -3523,6 +3761,7 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   financialTransactions?: boolean | UserCountOutputTypeCountFinancialTransactionsArgs
   createdProjectExpenses?: boolean | UserCountOutputTypeCountCreatedProjectExpensesArgs
   inventoryTransactions?: boolean | UserCountOutputTypeCountInventoryTransactionsArgs
+  createdExpenses?: boolean | UserCountOutputTypeCountCreatedExpensesArgs
   salaryRecords?: boolean | UserCountOutputTypeCountSalaryRecordsArgs
   createdSalaries?: boolean | UserCountOutputTypeCountCreatedSalariesArgs
   salaryPaymentsCreated?: boolean | UserCountOutputTypeCountSalaryPaymentsCreatedArgs
@@ -3632,6 +3871,13 @@ export type UserCountOutputTypeCountInventoryTransactionsArgs<ExtArgs extends ru
 /**
  * UserCountOutputType without action
  */
+export type UserCountOutputTypeCountCreatedExpensesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ExpenseWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
 export type UserCountOutputTypeCountSalaryRecordsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.UserSalaryWhereInput
 }
@@ -3680,6 +3926,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   financialTransactions?: boolean | Prisma.User$financialTransactionsArgs<ExtArgs>
   createdProjectExpenses?: boolean | Prisma.User$createdProjectExpensesArgs<ExtArgs>
   inventoryTransactions?: boolean | Prisma.User$inventoryTransactionsArgs<ExtArgs>
+  createdExpenses?: boolean | Prisma.User$createdExpensesArgs<ExtArgs>
   salaryRecords?: boolean | Prisma.User$salaryRecordsArgs<ExtArgs>
   createdSalaries?: boolean | Prisma.User$createdSalariesArgs<ExtArgs>
   salaryPaymentsCreated?: boolean | Prisma.User$salaryPaymentsCreatedArgs<ExtArgs>
@@ -3755,6 +4002,7 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   financialTransactions?: boolean | Prisma.User$financialTransactionsArgs<ExtArgs>
   createdProjectExpenses?: boolean | Prisma.User$createdProjectExpensesArgs<ExtArgs>
   inventoryTransactions?: boolean | Prisma.User$inventoryTransactionsArgs<ExtArgs>
+  createdExpenses?: boolean | Prisma.User$createdExpensesArgs<ExtArgs>
   salaryRecords?: boolean | Prisma.User$salaryRecordsArgs<ExtArgs>
   createdSalaries?: boolean | Prisma.User$createdSalariesArgs<ExtArgs>
   salaryPaymentsCreated?: boolean | Prisma.User$salaryPaymentsCreatedArgs<ExtArgs>
@@ -3784,6 +4032,7 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     financialTransactions: Prisma.$FinancialTransactionPayload<ExtArgs>[]
     createdProjectExpenses: Prisma.$ProjectExpensePayload<ExtArgs>[]
     inventoryTransactions: Prisma.$InventoryTransactionPayload<ExtArgs>[]
+    createdExpenses: Prisma.$ExpensePayload<ExtArgs>[]
     salaryRecords: Prisma.$UserSalaryPayload<ExtArgs>[]
     createdSalaries: Prisma.$UserSalaryPayload<ExtArgs>[]
     salaryPaymentsCreated: Prisma.$SalaryPaymentPayload<ExtArgs>[]
@@ -4211,6 +4460,7 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   financialTransactions<T extends Prisma.User$financialTransactionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$financialTransactionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$FinancialTransactionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   createdProjectExpenses<T extends Prisma.User$createdProjectExpensesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$createdProjectExpensesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProjectExpensePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   inventoryTransactions<T extends Prisma.User$inventoryTransactionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$inventoryTransactionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InventoryTransactionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  createdExpenses<T extends Prisma.User$createdExpensesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$createdExpensesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ExpensePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   salaryRecords<T extends Prisma.User$salaryRecordsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$salaryRecordsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$UserSalaryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   createdSalaries<T extends Prisma.User$createdSalariesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$createdSalariesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$UserSalaryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   salaryPaymentsCreated<T extends Prisma.User$salaryPaymentsCreatedArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$salaryPaymentsCreatedArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SalaryPaymentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -4986,6 +5236,30 @@ export type User$inventoryTransactionsArgs<ExtArgs extends runtime.Types.Extensi
   take?: number
   skip?: number
   distinct?: Prisma.InventoryTransactionScalarFieldEnum | Prisma.InventoryTransactionScalarFieldEnum[]
+}
+
+/**
+ * User.createdExpenses
+ */
+export type User$createdExpensesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Expense
+   */
+  select?: Prisma.ExpenseSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Expense
+   */
+  omit?: Prisma.ExpenseOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ExpenseInclude<ExtArgs> | null
+  where?: Prisma.ExpenseWhereInput
+  orderBy?: Prisma.ExpenseOrderByWithRelationInput | Prisma.ExpenseOrderByWithRelationInput[]
+  cursor?: Prisma.ExpenseWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ExpenseScalarFieldEnum | Prisma.ExpenseScalarFieldEnum[]
 }
 
 /**

@@ -10,14 +10,14 @@ const { prisma } = await import("../../src/lib/prisma.js");
 const clearTestDatabase = async () => {
   await prisma.$transaction([
     prisma.auditLog.deleteMany(),
+    prisma.financialTransaction.deleteMany(),
     prisma.salaryPayment.deleteMany(),
     prisma.userSalary.deleteMany(),
-    prisma.financialTransaction.deleteMany(),
+    prisma.expense.deleteMany(),
     prisma.projectExpense.deleteMany(),
     prisma.familyReceivedMonetary.deleteMany(),
     prisma.projectMonetaryAid.deleteMany(),
     prisma.projectFund.deleteMany(),
-    prisma.expenseCategory.deleteMany(),
     prisma.financialAccount.deleteMany(),
     prisma.inventoryTransactionItem.deleteMany(),
     prisma.inventoryTransactionParcel.deleteMany(),

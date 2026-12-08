@@ -82,7 +82,7 @@ export const ModelName = {
   InventoryTransactionItem: 'InventoryTransactionItem',
   InventoryTransactionParcel: 'InventoryTransactionParcel',
   FinancialAccount: 'FinancialAccount',
-  ExpenseCategory: 'ExpenseCategory',
+  Expense: 'Expense',
   FinancialTransaction: 'FinancialTransaction',
   UserSalary: 'UserSalary',
   SalaryPayment: 'SalaryPayment',
@@ -523,13 +523,17 @@ export const FinancialAccountScalarFieldEnum = {
 export type FinancialAccountScalarFieldEnum = (typeof FinancialAccountScalarFieldEnum)[keyof typeof FinancialAccountScalarFieldEnum]
 
 
-export const ExpenseCategoryScalarFieldEnum = {
+export const ExpenseScalarFieldEnum = {
   id: 'id',
-  name: 'name',
+  category: 'category',
+  amount: 'amount',
+  financialAccountId: 'financialAccountId',
+  createdById: 'createdById',
+  createdAt: 'createdAt',
   description: 'description'
 } as const
 
-export type ExpenseCategoryScalarFieldEnum = (typeof ExpenseCategoryScalarFieldEnum)[keyof typeof ExpenseCategoryScalarFieldEnum]
+export type ExpenseScalarFieldEnum = (typeof ExpenseScalarFieldEnum)[keyof typeof ExpenseScalarFieldEnum]
 
 
 export const FinancialTransactionScalarFieldEnum = {

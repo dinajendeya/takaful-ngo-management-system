@@ -173,10 +173,10 @@ export type InventoryTransactionParcel = Prisma.InventoryTransactionParcelModel
  */
 export type FinancialAccount = Prisma.FinancialAccountModel
 /**
- * Model ExpenseCategory
+ * Model Expense
  * 
  */
-export type ExpenseCategory = Prisma.ExpenseCategoryModel
+export type Expense = Prisma.ExpenseModel
 /**
  * Model FinancialTransaction
  * 
