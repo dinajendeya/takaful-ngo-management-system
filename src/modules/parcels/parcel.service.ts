@@ -4,6 +4,7 @@ import { recordAudit } from "../../common/utils/audit.js";
 import { AuditAction, AuditEntityType } from "../../generated/prisma/enums.js";
 import { prisma } from "../../lib/prisma.js";
 import { buildPaginationMeta, getPagination } from "../../common/utils/pagination.js";
+import { AppError } from "../../common/utils/AppError.js";
 import * as templateRepository from "./parcel.repository.js";
 import * as itemRepository from "../branches/catalog/items/item.repository.js";
 import type { CreateTemplateDto, UpdateTemplateDto, CreateTemplateData, UpdateTemplateData, ListParcelTemplatesQuery } from "./parcel.types.js";
@@ -12,14 +13,14 @@ const validateItems = async (items: { itemId: string; quantity: number }[]) => {
   for (const item of items) {
     const itemId = parseId(item.itemId);
     if (!(await itemRepository.findById(itemId))) {
-      throw new Error(`Item with ID ${item.itemId} not found`);
+      throw new AppError(`Item with ID ${item.itemId} not found`, 404);
     }
   }
 };
 
 export const create = async (data: CreateTemplateDto, requestUser: AuthUser) => {
   if (await templateRepository.findByName(data.name)) {
-    throw new Error("A parcel template with this name already exists");
+    throw new AppError("A parcel template with this name already exists", 409);
   }
 
   await validateItems(data.items);
@@ -64,19 +65,19 @@ export const list = async (query: ListParcelTemplatesQuery) => {
 
 export const getById = async (id: string) => {
   const template = await templateRepository.findById(parseId(id));
-  if (!template) throw new Error("Parcel template not found");
+  if (!template) throw new AppError("Parcel template not found", 404);
   return template;
 };
 
 export const update = async (id: string, data: UpdateTemplateDto, requestUser: AuthUser) => {
   const templateId = parseId(id);
   const oldParcel = await templateRepository.findById(templateId);
-  if (!oldParcel) throw new Error("Parcel template not found");
+  if (!oldParcel) throw new AppError("Parcel template not found", 404);
 
   if (data.name !== undefined) {
     const duplicate = await templateRepository.findByName(data.name);
     if (duplicate && duplicate.id !== templateId) {
-      throw new Error("A parcel template with this name already exists");
+      throw new AppError("A parcel template with this name already exists", 409);
     }
   }
 
@@ -115,7 +116,7 @@ export const update = async (id: string, data: UpdateTemplateDto, requestUser: A
 export const archive = async (id: string, requestUser: AuthUser) => {
   const templateId = parseId(id);
   const oldParcel = await templateRepository.findById(templateId);
-  if (!oldParcel) throw new Error("Parcel template not found");
+  if (!oldParcel) throw new AppError("Parcel template not found", 404);
   const userId = parseId(requestUser.sub);
   await prisma.$transaction(async (tx) => {
     const archivedParcel = await templateRepository.archive(templateId, tx);

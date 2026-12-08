@@ -7,21 +7,21 @@ import { AuditAction, AuditEntityType, UserRole } from "../../../generated/prism
 import type { AuthUser } from "../../../common/types/auth-user.js";
 import { prisma } from "../../../lib/prisma.js";
 import { buildPaginationMeta, getPagination } from "../../../common/utils/pagination.js";
+import { AppError } from "../../../common/utils/AppError.js";
 
 export const create = async (data: CreateInventoryDto, requestUser: AuthUser) => {
   const branchId = parseId(data.branchId);
   
-  // SECURITY: Branch managers can only create inventories in THEIR branch
   if (requestUser.role === UserRole.BRANCH_MANAGER && requestUser.branchId !== data.branchId) {
-    throw new Error("You can only create inventories for your own branch");
+    throw new AppError("Forbidden", 403);
   }
 
   if (!(await branchRepository.findById(branchId))) {
-    throw new Error("Branch not found");
+    throw new AppError("Branch not found", 404);
   }
 
   if (await inventoryRepository.findByNameAndBranch(branchId, data.name)) {
-    throw new Error("An inventory with this name already exists in this branch");
+    throw new AppError("An inventory with this name already exists in this branch", 409);
   }
 
   const userId = parseId(requestUser.sub);
@@ -45,7 +45,6 @@ export const create = async (data: CreateInventoryDto, requestUser: AuthUser) =>
 };
 
 export const list = async (requestUser: AuthUser, query: ListInventoriesQuery) => {
-  // SECURITY: If Branch Manager, force filter to their branch. Admin sees all.
   const branchFilter = requestUser.role === UserRole.BRANCH_MANAGER && requestUser.branchId 
     ? parseId(requestUser.branchId) 
     : undefined;
@@ -63,11 +62,10 @@ export const list = async (requestUser: AuthUser, query: ListInventoriesQuery) =
 
 export const getById = async (id: string, requestUser: AuthUser) => {
   const inventory = await inventoryRepository.findById(parseId(id));
-  if (!inventory) throw new Error("Inventory not found");
+  if (!inventory) throw new AppError("Inventory not found", 404);
 
-  // SECURITY: Ensure Branch Manager can't view another branch's inventory by guessing the ID
   if (requestUser.role === UserRole.BRANCH_MANAGER && inventory.branchId.toString() !== requestUser.branchId) {
-    throw new Error("Unauthorized to access this inventory");
+    throw new AppError("Forbidden", 403);
   }
 
   return inventory;
@@ -77,10 +75,10 @@ export const getStock = async (id: string, requestUser: AuthUser) => {
   const inventoryId = parseId(id);
   const inventory = await inventoryRepository.findById(inventoryId);
   
-  if (!inventory) throw new Error("Inventory not found");
+  if (!inventory) throw new AppError("Inventory not found", 404);
   
   if (requestUser.role === UserRole.BRANCH_MANAGER && inventory.branchId.toString() !== requestUser.branchId) {
-    throw new Error("Unauthorized to access this inventory");
+    throw new AppError("Forbidden", 403);
   }
   
   const [items, parcels] = await Promise.all([
@@ -94,16 +92,16 @@ export const getStock = async (id: string, requestUser: AuthUser) => {
 export const update = async (id: string, data: UpdateInventoryDto, requestUser: AuthUser) => {
   const inventoryId = parseId(id);
   const oldInventory = await inventoryRepository.findById(inventoryId);
-  if (!oldInventory) throw new Error("Inventory not found");
+  if (!oldInventory) throw new AppError("Inventory not found", 404);
 
   if (requestUser.role === UserRole.BRANCH_MANAGER && oldInventory.branchId.toString() !== requestUser.branchId) {
-    throw new Error("Unauthorized to update this inventory");
+    throw new AppError("Forbidden", 403);
   }
 
   if (data.name !== undefined) {
     const duplicate = await inventoryRepository.findByNameAndBranch(oldInventory.branchId, data.name);
     if (duplicate && duplicate.id !== inventoryId) {
-      throw new Error("An inventory with this name already exists in this branch");
+      throw new AppError("An inventory with this name already exists in this branch", 409);
     }
   }
 
@@ -126,16 +124,16 @@ export const update = async (id: string, data: UpdateInventoryDto, requestUser: 
 export const deactivate = async (id: string, requestUser: AuthUser) => {
   const inventoryId = parseId(id);
   const existing = await inventoryRepository.findById(inventoryId);
-  if (!existing) throw new Error("Inventory not found");
+  if (!existing) throw new AppError("Inventory not found", 404);
 
   if (requestUser.role === UserRole.BRANCH_MANAGER && existing.branchId.toString() !== requestUser.branchId) {
-    throw new Error("Unauthorized to delete this inventory");
+    throw new AppError("Forbidden", 403);
   }
 
   const userId = parseId(requestUser.sub);
   await prisma.$transaction(async (tx) => {
     const oldInventory = await inventoryRepository.findById(inventoryId, tx);
-    if (!oldInventory) throw new Error("Inventory not found");
+    if (!oldInventory) throw new AppError("Inventory not found", 404);
     const deactivatedInventory = await inventoryRepository.deactivate(inventoryId, tx);
     await recordAudit({
       userId,
