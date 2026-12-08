@@ -2,6 +2,8 @@ import express from "express";
 import cors from "cors";
 import helmet from "helmet";
 import morgan from "morgan";
+import { globalErrorHandler } from "./common/middlewares/error-handler.js";
+import { AppError } from "./common/utils/AppError.js";
 
 import branchRoutes from "./modules/branches/branch.routes.js";
 import authRoutes from "./modules/auth/user-auth/auth.routes.js";
@@ -58,5 +60,11 @@ app.get("/api/health", (_req, res) => {
     message: "Takaful API is running",
   });
 });
+
+app.use((req, res, next) => {
+  next(new AppError(`Route ${req.originalUrl} not found`, 404));
+});
+
+app.use(globalErrorHandler);
 
 export default app;
