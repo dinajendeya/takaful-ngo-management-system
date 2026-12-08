@@ -6,15 +6,9 @@ import type { AuthUser } from "../../../common/types/auth-user.js";
 import { recordAudit } from "../../../common/utils/audit.js";
 import { prisma } from "../../../lib/prisma.js";
 import { Prisma } from "../../../generated/prisma/client.js";
-import { AuditAction, AuditEntityType, UserRole } from "../../../generated/prisma/enums.js";
+import { AuditAction, AuditEntityType } from "../../../generated/prisma/enums.js";
 import { buildPaginationMeta, getPagination } from "../../../common/utils/pagination.js";
-
-export class AccountConflictError extends Error {
-  constructor() {
-    super("A financial account with this name and currency already exists");
-    this.name = "AccountConflictError";
-  }
-}
+import { AppError } from "../../../common/utils/AppError.js";
 
 const isUniqueConstraintViolation = (
   error: unknown,
@@ -28,12 +22,8 @@ const ensureAccountNameCurrencyAvailable = async (
   excludedAccountId?: bigint,
 ) => {
   const existing = await accountRepository.findByNameAndCurrency(name, currency, tx);
-  if (existing && existing.id !== excludedAccountId) throw new AccountConflictError();
-};
-
-const assertAccountManagementPermission = (requestUser: AuthUser) => {
-  if (requestUser.role !== UserRole.ADMIN && requestUser.role !== UserRole.FINANCE_MANAGER) {
-    throw new Error("Forbidden");
+  if (existing && existing.id !== excludedAccountId) {
+    throw new AppError("A financial account with this name and currency already exists", 409);
   }
 };
 
@@ -47,7 +37,6 @@ const withCalculatedAmounts = async <T extends { id: bigint }>(account: T) => {
 };
 
 export const create = async (data: CreateAccountDto, requestUser: AuthUser) => {
-  assertAccountManagementPermission(requestUser);
   try {
     return await prisma.$transaction(async (tx) => {
       await ensureAccountNameCurrencyAvailable(data.name, data.currency, tx);
@@ -63,7 +52,9 @@ export const create = async (data: CreateAccountDto, requestUser: AuthUser) => {
       return withCalculatedAmounts(account);
     });
   } catch (error) {
-    if (isUniqueConstraintViolation(error)) throw new AccountConflictError();
+    if (isUniqueConstraintViolation(error)) {
+      throw new AppError("A financial account with this name and currency already exists", 409);
+    }
     throw error;
   }
 };
@@ -83,22 +74,24 @@ export const list = async (query: ListAccountsQuery) => {
 
 export const getById = async (id: string) => {
   const account = await accountRepository.findById(parseId(id));
-  if (!account) throw new Error("Financial Account not found");
+  if (!account) throw new AppError("Financial Account not found", 404);
   return withCalculatedAmounts(account);
 };
 
 export const update = async (id: string, data: UpdateAccountDto, requestUser: AuthUser) => {
-  assertAccountManagementPermission(requestUser);
   const accountId = parseId(id);
   try {
     return await prisma.$transaction(async (tx) => {
       const oldAccount = await accountRepository.findById(accountId, tx);
-      if (!oldAccount) throw new Error("Financial Account not found");
+      if (!oldAccount) throw new AppError("Financial Account not found", 404);
       if (data.currency !== undefined && data.currency !== oldAccount.currency) {
         const hasTransactions = await transactionRepository.hasAccountTransactions(accountId, tx);
         const hasProjectFunds = await accountRepository.hasProjectFunds(accountId, tx);
         if (hasTransactions || hasProjectFunds) {
-          throw new Error("An account's currency cannot be changed after it has project funds or financial transactions");
+          throw new AppError(
+            "An account's currency cannot be changed after it has project funds or financial transactions",
+            400,
+          );
         }
       }
       await ensureAccountNameCurrencyAvailable(
@@ -120,7 +113,9 @@ export const update = async (id: string, data: UpdateAccountDto, requestUser: Au
       return withCalculatedAmounts(updatedAccount);
     });
   } catch (error) {
-    if (isUniqueConstraintViolation(error)) throw new AccountConflictError();
+    if (isUniqueConstraintViolation(error)) {
+      throw new AppError("A financial account with this name and currency already exists", 409);
+    }
     throw error;
   }
 };
@@ -129,7 +124,7 @@ export const deactivate = async (id: string, requestUser: AuthUser) => {
   const accountId = parseId(id);
   return prisma.$transaction(async (tx) => {
     const oldAccount = await accountRepository.findById(accountId, tx);
-    if (!oldAccount) throw new Error("Financial Account not found");
+    if (!oldAccount) throw new AppError("Financial Account not found", 404);
     const updatedAccount = await accountRepository.deactivate(accountId, tx);
     await recordAudit({
       userId: parseId(requestUser.sub),
