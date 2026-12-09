@@ -8,9 +8,9 @@ import { prisma } from "../../../../../src/lib/prisma.js";
 describe("donor registration", () => {
   it("creates the donor and a default USD account", async () => {
     const email = `register-${randomUUID()}@test.com`;
-    const password = "StrongPass1";
+    const password = "StrongPass1!";
     const response = await request(app)
-      .post("/api/donorAuth/register")
+      .post("/api/donors/register")
       .send({
         name: "Registration Test Organization",
         contactPerson: "Registration Contact",

@@ -7,9 +7,9 @@ import { DonorType } from "../../../../../src/generated/prisma/enums.js";
 describe("donor login", () => {
   it("returns access and refresh tokens for valid credentials", async () => {
     const email = `login-${randomUUID()}@test.com`;
-    const password = "StrongPass1";
+    const password = "StrongPass1!";
     const registration = await request(app)
-      .post("/api/donorAuth/register")
+      .post("/api/donors/register")
       .send({
         name: "Login Test Organization",
         contactPerson: "Login Contact",
@@ -21,7 +21,7 @@ describe("donor login", () => {
     expect(registration.status, registration.text).toBe(201);
 
     const response = await request(app)
-      .post("/api/donorAuth/login")
+      .post("/api/donors/login")
       .send({ email, password })
       .expect(200);
 

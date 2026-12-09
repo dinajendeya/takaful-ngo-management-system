@@ -25,7 +25,7 @@ describe("admin donor creation", () => {
         contactPerson: "Admin Contact",
         phone: `05${randomUUID().replace(/-/g, "").slice(0, 8)}`,
         email,
-        password: "StrongPass1",
+        password: "StrongPass1!",
         donorType: DonorType.ORGANIZATION,
         currency: "ILS",
       })
