@@ -60,15 +60,14 @@ export const create = async (data: CreateMonetaryDistributionDto, requestUser: A
 
     let aid = await monetaryDistributionRepository.findAidForDistribution(aidId, tx);
     if (!aid) throw new AppError("Project monetary aid not found", 404);
+    if (aid.status !== ProjectMonetaryAidStatus.ACTIVE) {
+      throw new AppError("Only active monetary aid can be distributed", 400);
+    }
     let project = await monetaryDistributionRepository.findProjectForDistribution(aid.projectId, tx);
     if (!project) throw new AppError("Project not found", 404);
     if (project.status !== ProjectStatus.ACTIVE) {
       throw new AppError("Only active projects can distribute monetary aid", 400);
     }
-    if (aid.status === ProjectMonetaryAidStatus.CANCELLED) {
-      throw new AppError("Cancelled monetary aid cannot be distributed", 400);
-    }
-
     const account = await financialAccountRepository.findById(financialAccountId, tx);
     if (!account) throw new AppError("Financial account not found", 404);
     if (!account.isActive) throw new AppError("Financial account is not active", 400);
@@ -97,8 +96,8 @@ export const create = async (data: CreateMonetaryDistributionDto, requestUser: A
     // Re-read mutable records after locking so status and currency checks use the committed state.
     aid = await monetaryDistributionRepository.findAidForDistribution(aidId, tx);
     if (!aid) throw new AppError("Project monetary aid not found", 404);
-    if (aid.status === ProjectMonetaryAidStatus.CANCELLED) {
-      throw new AppError("Cancelled monetary aid cannot be distributed", 400);
+    if (aid.status !== ProjectMonetaryAidStatus.ACTIVE) {
+      throw new AppError("Only active monetary aid can be distributed", 400);
     }
     project = await monetaryDistributionRepository.findProjectForDistribution(aid.projectId, tx);
     if (!project) throw new AppError("Project not found", 404);
@@ -126,6 +125,7 @@ export const create = async (data: CreateMonetaryDistributionDto, requestUser: A
       throw new AppError("Insufficient funds in Financial Account", 400);
     }
 
+    const oldAidSnapshot = aid;
     const distribution = await distributionRepository.create({
       familyId,
       branchId: family.branchId,
@@ -134,6 +134,22 @@ export const create = async (data: CreateMonetaryDistributionDto, requestUser: A
       distributedById: userId,
       ...(data.notes !== undefined && { notes: data.notes }),
     }, tx);
+
+    const receivedAidCount = await monetaryDistributionRepository.countReceivedAids(aid.id, tx);
+    if (receivedAidCount >= aid.targetQuantity) {
+      // Recalculate completion while the aid row lock is held so concurrent receipts cannot overrun the target.
+      await monetaryAidRepository.updateStatus(aid.id, ProjectMonetaryAidStatus.COMPLETED, tx);
+      aid = { ...aid, status: ProjectMonetaryAidStatus.COMPLETED };
+      await monetaryAidRepository.recordMonetaryAidAudit({
+        userId,
+        principalType: requestUser.principalType,
+        action: AuditAction.UPDATE,
+        entityType: AuditEntityType.PROJECT_MONETARY_AID,
+        entityId: aid.id,
+        oldValues: oldAidSnapshot,
+        newValues: aid,
+      }, tx);
+    }
 
     const receipt = distribution.receivedMonetaries.find(
       (receivedAid) => receivedAid.projectMonetaryAidId === aid.id,

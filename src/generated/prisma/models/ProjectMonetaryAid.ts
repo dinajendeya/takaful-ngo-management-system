@@ -30,6 +30,7 @@ export type ProjectMonetaryAidAvgAggregateOutputType = {
   id: number | null
   projectId: number | null
   projectFundId: number | null
+  targetQuantity: number | null
   amount: runtime.Decimal | null
 }
 
@@ -37,6 +38,7 @@ export type ProjectMonetaryAidSumAggregateOutputType = {
   id: bigint | null
   projectId: bigint | null
   projectFundId: bigint | null
+  targetQuantity: number | null
   amount: runtime.Decimal | null
 }
 
@@ -44,6 +46,7 @@ export type ProjectMonetaryAidMinAggregateOutputType = {
   id: bigint | null
   projectId: bigint | null
   projectFundId: bigint | null
+  targetQuantity: number | null
   amount: runtime.Decimal | null
   currency: string | null
   description: string | null
@@ -54,6 +57,7 @@ export type ProjectMonetaryAidMaxAggregateOutputType = {
   id: bigint | null
   projectId: bigint | null
   projectFundId: bigint | null
+  targetQuantity: number | null
   amount: runtime.Decimal | null
   currency: string | null
   description: string | null
@@ -64,6 +68,7 @@ export type ProjectMonetaryAidCountAggregateOutputType = {
   id: number
   projectId: number
   projectFundId: number
+  targetQuantity: number
   amount: number
   currency: number
   description: number
@@ -76,6 +81,7 @@ export type ProjectMonetaryAidAvgAggregateInputType = {
   id?: true
   projectId?: true
   projectFundId?: true
+  targetQuantity?: true
   amount?: true
 }
 
@@ -83,6 +89,7 @@ export type ProjectMonetaryAidSumAggregateInputType = {
   id?: true
   projectId?: true
   projectFundId?: true
+  targetQuantity?: true
   amount?: true
 }
 
@@ -90,6 +97,7 @@ export type ProjectMonetaryAidMinAggregateInputType = {
   id?: true
   projectId?: true
   projectFundId?: true
+  targetQuantity?: true
   amount?: true
   currency?: true
   description?: true
@@ -100,6 +108,7 @@ export type ProjectMonetaryAidMaxAggregateInputType = {
   id?: true
   projectId?: true
   projectFundId?: true
+  targetQuantity?: true
   amount?: true
   currency?: true
   description?: true
@@ -110,6 +119,7 @@ export type ProjectMonetaryAidCountAggregateInputType = {
   id?: true
   projectId?: true
   projectFundId?: true
+  targetQuantity?: true
   amount?: true
   currency?: true
   description?: true
@@ -207,6 +217,7 @@ export type ProjectMonetaryAidGroupByOutputType = {
   id: bigint
   projectId: bigint
   projectFundId: bigint | null
+  targetQuantity: number
   amount: runtime.Decimal
   currency: string | null
   description: string | null
@@ -240,6 +251,7 @@ export type ProjectMonetaryAidWhereInput = {
   id?: Prisma.BigIntFilter<"ProjectMonetaryAid"> | bigint | number
   projectId?: Prisma.BigIntFilter<"ProjectMonetaryAid"> | bigint | number
   projectFundId?: Prisma.BigIntNullableFilter<"ProjectMonetaryAid"> | bigint | number | null
+  targetQuantity?: Prisma.IntFilter<"ProjectMonetaryAid"> | number
   amount?: Prisma.DecimalFilter<"ProjectMonetaryAid"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: Prisma.StringNullableFilter<"ProjectMonetaryAid"> | string | null
   description?: Prisma.StringNullableFilter<"ProjectMonetaryAid"> | string | null
@@ -253,6 +265,7 @@ export type ProjectMonetaryAidOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   projectId?: Prisma.SortOrder
   projectFundId?: Prisma.SortOrderInput | Prisma.SortOrder
+  targetQuantity?: Prisma.SortOrder
   amount?: Prisma.SortOrder
   currency?: Prisma.SortOrderInput | Prisma.SortOrder
   description?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -269,6 +282,7 @@ export type ProjectMonetaryAidWhereUniqueInput = Prisma.AtLeast<{
   NOT?: Prisma.ProjectMonetaryAidWhereInput | Prisma.ProjectMonetaryAidWhereInput[]
   projectId?: Prisma.BigIntFilter<"ProjectMonetaryAid"> | bigint | number
   projectFundId?: Prisma.BigIntNullableFilter<"ProjectMonetaryAid"> | bigint | number | null
+  targetQuantity?: Prisma.IntFilter<"ProjectMonetaryAid"> | number
   amount?: Prisma.DecimalFilter<"ProjectMonetaryAid"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: Prisma.StringNullableFilter<"ProjectMonetaryAid"> | string | null
   description?: Prisma.StringNullableFilter<"ProjectMonetaryAid"> | string | null
@@ -282,6 +296,7 @@ export type ProjectMonetaryAidOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   projectId?: Prisma.SortOrder
   projectFundId?: Prisma.SortOrderInput | Prisma.SortOrder
+  targetQuantity?: Prisma.SortOrder
   amount?: Prisma.SortOrder
   currency?: Prisma.SortOrderInput | Prisma.SortOrder
   description?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -300,6 +315,7 @@ export type ProjectMonetaryAidScalarWhereWithAggregatesInput = {
   id?: Prisma.BigIntWithAggregatesFilter<"ProjectMonetaryAid"> | bigint | number
   projectId?: Prisma.BigIntWithAggregatesFilter<"ProjectMonetaryAid"> | bigint | number
   projectFundId?: Prisma.BigIntNullableWithAggregatesFilter<"ProjectMonetaryAid"> | bigint | number | null
+  targetQuantity?: Prisma.IntWithAggregatesFilter<"ProjectMonetaryAid"> | number
   amount?: Prisma.DecimalWithAggregatesFilter<"ProjectMonetaryAid"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: Prisma.StringNullableWithAggregatesFilter<"ProjectMonetaryAid"> | string | null
   description?: Prisma.StringNullableWithAggregatesFilter<"ProjectMonetaryAid"> | string | null
@@ -308,6 +324,7 @@ export type ProjectMonetaryAidScalarWhereWithAggregatesInput = {
 
 export type ProjectMonetaryAidCreateInput = {
   id?: bigint | number
+  targetQuantity?: number
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: string | null
   description?: string | null
@@ -321,6 +338,7 @@ export type ProjectMonetaryAidUncheckedCreateInput = {
   id?: bigint | number
   projectId: bigint | number
   projectFundId?: bigint | number | null
+  targetQuantity?: number
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: string | null
   description?: string | null
@@ -330,6 +348,7 @@ export type ProjectMonetaryAidUncheckedCreateInput = {
 
 export type ProjectMonetaryAidUpdateInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  targetQuantity?: Prisma.IntFieldUpdateOperationsInput | number
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -343,6 +362,7 @@ export type ProjectMonetaryAidUncheckedUpdateInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   projectId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   projectFundId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  targetQuantity?: Prisma.IntFieldUpdateOperationsInput | number
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -354,6 +374,7 @@ export type ProjectMonetaryAidCreateManyInput = {
   id?: bigint | number
   projectId: bigint | number
   projectFundId?: bigint | number | null
+  targetQuantity?: number
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: string | null
   description?: string | null
@@ -362,6 +383,7 @@ export type ProjectMonetaryAidCreateManyInput = {
 
 export type ProjectMonetaryAidUpdateManyMutationInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  targetQuantity?: Prisma.IntFieldUpdateOperationsInput | number
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -372,6 +394,7 @@ export type ProjectMonetaryAidUncheckedUpdateManyInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   projectId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   projectFundId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  targetQuantity?: Prisma.IntFieldUpdateOperationsInput | number
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -392,6 +415,7 @@ export type ProjectMonetaryAidCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   projectId?: Prisma.SortOrder
   projectFundId?: Prisma.SortOrder
+  targetQuantity?: Prisma.SortOrder
   amount?: Prisma.SortOrder
   currency?: Prisma.SortOrder
   description?: Prisma.SortOrder
@@ -402,6 +426,7 @@ export type ProjectMonetaryAidAvgOrderByAggregateInput = {
   id?: Prisma.SortOrder
   projectId?: Prisma.SortOrder
   projectFundId?: Prisma.SortOrder
+  targetQuantity?: Prisma.SortOrder
   amount?: Prisma.SortOrder
 }
 
@@ -409,6 +434,7 @@ export type ProjectMonetaryAidMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   projectId?: Prisma.SortOrder
   projectFundId?: Prisma.SortOrder
+  targetQuantity?: Prisma.SortOrder
   amount?: Prisma.SortOrder
   currency?: Prisma.SortOrder
   description?: Prisma.SortOrder
@@ -419,6 +445,7 @@ export type ProjectMonetaryAidMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   projectId?: Prisma.SortOrder
   projectFundId?: Prisma.SortOrder
+  targetQuantity?: Prisma.SortOrder
   amount?: Prisma.SortOrder
   currency?: Prisma.SortOrder
   description?: Prisma.SortOrder
@@ -429,6 +456,7 @@ export type ProjectMonetaryAidSumOrderByAggregateInput = {
   id?: Prisma.SortOrder
   projectId?: Prisma.SortOrder
   projectFundId?: Prisma.SortOrder
+  targetQuantity?: Prisma.SortOrder
   amount?: Prisma.SortOrder
 }
 
@@ -541,6 +569,7 @@ export type ProjectMonetaryAidUncheckedUpdateManyWithoutProjectFundNestedInput =
 
 export type ProjectMonetaryAidCreateWithoutProjectInput = {
   id?: bigint | number
+  targetQuantity?: number
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: string | null
   description?: string | null
@@ -552,6 +581,7 @@ export type ProjectMonetaryAidCreateWithoutProjectInput = {
 export type ProjectMonetaryAidUncheckedCreateWithoutProjectInput = {
   id?: bigint | number
   projectFundId?: bigint | number | null
+  targetQuantity?: number
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: string | null
   description?: string | null
@@ -592,6 +622,7 @@ export type ProjectMonetaryAidScalarWhereInput = {
   id?: Prisma.BigIntFilter<"ProjectMonetaryAid"> | bigint | number
   projectId?: Prisma.BigIntFilter<"ProjectMonetaryAid"> | bigint | number
   projectFundId?: Prisma.BigIntNullableFilter<"ProjectMonetaryAid"> | bigint | number | null
+  targetQuantity?: Prisma.IntFilter<"ProjectMonetaryAid"> | number
   amount?: Prisma.DecimalFilter<"ProjectMonetaryAid"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: Prisma.StringNullableFilter<"ProjectMonetaryAid"> | string | null
   description?: Prisma.StringNullableFilter<"ProjectMonetaryAid"> | string | null
@@ -600,6 +631,7 @@ export type ProjectMonetaryAidScalarWhereInput = {
 
 export type ProjectMonetaryAidCreateWithoutReceivedAidsInput = {
   id?: bigint | number
+  targetQuantity?: number
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: string | null
   description?: string | null
@@ -612,6 +644,7 @@ export type ProjectMonetaryAidUncheckedCreateWithoutReceivedAidsInput = {
   id?: bigint | number
   projectId: bigint | number
   projectFundId?: bigint | number | null
+  targetQuantity?: number
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: string | null
   description?: string | null
@@ -636,6 +669,7 @@ export type ProjectMonetaryAidUpdateToOneWithWhereWithoutReceivedAidsInput = {
 
 export type ProjectMonetaryAidUpdateWithoutReceivedAidsInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  targetQuantity?: Prisma.IntFieldUpdateOperationsInput | number
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -648,6 +682,7 @@ export type ProjectMonetaryAidUncheckedUpdateWithoutReceivedAidsInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   projectId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   projectFundId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  targetQuantity?: Prisma.IntFieldUpdateOperationsInput | number
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -656,6 +691,7 @@ export type ProjectMonetaryAidUncheckedUpdateWithoutReceivedAidsInput = {
 
 export type ProjectMonetaryAidCreateWithoutProjectFundInput = {
   id?: bigint | number
+  targetQuantity?: number
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: string | null
   description?: string | null
@@ -667,6 +703,7 @@ export type ProjectMonetaryAidCreateWithoutProjectFundInput = {
 export type ProjectMonetaryAidUncheckedCreateWithoutProjectFundInput = {
   id?: bigint | number
   projectId: bigint | number
+  targetQuantity?: number
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: string | null
   description?: string | null
@@ -703,6 +740,7 @@ export type ProjectMonetaryAidUpdateManyWithWhereWithoutProjectFundInput = {
 export type ProjectMonetaryAidCreateManyProjectInput = {
   id?: bigint | number
   projectFundId?: bigint | number | null
+  targetQuantity?: number
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: string | null
   description?: string | null
@@ -711,6 +749,7 @@ export type ProjectMonetaryAidCreateManyProjectInput = {
 
 export type ProjectMonetaryAidUpdateWithoutProjectInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  targetQuantity?: Prisma.IntFieldUpdateOperationsInput | number
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -722,6 +761,7 @@ export type ProjectMonetaryAidUpdateWithoutProjectInput = {
 export type ProjectMonetaryAidUncheckedUpdateWithoutProjectInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   projectFundId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  targetQuantity?: Prisma.IntFieldUpdateOperationsInput | number
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -732,6 +772,7 @@ export type ProjectMonetaryAidUncheckedUpdateWithoutProjectInput = {
 export type ProjectMonetaryAidUncheckedUpdateManyWithoutProjectInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   projectFundId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  targetQuantity?: Prisma.IntFieldUpdateOperationsInput | number
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -741,6 +782,7 @@ export type ProjectMonetaryAidUncheckedUpdateManyWithoutProjectInput = {
 export type ProjectMonetaryAidCreateManyProjectFundInput = {
   id?: bigint | number
   projectId: bigint | number
+  targetQuantity?: number
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: string | null
   description?: string | null
@@ -749,6 +791,7 @@ export type ProjectMonetaryAidCreateManyProjectFundInput = {
 
 export type ProjectMonetaryAidUpdateWithoutProjectFundInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  targetQuantity?: Prisma.IntFieldUpdateOperationsInput | number
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -760,6 +803,7 @@ export type ProjectMonetaryAidUpdateWithoutProjectFundInput = {
 export type ProjectMonetaryAidUncheckedUpdateWithoutProjectFundInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   projectId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  targetQuantity?: Prisma.IntFieldUpdateOperationsInput | number
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -770,6 +814,7 @@ export type ProjectMonetaryAidUncheckedUpdateWithoutProjectFundInput = {
 export type ProjectMonetaryAidUncheckedUpdateManyWithoutProjectFundInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   projectId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  targetQuantity?: Prisma.IntFieldUpdateOperationsInput | number
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -811,6 +856,7 @@ export type ProjectMonetaryAidSelect<ExtArgs extends runtime.Types.Extensions.In
   id?: boolean
   projectId?: boolean
   projectFundId?: boolean
+  targetQuantity?: boolean
   amount?: boolean
   currency?: boolean
   description?: boolean
@@ -825,6 +871,7 @@ export type ProjectMonetaryAidSelectCreateManyAndReturn<ExtArgs extends runtime.
   id?: boolean
   projectId?: boolean
   projectFundId?: boolean
+  targetQuantity?: boolean
   amount?: boolean
   currency?: boolean
   description?: boolean
@@ -837,6 +884,7 @@ export type ProjectMonetaryAidSelectUpdateManyAndReturn<ExtArgs extends runtime.
   id?: boolean
   projectId?: boolean
   projectFundId?: boolean
+  targetQuantity?: boolean
   amount?: boolean
   currency?: boolean
   description?: boolean
@@ -849,13 +897,14 @@ export type ProjectMonetaryAidSelectScalar = {
   id?: boolean
   projectId?: boolean
   projectFundId?: boolean
+  targetQuantity?: boolean
   amount?: boolean
   currency?: boolean
   description?: boolean
   status?: boolean
 }
 
-export type ProjectMonetaryAidOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "projectId" | "projectFundId" | "amount" | "currency" | "description" | "status", ExtArgs["result"]["projectMonetaryAid"]>
+export type ProjectMonetaryAidOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "projectId" | "projectFundId" | "targetQuantity" | "amount" | "currency" | "description" | "status", ExtArgs["result"]["projectMonetaryAid"]>
 export type ProjectMonetaryAidInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   project?: boolean | Prisma.ProjectDefaultArgs<ExtArgs>
   projectFund?: boolean | Prisma.ProjectMonetaryAid$projectFundArgs<ExtArgs>
@@ -882,6 +931,7 @@ export type $ProjectMonetaryAidPayload<ExtArgs extends runtime.Types.Extensions.
     id: bigint
     projectId: bigint
     projectFundId: bigint | null
+    targetQuantity: number
     amount: runtime.Decimal
     currency: string | null
     description: string | null
@@ -1315,6 +1365,7 @@ export interface ProjectMonetaryAidFieldRefs {
   readonly id: Prisma.FieldRef<"ProjectMonetaryAid", 'BigInt'>
   readonly projectId: Prisma.FieldRef<"ProjectMonetaryAid", 'BigInt'>
   readonly projectFundId: Prisma.FieldRef<"ProjectMonetaryAid", 'BigInt'>
+  readonly targetQuantity: Prisma.FieldRef<"ProjectMonetaryAid", 'Int'>
   readonly amount: Prisma.FieldRef<"ProjectMonetaryAid", 'Decimal'>
   readonly currency: Prisma.FieldRef<"ProjectMonetaryAid", 'String'>
   readonly description: Prisma.FieldRef<"ProjectMonetaryAid", 'String'>

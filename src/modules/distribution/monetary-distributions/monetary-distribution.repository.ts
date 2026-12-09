@@ -21,6 +21,7 @@ export const findAidForDistribution = async (
       amount: true,
       currency: true,
       description: true,
+      targetQuantity: true,
       status: true,
     },
   });
@@ -43,4 +44,7 @@ export const findExistingReceipt = async (
     where: { familyId, projectMonetaryAidId: aidId },
     select: { id: true },
   });
+
+export const countReceivedAids = async (aidId: bigint, tx: Prisma.TransactionClient) =>
+  tx.familyReceivedMonetary.count({ where: { projectMonetaryAidId: aidId } });
 

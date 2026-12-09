@@ -104,6 +104,7 @@ describe("project monetary aid templates", () => {
 
     const aid = await monetaryAidService.create(project.id.toString(), {
       projectFundId: fund.id.toString(),
+      targetQuantity: 1,
       amount: 100,
       currency: "ILS",
     }, createTestAuthUser(financeManager));

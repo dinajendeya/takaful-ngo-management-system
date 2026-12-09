@@ -12,6 +12,7 @@ const includeRelations = {
   sourceInventory: true,
   destinationInventory: true,
   project: true,
+  distribution: { select: { id: true, distributedAt: true } },
   donation: { select: { id: true, status: true, createdAt: true } },
   items: { include: { item: true } },
   parcels: { include: { parcelTemplate: true } },

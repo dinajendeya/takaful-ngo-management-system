@@ -17,17 +17,16 @@ export const create = async (data: CreateParcelDistributionDto, requestUser: Aut
   const projectId = parseId(data.projectId);
   const parcelTemplateIds = data.parcelTemplateIds.map(parseId);
 
+  // Resolve the family before opening a transaction to avoid a second Prisma connection while holding row locks.
+  const family = await familyService.getFamilyForDistribution(familyId.toString());
+  if (
+    (requestUser.role === UserRole.BRANCH_MANAGER || requestUser.role === UserRole.DISTRIBUTOR)
+    && (!requestUser.branchId || family.branchId !== parseId(requestUser.branchId))
+  ) {
+    throw new AppError("You can only distribute to families in your branch", 403);
+  }
+
   return parcelDistributionRepository.withTransaction(async (tx) => {
-    const family = await familyService.getFamilyForDistribution(familyId.toString());
-    if (!family) throw new AppError("Family not found", 404);
-
-    if (
-      (requestUser.role === UserRole.BRANCH_MANAGER || requestUser.role === UserRole.DISTRIBUTOR)
-      && (!requestUser.branchId || family.branchId !== parseId(requestUser.branchId))
-    ) {
-      throw new AppError("You can only distribute to families in your branch", 403);
-    }
-
     const project = await parcelDistributionRepository.findProjectForDistribution(projectId, tx);
     if (!project) throw new AppError("Project not found", 404);
     if (project.status !== ProjectStatus.ACTIVE) {
@@ -55,7 +54,10 @@ export const create = async (data: CreateParcelDistributionDto, requestUser: Aut
     for (const parcelTemplateId of parcelTemplateIds) {
       const projectParcel = projectParcelByTemplate.get(parcelTemplateId.toString());
       if (!projectParcel) throw new AppError("This parcel is not part of the selected project", 400);
-      if (projectParcel.status !== ProjectParcelStatus.ACTIVE) {
+      if (
+        projectParcel.status !== ProjectParcelStatus.ACTIVE
+        && projectParcel.status !== ProjectParcelStatus.PAUSED
+      ) {
         throw new AppError("A selected parcel is not active", 400);
       }
 
@@ -65,7 +67,10 @@ export const create = async (data: CreateParcelDistributionDto, requestUser: Aut
           stock.parcelTemplateId === parcelTemplateId && stock.quantity > 0,
         ),
       );
-      if (!allocation) throw new AppError("No available parcels in this branch's inventories", 400);
+      if (!allocation) throw new AppError("Insufficient stock for selected parcel", 400);
+      if (projectParcel.status !== ProjectParcelStatus.ACTIVE) {
+        throw new AppError("A selected parcel is not active", 400);
+      }
       const inventoryStock = allocation.inventory.inventoryParcels.find(
         (stock) => stock.parcelTemplateId === parcelTemplateId,
       );
@@ -100,6 +105,25 @@ export const create = async (data: CreateParcelDistributionDto, requestUser: Aut
       ...(data.notes !== undefined && { notes: data.notes }),
     }, tx);
 
+    const parcelTemplatesByInventory = new Map<bigint, bigint[]>();
+    for (const parcelTemplateId of parcelTemplateIds) {
+      const allocation = allocationByTemplate.get(parcelTemplateId.toString());
+      if (!allocation) throw new AppError("Project parcel allocation was not selected", 500);
+      const parcelIds = parcelTemplatesByInventory.get(allocation.inventoryId) ?? [];
+      parcelIds.push(parcelTemplateId);
+      parcelTemplatesByInventory.set(allocation.inventoryId, parcelIds);
+    }
+    for (const [sourceInventoryId, selectedParcelTemplateIds] of parcelTemplatesByInventory) {
+      await parcelDistributionRepository.createInventoryDistributionTransaction({
+        distributionId: distribution.id,
+        projectId,
+        sourceInventoryId,
+        createdById: parseId(requestUser.sub),
+        parcelTemplateIds: selectedParcelTemplateIds,
+        ...(data.notes !== undefined && { notes: data.notes }),
+      }, tx);
+    }
+
     for (const parcelTemplateId of parcelTemplateIds) {
       const allocation = allocationByTemplate.get(parcelTemplateId.toString());
       const projectParcel = projectParcelByTemplate.get(parcelTemplateId.toString());
@@ -128,6 +152,8 @@ export const create = async (data: CreateParcelDistributionDto, requestUser: Aut
     await parcelDistributionRepository.setProjectStatus(projectId, projectStatus, tx);
 
     const newProjectParcels = await parcelDistributionRepository.findProjectParcels(projectId, undefined, tx);
+    const updatedDistribution = await distributionRepository.findById(distribution.id, {}, tx);
+    if (!updatedDistribution) throw new AppError("Distribution record could not be retrieved after posting parcels", 500);
     const newInventoryStocks = await parcelDistributionRepository.findInventoryStocks(
       oldInventoryStocks.map((stock) => ({
         inventoryId: stock.inventoryId,
@@ -147,14 +173,14 @@ export const create = async (data: CreateParcelDistributionDto, requestUser: Aut
         inventoryStocks: oldInventoryStocks,
       },
       newValues: {
-        distribution,
+        distribution: updatedDistribution,
         projectStatus,
         projectParcels: newProjectParcels,
         inventoryStocks: newInventoryStocks,
       },
     }, tx);
 
-    return distribution;
+    return updatedDistribution;
   });
 };
 

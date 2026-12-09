@@ -13,6 +13,7 @@ export const projectMonetaryAidsParamsSchema = z.object({
 
 export const createProjectMonetaryAidSchema = z.object({
   projectFundId: idSchema.nullable().optional(),
+  targetQuantity: z.number().int().positive().default(1),
   amount: z.number().positive("Amount must be greater than 0"),
   currency: z.enum(["ILS", "USD", "JOD"]).nullable(),
   description: z.string().trim().min(1).max(255).optional(),
@@ -20,6 +21,7 @@ export const createProjectMonetaryAidSchema = z.object({
 
 export const updateProjectMonetaryAidSchema = z.object({
   projectFundId: idSchema.nullable().optional(),
+  targetQuantity: z.number().int().positive().optional(),
   amount: z.number().positive("Amount must be greater than 0").optional(),
   currency: z.enum(["ILS", "USD", "JOD"]).nullable().optional(),
   description: z.string().trim().min(1).max(255).nullable().optional(),

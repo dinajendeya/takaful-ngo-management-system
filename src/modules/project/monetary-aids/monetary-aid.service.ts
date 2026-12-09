@@ -46,6 +46,7 @@ export const create = async (
     const aid = await monetaryAidRepository.create({
       projectId,
       projectFundId,
+      targetQuantity: data.targetQuantity,
       amount: data.amount,
       currency: data.currency,
       ...(data.description !== undefined && { description: data.description }),
@@ -132,6 +133,9 @@ export const update = async (
     if (oldAid.status === ProjectMonetaryAidStatus.CANCELLED) {
       throw new AppError("Cancelled monetary aid cannot be updated", 400);
     }
+    if (oldAid.status === ProjectMonetaryAidStatus.COMPLETED) {
+      throw new AppError("Completed monetary aid cannot be updated", 400);
+    }
     if (await monetaryAidRepository.hasReceipts(aidId, tx)) {
       throw new AppError("Monetary aid cannot be updated after it has been distributed", 400);
     }
@@ -148,6 +152,7 @@ export const update = async (
 
     const updatedAid = await monetaryAidRepository.update(aidId, {
       ...(projectFund !== undefined && { projectFund }),
+      ...(data.targetQuantity !== undefined && { targetQuantity: data.targetQuantity }),
       ...(data.amount !== undefined && { amount: data.amount }),
       ...(data.currency !== undefined && { currency: data.currency }),
       ...(data.description !== undefined && { description: data.description }),
@@ -179,6 +184,9 @@ export const cancel = async (
     if (!oldAid) throw new AppError("Project monetary aid not found", 404);
     if (oldAid.status === ProjectMonetaryAidStatus.CANCELLED) {
       throw new AppError("Project monetary aid is already cancelled", 400);
+    }
+    if (oldAid.status === ProjectMonetaryAidStatus.COMPLETED) {
+      throw new AppError("Completed monetary aid cannot be cancelled", 400);
     }
     const updatedAid = await monetaryAidRepository.updateStatus(
       aidId,

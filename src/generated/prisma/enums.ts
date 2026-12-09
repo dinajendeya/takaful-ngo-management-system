@@ -202,7 +202,9 @@ export type ProjectParcelStatus = (typeof ProjectParcelStatus)[keyof typeof Proj
 
 
 export const ProjectMonetaryAidStatus = {
+  PENDING: 'PENDING',
   ACTIVE: 'ACTIVE',
+  COMPLETED: 'COMPLETED',
   CANCELLED: 'CANCELLED'
 } as const
 
@@ -302,7 +304,8 @@ export const InventoryTransactionType = {
   DONATION: 'DONATION',
   TRANSFER: 'TRANSFER',
   PROJECT_ALLOCATION: 'PROJECT_ALLOCATION',
-  ADJUSTMENT: 'ADJUSTMENT'
+  ADJUSTMENT: 'ADJUSTMENT',
+  DISTRIBUTION: 'DISTRIBUTION'
 } as const
 
 export type InventoryTransactionType = (typeof InventoryTransactionType)[keyof typeof InventoryTransactionType]

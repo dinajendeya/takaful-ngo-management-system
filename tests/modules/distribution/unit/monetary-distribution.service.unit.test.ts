@@ -9,6 +9,7 @@ const mocks = vi.hoisted(() => ({
   findAid: vi.fn(),
   findFamily: vi.fn(),
   findExistingReceipt: vi.fn(),
+  countReceivedAids: vi.fn(),
   lockProject: vi.fn(),
   findFund: vi.fn(),
   findFundById: vi.fn(),
@@ -23,6 +24,8 @@ const mocks = vi.hoisted(() => ({
   calculateAccountReceived: vi.fn(),
   calculateAccountSpent: vi.fn(),
   lockAid: vi.fn(),
+  updateAidStatus: vi.fn(),
+  recordMonetaryAidAudit: vi.fn(),
   createExpense: vi.fn(),
   createTransaction: vi.fn(),
 }));
@@ -38,6 +41,7 @@ vi.mock("../../../../src/modules/distribution/monetary-distributions/monetary-di
   findAidForDistribution: mocks.findAid,
   findFamilyForDistribution: mocks.findFamily,
   findExistingReceipt: mocks.findExistingReceipt,
+  countReceivedAids: mocks.countReceivedAids,
 }));
 vi.mock("../../../../src/modules/project/projects/project.repository.js", () => ({
   lockForFinancialPosting: mocks.lockProject,
@@ -53,6 +57,8 @@ vi.mock("../../../../src/modules/project/project-funds/fund.repository.js", () =
 }));
 vi.mock("../../../../src/modules/project/monetary-aids/monetary-aid.repository.js", () => ({
   lockForDistribution: mocks.lockAid,
+  updateStatus: mocks.updateAidStatus,
+  recordMonetaryAidAudit: mocks.recordMonetaryAidAudit,
 }));
 vi.mock("../../../../src/modules/project/expenses/expense.repository.js", () => ({
   create: mocks.createExpense,
@@ -75,6 +81,7 @@ import {
   UserRole,
 } from "../../../../src/generated/prisma/enums.js";
 import { PrincipalType } from "../../../../src/common/types/auth-user.js";
+import { AppError } from "../../../../src/common/utils/AppError.js";
 import * as monetaryDistributionService from "../../../../src/modules/distribution/monetary-distributions/monetary-distribution.service.js";
 
 const actor = {
@@ -88,6 +95,7 @@ const aid = {
   id: 6n,
   projectId: 1n,
   amount: new Prisma.Decimal(100),
+  targetQuantity: 2,
   currency: "USD",
   description: "Cash assistance",
   status: ProjectMonetaryAidStatus.ACTIVE,
@@ -100,6 +108,21 @@ const input = {
   familyId: family.id.toString(),
   projectMonetaryAidId: aid.id.toString(),
   financialAccountId: account.id.toString(),
+};
+
+const expectAppError = async (
+  promise: Promise<unknown>,
+  message: string,
+  statusCode: number,
+) => {
+  const error = await promise.then(
+    () => {
+      throw new Error("Expected the operation to reject");
+    },
+    (reason: unknown) => reason,
+  );
+  expect(error).toBeInstanceOf(AppError);
+  expect(error).toMatchObject({ message, statusCode });
 };
 
 describe("monetary distribution service", () => {
@@ -124,10 +147,11 @@ describe("monetary distribution service", () => {
   it("rejects when the selected account has no fund for the aid's project", async () => {
     mocks.findFund.mockResolvedValue(null);
 
-    await expect(monetaryDistributionService.create(input, actor)).rejects.toMatchObject({
-      message: "No funds have been allocated to this project for this financial account",
-      statusCode: 400,
-    });
+    await expectAppError(
+      monetaryDistributionService.create(input, actor),
+      "No funds have been allocated to this project for this financial account",
+      400,
+    );
     expect(mocks.findFund).toHaveBeenCalledWith(project.id, account.id, expect.anything());
     expect(mocks.lockFund).not.toHaveBeenCalled();
   });
@@ -135,28 +159,51 @@ describe("monetary distribution service", () => {
   it("rejects when the selected account currency differs from the aid currency", async () => {
     mocks.findAccount.mockResolvedValue({ ...account, currency: "ILS" });
 
-    await expect(monetaryDistributionService.create(input, actor)).rejects.toMatchObject({
-      message: "Financial account currency must match the monetary aid currency",
-      statusCode: 400,
-    });
+    await expectAppError(
+      monetaryDistributionService.create(input, actor),
+      "Financial account currency must match the monetary aid currency",
+      400,
+    );
     expect(mocks.lockFund).not.toHaveBeenCalled();
   });
 
   it("rejects when the project-fund ledger balance is insufficient", async () => {
     mocks.calculateFundBalance.mockResolvedValue(new Prisma.Decimal(99));
 
-    await expect(monetaryDistributionService.create(input, actor)).rejects.toMatchObject({
-      message: "Insufficient funds in Project Fund",
-      statusCode: 400,
-    });
+    await expectAppError(
+      monetaryDistributionService.create(input, actor),
+      "Insufficient funds in Project Fund",
+      400,
+    );
   });
 
   it("rejects when the financial-account ledger balance is insufficient", async () => {
     mocks.calculateAccountBalance.mockResolvedValue(new Prisma.Decimal(99));
 
-    await expect(monetaryDistributionService.create(input, actor)).rejects.toMatchObject({
-      message: "Insufficient funds in Financial Account",
-      statusCode: 400,
-    });
+    await expectAppError(
+      monetaryDistributionService.create(input, actor),
+      "Insufficient funds in Financial Account",
+      400,
+    );
+  });
+
+  it("rejects distribution when the project is not active", async () => {
+    mocks.findProject.mockResolvedValue({ ...project, status: ProjectStatus.PAUSED });
+
+    await expectAppError(
+      monetaryDistributionService.create(input, actor),
+      "Only active projects can distribute monetary aid",
+      400,
+    );
+  });
+
+  it("rejects distribution when the aid is not active", async () => {
+    mocks.findAid.mockResolvedValue({ ...aid, status: ProjectMonetaryAidStatus.PENDING });
+
+    await expectAppError(
+      monetaryDistributionService.create(input, actor),
+      "Only active monetary aid can be distributed",
+      400,
+    );
   });
 });

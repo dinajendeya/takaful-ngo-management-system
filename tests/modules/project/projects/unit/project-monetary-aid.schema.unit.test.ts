@@ -6,8 +6,21 @@ describe("project monetary aid schema", () => {
     expect(createProjectMonetaryAidSchema.safeParse({
       amount: 125,
       currency: "ILS",
+      targetQuantity: 2,
       description: "Family cash support",
     }).success).toBe(true);
+  });
+
+  it("defaults the beneficiary target and rejects invalid targets", () => {
+    expect(createProjectMonetaryAidSchema.parse({
+      amount: 125,
+      currency: "USD",
+    }).targetQuantity).toBe(1);
+    expect(createProjectMonetaryAidSchema.safeParse({
+      amount: 125,
+      currency: "USD",
+      targetQuantity: 0,
+    }).success).toBe(false);
   });
 
   it("allows a null currency and an optional project fund", () => {

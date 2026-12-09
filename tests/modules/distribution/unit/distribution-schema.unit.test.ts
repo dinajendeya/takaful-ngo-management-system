@@ -1,9 +1,6 @@
 import { describe, expect, it } from "vitest";
-import {
-  distributorIdParamsSchema,
-  listDistributionsQuerySchema,
-  projectIdParamsSchema,
-} from "../../../../src/modules/distribution/distributions/distribution.schema.js";
+import { idParamsSchema } from "../../../../src/common/schemas/common.schema.js";
+import { listDistributionsQuerySchema } from "../../../../src/modules/distribution/distributions/distribution.schema.js";
 import { createMonetaryDistributionSchema } from "../../../../src/modules/distribution/monetary-distributions/monetary-distribution.schema.js";
 import { createParcelDistributionSchema } from "../../../../src/modules/distribution/parcel-distributions/parcel-distribution.schema.js";
 
@@ -46,9 +43,20 @@ describe("distribution request schemas", () => {
     });
   });
 
-  it("validates distribution route parameters by their actual names", () => {
-    expect(projectIdParamsSchema.safeParse({ projectId: "1" }).success).toBe(true);
-    expect(distributorIdParamsSchema.safeParse({ distributorId: "1" }).success).toBe(true);
-    expect(projectIdParamsSchema.safeParse({ id: "1" }).success).toBe(false);
+  it("accepts the unified distribution filters and rejects unsupported types", () => {
+    expect(listDistributionsQuerySchema.safeParse({
+      type: "MONETARY",
+      projectId: "1",
+      distributorId: "2",
+      branchId: "3",
+      familyId: "4",
+      startDate: "2026-01-01",
+      endDate: "2026-01-31",
+    }).success).toBe(true);
+    expect(listDistributionsQuerySchema.safeParse({ type: "OTHER" }).success).toBe(false);
+  });
+
+  it("validates the unified detail route parameter", () => {
+    expect(idParamsSchema.safeParse({ id: "1" }).success).toBe(true);
   });
 });

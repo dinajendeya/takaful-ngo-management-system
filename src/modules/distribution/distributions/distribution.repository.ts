@@ -59,6 +59,12 @@ const includeRelations = (familyId?: bigint) => ({
       },
     },
   },
+  inventoryTransactions: {
+    include: {
+      sourceInventory: { select: { id: true, name: true, branchId: true } },
+      parcels: { include: { parcelTemplate: { select: { id: true, name: true } } } },
+    },
+  },
 });
 
 export const withTransaction = <T>(work: (tx: Prisma.TransactionClient) => Promise<T>) =>
