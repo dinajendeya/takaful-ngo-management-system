@@ -17,10 +17,10 @@ const mocks = vi.hoisted(() => ({
   recordAudit: vi.fn(),
 }));
 
-vi.mock("../../../../src/modules/salaries/contracts/contract.repository.js", () => ({
+vi.mock("../../../../../src/modules/salaries/contracts/contract.repository.js", () => ({
   findActiveForPeriod: mocks.findActiveForPeriod,
 }));
-vi.mock("../../../../src/modules/salaries/payments/payment.repository.js", () => ({
+vi.mock("../../../../../src/modules/salaries/payments/payment.repository.js", () => ({
   withTransaction: mocks.withTransaction,
   createManyPending: mocks.createManyPending,
   lockPayment: mocks.lockPayment,
@@ -29,22 +29,22 @@ vi.mock("../../../../src/modules/salaries/payments/payment.repository.js", () =>
   markPaid: mocks.markPaid,
   updateAmounts: mocks.updateAmounts,
 }));
-vi.mock("../../../../src/modules/financial/accounts/account.repository.js", () => ({
+vi.mock("../../../../../src/modules/financial/accounts/account.repository.js", () => ({
   lockForPosting: mocks.lockAccount,
   findById: mocks.findAccountById,
   calculateBalance: mocks.calculateBalance,
   calculateTotalReceived: mocks.calculateTotalReceived,
   calculateTotalSpent: mocks.calculateTotalSpent,
 }));
-vi.mock("../../../../src/common/utils/audit.js", () => ({
+vi.mock("../../../../../src/common/utils/audit.js", () => ({
   recordAudit: mocks.recordAudit,
 }));
 
-import * as paymentService from "../../../../src/modules/salaries/payments/payment.service.js";
-import { Prisma } from "../../../../src/generated/prisma/client.js";
-import { AuditAction, SalaryStatus } from "../../../../src/generated/prisma/enums.js";
-import { PrincipalType } from "../../../../src/common/types/auth-user.js";
-import { AppError } from "../../../../src/common/utils/AppError.js";
+import * as paymentService from "../../../../../src/modules/salaries/payments/payment.service.js";
+import { Prisma } from "../../../../../src/generated/prisma/client.js";
+import { AuditAction, SalaryStatus } from "../../../../../src/generated/prisma/enums.js";
+import { PrincipalType } from "../../../../../src/common/types/auth-user.js";
+import { AppError } from "../../../../../src/common/utils/AppError.js";
 
 const financeActor = {
   sub: "10",
@@ -129,6 +129,83 @@ describe("salary payments", () => {
       expect.objectContaining({ action: AuditAction.PAY_SALARY }),
       expect.anything(),
     );
+  });
+
+  it("calculates a pending payment net amount as base amount plus bonus less deduction", async () => {
+    mocks.findPaymentById.mockResolvedValue(pendingPayment);
+    mocks.updateAmounts.mockResolvedValue({
+      ...pendingPayment,
+      bonuses: new Prisma.Decimal(30),
+      deductions: new Prisma.Decimal(10),
+      netAmount: new Prisma.Decimal(120),
+    });
+
+    await paymentService.updatePendingPayment(
+      "5",
+      { bonuses: 30, deductions: 10 },
+      financeActor,
+    );
+
+    expect(mocks.updateAmounts).toHaveBeenCalledWith(
+      5n,
+      {
+        deductions: new Prisma.Decimal(10),
+        bonuses: new Prisma.Decimal(30),
+        netAmount: new Prisma.Decimal(120),
+      },
+      expect.anything(),
+    );
+  });
+
+  it("rejects changing amounts when a payment is no longer pending", async () => {
+    mocks.findPaymentById.mockResolvedValue({
+      ...pendingPayment,
+      status: SalaryStatus.PAID,
+    });
+
+    await expect(paymentService.updatePendingPayment(
+      "5",
+      { bonuses: 30 },
+      financeActor,
+    )).rejects.toMatchObject({
+      name: "AppError",
+      message: "Only pending salary payments can be updated",
+      statusCode: 400,
+    } satisfies Partial<AppError>);
+  });
+
+  it("rejects paying a payment that is no longer pending", async () => {
+    mocks.findPaymentById.mockResolvedValue({
+      ...pendingPayment,
+      status: SalaryStatus.PAID,
+    });
+
+    await expect(paymentService.paySalary(
+      "5",
+      { financialAccountId: "7" },
+      financeActor,
+    )).rejects.toMatchObject({
+      name: "AppError",
+      message: "Only pending salary payments can be paid",
+      statusCode: 400,
+    } satisfies Partial<AppError>);
+  });
+
+  it("rejects salary payments when the financial account currency does not match", async () => {
+    mocks.findPaymentById.mockResolvedValue(pendingPayment);
+    mocks.findAccountById.mockResolvedValue({ ...account, currency: "ILS" });
+
+    await expect(paymentService.paySalary(
+      "5",
+      { financialAccountId: "7" },
+      financeActor,
+    )).rejects.toMatchObject({
+      name: "AppError",
+      message: "Financial account currency must match the salary currency",
+      statusCode: 400,
+    } satisfies Partial<AppError>);
+
+    expect(mocks.createSalaryTransaction).not.toHaveBeenCalled();
   });
 
   it("rejects salary payments when the account balance is insufficient", async () => {
