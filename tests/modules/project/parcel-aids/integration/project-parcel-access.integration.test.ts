@@ -33,6 +33,13 @@ const getProjectParcels = (projectId: bigint, user: Parameters<typeof createTest
     .get(`/api/projects/${projectId}/project-parcels`)
     .set("Authorization", `Bearer ${createTestAccessToken(user)}`);
 
+const expectApiError = (response: { body: unknown }) => {
+  expect(response.body).toEqual({
+    success: false,
+    message: expect.any(String),
+  });
+};
+
 describe("project parcel access", () => {
   it("allows a project manager to view a parcel in their assigned project", async () => {
     const manager = await createTestUser({ role: UserRole.PROJECT_MANAGER });
@@ -50,8 +57,7 @@ describe("project parcel access", () => {
     const { project, template } = await createProjectParcel(manager.id);
 
     const response = await getProjectParcel(project.id, template.id, otherManager).expect(403);
-
-    expect(response.body.data).toBeUndefined();
+    expectApiError(response);
   });
 
   it.each([
@@ -108,6 +114,7 @@ describe("project parcel access", () => {
     const financeManager = await createTestUser({ role: UserRole.FINANCE_MANAGER });
     const { project } = await createProjectParcel();
 
-    await getProjectParcels(project.id, financeManager).expect(403);
+    const response = await getProjectParcels(project.id, financeManager).expect(403);
+    expectApiError(response);
   });
 });

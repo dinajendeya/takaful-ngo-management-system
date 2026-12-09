@@ -39,8 +39,8 @@ export const create = async (
     await parcelAidRepository.lockProjectForAidMutation(projectId, tx);
     const project = await parcelAidRepository.findProject(projectId, tx);
     if (!project) throw new AppError("Project not found", 404);
-    if (project.status === ProjectStatus.CANCELLED || project.status === ProjectStatus.COMPLETED) {
-      throw new AppError("Parcel aids cannot be added to a completed or cancelled project", 400);
+    if (project.status !== ProjectStatus.ACTIVE) {
+      throw new AppError("Only active projects can have parcel aids created", 400);
     }
     if (!(await parcelAidRepository.findParcelTemplate(parcelTemplateId, tx))) {
       throw new AppError("Parcel template not found", 404);

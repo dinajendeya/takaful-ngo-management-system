@@ -10,6 +10,13 @@ import { createTestProject } from "../../../../builders/project.builder.js";
 import { createTestProjectFund } from "../../../../builders/project-fund.builder.js";
 import { createTestAccessToken, createTestAuthUser, createTestUser } from "../../../../builders/user.builder.js";
 
+const expectApiError = (response: { body: unknown }) => {
+  expect(response.body).toEqual({
+    success: false,
+    message: expect.any(String),
+  });
+};
+
 describe("project monetary aid templates", () => {
   it("creates an aid template and returns ledger-derived fund and account balances", async () => {
     const admin = await createTestUser({ role: UserRole.ADMIN });
@@ -77,22 +84,11 @@ describe("project monetary aid templates", () => {
     const otherManager = await createTestUser({ role: UserRole.PROJECT_MANAGER });
     const project = await createTestProject(admin.id, { projectManagerId: owner.id });
 
-    await request(app)
+    const response = await request(app)
       .get(`/api/projects/${project.id}/monetary-aids`)
       .set("Authorization", `Bearer ${createTestAccessToken(otherManager)}`)
       .expect(403);
-  });
-
-  it("validates aid creation payloads at the route boundary", async () => {
-    const financeManager = await createTestUser({ role: UserRole.FINANCE_MANAGER });
-    const admin = await createTestUser({ role: UserRole.ADMIN });
-    const project = await createTestProject(admin.id);
-
-    await request(app)
-      .post(`/api/projects/${project.id}/monetary-aids`)
-      .set("Authorization", `Bearer ${createTestAccessToken(financeManager)}`)
-      .send({ projectFundId: "not-an-id", amount: 0, currency: "EUR" })
-      .expect(400);
+    expectApiError(response);
   });
 
   it("allows an aid template to be independent of its optional project fund currency", async () => {

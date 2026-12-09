@@ -38,7 +38,7 @@ export const findForPosting = async (
       id: true,
       projectId: true,
       financialAccountId: true,
-      project: { select: { id: true, projectManagerId: true, name: true } },
+      project: { select: { id: true, projectManagerId: true, name: true, status: true } },
       financialAccount: true,
       createdAt: true,
       updatedAt: true,

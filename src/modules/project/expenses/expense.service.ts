@@ -7,7 +7,13 @@ import * as financialAccountRepository from "../../financial/accounts/account.re
 import * as projectRepository from "../projects/project.repository.js";
 import type { CreateProjectExpenseDto, ListProjectExpensesQuery } from "./expense.types.js";
 import type { AuthUser } from "../../../common/types/auth-user.js";
-import { AuditAction, AuditEntityType, FinancialTransactionType, UserRole } from "../../../generated/prisma/enums.js";
+import {
+  AuditAction,
+  AuditEntityType,
+  FinancialTransactionType,
+  ProjectStatus,
+  UserRole,
+} from "../../../generated/prisma/enums.js";
 import { prisma } from "../../../lib/prisma.js";
 import { getPagination, buildPaginationMeta } from "../../../common/utils/pagination.js";
 import { AppError } from "../../../common/utils/AppError.js";
@@ -25,6 +31,9 @@ export const create = async (data: CreateProjectExpenseDto, requestUser: AuthUse
     await projectFundRepository.lockForPosting(projectFundId, tx);
     const postingFund = await projectFundRepository.findForPosting(projectFundId, tx);
     if (!postingFund) throw new AppError("Project fund not found", 404);
+    if (postingFund.project.status !== ProjectStatus.ACTIVE) {
+      throw new AppError("Only active projects can have expenses recorded", 400);
+    }
     if (
       requestUser.role === UserRole.PROJECT_MANAGER
       && postingFund.project.projectManagerId !== userId

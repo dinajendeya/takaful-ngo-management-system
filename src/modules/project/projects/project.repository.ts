@@ -75,6 +75,15 @@ export const findById = async (
     include: includeRelations,
   });
 
+export const findByName = async (name: string, excludeId?: bigint) =>
+  prisma.project.findFirst({
+    where: {
+      name,
+      ...(excludeId !== undefined && { id: { not: excludeId } }),
+    },
+    select: { id: true },
+  });
+
 export const lockForFinancialPosting = async (
   id: bigint,
   tx: Prisma.TransactionClient,
