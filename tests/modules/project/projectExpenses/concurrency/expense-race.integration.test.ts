@@ -38,8 +38,7 @@ describe("project expense concurrency", () => {
       destinationAccountId: account.id,
     });
 
-    await transactionService.create({
-      transactionType: FinancialTransactionType.ALLOCATION,
+    await transactionService.createAllocation({
       amount: 100,
       sourceAccountId: account.id.toString(),
       projectId: project.id.toString(),

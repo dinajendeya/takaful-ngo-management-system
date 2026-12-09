@@ -32,10 +32,9 @@ describe("financial transfer concurrency", () => {
     const token = createTestAccessToken(admin);
     const transfer = () =>
       request(app)
-        .post("/api/financial/transactions")
+        .post("/api/financial/transactions/transfer")
         .set("Authorization", `Bearer ${token}`)
         .send({
-          transactionType: FinancialTransactionType.TRANSFER,
           amount: 80,
           sourceAccountId: source.id.toString(),
           destinationAccountId: destination.id.toString(),

@@ -35,8 +35,7 @@ describe("project expense ledger", () => {
       destinationAccountId: account.id,
     });
 
-    await transactionService.create({
-      transactionType: FinancialTransactionType.ALLOCATION,
+    await transactionService.createAllocation({
       amount: 100,
       sourceAccountId: account.id.toString(),
       projectId: project.id.toString(),
@@ -99,8 +98,7 @@ describe("project expense ledger", () => {
       amount: 100,
       destinationAccountId: account.id,
     });
-    await transactionService.create({
-      transactionType: FinancialTransactionType.ALLOCATION,
+    await transactionService.createAllocation({
       amount: 60,
       sourceAccountId: account.id.toString(),
       projectId: project.id.toString(),

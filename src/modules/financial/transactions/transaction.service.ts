@@ -3,14 +3,34 @@ import * as transactionRepository from "./transaction.repository.js";
 import * as accountRepository from "../accounts/account.repository.js";
 import * as projectFundRepository from "../../project/project-funds/fund.repository.js";
 import * as projectRepository from "../../project/projects/project.repository.js";
-import type { CreateTransactionDto, ListTransactionsQuery } from "./transaction.type.js";
+import type {
+  CreateAdjustmentDto,
+  CreateAllocationDto,
+  CreateTransferDto,
+  ListTransactionsQuery,
+} from "./transaction.type.js";
+import type { CreateTransactionData } from "./transaction.type.js";
 import type { AuthUser } from "../../../common/types/auth-user.js";
 import { recordAudit } from "../../../common/utils/audit.js";
 import { prisma } from "../../../lib/prisma.js";
-import { AuditAction, AuditEntityType, FinancialTransactionType, UserRole } from "../../../generated/prisma/enums.js";
+import {
+  AuditAction,
+  AuditEntityType,
+  FinancialTransactionType,
+  UserRole,
+} from "../../../generated/prisma/enums.js";
 import type { Prisma } from "../../../generated/prisma/client.js";
 import { buildPaginationMeta, getPagination } from "../../../common/utils/pagination.js";
 import { AppError } from "../../../common/utils/AppError.js";
+
+type AccountSnapshot = Awaited<ReturnType<typeof financialAccountSnapshot>>;
+type ProjectFundSnapshot = Awaited<ReturnType<typeof projectFundSnapshot>>;
+type AuditSnapshots = {
+  sourceAccount: AccountSnapshot | null;
+  destinationAccount: AccountSnapshot | null;
+  projectFund: ProjectFundSnapshot | null;
+  financialTransaction: null;
+};
 
 const getActiveAccount = async (
   tx: Prisma.TransactionClient,
@@ -21,17 +41,6 @@ const getActiveAccount = async (
   if (!account) throw new AppError(`${role} financial account not found`, 404);
   if (!account.isActive) throw new AppError(`${role} financial account is inactive`, 400);
   return account;
-};
-
-const assertCurrencyMatches = (providedCurrency: string | undefined, accountCurrency: string) => {
-  if (providedCurrency !== undefined && providedCurrency !== accountCurrency) {
-    throw new AppError("Transaction currency must match the affected accounts", 400);
-  }
-};
-
-const requiredId = (id: string | undefined, field: string) => {
-  if (!id) throw new AppError(`${field} is required`, 400);
-  return parseId(id);
 };
 
 const financialAccountSnapshot = async (
@@ -59,134 +68,158 @@ const projectFundSnapshot = async (id: bigint, tx: Prisma.TransactionClient) => 
   return { ...fund, allocatedBalance, totalReceived, totalSpent };
 };
 
-export const create = async (data: CreateTransactionDto, requestUser: AuthUser) => {
-  if (
-    data.transactionType !== FinancialTransactionType.ALLOCATION &&
-    data.transactionType !== FinancialTransactionType.TRANSFER
-  ) {
-    throw new AppError(
-      `${data.transactionType} transactions must be created by their dedicated module`,
-      400,
-    );
-  }
+const createAndAudit = async (
+  tx: Prisma.TransactionClient,
+  data: CreateTransactionData,
+  requestUser: AuthUser,
+  action: AuditAction,
+  oldValues: AuditSnapshots,
+) => {
+  const transaction = await transactionRepository.create(data, tx);
+  if (data.projectFundId !== undefined) await projectFundRepository.touch(data.projectFundId, tx);
 
-  return prisma.$transaction(async (tx) => {
+  const [updatedSourceAccount, updatedDestinationAccount, updatedProjectFund] = await Promise.all([
+    data.sourceAccountId ? financialAccountSnapshot(data.sourceAccountId, tx) : null,
+    data.destinationAccountId ? financialAccountSnapshot(data.destinationAccountId, tx) : null,
+    data.projectFundId ? projectFundSnapshot(data.projectFundId, tx) : null,
+  ]);
+
+  await recordAudit({
+    userId: data.createdById,
+    principalType: requestUser.principalType,
+    action,
+    entityType: AuditEntityType.FINANCIAL_TRANSACTION,
+    entityId: transaction.id,
+    oldValues,
+    newValues: {
+      sourceAccount: updatedSourceAccount,
+      destinationAccount: updatedDestinationAccount,
+      projectFund: updatedProjectFund,
+      financialTransaction: transaction,
+    },
+  }, tx);
+  return transaction;
+};
+
+export const createTransfer = async (data: CreateTransferDto, requestUser: AuthUser) =>
+  prisma.$transaction(async (tx) => {
     const userId = parseId(requestUser.sub);
-    const oldValues: Record<string, unknown> = {
-      sourceAccount: null,
-      destinationAccount: null,
+    const sourceAccountId = parseId(data.sourceAccountId);
+    const destinationAccountId = parseId(data.destinationAccountId);
+    if (sourceAccountId === destinationAccountId) {
+      throw new AppError("Source and destination accounts must be different", 400);
+    }
+
+    // Lock account rows in a stable order so concurrent transfers cannot deadlock.
+    for (const id of [sourceAccountId, destinationAccountId].sort((a, b) => a < b ? -1 : 1)) {
+      await accountRepository.lockForPosting(id, tx);
+    }
+    const sourceAccount = await getActiveAccount(tx, sourceAccountId, "Source");
+    const destinationAccount = await getActiveAccount(tx, destinationAccountId, "Destination");
+    if (sourceAccount.currency !== destinationAccount.currency) {
+      throw new AppError("Source and destination accounts must use the same currency", 400);
+    }
+    const sourceBalance = await accountRepository.calculateBalance(sourceAccountId, tx);
+    if (sourceBalance.lessThan(data.amount)) throw new AppError("Insufficient funds", 400);
+
+    const oldValues: AuditSnapshots = {
+      sourceAccount: await financialAccountSnapshot(sourceAccountId, tx),
+      destinationAccount: await financialAccountSnapshot(destinationAccountId, tx),
       projectFund: null,
       financialTransaction: null,
     };
-    let sourceAccountId: bigint | undefined;
-    let destinationAccountId: bigint | undefined;
-    let projectFundId: bigint | undefined;
-    let projectId: bigint | undefined;
-    let currency: string;
+    return createAndAudit(tx, {
+      transactionType: FinancialTransactionType.TRANSFER,
+      amount: data.amount,
+      currency: sourceAccount.currency,
+      ...(data.notes !== undefined && { notes: data.notes }),
+      sourceAccountId,
+      destinationAccountId,
+      createdById: userId,
+    }, requestUser, AuditAction.TRANSFER, oldValues);
+  });
 
-    if (data.transactionType === FinancialTransactionType.TRANSFER) {
-      sourceAccountId = requiredId(data.sourceAccountId, "Source account");
-      destinationAccountId = requiredId(data.destinationAccountId, "Destination account");
-      if (sourceAccountId === destinationAccountId) {
-        throw new AppError("Source and destination accounts must be different", 400);
-      }
-
-      for (const id of [sourceAccountId, destinationAccountId].sort((a, b) => a < b ? -1 : 1)) {
-        await accountRepository.lockForPosting(id, tx);
-      }
-      const sourceAccount = await getActiveAccount(tx, sourceAccountId, "Source");
-      const destinationAccount = await getActiveAccount(tx, destinationAccountId, "Destination");
-      if (sourceAccount.currency !== destinationAccount.currency) {
-        throw new AppError("Source and destination accounts must use the same currency", 400);
-      }
-      assertCurrencyMatches(data.currency, sourceAccount.currency);
-      currency = sourceAccount.currency;
-      const sourceBalance = await accountRepository.calculateBalance(sourceAccountId, tx);
-      if (sourceBalance.lessThan(data.amount)) {
-        throw new AppError("Insufficient funds", 400);
-      }
-      oldValues.sourceAccount = await financialAccountSnapshot(sourceAccountId, tx);
-      oldValues.destinationAccount = await financialAccountSnapshot(destinationAccountId, tx);
-    } else {
-      sourceAccountId = requiredId(data.sourceAccountId, "Source account");
-      projectId = requiredId(data.projectId, "Project");
-      if (data.destinationAccountId !== undefined) {
-        destinationAccountId = parseId(data.destinationAccountId);
-        if (sourceAccountId === destinationAccountId) {
-          throw new AppError("Source and destination accounts must be different", 400);
-        }
-      }
-      const accountIdsToLock = [sourceAccountId, destinationAccountId]
-        .filter((id): id is bigint => id !== undefined)
-        .sort((a, b) => a < b ? -1 : a > b ? 1 : 0);
-      for (const id of accountIdsToLock) {
-        await accountRepository.lockForPosting(id, tx);
-      }
-      const sourceAccount = await getActiveAccount(tx, sourceAccountId, "Source");
-      const destinationAccount = destinationAccountId === undefined
-        ? undefined
-        : await getActiveAccount(tx, destinationAccountId, "Destination");
-      if (destinationAccount && destinationAccount.currency !== sourceAccount.currency) {
-        throw new AppError("Source and destination accounts must use the same currency", 400);
-      }
-      const project = await projectRepository.findById(projectId, tx);
-      if (!project) throw new AppError("Project not found", 404);
-      assertCurrencyMatches(data.currency, sourceAccount.currency);
-      currency = sourceAccount.currency;
-      const availableForAllocation = await accountRepository.calculateAvailableForAllocation(sourceAccountId, tx);
-      if (availableForAllocation.lessThan(data.amount)) {
-        throw new AppError("Insufficient funds", 400);
-      }
-      const fundAccountId = destinationAccountId ?? sourceAccountId;
-      const existingFund = await projectFundRepository.findByProjectFinancialAccount(projectId, fundAccountId, tx);
-      const fund = await projectFundRepository.upsertForDonation(projectId, fundAccountId, tx);
-      projectFundId = fund.id;
-      await projectFundRepository.lockForPosting(projectFundId, tx);
-      oldValues.sourceAccount = await financialAccountSnapshot(sourceAccountId, tx);
-      if (destinationAccountId !== undefined) {
-        oldValues.destinationAccount = await financialAccountSnapshot(destinationAccountId, tx);
-      }
-      oldValues.projectFund = existingFund ? await projectFundSnapshot(projectFundId, tx) : null;
+export const createAllocation = async (data: CreateAllocationDto, requestUser: AuthUser) =>
+  prisma.$transaction(async (tx) => {
+    const userId = parseId(requestUser.sub);
+    const sourceAccountId = parseId(data.sourceAccountId);
+    const destinationAccountId = data.destinationAccountId === undefined
+      ? undefined
+      : parseId(data.destinationAccountId);
+    const projectId = parseId(data.projectId);
+    if (destinationAccountId === sourceAccountId) {
+      throw new AppError("Source and destination accounts must be different", 400);
     }
 
-    const transaction = await transactionRepository.create({
-      transactionType: data.transactionType,
+    const accountIdsToLock = [sourceAccountId, destinationAccountId]
+      .filter((id): id is bigint => id !== undefined)
+      .sort((a, b) => a < b ? -1 : a > b ? 1 : 0);
+    // Lock every affected account in the same order used by transfers.
+    for (const id of accountIdsToLock) await accountRepository.lockForPosting(id, tx);
+
+    const sourceAccount = await getActiveAccount(tx, sourceAccountId, "Source");
+    const destinationAccount = destinationAccountId === undefined
+      ? undefined
+      : await getActiveAccount(tx, destinationAccountId, "Destination");
+    if (destinationAccount && destinationAccount.currency !== sourceAccount.currency) {
+      throw new AppError("Source and destination accounts must use the same currency", 400);
+    }
+    const project = await projectRepository.findById(projectId, tx);
+    if (!project) throw new AppError("Project not found", 404);
+
+    const availableForAllocation = await accountRepository.calculateAvailableForAllocation(sourceAccountId, tx);
+    if (availableForAllocation.lessThan(data.amount)) throw new AppError("Insufficient funds", 400);
+
+    const fundAccountId = destinationAccountId ?? sourceAccountId;
+    const existingFund = await projectFundRepository.findByProjectFinancialAccount(
+      projectId,
+      fundAccountId,
+      tx,
+    );
+    const fund = await projectFundRepository.upsertForDonation(projectId, fundAccountId, tx);
+    await projectFundRepository.lockForPosting(fund.id, tx);
+    const oldValues: AuditSnapshots = {
+      sourceAccount: await financialAccountSnapshot(sourceAccountId, tx),
+      destinationAccount: destinationAccountId === undefined
+        ? null
+        : await financialAccountSnapshot(destinationAccountId, tx),
+      projectFund: existingFund ? await projectFundSnapshot(fund.id, tx) : null,
+      financialTransaction: null,
+    };
+    return createAndAudit(tx, {
+      transactionType: FinancialTransactionType.ALLOCATION,
       amount: data.amount,
-      currency,
+      currency: sourceAccount.currency,
       ...(data.notes !== undefined && { notes: data.notes }),
-      ...(sourceAccountId !== undefined && { sourceAccountId }),
+      sourceAccountId,
       ...(destinationAccountId !== undefined && { destinationAccountId }),
-      ...(projectFundId !== undefined && { projectFundId }),
+      projectFundId: fund.id,
       createdById: userId,
-    }, tx);
-    if (projectFundId !== undefined) await projectFundRepository.touch(projectFundId, tx);
-
-    const [updatedSourceAccount, updatedDestinationAccount, updatedProjectFund] = await Promise.all([
-      sourceAccountId ? financialAccountSnapshot(sourceAccountId, tx) : null,
-      destinationAccountId ? financialAccountSnapshot(destinationAccountId, tx) : null,
-      projectFundId ? projectFundSnapshot(projectFundId, tx) : null,
-    ]);
-
-    const action = data.transactionType === FinancialTransactionType.TRANSFER
-      ? AuditAction.TRANSFER
-      : AuditAction.PROCESS;
-    await recordAudit({
-      userId,
-      principalType: requestUser.principalType,
-      action,
-      entityType: AuditEntityType.FINANCIAL_TRANSACTION,
-      entityId: transaction.id,
-      oldValues,
-      newValues: {
-        sourceAccount: updatedSourceAccount,
-        destinationAccount: updatedDestinationAccount,
-        projectFund: updatedProjectFund,
-        financialTransaction: transaction,
-      },
-    }, tx);
-    return transaction;
+    }, requestUser, AuditAction.PROCESS, oldValues);
   });
-};
+
+export const createAdjustment = async (data: CreateAdjustmentDto, requestUser: AuthUser) =>
+  prisma.$transaction(async (tx) => {
+    const userId = parseId(requestUser.sub);
+    const destinationAccountId = parseId(data.destinationAccountId);
+    await accountRepository.lockForPosting(destinationAccountId, tx);
+    const destinationAccount = await getActiveAccount(tx, destinationAccountId, "Destination");
+    const oldValues: AuditSnapshots = {
+      sourceAccount: null,
+      destinationAccount: await financialAccountSnapshot(destinationAccountId, tx),
+      projectFund: null,
+      financialTransaction: null,
+    };
+
+    return createAndAudit(tx, {
+      transactionType: FinancialTransactionType.ADJUSTMENT,
+      amount: data.amount,
+      currency: destinationAccount.currency,
+      notes: data.notes,
+      destinationAccountId,
+      createdById: userId,
+    }, requestUser, AuditAction.ADJUSTMENT, oldValues);
+  });
 
 export const list = async (query: ListTransactionsQuery, requestUser: AuthUser) => {
   const { skip, take, page, limit } = getPagination(query.page, query.limit);

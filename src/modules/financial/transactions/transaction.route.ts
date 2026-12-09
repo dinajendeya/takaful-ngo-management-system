@@ -5,7 +5,9 @@ import { authorize } from "../../../common/middlewares/authorize.middleware.js";
 import { validate } from "../../../common/middlewares/validate.middleware.js";
 import { UserRole } from "../../../generated/prisma/enums.js";
 import {
-  createTransactionSchema,
+  createAdjustmentSchema,
+  createAllocationSchema,
+  createTransferSchema,
   listTransactionsQuerySchema,
 } from "./transaction.schema.js";
 import { idParamsSchema } from "../../../common/schemas/common.schema.js";
@@ -28,10 +30,22 @@ router.get(
 );
 
 router.post(
-  "/",
+  "/transfer",
+  authorize(UserRole.ADMIN, UserRole.FINANCE_MANAGER, UserRole.BRANCH_MANAGER),
+  validate(createTransferSchema),
+  transactionController.createTransfer,
+);
+router.post(
+  "/allocation",
   authorize(UserRole.ADMIN, UserRole.FINANCE_MANAGER),
-  validate(createTransactionSchema),
-  transactionController.create,
+  validate(createAllocationSchema),
+  transactionController.createAllocation,
+);
+router.post(
+  "/adjustment",
+  authorize(UserRole.ADMIN, UserRole.FINANCE_MANAGER),
+  validate(createAdjustmentSchema),
+  transactionController.createAdjustment,
 );
 
 export default router;
