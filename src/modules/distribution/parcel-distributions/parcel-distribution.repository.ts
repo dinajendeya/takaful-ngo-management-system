@@ -4,7 +4,6 @@ import * as parcelAidRepository from "../../project/parcel-aids/parcel-aid.repos
 
 export const withTransaction = distributionRepository.withTransaction;
 export const createDistribution = distributionRepository.create;
-export const findById = distributionRepository.findById;
 
 export const findProjectForDistribution = async (
   projectId: bigint,

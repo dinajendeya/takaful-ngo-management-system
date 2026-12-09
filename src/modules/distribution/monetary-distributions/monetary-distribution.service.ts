@@ -1,6 +1,5 @@
 import { parseId } from "../../../common/utils/parseId.js";
 import { AppError } from "../../../common/utils/AppError.js";
-import { getPagination, buildPaginationMeta } from "../../../common/utils/pagination.js";
 import type { AuthUser } from "../../../common/types/auth-user.js";
 import {
   AuditAction,
@@ -20,80 +19,6 @@ import * as projectExpenseRepository from "../../project/expenses/expense.reposi
 import * as financialAccountRepository from "../../financial/accounts/account.repository.js";
 import * as financialTransactionRepository from "../../financial/transactions/transaction.repository.js";
 import type { CreateMonetaryDistributionDto } from "./monetary-distribution.types.js";
-import type { DistributionFilters, ListDistributionsQuery } from "../distributions/distribution.types.js";
-
-const getScope = (actor: AuthUser): DistributionFilters => {
-  if (actor.role === UserRole.BRANCH_MANAGER || actor.role === UserRole.DISTRIBUTOR) {
-    if (!actor.branchId) throw new AppError("Forbidden", 403);
-    return {
-      branchId: parseId(actor.branchId),
-      ...(actor.role === UserRole.DISTRIBUTOR && { distributedById: parseId(actor.sub) }),
-    };
-  }
-  return {};
-};
-
-const findMany = async (
-  query: ListDistributionsQuery,
-  filters: DistributionFilters,
-) => {
-  const { skip, take, page, limit } = getPagination(query.page, query.limit);
-  const where = { ...filters, monetaryOnly: true };
-  const [data, total] = await Promise.all([
-    distributionRepository.findMany(where, skip, take),
-    distributionRepository.count(where),
-  ]);
-  return { data, meta: buildPaginationMeta(total, page, limit) };
-};
-
-const projectScope = async (
-  projectIdValue: string,
-  actor: AuthUser,
-): Promise<DistributionFilters> => {
-  const projectId = parseId(projectIdValue);
-  const project = await distributionRepository.findProject(projectId);
-  if (!project) throw new AppError("Project not found", 404);
-  if (
-    actor.role === UserRole.PROJECT_MANAGER
-    && project.projectManagerId !== parseId(actor.sub)
-  ) {
-    throw new AppError("Forbidden", 403);
-  }
-  return { ...getScope(actor), projectId };
-};
-
-export const findAll = async (query: ListDistributionsQuery, actor: AuthUser) => {
-  return findMany(query, getScope(actor));
-};
-
-export const findByProject = async (
-  projectId: string,
-  query: ListDistributionsQuery,
-  actor: AuthUser,
-) => {
-  return findMany(query, await projectScope(projectId, actor));
-};
-
-export const findByDistributor = async (
-  distributorIdValue: string,
-  query: ListDistributionsQuery,
-  actor: AuthUser,
-) => {
-  const distributorId = parseId(distributorIdValue);
-  if (actor.role === UserRole.DISTRIBUTOR && distributorId !== parseId(actor.sub)) {
-    throw new AppError("Forbidden", 403);
-  }
-  return findMany(query, { ...getScope(actor), distributedById: distributorId });
-};
-
-export const findOne = async (idValue: string, actor: AuthUser) => {
-  const distribution = await distributionRepository.findById(
-    parseId(idValue),
-    { ...getScope(actor), monetaryOnly: true },
-  );
-  if (!distribution) throw new AppError("Distribution record not found", 404);
-  return distribution;
-};
 
 const financialAccountSnapshot = async (id: bigint, tx: Parameters<typeof financialAccountRepository.findById>[1]) => {
   const account = await financialAccountRepository.findById(id, tx);

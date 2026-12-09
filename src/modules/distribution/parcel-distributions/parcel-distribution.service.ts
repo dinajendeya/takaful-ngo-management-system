@@ -1,6 +1,5 @@
 import { parseId } from "../../../common/utils/parseId.js";
 import { AppError } from "../../../common/utils/AppError.js";
-import { getPagination, buildPaginationMeta } from "../../../common/utils/pagination.js";
 import type { AuthUser } from "../../../common/types/auth-user.js";
 import {
   AuditAction,
@@ -13,81 +12,6 @@ import * as distributionRepository from "../distributions/distribution.repositor
 import * as parcelDistributionRepository from "./parcel-distribution.repository.js";
 import * as familyService from "../../family/families/family.service.js";
 import type { CreateParcelDistributionDto } from "./parcel-distribution.types.js";
-import type { DistributionFilters, ListDistributionsQuery } from "../distributions/distribution.types.js";
-
-const getScope = (actor: AuthUser): DistributionFilters => {
-  if (actor.role === UserRole.BRANCH_MANAGER || actor.role === UserRole.DISTRIBUTOR) {
-    if (!actor.branchId) throw new AppError("Forbidden", 403);
-    return {
-      branchId: parseId(actor.branchId),
-      ...(actor.role === UserRole.DISTRIBUTOR && { distributedById: parseId(actor.sub) }),
-    };
-  }
-  return {};
-};
-
-const findMany = async (
-  query: ListDistributionsQuery,
-  filters: DistributionFilters,
-) => {
-  const { skip, take, page, limit } = getPagination(query.page, query.limit);
-  const where = { ...filters, parcelOnly: true };
-  const [data, total] = await Promise.all([
-    distributionRepository.findMany(where, skip, take),
-    distributionRepository.count(where),
-  ]);
-  return { data, meta: buildPaginationMeta(total, page, limit) };
-};
-
-const projectScope = async (
-  projectIdValue: string,
-  actor: AuthUser,
-): Promise<DistributionFilters> => {
-  const projectId = parseId(projectIdValue);
-  const project = await distributionRepository.findProject(projectId);
-  if (!project) throw new AppError("Project not found", 404);
-  if (
-    actor.role === UserRole.PROJECT_MANAGER
-    && project.projectManagerId !== parseId(actor.sub)
-  ) {
-    throw new AppError("Forbidden", 403);
-  }
-  return { ...getScope(actor), projectId };
-};
-
-export const findAll = async (query: ListDistributionsQuery, actor: AuthUser) => {
-  return findMany(query, getScope(actor));
-};
-
-export const findByProject = async (
-  projectId: string,
-  query: ListDistributionsQuery,
-  actor: AuthUser,
-) => {
-  return findMany(query, await projectScope(projectId, actor));
-};
-
-export const findByDistributor = async (
-  distributorIdValue: string,
-  query: ListDistributionsQuery,
-  actor: AuthUser,
-) => {
-  const distributorId = parseId(distributorIdValue);
-  if (actor.role === UserRole.DISTRIBUTOR && distributorId !== parseId(actor.sub)) {
-    throw new AppError("Forbidden", 403);
-  }
-  return findMany(query, { ...getScope(actor), distributedById: distributorId });
-};
-
-export const findOne = async (idValue: string, actor: AuthUser) => {
-  const distribution = await distributionRepository.findById(
-    parseId(idValue),
-    { ...getScope(actor), parcelOnly: true },
-  );
-  if (!distribution) throw new AppError("Distribution record not found", 404);
-  return distribution;
-};
-
 export const create = async (data: CreateParcelDistributionDto, requestUser: AuthUser) => {
   const familyId = parseId(data.familyId);
   const projectId = parseId(data.projectId);
@@ -97,9 +21,11 @@ export const create = async (data: CreateParcelDistributionDto, requestUser: Aut
     const family = await familyService.getFamilyForDistribution(familyId.toString());
     if (!family) throw new AppError("Family not found", 404);
 
-    const branchScope = getScope(requestUser).branchId;
-    if (branchScope !== undefined && family.branchId !== branchScope) {
-      throw new AppError("Forbidden", 403);
+    if (
+      (requestUser.role === UserRole.BRANCH_MANAGER || requestUser.role === UserRole.DISTRIBUTOR)
+      && (!requestUser.branchId || family.branchId !== parseId(requestUser.branchId))
+    ) {
+      throw new AppError("You can only distribute to families in your branch", 403);
     }
 
     const project = await parcelDistributionRepository.findProjectForDistribution(projectId, tx);

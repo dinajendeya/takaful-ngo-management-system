@@ -1,44 +1,36 @@
 import { Router } from "express";
 import { authenticate } from "../../../common/middlewares/authenticate.middleware.js";
-import { authorize } from "../../../common/middlewares/authorize.middleware.js";
 import { validate } from "../../../common/middlewares/validate.middleware.js";
+import { idParamsSchema } from "../../../common/schemas/common.schema.js";
+import { authorizeFamilyOrStaff } from "../../family/family-authorization.middleware.js";
 import { UserRole } from "../../../generated/prisma/enums.js";
 import * as distributionController from "./distribution.controller.js";
-import monetaryDistributionRoutes from "../monetary-distributions/monetary-distribution.routes.js";
-import parcelDistributionRoutes from "../parcel-distributions/parcel-distribution.routes.js";
-import {
-  distributorIdParamsSchema,
-  listDistributionsQuerySchema,
-  projectIdParamsSchema,
-} from "./distribution.schema.js";
+import { listDistributionsQuerySchema } from "./distribution.schema.js";
 
 const router = Router();
 
 router.use(authenticate);
 
-router.get(
-  "/project/:projectId",
-  authorize(UserRole.ADMIN, UserRole.BRANCH_MANAGER, UserRole.DISTRIBUTOR, UserRole.PROJECT_MANAGER),
-  validate(projectIdParamsSchema, "params"),
-  validate(listDistributionsQuerySchema, "query"),
-  distributionController.findByProject,
+const canReadDistributions = authorizeFamilyOrStaff(
+  UserRole.ADMIN,
+  UserRole.FINANCE_MANAGER,
+  UserRole.INVENTORY_MANAGER,
+  UserRole.BRANCH_MANAGER,
+  UserRole.DISTRIBUTOR,
+  UserRole.PROJECT_MANAGER,
 );
-router.get(
-  "/distributor/:distributorId",
-  authorize(UserRole.ADMIN, UserRole.BRANCH_MANAGER, UserRole.DISTRIBUTOR),
-  validate(distributorIdParamsSchema, "params"),
-  validate(listDistributionsQuerySchema, "query"),
-  distributionController.findByDistributor,
-);
+
 router.get(
   "/",
-  authorize(UserRole.ADMIN, UserRole.BRANCH_MANAGER, UserRole.DISTRIBUTOR),
+  canReadDistributions,
   validate(listDistributionsQuerySchema, "query"),
   distributionController.findAll,
 );
-
-router.use("/monetary", monetaryDistributionRoutes);
-router.use("/parcels", parcelDistributionRoutes);
+router.get(
+  "/:id",
+  canReadDistributions,
+  validate(idParamsSchema, "params"),
+  distributionController.findOne,
+);
 
 export default router;
-

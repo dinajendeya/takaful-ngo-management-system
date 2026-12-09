@@ -2,11 +2,11 @@ import { prisma } from "../../../lib/prisma.js";
 import type { Prisma } from "../../../generated/prisma/client.js";
 import { FinancialTransactionType } from "../../../generated/prisma/enums.js";
 import { recordAudit } from "../../../common/utils/audit.js";
-import type { CreateDistributionData, DistributionFilters } from "./distribution.types.js";
+import type { CreateDistributionData } from "./distribution.types.js";
 
 type DbClient = Prisma.TransactionClient | typeof prisma;
 
-const includeRelations = {
+const includeRelations = (familyId?: bigint) => ({
   branch: { select: { id: true, name: true } },
   project: {
     select: {
@@ -18,6 +18,7 @@ const includeRelations = {
   },
   distributedBy: { select: { id: true, fullName: true } },
   receivedParcels: {
+    ...(familyId !== undefined && { where: { familyId } }),
     include: {
       family: { select: { id: true, publicId: true, primaryPhone: true } },
       allocation: {
@@ -29,6 +30,7 @@ const includeRelations = {
     },
   },
   receivedMonetaries: {
+    ...(familyId !== undefined && { where: { familyId } }),
     include: {
       family: { select: { id: true, publicId: true, primaryPhone: true } },
       projectMonetaryAid: {
@@ -57,17 +59,6 @@ const includeRelations = {
       },
     },
   },
-};
-
-const buildWhere = (filters: DistributionFilters): Prisma.DistributionWhereInput => ({
-  ...(filters.branchId !== undefined && { branchId: filters.branchId }),
-  ...(filters.distributedById !== undefined && { distributedById: filters.distributedById }),
-  ...(filters.projectId !== undefined && { projectId: filters.projectId }),
-  ...(filters.projectManagerId !== undefined && {
-    project: { projectManagerId: filters.projectManagerId },
-  }),
-  ...(filters.monetaryOnly && { receivedMonetaries: { some: {} } }),
-  ...(filters.parcelOnly && { receivedParcels: { some: {} } }),
 });
 
 export const withTransaction = <T>(work: (tx: Prisma.TransactionClient) => Promise<T>) =>
@@ -97,40 +88,39 @@ export const create = async (data: CreateDistributionData, tx: DbClient = prisma
         },
       }),
     },
-    include: includeRelations,
+    include: includeRelations(),
   });
 
 export const findMany = async (
-  filters: DistributionFilters,
+  where: Prisma.DistributionWhereInput,
   skip: number,
   take: number,
+  familyId?: bigint,
 ) =>
   prisma.distribution.findMany({
-    where: buildWhere(filters),
-    include: includeRelations,
+    where,
+    include: includeRelations(familyId),
     skip,
     take,
     orderBy: { distributedAt: "desc" },
   });
 
-export const count = async (filters: DistributionFilters) =>
-  prisma.distribution.count({ where: buildWhere(filters) });
+export const count = async (where: Prisma.DistributionWhereInput) =>
+  prisma.distribution.count({ where });
 
 export const findById = async (
   id: bigint,
-  filters: DistributionFilters = {},
+  where: Prisma.DistributionWhereInput = {},
   tx: DbClient = prisma,
+  familyId?: bigint,
 ) =>
   tx.distribution.findFirst({
-    where: { id, ...buildWhere(filters) },
-    include: includeRelations,
+    where: { id, AND: [where] },
+    include: includeRelations(familyId),
   });
 
-export const findProject = async (id: bigint) =>
-  prisma.project.findUnique({
-    where: { id },
-    select: { id: true, projectManagerId: true },
-  });
+export const exists = async (id: bigint) =>
+  (await prisma.distribution.findUnique({ where: { id }, select: { id: true } })) !== null;
 
 export const recordDistributionAudit = async (
   data: Parameters<typeof recordAudit>[0],
