@@ -1,10 +1,23 @@
 import { describe, expect, it } from "vitest";
 import request from "supertest";
 import app from "../../../../../src/app.js";
-import { ProjectParcelStatus, UserRole } from "../../../../../src/generated/prisma/enums.js";
+import {
+  AuditAction,
+  AuditEntityType,
+  ProjectParcelStatus,
+  UserRole,
+} from "../../../../../src/generated/prisma/enums.js";
+import { prisma } from "../../../../../src/lib/prisma.js";
 import { createTestParcelTemplate } from "../../../../builders/parcel.builder.js";
 import { createTestProject } from "../../../../builders/project.builder.js";
 import { createTestAccessToken, createTestUser } from "../../../../builders/user.builder.js";
+
+const expectApiError = (response: { body: unknown }) => {
+  expect(response.body).toEqual({
+    success: false,
+    message: expect.any(String),
+  });
+};
 
 describe("project parcel aid CRUD", () => {
   it("allows inventory managers to manage aid targets and scopes project-manager reads", async () => {
@@ -25,6 +38,30 @@ describe("project parcel aid CRUD", () => {
       .send({ parcelTemplateId: template.id.toString(), targetQuantity: 8 })
       .expect(201);
     const aidId = createdResponse.body.data.id as string;
+    await expect(prisma.auditLog.findFirstOrThrow({
+      where: {
+        entityId: BigInt(aidId),
+        entityType: AuditEntityType.PROJECT_PARCEL,
+        action: AuditAction.CREATE,
+      },
+    })).resolves.toMatchObject({
+      newValues: expect.objectContaining({ targetQuantity: 8 }),
+    });
+
+    for (const role of [
+      UserRole.BRANCH_MANAGER,
+      UserRole.FINANCE_MANAGER,
+      UserRole.DISTRIBUTOR,
+      UserRole.PROJECT_MANAGER,
+    ]) {
+      const user = await createTestUser({ role });
+      const deniedCreate = await request(app)
+        .post(url)
+        .set("Authorization", `Bearer ${createTestAccessToken(user)}`)
+        .send({ parcelTemplateId: template.id.toString(), targetQuantity: 3 })
+        .expect(403);
+      expectApiError(deniedCreate);
+    }
 
     await request(app)
       .get(url)
@@ -34,25 +71,43 @@ describe("project parcel aid CRUD", () => {
       .get(`${url}/${aidId}`)
       .set("Authorization", `Bearer ${createTestAccessToken(distributor)}`)
       .expect(200);
-    await request(app)
+    const unscopedAid = await request(app)
       .get(`${url}/${aidId}`)
       .set("Authorization", `Bearer ${createTestAccessToken(otherProjectManager)}`)
       .expect(403);
-    await request(app)
+    expectApiError(unscopedAid);
+    const unscopedProject = await request(app)
       .get(`/api/projects/${otherProject.id}/parcel-aids`)
       .set("Authorization", `Bearer ${createTestAccessToken(projectManager)}`)
       .expect(403);
-    await request(app)
+    expectApiError(unscopedProject);
+    const deniedUpdate = await request(app)
       .patch(`${url}/${aidId}`)
       .set("Authorization", `Bearer ${createTestAccessToken(branchManager)}`)
       .send({ targetQuantity: 10 })
       .expect(403);
+    expectApiError(deniedUpdate);
 
-    await request(app)
+    const updatedResponse = await request(app)
       .patch(`${url}/${aidId}`)
       .set("Authorization", `Bearer ${createTestAccessToken(inventoryManager)}`)
       .send({ targetQuantity: 10 })
       .expect(200);
+    expect(updatedResponse.body.data.targetQuantity).toBe(10);
+    const updateAudit = await prisma.auditLog.findFirstOrThrow({
+      where: {
+        entityId: BigInt(aidId),
+        entityType: AuditEntityType.PROJECT_PARCEL,
+        action: AuditAction.UPDATE,
+      },
+    });
+    expect(updateAudit.oldValues).toMatchObject({
+      projectParcel: { targetQuantity: 8 },
+    });
+    expect(updateAudit.newValues).toMatchObject({
+      projectParcel: { targetQuantity: 10 },
+    });
+
     const cancelledResponse = await request(app)
       .patch(`${url}/${aidId}/cancel`)
       .set("Authorization", `Bearer ${createTestAccessToken(admin)}`)

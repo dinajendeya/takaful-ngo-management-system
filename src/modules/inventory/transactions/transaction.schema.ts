@@ -51,6 +51,14 @@ export const createTransactionSchema = z.object({
   message: "Project allocation transactions must contain parcels only",
   path: ["parcels"],
 })
+.refine((data) => data.transactionType !== "DISTRIBUTION" || (!!data.projectId && !!data.sourceInventoryId), {
+  message: "Project and Source Inventory are required for DISTRIBUTION",
+  path: ["projectId", "sourceInventoryId"],
+})
+.refine((data) => data.transactionType !== "DISTRIBUTION" || (data.parcels.length > 0 && data.items.length === 0), {
+  message: "Distribution transactions must contain parcels only",
+  path: ["parcels"],
+})
 .refine((data) => data.transactionType !== "ADJUSTMENT" || (!!data.sourceInventoryId || !!data.destinationInventoryId), {
   message: "At least one Inventory is required for ADJUSTMENT",
   path: ["sourceInventoryId", "destinationInventoryId"],
@@ -61,8 +69,11 @@ export const createTransactionSchema = z.object({
   message: "Donation ID is only valid for DONATION type",
   path: ["donationId"],
 })
-.refine((data) => data.transactionType === "PROJECT_ALLOCATION" || !data.projectId, {
-  message: "Project ID is only valid for PROJECT_ALLOCATION type",
+.refine((data) =>
+  data.transactionType === "PROJECT_ALLOCATION"
+  || data.transactionType === "DISTRIBUTION"
+  || !data.projectId, {
+  message: "Project ID is only valid for project allocation or distribution",
   path: ["projectId"],
 })
 .refine((data) => data.transactionType === "TRANSFER" || !(data.sourceInventoryId && data.destinationInventoryId), {

@@ -232,7 +232,7 @@ export type ProjectParcelAllocationWhereInput = {
   inventoryId?: Prisma.BigIntFilter<"ProjectParcelAllocation"> | bigint | number
   availableQuantity?: Prisma.IntFilter<"ProjectParcelAllocation"> | number
   beneficiariesCount?: Prisma.IntFilter<"ProjectParcelAllocation"> | number
-  projectParcel?: Prisma.XOR<Prisma.ProjectParcelScalarRelationFilter, Prisma.ProjectParcelWhereInput>
+  projectParcel?: Prisma.XOR<Prisma.ProjectParcelAidScalarRelationFilter, Prisma.ProjectParcelAidWhereInput>
   inventory?: Prisma.XOR<Prisma.InventoryScalarRelationFilter, Prisma.InventoryWhereInput>
   receipts?: Prisma.FamilyReceivedParcelListRelationFilter
 }
@@ -243,7 +243,7 @@ export type ProjectParcelAllocationOrderByWithRelationInput = {
   inventoryId?: Prisma.SortOrder
   availableQuantity?: Prisma.SortOrder
   beneficiariesCount?: Prisma.SortOrder
-  projectParcel?: Prisma.ProjectParcelOrderByWithRelationInput
+  projectParcel?: Prisma.ProjectParcelAidOrderByWithRelationInput
   inventory?: Prisma.InventoryOrderByWithRelationInput
   receipts?: Prisma.FamilyReceivedParcelOrderByRelationAggregateInput
 }
@@ -258,7 +258,7 @@ export type ProjectParcelAllocationWhereUniqueInput = Prisma.AtLeast<{
   inventoryId?: Prisma.BigIntFilter<"ProjectParcelAllocation"> | bigint | number
   availableQuantity?: Prisma.IntFilter<"ProjectParcelAllocation"> | number
   beneficiariesCount?: Prisma.IntFilter<"ProjectParcelAllocation"> | number
-  projectParcel?: Prisma.XOR<Prisma.ProjectParcelScalarRelationFilter, Prisma.ProjectParcelWhereInput>
+  projectParcel?: Prisma.XOR<Prisma.ProjectParcelAidScalarRelationFilter, Prisma.ProjectParcelAidWhereInput>
   inventory?: Prisma.XOR<Prisma.InventoryScalarRelationFilter, Prisma.InventoryWhereInput>
   receipts?: Prisma.FamilyReceivedParcelListRelationFilter
 }, "id" | "projectParcelId_inventoryId">
@@ -291,7 +291,7 @@ export type ProjectParcelAllocationCreateInput = {
   id?: bigint | number
   availableQuantity?: number
   beneficiariesCount?: number
-  projectParcel: Prisma.ProjectParcelCreateNestedOneWithoutAllocationsInput
+  projectParcel: Prisma.ProjectParcelAidCreateNestedOneWithoutAllocationsInput
   inventory: Prisma.InventoryCreateNestedOneWithoutProjectParcelAllocationsInput
   receipts?: Prisma.FamilyReceivedParcelCreateNestedManyWithoutAllocationInput
 }
@@ -309,7 +309,7 @@ export type ProjectParcelAllocationUpdateInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   availableQuantity?: Prisma.IntFieldUpdateOperationsInput | number
   beneficiariesCount?: Prisma.IntFieldUpdateOperationsInput | number
-  projectParcel?: Prisma.ProjectParcelUpdateOneRequiredWithoutAllocationsNestedInput
+  projectParcel?: Prisma.ProjectParcelAidUpdateOneRequiredWithoutAllocationsNestedInput
   inventory?: Prisma.InventoryUpdateOneRequiredWithoutProjectParcelAllocationsNestedInput
   receipts?: Prisma.FamilyReceivedParcelUpdateManyWithoutAllocationNestedInput
 }
@@ -507,7 +507,7 @@ export type ProjectParcelAllocationCreateWithoutInventoryInput = {
   id?: bigint | number
   availableQuantity?: number
   beneficiariesCount?: number
-  projectParcel: Prisma.ProjectParcelCreateNestedOneWithoutAllocationsInput
+  projectParcel: Prisma.ProjectParcelAidCreateNestedOneWithoutAllocationsInput
   receipts?: Prisma.FamilyReceivedParcelCreateNestedManyWithoutAllocationInput
 }
 
@@ -602,7 +602,7 @@ export type ProjectParcelAllocationCreateWithoutReceiptsInput = {
   id?: bigint | number
   availableQuantity?: number
   beneficiariesCount?: number
-  projectParcel: Prisma.ProjectParcelCreateNestedOneWithoutAllocationsInput
+  projectParcel: Prisma.ProjectParcelAidCreateNestedOneWithoutAllocationsInput
   inventory: Prisma.InventoryCreateNestedOneWithoutProjectParcelAllocationsInput
 }
 
@@ -634,7 +634,7 @@ export type ProjectParcelAllocationUpdateWithoutReceiptsInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   availableQuantity?: Prisma.IntFieldUpdateOperationsInput | number
   beneficiariesCount?: Prisma.IntFieldUpdateOperationsInput | number
-  projectParcel?: Prisma.ProjectParcelUpdateOneRequiredWithoutAllocationsNestedInput
+  projectParcel?: Prisma.ProjectParcelAidUpdateOneRequiredWithoutAllocationsNestedInput
   inventory?: Prisma.InventoryUpdateOneRequiredWithoutProjectParcelAllocationsNestedInput
 }
 
@@ -657,7 +657,7 @@ export type ProjectParcelAllocationUpdateWithoutInventoryInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   availableQuantity?: Prisma.IntFieldUpdateOperationsInput | number
   beneficiariesCount?: Prisma.IntFieldUpdateOperationsInput | number
-  projectParcel?: Prisma.ProjectParcelUpdateOneRequiredWithoutAllocationsNestedInput
+  projectParcel?: Prisma.ProjectParcelAidUpdateOneRequiredWithoutAllocationsNestedInput
   receipts?: Prisma.FamilyReceivedParcelUpdateManyWithoutAllocationNestedInput
 }
 
@@ -743,7 +743,7 @@ export type ProjectParcelAllocationSelect<ExtArgs extends runtime.Types.Extensio
   inventoryId?: boolean
   availableQuantity?: boolean
   beneficiariesCount?: boolean
-  projectParcel?: boolean | Prisma.ProjectParcelDefaultArgs<ExtArgs>
+  projectParcel?: boolean | Prisma.ProjectParcelAidDefaultArgs<ExtArgs>
   inventory?: boolean | Prisma.InventoryDefaultArgs<ExtArgs>
   receipts?: boolean | Prisma.ProjectParcelAllocation$receiptsArgs<ExtArgs>
   _count?: boolean | Prisma.ProjectParcelAllocationCountOutputTypeDefaultArgs<ExtArgs>
@@ -755,7 +755,7 @@ export type ProjectParcelAllocationSelectCreateManyAndReturn<ExtArgs extends run
   inventoryId?: boolean
   availableQuantity?: boolean
   beneficiariesCount?: boolean
-  projectParcel?: boolean | Prisma.ProjectParcelDefaultArgs<ExtArgs>
+  projectParcel?: boolean | Prisma.ProjectParcelAidDefaultArgs<ExtArgs>
   inventory?: boolean | Prisma.InventoryDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["projectParcelAllocation"]>
 
@@ -765,7 +765,7 @@ export type ProjectParcelAllocationSelectUpdateManyAndReturn<ExtArgs extends run
   inventoryId?: boolean
   availableQuantity?: boolean
   beneficiariesCount?: boolean
-  projectParcel?: boolean | Prisma.ProjectParcelDefaultArgs<ExtArgs>
+  projectParcel?: boolean | Prisma.ProjectParcelAidDefaultArgs<ExtArgs>
   inventory?: boolean | Prisma.InventoryDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["projectParcelAllocation"]>
 
@@ -779,24 +779,24 @@ export type ProjectParcelAllocationSelectScalar = {
 
 export type ProjectParcelAllocationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "projectParcelId" | "inventoryId" | "availableQuantity" | "beneficiariesCount", ExtArgs["result"]["projectParcelAllocation"]>
 export type ProjectParcelAllocationInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  projectParcel?: boolean | Prisma.ProjectParcelDefaultArgs<ExtArgs>
+  projectParcel?: boolean | Prisma.ProjectParcelAidDefaultArgs<ExtArgs>
   inventory?: boolean | Prisma.InventoryDefaultArgs<ExtArgs>
   receipts?: boolean | Prisma.ProjectParcelAllocation$receiptsArgs<ExtArgs>
   _count?: boolean | Prisma.ProjectParcelAllocationCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type ProjectParcelAllocationIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  projectParcel?: boolean | Prisma.ProjectParcelDefaultArgs<ExtArgs>
+  projectParcel?: boolean | Prisma.ProjectParcelAidDefaultArgs<ExtArgs>
   inventory?: boolean | Prisma.InventoryDefaultArgs<ExtArgs>
 }
 export type ProjectParcelAllocationIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  projectParcel?: boolean | Prisma.ProjectParcelDefaultArgs<ExtArgs>
+  projectParcel?: boolean | Prisma.ProjectParcelAidDefaultArgs<ExtArgs>
   inventory?: boolean | Prisma.InventoryDefaultArgs<ExtArgs>
 }
 
 export type $ProjectParcelAllocationPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "ProjectParcelAllocation"
   objects: {
-    projectParcel: Prisma.$ProjectParcelPayload<ExtArgs>
+    projectParcel: Prisma.$ProjectParcelAidPayload<ExtArgs>
     inventory: Prisma.$InventoryPayload<ExtArgs>
     receipts: Prisma.$FamilyReceivedParcelPayload<ExtArgs>[]
   }
@@ -1200,7 +1200,7 @@ readonly fields: ProjectParcelAllocationFieldRefs;
  */
 export interface Prisma__ProjectParcelAllocationClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
-  projectParcel<T extends Prisma.ProjectParcelDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ProjectParcelDefaultArgs<ExtArgs>>): Prisma.Prisma__ProjectParcelClient<runtime.Types.Result.GetResult<Prisma.$ProjectParcelPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  projectParcel<T extends Prisma.ProjectParcelAidDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ProjectParcelAidDefaultArgs<ExtArgs>>): Prisma.Prisma__ProjectParcelAidClient<runtime.Types.Result.GetResult<Prisma.$ProjectParcelAidPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   inventory<T extends Prisma.InventoryDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.InventoryDefaultArgs<ExtArgs>>): Prisma.Prisma__InventoryClient<runtime.Types.Result.GetResult<Prisma.$InventoryPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   receipts<T extends Prisma.ProjectParcelAllocation$receiptsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ProjectParcelAllocation$receiptsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$FamilyReceivedParcelPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**

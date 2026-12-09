@@ -9,22 +9,42 @@ export const findProjectForDistribution = async (
     select: { id: true, status: true },
   });
 
-export const findAidsForDistribution = async (
-  ids: bigint[],
+export const findAidForDistribution = async (
+  id: bigint,
   tx: Prisma.TransactionClient,
 ) =>
-  tx.projectMonetaryAid.findMany({
-    where: { id: { in: ids } },
-    include: { projectFund: { include: { financialAccount: true } } },
+  tx.projectMonetaryAid.findUnique({
+    where: { id },
+    select: {
+      id: true,
+      projectId: true,
+      amount: true,
+      currency: true,
+      description: true,
+      targetQuantity: true,
+      status: true,
+    },
+  });
+
+export const findFamilyForDistribution = async (
+  id: bigint,
+  tx: Prisma.TransactionClient,
+) =>
+  tx.family.findUnique({
+    where: { id },
+    select: { id: true, branchId: true },
   });
 
 export const findExistingReceipt = async (
   familyId: bigint,
-  aidIds: bigint[],
+  aidId: bigint,
   tx: Prisma.TransactionClient,
 ) =>
   tx.familyReceivedMonetary.findFirst({
-    where: { familyId, projectMonetaryAidId: { in: aidIds } },
+    where: { familyId, projectMonetaryAidId: aidId },
     select: { id: true },
   });
+
+export const countReceivedAids = async (aidId: bigint, tx: Prisma.TransactionClient) =>
+  tx.familyReceivedMonetary.count({ where: { projectMonetaryAidId: aidId } });
 

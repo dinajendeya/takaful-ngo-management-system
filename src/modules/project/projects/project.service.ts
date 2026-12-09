@@ -8,6 +8,10 @@ import { getPagination, buildPaginationMeta } from "../../../common/utils/pagina
 import { AppError } from "../../../common/utils/AppError.js";
 
 export const create = async (data: CreateProjectDto, requestUser: AuthUser) => {
+  if (await projectRepository.findByName(data.name)) {
+    throw new AppError("A project with this name already exists", 409);
+  }
+
   const projectManagerId = data.projectManagerId === undefined || data.projectManagerId === null
     ? data.projectManagerId
     : parseId(data.projectManagerId);
@@ -67,6 +71,9 @@ export const update = async (id: string, data: UpdateProjectDto, requestUser: Au
   const projectId = parseId(id);
   const oldProject = await projectRepository.findById(projectId);
   if (!oldProject) throw new AppError("Project not found", 404);
+  if (data.name !== undefined && await projectRepository.findByName(data.name, projectId)) {
+    throw new AppError("A project with this name already exists", 409);
+  }
 
   const projectManagerId = data.projectManagerId === undefined || data.projectManagerId === null
     ? data.projectManagerId

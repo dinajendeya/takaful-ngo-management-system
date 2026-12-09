@@ -12,6 +12,8 @@ import donorAuth from "../donor-auth/donor-auth.routes.js";
 
 const router = Router();
 
+router.use("/", donorAuth);
+
 router.use(authenticate);
 
 // Donor Portal Routes (DONOR principal only)
@@ -25,6 +27,5 @@ router.get("/:id", authorize(UserRole.ADMIN, UserRole.FINANCE_MANAGER), validate
 router.patch("/:id", authorize(UserRole.ADMIN, UserRole.FINANCE_MANAGER), validate(idParamsSchema, "params"), validate(adminUpdateDonorSchema), donorController.adminUpdateDonor);
 
 router.use("/", donorAccountRoutes);
-router.use("/", donorAuth)
 
 export default router;

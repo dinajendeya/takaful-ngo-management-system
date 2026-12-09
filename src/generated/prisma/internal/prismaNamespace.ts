@@ -412,7 +412,7 @@ export const ModelName = {
   ParcelTemplate: 'ParcelTemplate',
   ParcelItem: 'ParcelItem',
   Project: 'Project',
-  ProjectParcel: 'ProjectParcel',
+  ProjectParcelAid: 'ProjectParcelAid',
   ProjectParcelAllocation: 'ProjectParcelAllocation',
   Distribution: 'Distribution',
   FamilyReceivedParcel: 'FamilyReceivedParcel',
@@ -450,7 +450,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "branch" | "user" | "address" | "family" | "familyMember" | "familyAssessment" | "familyRequest" | "category" | "item" | "inventory" | "inventoryParcel" | "inventoryItem" | "parcelTemplate" | "parcelItem" | "project" | "projectParcel" | "projectParcelAllocation" | "distribution" | "familyReceivedParcel" | "projectMonetaryAid" | "familyReceivedMonetary" | "donor" | "donorAccount" | "donation" | "donationMonetary" | "donationItem" | "donationParcel" | "inventoryTransaction" | "inventoryTransactionItem" | "inventoryTransactionParcel" | "financialAccount" | "expense" | "financialTransaction" | "userSalary" | "salaryPayment" | "projectFund" | "projectExpense" | "auditLog"
+    modelProps: "branch" | "user" | "address" | "family" | "familyMember" | "familyAssessment" | "familyRequest" | "category" | "item" | "inventory" | "inventoryParcel" | "inventoryItem" | "parcelTemplate" | "parcelItem" | "project" | "projectParcelAid" | "projectParcelAllocation" | "distribution" | "familyReceivedParcel" | "projectMonetaryAid" | "familyReceivedMonetary" | "donor" | "donorAccount" | "donation" | "donationMonetary" | "donationItem" | "donationParcel" | "inventoryTransaction" | "inventoryTransactionItem" | "inventoryTransactionParcel" | "financialAccount" | "expense" | "financialTransaction" | "userSalary" | "salaryPayment" | "projectFund" | "projectExpense" | "auditLog"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1564,77 +1564,77 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
-    ProjectParcel: {
-      payload: Prisma.$ProjectParcelPayload<ExtArgs>
-      fields: Prisma.ProjectParcelFieldRefs
+    ProjectParcelAid: {
+      payload: Prisma.$ProjectParcelAidPayload<ExtArgs>
+      fields: Prisma.ProjectParcelAidFieldRefs
       operations: {
         findUnique: {
-          args: Prisma.ProjectParcelFindUniqueArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProjectParcelPayload> | null
+          args: Prisma.ProjectParcelAidFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProjectParcelAidPayload> | null
         }
         findUniqueOrThrow: {
-          args: Prisma.ProjectParcelFindUniqueOrThrowArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProjectParcelPayload>
+          args: Prisma.ProjectParcelAidFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProjectParcelAidPayload>
         }
         findFirst: {
-          args: Prisma.ProjectParcelFindFirstArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProjectParcelPayload> | null
+          args: Prisma.ProjectParcelAidFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProjectParcelAidPayload> | null
         }
         findFirstOrThrow: {
-          args: Prisma.ProjectParcelFindFirstOrThrowArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProjectParcelPayload>
+          args: Prisma.ProjectParcelAidFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProjectParcelAidPayload>
         }
         findMany: {
-          args: Prisma.ProjectParcelFindManyArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProjectParcelPayload>[]
+          args: Prisma.ProjectParcelAidFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProjectParcelAidPayload>[]
         }
         create: {
-          args: Prisma.ProjectParcelCreateArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProjectParcelPayload>
+          args: Prisma.ProjectParcelAidCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProjectParcelAidPayload>
         }
         createMany: {
-          args: Prisma.ProjectParcelCreateManyArgs<ExtArgs>
+          args: Prisma.ProjectParcelAidCreateManyArgs<ExtArgs>
           result: BatchPayload
         }
         createManyAndReturn: {
-          args: Prisma.ProjectParcelCreateManyAndReturnArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProjectParcelPayload>[]
+          args: Prisma.ProjectParcelAidCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProjectParcelAidPayload>[]
         }
         delete: {
-          args: Prisma.ProjectParcelDeleteArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProjectParcelPayload>
+          args: Prisma.ProjectParcelAidDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProjectParcelAidPayload>
         }
         update: {
-          args: Prisma.ProjectParcelUpdateArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProjectParcelPayload>
+          args: Prisma.ProjectParcelAidUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProjectParcelAidPayload>
         }
         deleteMany: {
-          args: Prisma.ProjectParcelDeleteManyArgs<ExtArgs>
+          args: Prisma.ProjectParcelAidDeleteManyArgs<ExtArgs>
           result: BatchPayload
         }
         updateMany: {
-          args: Prisma.ProjectParcelUpdateManyArgs<ExtArgs>
+          args: Prisma.ProjectParcelAidUpdateManyArgs<ExtArgs>
           result: BatchPayload
         }
         updateManyAndReturn: {
-          args: Prisma.ProjectParcelUpdateManyAndReturnArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProjectParcelPayload>[]
+          args: Prisma.ProjectParcelAidUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProjectParcelAidPayload>[]
         }
         upsert: {
-          args: Prisma.ProjectParcelUpsertArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProjectParcelPayload>
+          args: Prisma.ProjectParcelAidUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProjectParcelAidPayload>
         }
         aggregate: {
-          args: Prisma.ProjectParcelAggregateArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.AggregateProjectParcel>
+          args: Prisma.ProjectParcelAidAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateProjectParcelAid>
         }
         groupBy: {
-          args: Prisma.ProjectParcelGroupByArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.ProjectParcelGroupByOutputType>[]
+          args: Prisma.ProjectParcelAidGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ProjectParcelAidGroupByOutputType>[]
         }
         count: {
-          args: Prisma.ProjectParcelCountArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.ProjectParcelCountAggregateOutputType> | number
+          args: Prisma.ProjectParcelAidCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ProjectParcelAidCountAggregateOutputType> | number
         }
       }
     }
@@ -3533,7 +3533,7 @@ export const ProjectScalarFieldEnum = {
 export type ProjectScalarFieldEnum = (typeof ProjectScalarFieldEnum)[keyof typeof ProjectScalarFieldEnum]
 
 
-export const ProjectParcelScalarFieldEnum = {
+export const ProjectParcelAidScalarFieldEnum = {
   id: 'id',
   projectId: 'projectId',
   parcelTemplateId: 'parcelTemplateId',
@@ -3541,7 +3541,7 @@ export const ProjectParcelScalarFieldEnum = {
   status: 'status'
 } as const
 
-export type ProjectParcelScalarFieldEnum = (typeof ProjectParcelScalarFieldEnum)[keyof typeof ProjectParcelScalarFieldEnum]
+export type ProjectParcelAidScalarFieldEnum = (typeof ProjectParcelAidScalarFieldEnum)[keyof typeof ProjectParcelAidScalarFieldEnum]
 
 
 export const ProjectParcelAllocationScalarFieldEnum = {
@@ -3581,6 +3581,7 @@ export const ProjectMonetaryAidScalarFieldEnum = {
   id: 'id',
   projectId: 'projectId',
   projectFundId: 'projectFundId',
+  targetQuantity: 'targetQuantity',
   amount: 'amount',
   currency: 'currency',
   description: 'description',
@@ -3680,6 +3681,7 @@ export const InventoryTransactionScalarFieldEnum = {
   id: 'id',
   transactionType: 'transactionType',
   donationId: 'donationId',
+  distributionId: 'distributionId',
   sourceInventoryId: 'sourceInventoryId',
   destinationInventoryId: 'destinationInventoryId',
   projectId: 'projectId',
@@ -4545,7 +4547,7 @@ export type GlobalOmitConfig = {
   parcelTemplate?: Prisma.ParcelTemplateOmit
   parcelItem?: Prisma.ParcelItemOmit
   project?: Prisma.ProjectOmit
-  projectParcel?: Prisma.ProjectParcelOmit
+  projectParcelAid?: Prisma.ProjectParcelAidOmit
   projectParcelAllocation?: Prisma.ProjectParcelAllocationOmit
   distribution?: Prisma.DistributionOmit
   familyReceivedParcel?: Prisma.FamilyReceivedParcelOmit

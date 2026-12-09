@@ -16,6 +16,7 @@ const transactionAuditActions: Record<InventoryTransactionType, AuditAction> = {
   [InventoryTransactionType.TRANSFER]: AuditAction.TRANSFER,
   [InventoryTransactionType.PROJECT_ALLOCATION]: AuditAction.PROCESS,
   [InventoryTransactionType.ADJUSTMENT]: AuditAction.PROCESS,
+  [InventoryTransactionType.DISTRIBUTION]: AuditAction.DISTRIBUTE,
 };
 
 export const create = async (
@@ -25,6 +26,9 @@ export const create = async (
 ) => {
   if (data.transactionType === InventoryTransactionType.DONATION) {
     throw new AppError("Use the donation receive endpoint to process donated inventory", 400);
+  }
+  if (data.transactionType === InventoryTransactionType.DISTRIBUTION) {
+    throw new AppError("Use the parcel distribution endpoint to process distributions", 400);
   }
 
   const sourceInventoryId = data.sourceInventoryId ? parseId(data.sourceInventoryId) : undefined;

@@ -7,15 +7,17 @@ export type CreateTestProjectMonetaryAidOverrides = Partial<
 
 export const createTestProjectMonetaryAid = (
   projectId: bigint,
-  projectFundId: bigint,
+  projectFundId: bigint | null = null,
   overrides: CreateTestProjectMonetaryAidOverrides = {},
 ) =>
   prisma.projectMonetaryAid.create({
     data: {
       projectId,
       projectFundId,
+      targetQuantity: overrides.targetQuantity ?? 1,
       amount: overrides.amount ?? 100,
-      currency: overrides.currency ?? "USD",
+      currency: overrides.currency === undefined ? "USD" : overrides.currency,
+      ...(overrides.status !== undefined && { status: overrides.status }),
       ...(overrides.description !== undefined && { description: overrides.description }),
     },
   });

@@ -258,7 +258,7 @@ export type ProjectWhereInput = {
   createdAt?: Prisma.DateTimeFilter<"Project"> | Date | string
   createdBy?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   projectManager?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
-  projectParcels?: Prisma.ProjectParcelListRelationFilter
+  projectParcels?: Prisma.ProjectParcelAidListRelationFilter
   distributions?: Prisma.DistributionListRelationFilter
   projectFunds?: Prisma.ProjectFundListRelationFilter
   monetaryAids?: Prisma.ProjectMonetaryAidListRelationFilter
@@ -278,7 +278,7 @@ export type ProjectOrderByWithRelationInput = {
   createdAt?: Prisma.SortOrder
   createdBy?: Prisma.UserOrderByWithRelationInput
   projectManager?: Prisma.UserOrderByWithRelationInput
-  projectParcels?: Prisma.ProjectParcelOrderByRelationAggregateInput
+  projectParcels?: Prisma.ProjectParcelAidOrderByRelationAggregateInput
   distributions?: Prisma.DistributionOrderByRelationAggregateInput
   projectFunds?: Prisma.ProjectFundOrderByRelationAggregateInput
   monetaryAids?: Prisma.ProjectMonetaryAidOrderByRelationAggregateInput
@@ -288,10 +288,10 @@ export type ProjectOrderByWithRelationInput = {
 
 export type ProjectWhereUniqueInput = Prisma.AtLeast<{
   id?: bigint | number
+  name?: string
   AND?: Prisma.ProjectWhereInput | Prisma.ProjectWhereInput[]
   OR?: Prisma.ProjectWhereInput[]
   NOT?: Prisma.ProjectWhereInput | Prisma.ProjectWhereInput[]
-  name?: Prisma.StringFilter<"Project"> | string
   description?: Prisma.StringNullableFilter<"Project"> | string | null
   startDate?: Prisma.DateTimeFilter<"Project"> | Date | string
   endDate?: Prisma.DateTimeNullableFilter<"Project"> | Date | string | null
@@ -301,13 +301,13 @@ export type ProjectWhereUniqueInput = Prisma.AtLeast<{
   createdAt?: Prisma.DateTimeFilter<"Project"> | Date | string
   createdBy?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   projectManager?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
-  projectParcels?: Prisma.ProjectParcelListRelationFilter
+  projectParcels?: Prisma.ProjectParcelAidListRelationFilter
   distributions?: Prisma.DistributionListRelationFilter
   projectFunds?: Prisma.ProjectFundListRelationFilter
   monetaryAids?: Prisma.ProjectMonetaryAidListRelationFilter
   inventoryTransactions?: Prisma.InventoryTransactionListRelationFilter
   donations?: Prisma.DonationListRelationFilter
-}, "id">
+}, "id" | "name">
 
 export type ProjectOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
@@ -351,7 +351,7 @@ export type ProjectCreateInput = {
   createdAt?: Date | string
   createdBy: Prisma.UserCreateNestedOneWithoutCreatedProjectsInput
   projectManager?: Prisma.UserCreateNestedOneWithoutManagedProjectsInput
-  projectParcels?: Prisma.ProjectParcelCreateNestedManyWithoutProjectInput
+  projectParcels?: Prisma.ProjectParcelAidCreateNestedManyWithoutProjectInput
   distributions?: Prisma.DistributionCreateNestedManyWithoutProjectInput
   projectFunds?: Prisma.ProjectFundCreateNestedManyWithoutProjectInput
   monetaryAids?: Prisma.ProjectMonetaryAidCreateNestedManyWithoutProjectInput
@@ -369,7 +369,7 @@ export type ProjectUncheckedCreateInput = {
   createdById: bigint | number
   projectManagerId?: bigint | number | null
   createdAt?: Date | string
-  projectParcels?: Prisma.ProjectParcelUncheckedCreateNestedManyWithoutProjectInput
+  projectParcels?: Prisma.ProjectParcelAidUncheckedCreateNestedManyWithoutProjectInput
   distributions?: Prisma.DistributionUncheckedCreateNestedManyWithoutProjectInput
   projectFunds?: Prisma.ProjectFundUncheckedCreateNestedManyWithoutProjectInput
   monetaryAids?: Prisma.ProjectMonetaryAidUncheckedCreateNestedManyWithoutProjectInput
@@ -387,7 +387,7 @@ export type ProjectUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdBy?: Prisma.UserUpdateOneRequiredWithoutCreatedProjectsNestedInput
   projectManager?: Prisma.UserUpdateOneWithoutManagedProjectsNestedInput
-  projectParcels?: Prisma.ProjectParcelUpdateManyWithoutProjectNestedInput
+  projectParcels?: Prisma.ProjectParcelAidUpdateManyWithoutProjectNestedInput
   distributions?: Prisma.DistributionUpdateManyWithoutProjectNestedInput
   projectFunds?: Prisma.ProjectFundUpdateManyWithoutProjectNestedInput
   monetaryAids?: Prisma.ProjectMonetaryAidUpdateManyWithoutProjectNestedInput
@@ -405,7 +405,7 @@ export type ProjectUncheckedUpdateInput = {
   createdById?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   projectManagerId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  projectParcels?: Prisma.ProjectParcelUncheckedUpdateManyWithoutProjectNestedInput
+  projectParcels?: Prisma.ProjectParcelAidUncheckedUpdateManyWithoutProjectNestedInput
   distributions?: Prisma.DistributionUncheckedUpdateManyWithoutProjectNestedInput
   projectFunds?: Prisma.ProjectFundUncheckedUpdateManyWithoutProjectNestedInput
   monetaryAids?: Prisma.ProjectMonetaryAidUncheckedUpdateManyWithoutProjectNestedInput
@@ -700,7 +700,7 @@ export type ProjectCreateWithoutCreatedByInput = {
   status?: $Enums.ProjectStatus
   createdAt?: Date | string
   projectManager?: Prisma.UserCreateNestedOneWithoutManagedProjectsInput
-  projectParcels?: Prisma.ProjectParcelCreateNestedManyWithoutProjectInput
+  projectParcels?: Prisma.ProjectParcelAidCreateNestedManyWithoutProjectInput
   distributions?: Prisma.DistributionCreateNestedManyWithoutProjectInput
   projectFunds?: Prisma.ProjectFundCreateNestedManyWithoutProjectInput
   monetaryAids?: Prisma.ProjectMonetaryAidCreateNestedManyWithoutProjectInput
@@ -717,7 +717,7 @@ export type ProjectUncheckedCreateWithoutCreatedByInput = {
   status?: $Enums.ProjectStatus
   projectManagerId?: bigint | number | null
   createdAt?: Date | string
-  projectParcels?: Prisma.ProjectParcelUncheckedCreateNestedManyWithoutProjectInput
+  projectParcels?: Prisma.ProjectParcelAidUncheckedCreateNestedManyWithoutProjectInput
   distributions?: Prisma.DistributionUncheckedCreateNestedManyWithoutProjectInput
   projectFunds?: Prisma.ProjectFundUncheckedCreateNestedManyWithoutProjectInput
   monetaryAids?: Prisma.ProjectMonetaryAidUncheckedCreateNestedManyWithoutProjectInput
@@ -744,7 +744,7 @@ export type ProjectCreateWithoutProjectManagerInput = {
   status?: $Enums.ProjectStatus
   createdAt?: Date | string
   createdBy: Prisma.UserCreateNestedOneWithoutCreatedProjectsInput
-  projectParcels?: Prisma.ProjectParcelCreateNestedManyWithoutProjectInput
+  projectParcels?: Prisma.ProjectParcelAidCreateNestedManyWithoutProjectInput
   distributions?: Prisma.DistributionCreateNestedManyWithoutProjectInput
   projectFunds?: Prisma.ProjectFundCreateNestedManyWithoutProjectInput
   monetaryAids?: Prisma.ProjectMonetaryAidCreateNestedManyWithoutProjectInput
@@ -761,7 +761,7 @@ export type ProjectUncheckedCreateWithoutProjectManagerInput = {
   status?: $Enums.ProjectStatus
   createdById: bigint | number
   createdAt?: Date | string
-  projectParcels?: Prisma.ProjectParcelUncheckedCreateNestedManyWithoutProjectInput
+  projectParcels?: Prisma.ProjectParcelAidUncheckedCreateNestedManyWithoutProjectInput
   distributions?: Prisma.DistributionUncheckedCreateNestedManyWithoutProjectInput
   projectFunds?: Prisma.ProjectFundUncheckedCreateNestedManyWithoutProjectInput
   monetaryAids?: Prisma.ProjectMonetaryAidUncheckedCreateNestedManyWithoutProjectInput
@@ -920,7 +920,7 @@ export type ProjectCreateWithoutDistributionsInput = {
   createdAt?: Date | string
   createdBy: Prisma.UserCreateNestedOneWithoutCreatedProjectsInput
   projectManager?: Prisma.UserCreateNestedOneWithoutManagedProjectsInput
-  projectParcels?: Prisma.ProjectParcelCreateNestedManyWithoutProjectInput
+  projectParcels?: Prisma.ProjectParcelAidCreateNestedManyWithoutProjectInput
   projectFunds?: Prisma.ProjectFundCreateNestedManyWithoutProjectInput
   monetaryAids?: Prisma.ProjectMonetaryAidCreateNestedManyWithoutProjectInput
   inventoryTransactions?: Prisma.InventoryTransactionCreateNestedManyWithoutProjectInput
@@ -937,7 +937,7 @@ export type ProjectUncheckedCreateWithoutDistributionsInput = {
   createdById: bigint | number
   projectManagerId?: bigint | number | null
   createdAt?: Date | string
-  projectParcels?: Prisma.ProjectParcelUncheckedCreateNestedManyWithoutProjectInput
+  projectParcels?: Prisma.ProjectParcelAidUncheckedCreateNestedManyWithoutProjectInput
   projectFunds?: Prisma.ProjectFundUncheckedCreateNestedManyWithoutProjectInput
   monetaryAids?: Prisma.ProjectMonetaryAidUncheckedCreateNestedManyWithoutProjectInput
   inventoryTransactions?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutProjectInput
@@ -970,7 +970,7 @@ export type ProjectUpdateWithoutDistributionsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdBy?: Prisma.UserUpdateOneRequiredWithoutCreatedProjectsNestedInput
   projectManager?: Prisma.UserUpdateOneWithoutManagedProjectsNestedInput
-  projectParcels?: Prisma.ProjectParcelUpdateManyWithoutProjectNestedInput
+  projectParcels?: Prisma.ProjectParcelAidUpdateManyWithoutProjectNestedInput
   projectFunds?: Prisma.ProjectFundUpdateManyWithoutProjectNestedInput
   monetaryAids?: Prisma.ProjectMonetaryAidUpdateManyWithoutProjectNestedInput
   inventoryTransactions?: Prisma.InventoryTransactionUpdateManyWithoutProjectNestedInput
@@ -987,7 +987,7 @@ export type ProjectUncheckedUpdateWithoutDistributionsInput = {
   createdById?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   projectManagerId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  projectParcels?: Prisma.ProjectParcelUncheckedUpdateManyWithoutProjectNestedInput
+  projectParcels?: Prisma.ProjectParcelAidUncheckedUpdateManyWithoutProjectNestedInput
   projectFunds?: Prisma.ProjectFundUncheckedUpdateManyWithoutProjectNestedInput
   monetaryAids?: Prisma.ProjectMonetaryAidUncheckedUpdateManyWithoutProjectNestedInput
   inventoryTransactions?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutProjectNestedInput
@@ -1004,7 +1004,7 @@ export type ProjectCreateWithoutMonetaryAidsInput = {
   createdAt?: Date | string
   createdBy: Prisma.UserCreateNestedOneWithoutCreatedProjectsInput
   projectManager?: Prisma.UserCreateNestedOneWithoutManagedProjectsInput
-  projectParcels?: Prisma.ProjectParcelCreateNestedManyWithoutProjectInput
+  projectParcels?: Prisma.ProjectParcelAidCreateNestedManyWithoutProjectInput
   distributions?: Prisma.DistributionCreateNestedManyWithoutProjectInput
   projectFunds?: Prisma.ProjectFundCreateNestedManyWithoutProjectInput
   inventoryTransactions?: Prisma.InventoryTransactionCreateNestedManyWithoutProjectInput
@@ -1021,7 +1021,7 @@ export type ProjectUncheckedCreateWithoutMonetaryAidsInput = {
   createdById: bigint | number
   projectManagerId?: bigint | number | null
   createdAt?: Date | string
-  projectParcels?: Prisma.ProjectParcelUncheckedCreateNestedManyWithoutProjectInput
+  projectParcels?: Prisma.ProjectParcelAidUncheckedCreateNestedManyWithoutProjectInput
   distributions?: Prisma.DistributionUncheckedCreateNestedManyWithoutProjectInput
   projectFunds?: Prisma.ProjectFundUncheckedCreateNestedManyWithoutProjectInput
   inventoryTransactions?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutProjectInput
@@ -1054,7 +1054,7 @@ export type ProjectUpdateWithoutMonetaryAidsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdBy?: Prisma.UserUpdateOneRequiredWithoutCreatedProjectsNestedInput
   projectManager?: Prisma.UserUpdateOneWithoutManagedProjectsNestedInput
-  projectParcels?: Prisma.ProjectParcelUpdateManyWithoutProjectNestedInput
+  projectParcels?: Prisma.ProjectParcelAidUpdateManyWithoutProjectNestedInput
   distributions?: Prisma.DistributionUpdateManyWithoutProjectNestedInput
   projectFunds?: Prisma.ProjectFundUpdateManyWithoutProjectNestedInput
   inventoryTransactions?: Prisma.InventoryTransactionUpdateManyWithoutProjectNestedInput
@@ -1071,7 +1071,7 @@ export type ProjectUncheckedUpdateWithoutMonetaryAidsInput = {
   createdById?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   projectManagerId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  projectParcels?: Prisma.ProjectParcelUncheckedUpdateManyWithoutProjectNestedInput
+  projectParcels?: Prisma.ProjectParcelAidUncheckedUpdateManyWithoutProjectNestedInput
   distributions?: Prisma.DistributionUncheckedUpdateManyWithoutProjectNestedInput
   projectFunds?: Prisma.ProjectFundUncheckedUpdateManyWithoutProjectNestedInput
   inventoryTransactions?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutProjectNestedInput
@@ -1088,7 +1088,7 @@ export type ProjectCreateWithoutDonationsInput = {
   createdAt?: Date | string
   createdBy: Prisma.UserCreateNestedOneWithoutCreatedProjectsInput
   projectManager?: Prisma.UserCreateNestedOneWithoutManagedProjectsInput
-  projectParcels?: Prisma.ProjectParcelCreateNestedManyWithoutProjectInput
+  projectParcels?: Prisma.ProjectParcelAidCreateNestedManyWithoutProjectInput
   distributions?: Prisma.DistributionCreateNestedManyWithoutProjectInput
   projectFunds?: Prisma.ProjectFundCreateNestedManyWithoutProjectInput
   monetaryAids?: Prisma.ProjectMonetaryAidCreateNestedManyWithoutProjectInput
@@ -1105,7 +1105,7 @@ export type ProjectUncheckedCreateWithoutDonationsInput = {
   createdById: bigint | number
   projectManagerId?: bigint | number | null
   createdAt?: Date | string
-  projectParcels?: Prisma.ProjectParcelUncheckedCreateNestedManyWithoutProjectInput
+  projectParcels?: Prisma.ProjectParcelAidUncheckedCreateNestedManyWithoutProjectInput
   distributions?: Prisma.DistributionUncheckedCreateNestedManyWithoutProjectInput
   projectFunds?: Prisma.ProjectFundUncheckedCreateNestedManyWithoutProjectInput
   monetaryAids?: Prisma.ProjectMonetaryAidUncheckedCreateNestedManyWithoutProjectInput
@@ -1138,7 +1138,7 @@ export type ProjectUpdateWithoutDonationsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdBy?: Prisma.UserUpdateOneRequiredWithoutCreatedProjectsNestedInput
   projectManager?: Prisma.UserUpdateOneWithoutManagedProjectsNestedInput
-  projectParcels?: Prisma.ProjectParcelUpdateManyWithoutProjectNestedInput
+  projectParcels?: Prisma.ProjectParcelAidUpdateManyWithoutProjectNestedInput
   distributions?: Prisma.DistributionUpdateManyWithoutProjectNestedInput
   projectFunds?: Prisma.ProjectFundUpdateManyWithoutProjectNestedInput
   monetaryAids?: Prisma.ProjectMonetaryAidUpdateManyWithoutProjectNestedInput
@@ -1155,7 +1155,7 @@ export type ProjectUncheckedUpdateWithoutDonationsInput = {
   createdById?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   projectManagerId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  projectParcels?: Prisma.ProjectParcelUncheckedUpdateManyWithoutProjectNestedInput
+  projectParcels?: Prisma.ProjectParcelAidUncheckedUpdateManyWithoutProjectNestedInput
   distributions?: Prisma.DistributionUncheckedUpdateManyWithoutProjectNestedInput
   projectFunds?: Prisma.ProjectFundUncheckedUpdateManyWithoutProjectNestedInput
   monetaryAids?: Prisma.ProjectMonetaryAidUncheckedUpdateManyWithoutProjectNestedInput
@@ -1172,7 +1172,7 @@ export type ProjectCreateWithoutInventoryTransactionsInput = {
   createdAt?: Date | string
   createdBy: Prisma.UserCreateNestedOneWithoutCreatedProjectsInput
   projectManager?: Prisma.UserCreateNestedOneWithoutManagedProjectsInput
-  projectParcels?: Prisma.ProjectParcelCreateNestedManyWithoutProjectInput
+  projectParcels?: Prisma.ProjectParcelAidCreateNestedManyWithoutProjectInput
   distributions?: Prisma.DistributionCreateNestedManyWithoutProjectInput
   projectFunds?: Prisma.ProjectFundCreateNestedManyWithoutProjectInput
   monetaryAids?: Prisma.ProjectMonetaryAidCreateNestedManyWithoutProjectInput
@@ -1189,7 +1189,7 @@ export type ProjectUncheckedCreateWithoutInventoryTransactionsInput = {
   createdById: bigint | number
   projectManagerId?: bigint | number | null
   createdAt?: Date | string
-  projectParcels?: Prisma.ProjectParcelUncheckedCreateNestedManyWithoutProjectInput
+  projectParcels?: Prisma.ProjectParcelAidUncheckedCreateNestedManyWithoutProjectInput
   distributions?: Prisma.DistributionUncheckedCreateNestedManyWithoutProjectInput
   projectFunds?: Prisma.ProjectFundUncheckedCreateNestedManyWithoutProjectInput
   monetaryAids?: Prisma.ProjectMonetaryAidUncheckedCreateNestedManyWithoutProjectInput
@@ -1222,7 +1222,7 @@ export type ProjectUpdateWithoutInventoryTransactionsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdBy?: Prisma.UserUpdateOneRequiredWithoutCreatedProjectsNestedInput
   projectManager?: Prisma.UserUpdateOneWithoutManagedProjectsNestedInput
-  projectParcels?: Prisma.ProjectParcelUpdateManyWithoutProjectNestedInput
+  projectParcels?: Prisma.ProjectParcelAidUpdateManyWithoutProjectNestedInput
   distributions?: Prisma.DistributionUpdateManyWithoutProjectNestedInput
   projectFunds?: Prisma.ProjectFundUpdateManyWithoutProjectNestedInput
   monetaryAids?: Prisma.ProjectMonetaryAidUpdateManyWithoutProjectNestedInput
@@ -1239,7 +1239,7 @@ export type ProjectUncheckedUpdateWithoutInventoryTransactionsInput = {
   createdById?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   projectManagerId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  projectParcels?: Prisma.ProjectParcelUncheckedUpdateManyWithoutProjectNestedInput
+  projectParcels?: Prisma.ProjectParcelAidUncheckedUpdateManyWithoutProjectNestedInput
   distributions?: Prisma.DistributionUncheckedUpdateManyWithoutProjectNestedInput
   projectFunds?: Prisma.ProjectFundUncheckedUpdateManyWithoutProjectNestedInput
   monetaryAids?: Prisma.ProjectMonetaryAidUncheckedUpdateManyWithoutProjectNestedInput
@@ -1256,7 +1256,7 @@ export type ProjectCreateWithoutProjectFundsInput = {
   createdAt?: Date | string
   createdBy: Prisma.UserCreateNestedOneWithoutCreatedProjectsInput
   projectManager?: Prisma.UserCreateNestedOneWithoutManagedProjectsInput
-  projectParcels?: Prisma.ProjectParcelCreateNestedManyWithoutProjectInput
+  projectParcels?: Prisma.ProjectParcelAidCreateNestedManyWithoutProjectInput
   distributions?: Prisma.DistributionCreateNestedManyWithoutProjectInput
   monetaryAids?: Prisma.ProjectMonetaryAidCreateNestedManyWithoutProjectInput
   inventoryTransactions?: Prisma.InventoryTransactionCreateNestedManyWithoutProjectInput
@@ -1273,7 +1273,7 @@ export type ProjectUncheckedCreateWithoutProjectFundsInput = {
   createdById: bigint | number
   projectManagerId?: bigint | number | null
   createdAt?: Date | string
-  projectParcels?: Prisma.ProjectParcelUncheckedCreateNestedManyWithoutProjectInput
+  projectParcels?: Prisma.ProjectParcelAidUncheckedCreateNestedManyWithoutProjectInput
   distributions?: Prisma.DistributionUncheckedCreateNestedManyWithoutProjectInput
   monetaryAids?: Prisma.ProjectMonetaryAidUncheckedCreateNestedManyWithoutProjectInput
   inventoryTransactions?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutProjectInput
@@ -1306,7 +1306,7 @@ export type ProjectUpdateWithoutProjectFundsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdBy?: Prisma.UserUpdateOneRequiredWithoutCreatedProjectsNestedInput
   projectManager?: Prisma.UserUpdateOneWithoutManagedProjectsNestedInput
-  projectParcels?: Prisma.ProjectParcelUpdateManyWithoutProjectNestedInput
+  projectParcels?: Prisma.ProjectParcelAidUpdateManyWithoutProjectNestedInput
   distributions?: Prisma.DistributionUpdateManyWithoutProjectNestedInput
   monetaryAids?: Prisma.ProjectMonetaryAidUpdateManyWithoutProjectNestedInput
   inventoryTransactions?: Prisma.InventoryTransactionUpdateManyWithoutProjectNestedInput
@@ -1323,7 +1323,7 @@ export type ProjectUncheckedUpdateWithoutProjectFundsInput = {
   createdById?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   projectManagerId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  projectParcels?: Prisma.ProjectParcelUncheckedUpdateManyWithoutProjectNestedInput
+  projectParcels?: Prisma.ProjectParcelAidUncheckedUpdateManyWithoutProjectNestedInput
   distributions?: Prisma.DistributionUncheckedUpdateManyWithoutProjectNestedInput
   monetaryAids?: Prisma.ProjectMonetaryAidUncheckedUpdateManyWithoutProjectNestedInput
   inventoryTransactions?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutProjectNestedInput
@@ -1361,7 +1361,7 @@ export type ProjectUpdateWithoutCreatedByInput = {
   status?: Prisma.EnumProjectStatusFieldUpdateOperationsInput | $Enums.ProjectStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   projectManager?: Prisma.UserUpdateOneWithoutManagedProjectsNestedInput
-  projectParcels?: Prisma.ProjectParcelUpdateManyWithoutProjectNestedInput
+  projectParcels?: Prisma.ProjectParcelAidUpdateManyWithoutProjectNestedInput
   distributions?: Prisma.DistributionUpdateManyWithoutProjectNestedInput
   projectFunds?: Prisma.ProjectFundUpdateManyWithoutProjectNestedInput
   monetaryAids?: Prisma.ProjectMonetaryAidUpdateManyWithoutProjectNestedInput
@@ -1378,7 +1378,7 @@ export type ProjectUncheckedUpdateWithoutCreatedByInput = {
   status?: Prisma.EnumProjectStatusFieldUpdateOperationsInput | $Enums.ProjectStatus
   projectManagerId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  projectParcels?: Prisma.ProjectParcelUncheckedUpdateManyWithoutProjectNestedInput
+  projectParcels?: Prisma.ProjectParcelAidUncheckedUpdateManyWithoutProjectNestedInput
   distributions?: Prisma.DistributionUncheckedUpdateManyWithoutProjectNestedInput
   projectFunds?: Prisma.ProjectFundUncheckedUpdateManyWithoutProjectNestedInput
   monetaryAids?: Prisma.ProjectMonetaryAidUncheckedUpdateManyWithoutProjectNestedInput
@@ -1406,7 +1406,7 @@ export type ProjectUpdateWithoutProjectManagerInput = {
   status?: Prisma.EnumProjectStatusFieldUpdateOperationsInput | $Enums.ProjectStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdBy?: Prisma.UserUpdateOneRequiredWithoutCreatedProjectsNestedInput
-  projectParcels?: Prisma.ProjectParcelUpdateManyWithoutProjectNestedInput
+  projectParcels?: Prisma.ProjectParcelAidUpdateManyWithoutProjectNestedInput
   distributions?: Prisma.DistributionUpdateManyWithoutProjectNestedInput
   projectFunds?: Prisma.ProjectFundUpdateManyWithoutProjectNestedInput
   monetaryAids?: Prisma.ProjectMonetaryAidUpdateManyWithoutProjectNestedInput
@@ -1423,7 +1423,7 @@ export type ProjectUncheckedUpdateWithoutProjectManagerInput = {
   status?: Prisma.EnumProjectStatusFieldUpdateOperationsInput | $Enums.ProjectStatus
   createdById?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  projectParcels?: Prisma.ProjectParcelUncheckedUpdateManyWithoutProjectNestedInput
+  projectParcels?: Prisma.ProjectParcelAidUncheckedUpdateManyWithoutProjectNestedInput
   distributions?: Prisma.DistributionUncheckedUpdateManyWithoutProjectNestedInput
   projectFunds?: Prisma.ProjectFundUncheckedUpdateManyWithoutProjectNestedInput
   monetaryAids?: Prisma.ProjectMonetaryAidUncheckedUpdateManyWithoutProjectNestedInput
@@ -1479,7 +1479,7 @@ export type ProjectCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Exte
  * ProjectCountOutputType without action
  */
 export type ProjectCountOutputTypeCountProjectParcelsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  where?: Prisma.ProjectParcelWhereInput
+  where?: Prisma.ProjectParcelAidWhereInput
 }
 
 /**
@@ -1605,7 +1605,7 @@ export type $ProjectPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
   objects: {
     createdBy: Prisma.$UserPayload<ExtArgs>
     projectManager: Prisma.$UserPayload<ExtArgs> | null
-    projectParcels: Prisma.$ProjectParcelPayload<ExtArgs>[]
+    projectParcels: Prisma.$ProjectParcelAidPayload<ExtArgs>[]
     distributions: Prisma.$DistributionPayload<ExtArgs>[]
     projectFunds: Prisma.$ProjectFundPayload<ExtArgs>[]
     monetaryAids: Prisma.$ProjectMonetaryAidPayload<ExtArgs>[]
@@ -2018,7 +2018,7 @@ export interface Prisma__ProjectClient<T, Null = never, ExtArgs extends runtime.
   readonly [Symbol.toStringTag]: "PrismaPromise"
   createdBy<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   projectManager<T extends Prisma.Project$projectManagerArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Project$projectManagerArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
-  projectParcels<T extends Prisma.Project$projectParcelsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Project$projectParcelsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProjectParcelPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  projectParcels<T extends Prisma.Project$projectParcelsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Project$projectParcelsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProjectParcelAidPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   distributions<T extends Prisma.Project$distributionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Project$distributionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DistributionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   projectFunds<T extends Prisma.Project$projectFundsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Project$projectFundsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProjectFundPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   monetaryAids<T extends Prisma.Project$monetaryAidsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Project$monetaryAidsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProjectMonetaryAidPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -2486,23 +2486,23 @@ export type Project$projectManagerArgs<ExtArgs extends runtime.Types.Extensions.
  */
 export type Project$projectParcelsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   /**
-   * Select specific fields to fetch from the ProjectParcel
+   * Select specific fields to fetch from the ProjectParcelAid
    */
-  select?: Prisma.ProjectParcelSelect<ExtArgs> | null
+  select?: Prisma.ProjectParcelAidSelect<ExtArgs> | null
   /**
-   * Omit specific fields from the ProjectParcel
+   * Omit specific fields from the ProjectParcelAid
    */
-  omit?: Prisma.ProjectParcelOmit<ExtArgs> | null
+  omit?: Prisma.ProjectParcelAidOmit<ExtArgs> | null
   /**
    * Choose, which related nodes to fetch as well
    */
-  include?: Prisma.ProjectParcelInclude<ExtArgs> | null
-  where?: Prisma.ProjectParcelWhereInput
-  orderBy?: Prisma.ProjectParcelOrderByWithRelationInput | Prisma.ProjectParcelOrderByWithRelationInput[]
-  cursor?: Prisma.ProjectParcelWhereUniqueInput
+  include?: Prisma.ProjectParcelAidInclude<ExtArgs> | null
+  where?: Prisma.ProjectParcelAidWhereInput
+  orderBy?: Prisma.ProjectParcelAidOrderByWithRelationInput | Prisma.ProjectParcelAidOrderByWithRelationInput[]
+  cursor?: Prisma.ProjectParcelAidWhereUniqueInput
   take?: number
   skip?: number
-  distinct?: Prisma.ProjectParcelScalarFieldEnum | Prisma.ProjectParcelScalarFieldEnum[]
+  distinct?: Prisma.ProjectParcelAidScalarFieldEnum | Prisma.ProjectParcelAidScalarFieldEnum[]
 }
 
 /**

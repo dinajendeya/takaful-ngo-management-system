@@ -7,12 +7,20 @@ import { createTestProject } from "../../../../builders/project.builder.js";
 import { createTestProjectFund } from "../../../../builders/project-fund.builder.js";
 import { createTestAccessToken, createTestUser } from "../../../../builders/user.builder.js";
 
+const expectApiError = (response: { body: unknown }) => {
+  expect(response.body).toEqual({
+    success: false,
+    message: expect.any(String),
+  });
+};
+
 describe("project fund access", () => {
-  it("shows all funds to finance admins and only assigned funds to project managers", async () => {
+  it("allows finance roles to view all funds and scopes project managers to their projects", async () => {
     const admin = await createTestUser({ role: UserRole.ADMIN });
     const financeManager = await createTestUser({ role: UserRole.FINANCE_MANAGER });
     const managerA = await createTestUser({ role: UserRole.PROJECT_MANAGER });
     const managerB = await createTestUser({ role: UserRole.PROJECT_MANAGER });
+    const distributor = await createTestUser({ role: UserRole.DISTRIBUTOR });
     const projectA = await createTestProject(admin.id, { projectManagerId: managerA.id });
     const projectB = await createTestProject(admin.id, { projectManagerId: managerB.id });
     const account = await createTestFinancialAccount();
@@ -38,5 +46,24 @@ describe("project fund access", () => {
       .expect(200);
     expect(managerResponse.body.data.map((fund: { id: string }) => fund.id))
       .toEqual([fundA.id.toString()]);
+
+    const unscopedManagerResponse = await request(app)
+      .get(`/api/project-funds/${fundB.id}`)
+      .set("Authorization", `Bearer ${createTestAccessToken(managerA)}`)
+      .expect(403);
+    expectApiError(unscopedManagerResponse);
+
+    const distributorResponse = await request(app)
+      .get("/api/project-funds")
+      .set("Authorization", `Bearer ${createTestAccessToken(distributor)}`)
+      .expect(403);
+    expectApiError(distributorResponse);
+
+    const createResponse = await request(app)
+      .post("/api/project-funds")
+      .set("Authorization", `Bearer ${createTestAccessToken(admin)}`)
+      .send({ projectId: projectA.id.toString(), financialAccountId: account.id.toString() })
+      .expect(404);
+    expectApiError(createResponse);
   });
 });

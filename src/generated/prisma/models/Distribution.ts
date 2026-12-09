@@ -241,6 +241,7 @@ export type DistributionWhereInput = {
   distributedBy?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   receivedParcels?: Prisma.FamilyReceivedParcelListRelationFilter
   receivedMonetaries?: Prisma.FamilyReceivedMonetaryListRelationFilter
+  inventoryTransactions?: Prisma.InventoryTransactionListRelationFilter
 }
 
 export type DistributionOrderByWithRelationInput = {
@@ -255,6 +256,7 @@ export type DistributionOrderByWithRelationInput = {
   distributedBy?: Prisma.UserOrderByWithRelationInput
   receivedParcels?: Prisma.FamilyReceivedParcelOrderByRelationAggregateInput
   receivedMonetaries?: Prisma.FamilyReceivedMonetaryOrderByRelationAggregateInput
+  inventoryTransactions?: Prisma.InventoryTransactionOrderByRelationAggregateInput
 }
 
 export type DistributionWhereUniqueInput = Prisma.AtLeast<{
@@ -272,6 +274,7 @@ export type DistributionWhereUniqueInput = Prisma.AtLeast<{
   distributedBy?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   receivedParcels?: Prisma.FamilyReceivedParcelListRelationFilter
   receivedMonetaries?: Prisma.FamilyReceivedMonetaryListRelationFilter
+  inventoryTransactions?: Prisma.InventoryTransactionListRelationFilter
 }, "id">
 
 export type DistributionOrderByWithAggregationInput = {
@@ -309,6 +312,7 @@ export type DistributionCreateInput = {
   distributedBy: Prisma.UserCreateNestedOneWithoutDistributionsInput
   receivedParcels?: Prisma.FamilyReceivedParcelCreateNestedManyWithoutDistributionInput
   receivedMonetaries?: Prisma.FamilyReceivedMonetaryCreateNestedManyWithoutDistributionInput
+  inventoryTransactions?: Prisma.InventoryTransactionCreateNestedManyWithoutDistributionInput
 }
 
 export type DistributionUncheckedCreateInput = {
@@ -320,6 +324,7 @@ export type DistributionUncheckedCreateInput = {
   notes?: string | null
   receivedParcels?: Prisma.FamilyReceivedParcelUncheckedCreateNestedManyWithoutDistributionInput
   receivedMonetaries?: Prisma.FamilyReceivedMonetaryUncheckedCreateNestedManyWithoutDistributionInput
+  inventoryTransactions?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutDistributionInput
 }
 
 export type DistributionUpdateInput = {
@@ -331,6 +336,7 @@ export type DistributionUpdateInput = {
   distributedBy?: Prisma.UserUpdateOneRequiredWithoutDistributionsNestedInput
   receivedParcels?: Prisma.FamilyReceivedParcelUpdateManyWithoutDistributionNestedInput
   receivedMonetaries?: Prisma.FamilyReceivedMonetaryUpdateManyWithoutDistributionNestedInput
+  inventoryTransactions?: Prisma.InventoryTransactionUpdateManyWithoutDistributionNestedInput
 }
 
 export type DistributionUncheckedUpdateInput = {
@@ -342,6 +348,7 @@ export type DistributionUncheckedUpdateInput = {
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receivedParcels?: Prisma.FamilyReceivedParcelUncheckedUpdateManyWithoutDistributionNestedInput
   receivedMonetaries?: Prisma.FamilyReceivedMonetaryUncheckedUpdateManyWithoutDistributionNestedInput
+  inventoryTransactions?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutDistributionNestedInput
 }
 
 export type DistributionCreateManyInput = {
@@ -422,6 +429,11 @@ export type DistributionSumOrderByAggregateInput = {
 export type DistributionScalarRelationFilter = {
   is?: Prisma.DistributionWhereInput
   isNot?: Prisma.DistributionWhereInput
+}
+
+export type DistributionNullableScalarRelationFilter = {
+  is?: Prisma.DistributionWhereInput | null
+  isNot?: Prisma.DistributionWhereInput | null
 }
 
 export type DistributionCreateNestedManyWithoutBranchInput = {
@@ -578,6 +590,22 @@ export type DistributionUpdateOneRequiredWithoutReceivedMonetariesNestedInput = 
   update?: Prisma.XOR<Prisma.XOR<Prisma.DistributionUpdateToOneWithWhereWithoutReceivedMonetariesInput, Prisma.DistributionUpdateWithoutReceivedMonetariesInput>, Prisma.DistributionUncheckedUpdateWithoutReceivedMonetariesInput>
 }
 
+export type DistributionCreateNestedOneWithoutInventoryTransactionsInput = {
+  create?: Prisma.XOR<Prisma.DistributionCreateWithoutInventoryTransactionsInput, Prisma.DistributionUncheckedCreateWithoutInventoryTransactionsInput>
+  connectOrCreate?: Prisma.DistributionCreateOrConnectWithoutInventoryTransactionsInput
+  connect?: Prisma.DistributionWhereUniqueInput
+}
+
+export type DistributionUpdateOneWithoutInventoryTransactionsNestedInput = {
+  create?: Prisma.XOR<Prisma.DistributionCreateWithoutInventoryTransactionsInput, Prisma.DistributionUncheckedCreateWithoutInventoryTransactionsInput>
+  connectOrCreate?: Prisma.DistributionCreateOrConnectWithoutInventoryTransactionsInput
+  upsert?: Prisma.DistributionUpsertWithoutInventoryTransactionsInput
+  disconnect?: Prisma.DistributionWhereInput | boolean
+  delete?: Prisma.DistributionWhereInput | boolean
+  connect?: Prisma.DistributionWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.DistributionUpdateToOneWithWhereWithoutInventoryTransactionsInput, Prisma.DistributionUpdateWithoutInventoryTransactionsInput>, Prisma.DistributionUncheckedUpdateWithoutInventoryTransactionsInput>
+}
+
 export type DistributionCreateWithoutBranchInput = {
   id?: bigint | number
   distributedAt?: Date | string
@@ -586,6 +614,7 @@ export type DistributionCreateWithoutBranchInput = {
   distributedBy: Prisma.UserCreateNestedOneWithoutDistributionsInput
   receivedParcels?: Prisma.FamilyReceivedParcelCreateNestedManyWithoutDistributionInput
   receivedMonetaries?: Prisma.FamilyReceivedMonetaryCreateNestedManyWithoutDistributionInput
+  inventoryTransactions?: Prisma.InventoryTransactionCreateNestedManyWithoutDistributionInput
 }
 
 export type DistributionUncheckedCreateWithoutBranchInput = {
@@ -596,6 +625,7 @@ export type DistributionUncheckedCreateWithoutBranchInput = {
   notes?: string | null
   receivedParcels?: Prisma.FamilyReceivedParcelUncheckedCreateNestedManyWithoutDistributionInput
   receivedMonetaries?: Prisma.FamilyReceivedMonetaryUncheckedCreateNestedManyWithoutDistributionInput
+  inventoryTransactions?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutDistributionInput
 }
 
 export type DistributionCreateOrConnectWithoutBranchInput = {
@@ -644,6 +674,7 @@ export type DistributionCreateWithoutDistributedByInput = {
   project: Prisma.ProjectCreateNestedOneWithoutDistributionsInput
   receivedParcels?: Prisma.FamilyReceivedParcelCreateNestedManyWithoutDistributionInput
   receivedMonetaries?: Prisma.FamilyReceivedMonetaryCreateNestedManyWithoutDistributionInput
+  inventoryTransactions?: Prisma.InventoryTransactionCreateNestedManyWithoutDistributionInput
 }
 
 export type DistributionUncheckedCreateWithoutDistributedByInput = {
@@ -654,6 +685,7 @@ export type DistributionUncheckedCreateWithoutDistributedByInput = {
   notes?: string | null
   receivedParcels?: Prisma.FamilyReceivedParcelUncheckedCreateNestedManyWithoutDistributionInput
   receivedMonetaries?: Prisma.FamilyReceivedMonetaryUncheckedCreateNestedManyWithoutDistributionInput
+  inventoryTransactions?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutDistributionInput
 }
 
 export type DistributionCreateOrConnectWithoutDistributedByInput = {
@@ -690,6 +722,7 @@ export type DistributionCreateWithoutProjectInput = {
   distributedBy: Prisma.UserCreateNestedOneWithoutDistributionsInput
   receivedParcels?: Prisma.FamilyReceivedParcelCreateNestedManyWithoutDistributionInput
   receivedMonetaries?: Prisma.FamilyReceivedMonetaryCreateNestedManyWithoutDistributionInput
+  inventoryTransactions?: Prisma.InventoryTransactionCreateNestedManyWithoutDistributionInput
 }
 
 export type DistributionUncheckedCreateWithoutProjectInput = {
@@ -700,6 +733,7 @@ export type DistributionUncheckedCreateWithoutProjectInput = {
   notes?: string | null
   receivedParcels?: Prisma.FamilyReceivedParcelUncheckedCreateNestedManyWithoutDistributionInput
   receivedMonetaries?: Prisma.FamilyReceivedMonetaryUncheckedCreateNestedManyWithoutDistributionInput
+  inventoryTransactions?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutDistributionInput
 }
 
 export type DistributionCreateOrConnectWithoutProjectInput = {
@@ -736,6 +770,7 @@ export type DistributionCreateWithoutReceivedParcelsInput = {
   project: Prisma.ProjectCreateNestedOneWithoutDistributionsInput
   distributedBy: Prisma.UserCreateNestedOneWithoutDistributionsInput
   receivedMonetaries?: Prisma.FamilyReceivedMonetaryCreateNestedManyWithoutDistributionInput
+  inventoryTransactions?: Prisma.InventoryTransactionCreateNestedManyWithoutDistributionInput
 }
 
 export type DistributionUncheckedCreateWithoutReceivedParcelsInput = {
@@ -746,6 +781,7 @@ export type DistributionUncheckedCreateWithoutReceivedParcelsInput = {
   distributedAt?: Date | string
   notes?: string | null
   receivedMonetaries?: Prisma.FamilyReceivedMonetaryUncheckedCreateNestedManyWithoutDistributionInput
+  inventoryTransactions?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutDistributionInput
 }
 
 export type DistributionCreateOrConnectWithoutReceivedParcelsInput = {
@@ -772,6 +808,7 @@ export type DistributionUpdateWithoutReceivedParcelsInput = {
   project?: Prisma.ProjectUpdateOneRequiredWithoutDistributionsNestedInput
   distributedBy?: Prisma.UserUpdateOneRequiredWithoutDistributionsNestedInput
   receivedMonetaries?: Prisma.FamilyReceivedMonetaryUpdateManyWithoutDistributionNestedInput
+  inventoryTransactions?: Prisma.InventoryTransactionUpdateManyWithoutDistributionNestedInput
 }
 
 export type DistributionUncheckedUpdateWithoutReceivedParcelsInput = {
@@ -782,6 +819,7 @@ export type DistributionUncheckedUpdateWithoutReceivedParcelsInput = {
   distributedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receivedMonetaries?: Prisma.FamilyReceivedMonetaryUncheckedUpdateManyWithoutDistributionNestedInput
+  inventoryTransactions?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutDistributionNestedInput
 }
 
 export type DistributionCreateWithoutReceivedMonetariesInput = {
@@ -792,6 +830,7 @@ export type DistributionCreateWithoutReceivedMonetariesInput = {
   project: Prisma.ProjectCreateNestedOneWithoutDistributionsInput
   distributedBy: Prisma.UserCreateNestedOneWithoutDistributionsInput
   receivedParcels?: Prisma.FamilyReceivedParcelCreateNestedManyWithoutDistributionInput
+  inventoryTransactions?: Prisma.InventoryTransactionCreateNestedManyWithoutDistributionInput
 }
 
 export type DistributionUncheckedCreateWithoutReceivedMonetariesInput = {
@@ -802,6 +841,7 @@ export type DistributionUncheckedCreateWithoutReceivedMonetariesInput = {
   distributedAt?: Date | string
   notes?: string | null
   receivedParcels?: Prisma.FamilyReceivedParcelUncheckedCreateNestedManyWithoutDistributionInput
+  inventoryTransactions?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutDistributionInput
 }
 
 export type DistributionCreateOrConnectWithoutReceivedMonetariesInput = {
@@ -828,6 +868,7 @@ export type DistributionUpdateWithoutReceivedMonetariesInput = {
   project?: Prisma.ProjectUpdateOneRequiredWithoutDistributionsNestedInput
   distributedBy?: Prisma.UserUpdateOneRequiredWithoutDistributionsNestedInput
   receivedParcels?: Prisma.FamilyReceivedParcelUpdateManyWithoutDistributionNestedInput
+  inventoryTransactions?: Prisma.InventoryTransactionUpdateManyWithoutDistributionNestedInput
 }
 
 export type DistributionUncheckedUpdateWithoutReceivedMonetariesInput = {
@@ -838,6 +879,67 @@ export type DistributionUncheckedUpdateWithoutReceivedMonetariesInput = {
   distributedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receivedParcels?: Prisma.FamilyReceivedParcelUncheckedUpdateManyWithoutDistributionNestedInput
+  inventoryTransactions?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutDistributionNestedInput
+}
+
+export type DistributionCreateWithoutInventoryTransactionsInput = {
+  id?: bigint | number
+  distributedAt?: Date | string
+  notes?: string | null
+  branch: Prisma.BranchCreateNestedOneWithoutDistributionsInput
+  project: Prisma.ProjectCreateNestedOneWithoutDistributionsInput
+  distributedBy: Prisma.UserCreateNestedOneWithoutDistributionsInput
+  receivedParcels?: Prisma.FamilyReceivedParcelCreateNestedManyWithoutDistributionInput
+  receivedMonetaries?: Prisma.FamilyReceivedMonetaryCreateNestedManyWithoutDistributionInput
+}
+
+export type DistributionUncheckedCreateWithoutInventoryTransactionsInput = {
+  id?: bigint | number
+  branchId: bigint | number
+  projectId: bigint | number
+  distributedById: bigint | number
+  distributedAt?: Date | string
+  notes?: string | null
+  receivedParcels?: Prisma.FamilyReceivedParcelUncheckedCreateNestedManyWithoutDistributionInput
+  receivedMonetaries?: Prisma.FamilyReceivedMonetaryUncheckedCreateNestedManyWithoutDistributionInput
+}
+
+export type DistributionCreateOrConnectWithoutInventoryTransactionsInput = {
+  where: Prisma.DistributionWhereUniqueInput
+  create: Prisma.XOR<Prisma.DistributionCreateWithoutInventoryTransactionsInput, Prisma.DistributionUncheckedCreateWithoutInventoryTransactionsInput>
+}
+
+export type DistributionUpsertWithoutInventoryTransactionsInput = {
+  update: Prisma.XOR<Prisma.DistributionUpdateWithoutInventoryTransactionsInput, Prisma.DistributionUncheckedUpdateWithoutInventoryTransactionsInput>
+  create: Prisma.XOR<Prisma.DistributionCreateWithoutInventoryTransactionsInput, Prisma.DistributionUncheckedCreateWithoutInventoryTransactionsInput>
+  where?: Prisma.DistributionWhereInput
+}
+
+export type DistributionUpdateToOneWithWhereWithoutInventoryTransactionsInput = {
+  where?: Prisma.DistributionWhereInput
+  data: Prisma.XOR<Prisma.DistributionUpdateWithoutInventoryTransactionsInput, Prisma.DistributionUncheckedUpdateWithoutInventoryTransactionsInput>
+}
+
+export type DistributionUpdateWithoutInventoryTransactionsInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  distributedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  branch?: Prisma.BranchUpdateOneRequiredWithoutDistributionsNestedInput
+  project?: Prisma.ProjectUpdateOneRequiredWithoutDistributionsNestedInput
+  distributedBy?: Prisma.UserUpdateOneRequiredWithoutDistributionsNestedInput
+  receivedParcels?: Prisma.FamilyReceivedParcelUpdateManyWithoutDistributionNestedInput
+  receivedMonetaries?: Prisma.FamilyReceivedMonetaryUpdateManyWithoutDistributionNestedInput
+}
+
+export type DistributionUncheckedUpdateWithoutInventoryTransactionsInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  branchId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  projectId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  distributedById?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  distributedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receivedParcels?: Prisma.FamilyReceivedParcelUncheckedUpdateManyWithoutDistributionNestedInput
+  receivedMonetaries?: Prisma.FamilyReceivedMonetaryUncheckedUpdateManyWithoutDistributionNestedInput
 }
 
 export type DistributionCreateManyBranchInput = {
@@ -856,6 +958,7 @@ export type DistributionUpdateWithoutBranchInput = {
   distributedBy?: Prisma.UserUpdateOneRequiredWithoutDistributionsNestedInput
   receivedParcels?: Prisma.FamilyReceivedParcelUpdateManyWithoutDistributionNestedInput
   receivedMonetaries?: Prisma.FamilyReceivedMonetaryUpdateManyWithoutDistributionNestedInput
+  inventoryTransactions?: Prisma.InventoryTransactionUpdateManyWithoutDistributionNestedInput
 }
 
 export type DistributionUncheckedUpdateWithoutBranchInput = {
@@ -866,6 +969,7 @@ export type DistributionUncheckedUpdateWithoutBranchInput = {
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receivedParcels?: Prisma.FamilyReceivedParcelUncheckedUpdateManyWithoutDistributionNestedInput
   receivedMonetaries?: Prisma.FamilyReceivedMonetaryUncheckedUpdateManyWithoutDistributionNestedInput
+  inventoryTransactions?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutDistributionNestedInput
 }
 
 export type DistributionUncheckedUpdateManyWithoutBranchInput = {
@@ -892,6 +996,7 @@ export type DistributionUpdateWithoutDistributedByInput = {
   project?: Prisma.ProjectUpdateOneRequiredWithoutDistributionsNestedInput
   receivedParcels?: Prisma.FamilyReceivedParcelUpdateManyWithoutDistributionNestedInput
   receivedMonetaries?: Prisma.FamilyReceivedMonetaryUpdateManyWithoutDistributionNestedInput
+  inventoryTransactions?: Prisma.InventoryTransactionUpdateManyWithoutDistributionNestedInput
 }
 
 export type DistributionUncheckedUpdateWithoutDistributedByInput = {
@@ -902,6 +1007,7 @@ export type DistributionUncheckedUpdateWithoutDistributedByInput = {
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receivedParcels?: Prisma.FamilyReceivedParcelUncheckedUpdateManyWithoutDistributionNestedInput
   receivedMonetaries?: Prisma.FamilyReceivedMonetaryUncheckedUpdateManyWithoutDistributionNestedInput
+  inventoryTransactions?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutDistributionNestedInput
 }
 
 export type DistributionUncheckedUpdateManyWithoutDistributedByInput = {
@@ -928,6 +1034,7 @@ export type DistributionUpdateWithoutProjectInput = {
   distributedBy?: Prisma.UserUpdateOneRequiredWithoutDistributionsNestedInput
   receivedParcels?: Prisma.FamilyReceivedParcelUpdateManyWithoutDistributionNestedInput
   receivedMonetaries?: Prisma.FamilyReceivedMonetaryUpdateManyWithoutDistributionNestedInput
+  inventoryTransactions?: Prisma.InventoryTransactionUpdateManyWithoutDistributionNestedInput
 }
 
 export type DistributionUncheckedUpdateWithoutProjectInput = {
@@ -938,6 +1045,7 @@ export type DistributionUncheckedUpdateWithoutProjectInput = {
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receivedParcels?: Prisma.FamilyReceivedParcelUncheckedUpdateManyWithoutDistributionNestedInput
   receivedMonetaries?: Prisma.FamilyReceivedMonetaryUncheckedUpdateManyWithoutDistributionNestedInput
+  inventoryTransactions?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutDistributionNestedInput
 }
 
 export type DistributionUncheckedUpdateManyWithoutProjectInput = {
@@ -956,11 +1064,13 @@ export type DistributionUncheckedUpdateManyWithoutProjectInput = {
 export type DistributionCountOutputType = {
   receivedParcels: number
   receivedMonetaries: number
+  inventoryTransactions: number
 }
 
 export type DistributionCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   receivedParcels?: boolean | DistributionCountOutputTypeCountReceivedParcelsArgs
   receivedMonetaries?: boolean | DistributionCountOutputTypeCountReceivedMonetariesArgs
+  inventoryTransactions?: boolean | DistributionCountOutputTypeCountInventoryTransactionsArgs
 }
 
 /**
@@ -987,6 +1097,13 @@ export type DistributionCountOutputTypeCountReceivedMonetariesArgs<ExtArgs exten
   where?: Prisma.FamilyReceivedMonetaryWhereInput
 }
 
+/**
+ * DistributionCountOutputType without action
+ */
+export type DistributionCountOutputTypeCountInventoryTransactionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.InventoryTransactionWhereInput
+}
+
 
 export type DistributionSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1000,6 +1117,7 @@ export type DistributionSelect<ExtArgs extends runtime.Types.Extensions.Internal
   distributedBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   receivedParcels?: boolean | Prisma.Distribution$receivedParcelsArgs<ExtArgs>
   receivedMonetaries?: boolean | Prisma.Distribution$receivedMonetariesArgs<ExtArgs>
+  inventoryTransactions?: boolean | Prisma.Distribution$inventoryTransactionsArgs<ExtArgs>
   _count?: boolean | Prisma.DistributionCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["distribution"]>
 
@@ -1043,6 +1161,7 @@ export type DistributionInclude<ExtArgs extends runtime.Types.Extensions.Interna
   distributedBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   receivedParcels?: boolean | Prisma.Distribution$receivedParcelsArgs<ExtArgs>
   receivedMonetaries?: boolean | Prisma.Distribution$receivedMonetariesArgs<ExtArgs>
+  inventoryTransactions?: boolean | Prisma.Distribution$inventoryTransactionsArgs<ExtArgs>
   _count?: boolean | Prisma.DistributionCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type DistributionIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1064,6 +1183,7 @@ export type $DistributionPayload<ExtArgs extends runtime.Types.Extensions.Intern
     distributedBy: Prisma.$UserPayload<ExtArgs>
     receivedParcels: Prisma.$FamilyReceivedParcelPayload<ExtArgs>[]
     receivedMonetaries: Prisma.$FamilyReceivedMonetaryPayload<ExtArgs>[]
+    inventoryTransactions: Prisma.$InventoryTransactionPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: bigint
@@ -1471,6 +1591,7 @@ export interface Prisma__DistributionClient<T, Null = never, ExtArgs extends run
   distributedBy<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   receivedParcels<T extends Prisma.Distribution$receivedParcelsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Distribution$receivedParcelsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$FamilyReceivedParcelPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   receivedMonetaries<T extends Prisma.Distribution$receivedMonetariesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Distribution$receivedMonetariesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$FamilyReceivedMonetaryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  inventoryTransactions<T extends Prisma.Distribution$inventoryTransactionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Distribution$inventoryTransactionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InventoryTransactionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1952,6 +2073,30 @@ export type Distribution$receivedMonetariesArgs<ExtArgs extends runtime.Types.Ex
   take?: number
   skip?: number
   distinct?: Prisma.FamilyReceivedMonetaryScalarFieldEnum | Prisma.FamilyReceivedMonetaryScalarFieldEnum[]
+}
+
+/**
+ * Distribution.inventoryTransactions
+ */
+export type Distribution$inventoryTransactionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the InventoryTransaction
+   */
+  select?: Prisma.InventoryTransactionSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the InventoryTransaction
+   */
+  omit?: Prisma.InventoryTransactionOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.InventoryTransactionInclude<ExtArgs> | null
+  where?: Prisma.InventoryTransactionWhereInput
+  orderBy?: Prisma.InventoryTransactionOrderByWithRelationInput | Prisma.InventoryTransactionOrderByWithRelationInput[]
+  cursor?: Prisma.InventoryTransactionWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.InventoryTransactionScalarFieldEnum | Prisma.InventoryTransactionScalarFieldEnum[]
 }
 
 /**

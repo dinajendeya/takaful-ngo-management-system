@@ -231,7 +231,7 @@ export type ParcelTemplateWhereInput = {
   createdBy?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   inventoryParcels?: Prisma.InventoryParcelListRelationFilter
   parcelItems?: Prisma.ParcelItemListRelationFilter
-  projectParcels?: Prisma.ProjectParcelListRelationFilter
+  projectParcels?: Prisma.ProjectParcelAidListRelationFilter
   inventoryTransactionParcels?: Prisma.InventoryTransactionParcelListRelationFilter
   pledgedDonations?: Prisma.DonationParcelListRelationFilter
 }
@@ -246,7 +246,7 @@ export type ParcelTemplateOrderByWithRelationInput = {
   createdBy?: Prisma.UserOrderByWithRelationInput
   inventoryParcels?: Prisma.InventoryParcelOrderByRelationAggregateInput
   parcelItems?: Prisma.ParcelItemOrderByRelationAggregateInput
-  projectParcels?: Prisma.ProjectParcelOrderByRelationAggregateInput
+  projectParcels?: Prisma.ProjectParcelAidOrderByRelationAggregateInput
   inventoryTransactionParcels?: Prisma.InventoryTransactionParcelOrderByRelationAggregateInput
   pledgedDonations?: Prisma.DonationParcelOrderByRelationAggregateInput
 }
@@ -264,7 +264,7 @@ export type ParcelTemplateWhereUniqueInput = Prisma.AtLeast<{
   createdBy?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   inventoryParcels?: Prisma.InventoryParcelListRelationFilter
   parcelItems?: Prisma.ParcelItemListRelationFilter
-  projectParcels?: Prisma.ProjectParcelListRelationFilter
+  projectParcels?: Prisma.ProjectParcelAidListRelationFilter
   inventoryTransactionParcels?: Prisma.InventoryTransactionParcelListRelationFilter
   pledgedDonations?: Prisma.DonationParcelListRelationFilter
 }, "id">
@@ -304,7 +304,7 @@ export type ParcelTemplateCreateInput = {
   createdBy: Prisma.UserCreateNestedOneWithoutCreatedParcelTemplatesInput
   inventoryParcels?: Prisma.InventoryParcelCreateNestedManyWithoutParcelTemplateInput
   parcelItems?: Prisma.ParcelItemCreateNestedManyWithoutParcelTemplateInput
-  projectParcels?: Prisma.ProjectParcelCreateNestedManyWithoutParcelTemplateInput
+  projectParcels?: Prisma.ProjectParcelAidCreateNestedManyWithoutParcelTemplateInput
   inventoryTransactionParcels?: Prisma.InventoryTransactionParcelCreateNestedManyWithoutParcelTemplateInput
   pledgedDonations?: Prisma.DonationParcelCreateNestedManyWithoutParcelTemplateInput
 }
@@ -318,7 +318,7 @@ export type ParcelTemplateUncheckedCreateInput = {
   createdById: bigint | number
   inventoryParcels?: Prisma.InventoryParcelUncheckedCreateNestedManyWithoutParcelTemplateInput
   parcelItems?: Prisma.ParcelItemUncheckedCreateNestedManyWithoutParcelTemplateInput
-  projectParcels?: Prisma.ProjectParcelUncheckedCreateNestedManyWithoutParcelTemplateInput
+  projectParcels?: Prisma.ProjectParcelAidUncheckedCreateNestedManyWithoutParcelTemplateInput
   inventoryTransactionParcels?: Prisma.InventoryTransactionParcelUncheckedCreateNestedManyWithoutParcelTemplateInput
   pledgedDonations?: Prisma.DonationParcelUncheckedCreateNestedManyWithoutParcelTemplateInput
 }
@@ -332,7 +332,7 @@ export type ParcelTemplateUpdateInput = {
   createdBy?: Prisma.UserUpdateOneRequiredWithoutCreatedParcelTemplatesNestedInput
   inventoryParcels?: Prisma.InventoryParcelUpdateManyWithoutParcelTemplateNestedInput
   parcelItems?: Prisma.ParcelItemUpdateManyWithoutParcelTemplateNestedInput
-  projectParcels?: Prisma.ProjectParcelUpdateManyWithoutParcelTemplateNestedInput
+  projectParcels?: Prisma.ProjectParcelAidUpdateManyWithoutParcelTemplateNestedInput
   inventoryTransactionParcels?: Prisma.InventoryTransactionParcelUpdateManyWithoutParcelTemplateNestedInput
   pledgedDonations?: Prisma.DonationParcelUpdateManyWithoutParcelTemplateNestedInput
 }
@@ -346,7 +346,7 @@ export type ParcelTemplateUncheckedUpdateInput = {
   createdById?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   inventoryParcels?: Prisma.InventoryParcelUncheckedUpdateManyWithoutParcelTemplateNestedInput
   parcelItems?: Prisma.ParcelItemUncheckedUpdateManyWithoutParcelTemplateNestedInput
-  projectParcels?: Prisma.ProjectParcelUncheckedUpdateManyWithoutParcelTemplateNestedInput
+  projectParcels?: Prisma.ProjectParcelAidUncheckedUpdateManyWithoutParcelTemplateNestedInput
   inventoryTransactionParcels?: Prisma.InventoryTransactionParcelUncheckedUpdateManyWithoutParcelTemplateNestedInput
   pledgedDonations?: Prisma.DonationParcelUncheckedUpdateManyWithoutParcelTemplateNestedInput
 }
@@ -553,7 +553,7 @@ export type ParcelTemplateCreateWithoutCreatedByInput = {
   status?: $Enums.ParcelTemplateStatus
   inventoryParcels?: Prisma.InventoryParcelCreateNestedManyWithoutParcelTemplateInput
   parcelItems?: Prisma.ParcelItemCreateNestedManyWithoutParcelTemplateInput
-  projectParcels?: Prisma.ProjectParcelCreateNestedManyWithoutParcelTemplateInput
+  projectParcels?: Prisma.ProjectParcelAidCreateNestedManyWithoutParcelTemplateInput
   inventoryTransactionParcels?: Prisma.InventoryTransactionParcelCreateNestedManyWithoutParcelTemplateInput
   pledgedDonations?: Prisma.DonationParcelCreateNestedManyWithoutParcelTemplateInput
 }
@@ -566,7 +566,7 @@ export type ParcelTemplateUncheckedCreateWithoutCreatedByInput = {
   status?: $Enums.ParcelTemplateStatus
   inventoryParcels?: Prisma.InventoryParcelUncheckedCreateNestedManyWithoutParcelTemplateInput
   parcelItems?: Prisma.ParcelItemUncheckedCreateNestedManyWithoutParcelTemplateInput
-  projectParcels?: Prisma.ProjectParcelUncheckedCreateNestedManyWithoutParcelTemplateInput
+  projectParcels?: Prisma.ProjectParcelAidUncheckedCreateNestedManyWithoutParcelTemplateInput
   inventoryTransactionParcels?: Prisma.InventoryTransactionParcelUncheckedCreateNestedManyWithoutParcelTemplateInput
   pledgedDonations?: Prisma.DonationParcelUncheckedCreateNestedManyWithoutParcelTemplateInput
 }
@@ -617,7 +617,7 @@ export type ParcelTemplateCreateWithoutInventoryParcelsInput = {
   status?: $Enums.ParcelTemplateStatus
   createdBy: Prisma.UserCreateNestedOneWithoutCreatedParcelTemplatesInput
   parcelItems?: Prisma.ParcelItemCreateNestedManyWithoutParcelTemplateInput
-  projectParcels?: Prisma.ProjectParcelCreateNestedManyWithoutParcelTemplateInput
+  projectParcels?: Prisma.ProjectParcelAidCreateNestedManyWithoutParcelTemplateInput
   inventoryTransactionParcels?: Prisma.InventoryTransactionParcelCreateNestedManyWithoutParcelTemplateInput
   pledgedDonations?: Prisma.DonationParcelCreateNestedManyWithoutParcelTemplateInput
 }
@@ -630,7 +630,7 @@ export type ParcelTemplateUncheckedCreateWithoutInventoryParcelsInput = {
   status?: $Enums.ParcelTemplateStatus
   createdById: bigint | number
   parcelItems?: Prisma.ParcelItemUncheckedCreateNestedManyWithoutParcelTemplateInput
-  projectParcels?: Prisma.ProjectParcelUncheckedCreateNestedManyWithoutParcelTemplateInput
+  projectParcels?: Prisma.ProjectParcelAidUncheckedCreateNestedManyWithoutParcelTemplateInput
   inventoryTransactionParcels?: Prisma.InventoryTransactionParcelUncheckedCreateNestedManyWithoutParcelTemplateInput
   pledgedDonations?: Prisma.DonationParcelUncheckedCreateNestedManyWithoutParcelTemplateInput
 }
@@ -659,7 +659,7 @@ export type ParcelTemplateUpdateWithoutInventoryParcelsInput = {
   status?: Prisma.EnumParcelTemplateStatusFieldUpdateOperationsInput | $Enums.ParcelTemplateStatus
   createdBy?: Prisma.UserUpdateOneRequiredWithoutCreatedParcelTemplatesNestedInput
   parcelItems?: Prisma.ParcelItemUpdateManyWithoutParcelTemplateNestedInput
-  projectParcels?: Prisma.ProjectParcelUpdateManyWithoutParcelTemplateNestedInput
+  projectParcels?: Prisma.ProjectParcelAidUpdateManyWithoutParcelTemplateNestedInput
   inventoryTransactionParcels?: Prisma.InventoryTransactionParcelUpdateManyWithoutParcelTemplateNestedInput
   pledgedDonations?: Prisma.DonationParcelUpdateManyWithoutParcelTemplateNestedInput
 }
@@ -672,7 +672,7 @@ export type ParcelTemplateUncheckedUpdateWithoutInventoryParcelsInput = {
   status?: Prisma.EnumParcelTemplateStatusFieldUpdateOperationsInput | $Enums.ParcelTemplateStatus
   createdById?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   parcelItems?: Prisma.ParcelItemUncheckedUpdateManyWithoutParcelTemplateNestedInput
-  projectParcels?: Prisma.ProjectParcelUncheckedUpdateManyWithoutParcelTemplateNestedInput
+  projectParcels?: Prisma.ProjectParcelAidUncheckedUpdateManyWithoutParcelTemplateNestedInput
   inventoryTransactionParcels?: Prisma.InventoryTransactionParcelUncheckedUpdateManyWithoutParcelTemplateNestedInput
   pledgedDonations?: Prisma.DonationParcelUncheckedUpdateManyWithoutParcelTemplateNestedInput
 }
@@ -685,7 +685,7 @@ export type ParcelTemplateCreateWithoutParcelItemsInput = {
   status?: $Enums.ParcelTemplateStatus
   createdBy: Prisma.UserCreateNestedOneWithoutCreatedParcelTemplatesInput
   inventoryParcels?: Prisma.InventoryParcelCreateNestedManyWithoutParcelTemplateInput
-  projectParcels?: Prisma.ProjectParcelCreateNestedManyWithoutParcelTemplateInput
+  projectParcels?: Prisma.ProjectParcelAidCreateNestedManyWithoutParcelTemplateInput
   inventoryTransactionParcels?: Prisma.InventoryTransactionParcelCreateNestedManyWithoutParcelTemplateInput
   pledgedDonations?: Prisma.DonationParcelCreateNestedManyWithoutParcelTemplateInput
 }
@@ -698,7 +698,7 @@ export type ParcelTemplateUncheckedCreateWithoutParcelItemsInput = {
   status?: $Enums.ParcelTemplateStatus
   createdById: bigint | number
   inventoryParcels?: Prisma.InventoryParcelUncheckedCreateNestedManyWithoutParcelTemplateInput
-  projectParcels?: Prisma.ProjectParcelUncheckedCreateNestedManyWithoutParcelTemplateInput
+  projectParcels?: Prisma.ProjectParcelAidUncheckedCreateNestedManyWithoutParcelTemplateInput
   inventoryTransactionParcels?: Prisma.InventoryTransactionParcelUncheckedCreateNestedManyWithoutParcelTemplateInput
   pledgedDonations?: Prisma.DonationParcelUncheckedCreateNestedManyWithoutParcelTemplateInput
 }
@@ -727,7 +727,7 @@ export type ParcelTemplateUpdateWithoutParcelItemsInput = {
   status?: Prisma.EnumParcelTemplateStatusFieldUpdateOperationsInput | $Enums.ParcelTemplateStatus
   createdBy?: Prisma.UserUpdateOneRequiredWithoutCreatedParcelTemplatesNestedInput
   inventoryParcels?: Prisma.InventoryParcelUpdateManyWithoutParcelTemplateNestedInput
-  projectParcels?: Prisma.ProjectParcelUpdateManyWithoutParcelTemplateNestedInput
+  projectParcels?: Prisma.ProjectParcelAidUpdateManyWithoutParcelTemplateNestedInput
   inventoryTransactionParcels?: Prisma.InventoryTransactionParcelUpdateManyWithoutParcelTemplateNestedInput
   pledgedDonations?: Prisma.DonationParcelUpdateManyWithoutParcelTemplateNestedInput
 }
@@ -740,7 +740,7 @@ export type ParcelTemplateUncheckedUpdateWithoutParcelItemsInput = {
   status?: Prisma.EnumParcelTemplateStatusFieldUpdateOperationsInput | $Enums.ParcelTemplateStatus
   createdById?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   inventoryParcels?: Prisma.InventoryParcelUncheckedUpdateManyWithoutParcelTemplateNestedInput
-  projectParcels?: Prisma.ProjectParcelUncheckedUpdateManyWithoutParcelTemplateNestedInput
+  projectParcels?: Prisma.ProjectParcelAidUncheckedUpdateManyWithoutParcelTemplateNestedInput
   inventoryTransactionParcels?: Prisma.InventoryTransactionParcelUncheckedUpdateManyWithoutParcelTemplateNestedInput
   pledgedDonations?: Prisma.DonationParcelUncheckedUpdateManyWithoutParcelTemplateNestedInput
 }
@@ -822,7 +822,7 @@ export type ParcelTemplateCreateWithoutPledgedDonationsInput = {
   createdBy: Prisma.UserCreateNestedOneWithoutCreatedParcelTemplatesInput
   inventoryParcels?: Prisma.InventoryParcelCreateNestedManyWithoutParcelTemplateInput
   parcelItems?: Prisma.ParcelItemCreateNestedManyWithoutParcelTemplateInput
-  projectParcels?: Prisma.ProjectParcelCreateNestedManyWithoutParcelTemplateInput
+  projectParcels?: Prisma.ProjectParcelAidCreateNestedManyWithoutParcelTemplateInput
   inventoryTransactionParcels?: Prisma.InventoryTransactionParcelCreateNestedManyWithoutParcelTemplateInput
 }
 
@@ -835,7 +835,7 @@ export type ParcelTemplateUncheckedCreateWithoutPledgedDonationsInput = {
   createdById: bigint | number
   inventoryParcels?: Prisma.InventoryParcelUncheckedCreateNestedManyWithoutParcelTemplateInput
   parcelItems?: Prisma.ParcelItemUncheckedCreateNestedManyWithoutParcelTemplateInput
-  projectParcels?: Prisma.ProjectParcelUncheckedCreateNestedManyWithoutParcelTemplateInput
+  projectParcels?: Prisma.ProjectParcelAidUncheckedCreateNestedManyWithoutParcelTemplateInput
   inventoryTransactionParcels?: Prisma.InventoryTransactionParcelUncheckedCreateNestedManyWithoutParcelTemplateInput
 }
 
@@ -864,7 +864,7 @@ export type ParcelTemplateUpdateWithoutPledgedDonationsInput = {
   createdBy?: Prisma.UserUpdateOneRequiredWithoutCreatedParcelTemplatesNestedInput
   inventoryParcels?: Prisma.InventoryParcelUpdateManyWithoutParcelTemplateNestedInput
   parcelItems?: Prisma.ParcelItemUpdateManyWithoutParcelTemplateNestedInput
-  projectParcels?: Prisma.ProjectParcelUpdateManyWithoutParcelTemplateNestedInput
+  projectParcels?: Prisma.ProjectParcelAidUpdateManyWithoutParcelTemplateNestedInput
   inventoryTransactionParcels?: Prisma.InventoryTransactionParcelUpdateManyWithoutParcelTemplateNestedInput
 }
 
@@ -877,7 +877,7 @@ export type ParcelTemplateUncheckedUpdateWithoutPledgedDonationsInput = {
   createdById?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   inventoryParcels?: Prisma.InventoryParcelUncheckedUpdateManyWithoutParcelTemplateNestedInput
   parcelItems?: Prisma.ParcelItemUncheckedUpdateManyWithoutParcelTemplateNestedInput
-  projectParcels?: Prisma.ProjectParcelUncheckedUpdateManyWithoutParcelTemplateNestedInput
+  projectParcels?: Prisma.ProjectParcelAidUncheckedUpdateManyWithoutParcelTemplateNestedInput
   inventoryTransactionParcels?: Prisma.InventoryTransactionParcelUncheckedUpdateManyWithoutParcelTemplateNestedInput
 }
 
@@ -890,7 +890,7 @@ export type ParcelTemplateCreateWithoutInventoryTransactionParcelsInput = {
   createdBy: Prisma.UserCreateNestedOneWithoutCreatedParcelTemplatesInput
   inventoryParcels?: Prisma.InventoryParcelCreateNestedManyWithoutParcelTemplateInput
   parcelItems?: Prisma.ParcelItemCreateNestedManyWithoutParcelTemplateInput
-  projectParcels?: Prisma.ProjectParcelCreateNestedManyWithoutParcelTemplateInput
+  projectParcels?: Prisma.ProjectParcelAidCreateNestedManyWithoutParcelTemplateInput
   pledgedDonations?: Prisma.DonationParcelCreateNestedManyWithoutParcelTemplateInput
 }
 
@@ -903,7 +903,7 @@ export type ParcelTemplateUncheckedCreateWithoutInventoryTransactionParcelsInput
   createdById: bigint | number
   inventoryParcels?: Prisma.InventoryParcelUncheckedCreateNestedManyWithoutParcelTemplateInput
   parcelItems?: Prisma.ParcelItemUncheckedCreateNestedManyWithoutParcelTemplateInput
-  projectParcels?: Prisma.ProjectParcelUncheckedCreateNestedManyWithoutParcelTemplateInput
+  projectParcels?: Prisma.ProjectParcelAidUncheckedCreateNestedManyWithoutParcelTemplateInput
   pledgedDonations?: Prisma.DonationParcelUncheckedCreateNestedManyWithoutParcelTemplateInput
 }
 
@@ -932,7 +932,7 @@ export type ParcelTemplateUpdateWithoutInventoryTransactionParcelsInput = {
   createdBy?: Prisma.UserUpdateOneRequiredWithoutCreatedParcelTemplatesNestedInput
   inventoryParcels?: Prisma.InventoryParcelUpdateManyWithoutParcelTemplateNestedInput
   parcelItems?: Prisma.ParcelItemUpdateManyWithoutParcelTemplateNestedInput
-  projectParcels?: Prisma.ProjectParcelUpdateManyWithoutParcelTemplateNestedInput
+  projectParcels?: Prisma.ProjectParcelAidUpdateManyWithoutParcelTemplateNestedInput
   pledgedDonations?: Prisma.DonationParcelUpdateManyWithoutParcelTemplateNestedInput
 }
 
@@ -945,7 +945,7 @@ export type ParcelTemplateUncheckedUpdateWithoutInventoryTransactionParcelsInput
   createdById?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   inventoryParcels?: Prisma.InventoryParcelUncheckedUpdateManyWithoutParcelTemplateNestedInput
   parcelItems?: Prisma.ParcelItemUncheckedUpdateManyWithoutParcelTemplateNestedInput
-  projectParcels?: Prisma.ProjectParcelUncheckedUpdateManyWithoutParcelTemplateNestedInput
+  projectParcels?: Prisma.ProjectParcelAidUncheckedUpdateManyWithoutParcelTemplateNestedInput
   pledgedDonations?: Prisma.DonationParcelUncheckedUpdateManyWithoutParcelTemplateNestedInput
 }
 
@@ -965,7 +965,7 @@ export type ParcelTemplateUpdateWithoutCreatedByInput = {
   status?: Prisma.EnumParcelTemplateStatusFieldUpdateOperationsInput | $Enums.ParcelTemplateStatus
   inventoryParcels?: Prisma.InventoryParcelUpdateManyWithoutParcelTemplateNestedInput
   parcelItems?: Prisma.ParcelItemUpdateManyWithoutParcelTemplateNestedInput
-  projectParcels?: Prisma.ProjectParcelUpdateManyWithoutParcelTemplateNestedInput
+  projectParcels?: Prisma.ProjectParcelAidUpdateManyWithoutParcelTemplateNestedInput
   inventoryTransactionParcels?: Prisma.InventoryTransactionParcelUpdateManyWithoutParcelTemplateNestedInput
   pledgedDonations?: Prisma.DonationParcelUpdateManyWithoutParcelTemplateNestedInput
 }
@@ -978,7 +978,7 @@ export type ParcelTemplateUncheckedUpdateWithoutCreatedByInput = {
   status?: Prisma.EnumParcelTemplateStatusFieldUpdateOperationsInput | $Enums.ParcelTemplateStatus
   inventoryParcels?: Prisma.InventoryParcelUncheckedUpdateManyWithoutParcelTemplateNestedInput
   parcelItems?: Prisma.ParcelItemUncheckedUpdateManyWithoutParcelTemplateNestedInput
-  projectParcels?: Prisma.ProjectParcelUncheckedUpdateManyWithoutParcelTemplateNestedInput
+  projectParcels?: Prisma.ProjectParcelAidUncheckedUpdateManyWithoutParcelTemplateNestedInput
   inventoryTransactionParcels?: Prisma.InventoryTransactionParcelUncheckedUpdateManyWithoutParcelTemplateNestedInput
   pledgedDonations?: Prisma.DonationParcelUncheckedUpdateManyWithoutParcelTemplateNestedInput
 }
@@ -1040,7 +1040,7 @@ export type ParcelTemplateCountOutputTypeCountParcelItemsArgs<ExtArgs extends ru
  * ParcelTemplateCountOutputType without action
  */
 export type ParcelTemplateCountOutputTypeCountProjectParcelsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  where?: Prisma.ProjectParcelWhereInput
+  where?: Prisma.ProjectParcelAidWhereInput
 }
 
 /**
@@ -1126,7 +1126,7 @@ export type $ParcelTemplatePayload<ExtArgs extends runtime.Types.Extensions.Inte
     createdBy: Prisma.$UserPayload<ExtArgs>
     inventoryParcels: Prisma.$InventoryParcelPayload<ExtArgs>[]
     parcelItems: Prisma.$ParcelItemPayload<ExtArgs>[]
-    projectParcels: Prisma.$ProjectParcelPayload<ExtArgs>[]
+    projectParcels: Prisma.$ProjectParcelAidPayload<ExtArgs>[]
     inventoryTransactionParcels: Prisma.$InventoryTransactionParcelPayload<ExtArgs>[]
     pledgedDonations: Prisma.$DonationParcelPayload<ExtArgs>[]
   }
@@ -1534,7 +1534,7 @@ export interface Prisma__ParcelTemplateClient<T, Null = never, ExtArgs extends r
   createdBy<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   inventoryParcels<T extends Prisma.ParcelTemplate$inventoryParcelsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ParcelTemplate$inventoryParcelsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InventoryParcelPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   parcelItems<T extends Prisma.ParcelTemplate$parcelItemsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ParcelTemplate$parcelItemsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ParcelItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
-  projectParcels<T extends Prisma.ParcelTemplate$projectParcelsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ParcelTemplate$projectParcelsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProjectParcelPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  projectParcels<T extends Prisma.ParcelTemplate$projectParcelsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ParcelTemplate$projectParcelsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProjectParcelAidPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   inventoryTransactionParcels<T extends Prisma.ParcelTemplate$inventoryTransactionParcelsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ParcelTemplate$inventoryTransactionParcelsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InventoryTransactionParcelPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   pledgedDonations<T extends Prisma.ParcelTemplate$pledgedDonationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ParcelTemplate$pledgedDonationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DonationParcelPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
@@ -2025,23 +2025,23 @@ export type ParcelTemplate$parcelItemsArgs<ExtArgs extends runtime.Types.Extensi
  */
 export type ParcelTemplate$projectParcelsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   /**
-   * Select specific fields to fetch from the ProjectParcel
+   * Select specific fields to fetch from the ProjectParcelAid
    */
-  select?: Prisma.ProjectParcelSelect<ExtArgs> | null
+  select?: Prisma.ProjectParcelAidSelect<ExtArgs> | null
   /**
-   * Omit specific fields from the ProjectParcel
+   * Omit specific fields from the ProjectParcelAid
    */
-  omit?: Prisma.ProjectParcelOmit<ExtArgs> | null
+  omit?: Prisma.ProjectParcelAidOmit<ExtArgs> | null
   /**
    * Choose, which related nodes to fetch as well
    */
-  include?: Prisma.ProjectParcelInclude<ExtArgs> | null
-  where?: Prisma.ProjectParcelWhereInput
-  orderBy?: Prisma.ProjectParcelOrderByWithRelationInput | Prisma.ProjectParcelOrderByWithRelationInput[]
-  cursor?: Prisma.ProjectParcelWhereUniqueInput
+  include?: Prisma.ProjectParcelAidInclude<ExtArgs> | null
+  where?: Prisma.ProjectParcelAidWhereInput
+  orderBy?: Prisma.ProjectParcelAidOrderByWithRelationInput | Prisma.ProjectParcelAidOrderByWithRelationInput[]
+  cursor?: Prisma.ProjectParcelAidWhereUniqueInput
   take?: number
   skip?: number
-  distinct?: Prisma.ProjectParcelScalarFieldEnum | Prisma.ProjectParcelScalarFieldEnum[]
+  distinct?: Prisma.ProjectParcelAidScalarFieldEnum | Prisma.ProjectParcelAidScalarFieldEnum[]
 }
 
 /**

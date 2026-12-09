@@ -165,7 +165,9 @@ enum ProjectParcelStatus {
 }
 
 enum ProjectMonetaryAidStatus {
+  PENDING
   ACTIVE
+  COMPLETED
   CANCELLED
 }
 
@@ -239,6 +241,7 @@ enum InventoryTransactionType {
   TRANSFER
   PROJECT_ALLOCATION
   ADJUSTMENT
+  DISTRIBUTION
 }
 
 enum AuditAction {
@@ -575,7 +578,7 @@ model ParcelTemplate {
   createdBy                   User                         @relation(fields: [createdById], references: [id])
   inventoryParcels            InventoryParcel[]
   parcelItems                 ParcelItem[]
-  projectParcels              ProjectParcel[]
+  projectParcels              ProjectParcelAid[]
   inventoryTransactionParcels InventoryTransactionParcel[]
   pledgedDonations            DonationParcel[]
 
@@ -597,7 +600,7 @@ model ParcelItem {
 
 model Project {
   id               BigInt        @id @default(autoincrement())
-  name             String        @db.VarChar(200)
+  name             String        @unique @db.VarChar(200)
   description      String?       @db.Text
   startDate        DateTime      @map("start_date") @db.Date
   endDate          DateTime?     @map("end_date") @db.Date
@@ -608,7 +611,7 @@ model Project {
 
   createdBy             User                   @relation("ProjectCreatedBy", fields: [createdById], references: [id], onDelete: Restrict)
   projectManager        User?                  @relation("ProjectManager", fields: [projectManagerId], references: [id], onDelete: SetNull)
-  projectParcels        ProjectParcel[]
+  projectParcels        ProjectParcelAid[]
   distributions         Distribution[]
   projectFunds          ProjectFund[]
   monetaryAids          ProjectMonetaryAid[]
@@ -620,7 +623,7 @@ model Project {
   @@map("projects")
 }
 
-model ProjectParcel {
+model ProjectParcelAid {
   id                 BigInt              @id @default(autoincrement())
   projectId          BigInt              @map("project_id")
   parcelTemplateId   BigInt              @map("parcel_template_id")
@@ -643,7 +646,7 @@ model ProjectParcelAllocation {
   availableQuantity  Int    @default(0) @map("available_quantity")
   beneficiariesCount Int    @default(0) @map("beneficiaries_count")
 
-  projectParcel ProjectParcel         @relation(fields: [projectParcelId], references: [id], onDelete: Cascade)
+  projectParcel ProjectParcelAid     @relation(fields: [projectParcelId], references: [id], onDelete: Cascade)
   inventory     Inventory             @relation(fields: [inventoryId], references: [id], onDelete: Restrict)
   receipts      FamilyReceivedParcel[]
 
@@ -665,6 +668,7 @@ model Distribution {
   distributedBy      User                     @relation(fields: [distributedById], references: [id])
   receivedParcels    FamilyReceivedParcel[]
   receivedMonetaries FamilyReceivedMonetary[]
+  inventoryTransactions InventoryTransaction[]
 
   @@index([projectId])
   @@index([branchId])
@@ -690,16 +694,17 @@ model FamilyReceivedParcel {
 }
 
 model ProjectMonetaryAid {
-  id            BigInt  @id @default(autoincrement())
-  projectId     BigInt  @map("project_id")
-  projectFundId BigInt  @map("project_fund_id")
-  amount        Decimal @db.Decimal(15, 2)
-  currency      String  @db.VarChar(3)
-  description   String? @db.VarChar(255)
+  id            BigInt   @id @default(autoincrement())
+  projectId     BigInt   @map("project_id")
+  projectFundId BigInt?  @map("project_fund_id")
+  targetQuantity Int     @default(1) @map("target_quantity")
+  amount        Decimal  @db.Decimal(15, 2)
+  currency      String?  @db.VarChar(3)
+  description   String?  @db.VarChar(255)
   status        ProjectMonetaryAidStatus @default(ACTIVE)
 
   project      Project                  @relation(fields: [projectId], references: [id], onDelete: Cascade)
-  projectFund  ProjectFund              @relation(fields: [projectFundId], references: [id], onDelete: Restrict)
+  projectFund  ProjectFund?             @relation(fields: [projectFundId], references: [id], onDelete: Restrict)
   receivedAids FamilyReceivedMonetary[]
 
   @@index([projectId])
@@ -830,6 +835,7 @@ model InventoryTransaction {
   id                     BigInt                   @id @default(autoincrement())
   transactionType        InventoryTransactionType @map("transaction_type")
   donationId             BigInt?                  @map("donation_id")
+  distributionId         BigInt?                  @map("distribution_id")
   sourceInventoryId      BigInt?                  @map("source_inventory_id")
   destinationInventoryId BigInt?                  @map("destination_inventory_id")
   projectId              BigInt?                  @map("project_id")
@@ -838,6 +844,7 @@ model InventoryTransaction {
   createdById            BigInt                   @map("created_by")
 
   donation             Donation?  @relation(fields: [donationId], references: [id], onDelete: SetNull)
+  distribution         Distribution? @relation(fields: [distributionId], references: [id], onDelete: SetNull)
   project              Project?   @relation(fields: [projectId], references: [id], onDelete: SetNull)
   sourceInventory      Inventory? @relation("SourceInventory", fields: [sourceInventoryId], references: [id], onDelete: SetNull)
   destinationInventory Inventory? @relation("DestinationInventory", fields: [destinationInventoryId], references: [id], onDelete: SetNull)
@@ -847,6 +854,7 @@ model InventoryTransaction {
   parcels InventoryTransactionParcel[]
 
   @@index([donationId])
+  @@index([distributionId])
   @@index([projectId])
   @@index([sourceInventoryId])
   @@index([destinationInventoryId])
