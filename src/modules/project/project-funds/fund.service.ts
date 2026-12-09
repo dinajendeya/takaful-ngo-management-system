@@ -4,6 +4,7 @@ import type { AuthUser } from "../../../common/types/auth-user.js";
 import { UserRole } from "../../../generated/prisma/enums.js";
 import * as fundRepository from "./fund.repository.js";
 import type { ListProjectFundsQuery } from "./fund.types.js";
+import { AppError } from "../../../common/utils/AppError.js";
 
 const withCalculatedAmounts = async <T extends { id: bigint }>(fund: T) => {
   const [allocatedBalance, totalReceived, totalSpent] = await Promise.all([
@@ -16,7 +17,7 @@ const withCalculatedAmounts = async <T extends { id: bigint }>(fund: T) => {
 
 const assertProjectManagerAccess = (projectManagerId: bigint | null, actor: AuthUser) => {
   if (actor.role === UserRole.PROJECT_MANAGER && projectManagerId !== parseId(actor.sub)) {
-    throw new Error("Project fund not found");
+    throw new AppError("Forbidden", 403);
   }
 };
 
@@ -39,7 +40,7 @@ export const list = async (query: ListProjectFundsQuery, actor: AuthUser) => {
 
 export const getById = async (id: string, actor: AuthUser) => {
   const fund = await fundRepository.findById(parseId(id));
-  if (!fund) throw new Error("Project fund not found");
+  if (!fund) throw new AppError("Project fund not found", 404);
   assertProjectManagerAccess(fund.project.projectManagerId, actor);
   return withCalculatedAmounts(fund);
 };

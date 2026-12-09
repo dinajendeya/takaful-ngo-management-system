@@ -27,14 +27,6 @@ describe("inventory donation receipt", () => {
     vi.resetAllMocks();
   });
 
-  it("rejects actors without an inventory receiving role", async () => {
-    await expect(donationService.receiveInventory("5", { destinationInventoryId: "2" }, {
-      sub: "10",
-      principalType: PrincipalType.USER,
-      role: UserRole.FINANCE_MANAGER,
-    })).rejects.toThrow("You are not authorized to perform this action");
-  });
-
   it("rejects donations without item or parcel pledges", async () => {
     mocks.transaction.mockImplementation(async (callback) => callback({
       donation: {

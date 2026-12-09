@@ -30,15 +30,13 @@ vi.mock("../../../../../src/common/utils/audit.js", () => ({
 import * as accountService from "../../../../../src/modules/financial/accounts/account.service.js";
 import { Prisma } from "../../../../../src/generated/prisma/client.js";
 import { PrincipalType } from "../../../../../src/common/types/auth-user.js";
-import { UserRole } from "../../../../../src/generated/prisma/enums.js";
 
 const financeManager = {
   sub: "10",
   principalType: PrincipalType.USER,
-  role: UserRole.FINANCE_MANAGER,
 };
 
-describe("financial account service authorization", () => {
+describe("financial account service", () => {
   beforeEach(() => {
     vi.resetAllMocks();
     mocks.withTransaction.mockImplementation(async (callback) => callback({} as never));
@@ -53,7 +51,7 @@ describe("financial account service authorization", () => {
     mocks.calculateTotalSpent.mockResolvedValue(new Prisma.Decimal(0));
   });
 
-  it("allows finance managers to create accounts", async () => {
+  it("creates an account and records the request actor", async () => {
     const account = await accountService.create({
       name: "Main",
       currency: "USD",
@@ -61,14 +59,9 @@ describe("financial account service authorization", () => {
 
     expect(account.id).toBe(2n);
     expect(mocks.createAccount).toHaveBeenCalledOnce();
-  });
-
-  it("rejects account creation by roles outside admin and finance manager", async () => {
-    await expect(accountService.create(
-      { name: "Main", currency: "USD" },
-      { ...financeManager, role: UserRole.BRANCH_MANAGER },
-    )).rejects.toThrow("Forbidden");
-
-    expect(mocks.withTransaction).not.toHaveBeenCalled();
+    expect(mocks.recordAudit).toHaveBeenCalledWith(
+      expect.objectContaining({ userId: 10n }),
+      expect.anything(),
+    );
   });
 });

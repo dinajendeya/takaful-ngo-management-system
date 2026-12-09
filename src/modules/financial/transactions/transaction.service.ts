@@ -10,13 +10,7 @@ import { prisma } from "../../../lib/prisma.js";
 import { AuditAction, AuditEntityType, FinancialTransactionType, UserRole } from "../../../generated/prisma/enums.js";
 import type { Prisma } from "../../../generated/prisma/client.js";
 import { buildPaginationMeta, getPagination } from "../../../common/utils/pagination.js";
-
-export class TransactionWorkflowError extends Error {
-  constructor(message: string, readonly statusCode: number) {
-    super(message);
-    this.name = "TransactionWorkflowError";
-  }
-}
+import { AppError } from "../../../common/utils/AppError.js";
 
 const getActiveAccount = async (
   tx: Prisma.TransactionClient,
@@ -24,19 +18,19 @@ const getActiveAccount = async (
   role: "Source" | "Destination",
 ) => {
   const account = await accountRepository.findById(accountId, tx);
-  if (!account) throw new Error(`${role} financial account not found`);
-  if (!account.isActive) throw new Error(`${role} financial account is not active`);
+  if (!account) throw new AppError(`${role} financial account not found`, 404);
+  if (!account.isActive) throw new AppError(`${role} financial account is inactive`, 400);
   return account;
 };
 
 const assertCurrencyMatches = (providedCurrency: string | undefined, accountCurrency: string) => {
   if (providedCurrency !== undefined && providedCurrency !== accountCurrency) {
-    throw new Error("Transaction currency must match the affected accounts");
+    throw new AppError("Transaction currency must match the affected accounts", 400);
   }
 };
 
 const requiredId = (id: string | undefined, field: string) => {
-  if (!id) throw new Error(`${field} is required`);
+  if (!id) throw new AppError(`${field} is required`, 400);
   return parseId(id);
 };
 
@@ -45,7 +39,7 @@ const financialAccountSnapshot = async (
   tx: Prisma.TransactionClient,
 ) => {
   const account = await accountRepository.findById(accountId, tx);
-  if (!account) throw new Error("Financial account not found while creating audit snapshot");
+  if (!account) throw new AppError("Financial account not found while creating audit snapshot", 404);
   const [balance, totalReceived, totalSpent] = await Promise.all([
     accountRepository.calculateBalance(accountId, tx),
     accountRepository.calculateTotalReceived(accountId, tx),
@@ -56,7 +50,7 @@ const financialAccountSnapshot = async (
 
 const projectFundSnapshot = async (id: bigint, tx: Prisma.TransactionClient) => {
   const fund = await projectFundRepository.findById(id, tx);
-  if (!fund) throw new Error("Project fund not found");
+  if (!fund) throw new AppError("Project fund not found", 404);
   const [allocatedBalance, totalReceived, totalSpent] = await Promise.all([
     projectFundRepository.calculateBalance(id, tx),
     projectFundRepository.calculateTotalReceived(id, tx),
@@ -70,7 +64,7 @@ export const create = async (data: CreateTransactionDto, requestUser: AuthUser) 
     data.transactionType !== FinancialTransactionType.ALLOCATION &&
     data.transactionType !== FinancialTransactionType.TRANSFER
   ) {
-    throw new TransactionWorkflowError(
+    throw new AppError(
       `${data.transactionType} transactions must be created by their dedicated module`,
       400,
     );
@@ -94,7 +88,7 @@ export const create = async (data: CreateTransactionDto, requestUser: AuthUser) 
       sourceAccountId = requiredId(data.sourceAccountId, "Source account");
       destinationAccountId = requiredId(data.destinationAccountId, "Destination account");
       if (sourceAccountId === destinationAccountId) {
-        throw new Error("Source and destination accounts must be different");
+        throw new AppError("Source and destination accounts must be different", 400);
       }
 
       for (const id of [sourceAccountId, destinationAccountId].sort((a, b) => a < b ? -1 : 1)) {
@@ -103,13 +97,13 @@ export const create = async (data: CreateTransactionDto, requestUser: AuthUser) 
       const sourceAccount = await getActiveAccount(tx, sourceAccountId, "Source");
       const destinationAccount = await getActiveAccount(tx, destinationAccountId, "Destination");
       if (sourceAccount.currency !== destinationAccount.currency) {
-        throw new Error("Source and destination accounts must use the same currency");
+        throw new AppError("Source and destination accounts must use the same currency", 400);
       }
       assertCurrencyMatches(data.currency, sourceAccount.currency);
       currency = sourceAccount.currency;
       const sourceBalance = await accountRepository.calculateBalance(sourceAccountId, tx);
       if (sourceBalance.lessThan(data.amount)) {
-        throw new TransactionWorkflowError("Insufficient funds", 400);
+        throw new AppError("Insufficient funds", 400);
       }
       oldValues.sourceAccount = await financialAccountSnapshot(sourceAccountId, tx);
       oldValues.destinationAccount = await financialAccountSnapshot(destinationAccountId, tx);
@@ -119,7 +113,7 @@ export const create = async (data: CreateTransactionDto, requestUser: AuthUser) 
       if (data.destinationAccountId !== undefined) {
         destinationAccountId = parseId(data.destinationAccountId);
         if (sourceAccountId === destinationAccountId) {
-          throw new Error("Source and destination accounts must be different");
+          throw new AppError("Source and destination accounts must be different", 400);
         }
       }
       const accountIdsToLock = [sourceAccountId, destinationAccountId]
@@ -133,15 +127,15 @@ export const create = async (data: CreateTransactionDto, requestUser: AuthUser) 
         ? undefined
         : await getActiveAccount(tx, destinationAccountId, "Destination");
       if (destinationAccount && destinationAccount.currency !== sourceAccount.currency) {
-        throw new Error("Source and destination accounts must use the same currency");
+        throw new AppError("Source and destination accounts must use the same currency", 400);
       }
       const project = await projectRepository.findById(projectId, tx);
-      if (!project) throw new Error("Project not found");
+      if (!project) throw new AppError("Project not found", 404);
       assertCurrencyMatches(data.currency, sourceAccount.currency);
       currency = sourceAccount.currency;
       const availableForAllocation = await accountRepository.calculateAvailableForAllocation(sourceAccountId, tx);
       if (availableForAllocation.lessThan(data.amount)) {
-        throw new TransactionWorkflowError("Insufficient funds", 400);
+        throw new AppError("Insufficient funds", 400);
       }
       const fundAccountId = destinationAccountId ?? sourceAccountId;
       const existingFund = await projectFundRepository.findByProjectFinancialAccount(projectId, fundAccountId, tx);
@@ -210,10 +204,13 @@ export const list = async (query: ListTransactionsQuery, requestUser: AuthUser) 
 };
 
 export const getById = async (id: string, requestUser: AuthUser) => {
-  const projectManagerId = requestUser.role === UserRole.PROJECT_MANAGER
-    ? parseId(requestUser.sub)
-    : undefined;
-  const transaction = await transactionRepository.findById(parseId(id), prisma, projectManagerId);
-  if (!transaction) throw new Error("Transaction not found");
+  const transaction = await transactionRepository.findById(parseId(id));
+  if (!transaction) throw new AppError("Transaction not found", 404);
+  if (
+    requestUser.role === UserRole.PROJECT_MANAGER &&
+    transaction.projectFund?.project.projectManagerId !== parseId(requestUser.sub)
+  ) {
+    throw new AppError("Forbidden", 403);
+  }
   return transaction;
 };

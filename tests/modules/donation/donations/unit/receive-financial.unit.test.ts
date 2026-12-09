@@ -36,14 +36,6 @@ describe("financial donation receipt", () => {
     vi.resetAllMocks();
   });
 
-  it("rejects actors without a receiving role", async () => {
-    await expect(donationService.receiveFinancial("5", { destinationAccountId: "2" }, {
-      sub: "10",
-      principalType: PrincipalType.USER,
-      role: UserRole.INVENTORY_MANAGER,
-    })).rejects.toThrow("You are not authorized to perform this action");
-  });
-
   it("rejects a donation without a monetary pledge", async () => {
     mocks.transaction.mockImplementation(async (callback) => callback({
       donation: { findUnique: vi.fn().mockResolvedValue({ id: 5n, status: DonationStatus.PENDING, monetary: null }) },

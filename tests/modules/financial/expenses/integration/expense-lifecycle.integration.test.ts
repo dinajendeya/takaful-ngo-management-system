@@ -94,6 +94,17 @@ describe("financial expense lifecycle", () => {
     );
   });
 
+  it("denies expense creation to roles outside admin and finance manager", async () => {
+    const distributor = await createTestUser({ role: UserRole.DISTRIBUTOR });
+    const response = await postExpense(
+      createTestAccessToken(distributor),
+      1n,
+      { category: ExpenseCategoryEnum.FUEL, amount: 20 },
+    ).expect(403);
+
+    expect(response.body).toEqual({ success: false, message: "Forbidden" });
+  });
+
   it("rejects an expense greater than the available account balance", async () => {
     const user = await createTestUser({ role: UserRole.FINANCE_MANAGER });
     const account = await createFundedAccount(user.id);

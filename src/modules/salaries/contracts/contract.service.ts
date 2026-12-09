@@ -1,6 +1,7 @@
 import { parseId } from "../../../common/utils/parseId.js";
 import { buildPaginationMeta, getPagination } from "../../../common/utils/pagination.js";
 import type { AuthUser } from "../../../common/types/auth-user.js";
+import { AppError } from "../../../common/utils/AppError.js";
 import type { CreateContractData, ListContractsQuery } from "./contract.types.js";
 import * as contractRepository from "./contract.repository.js";
 
@@ -15,7 +16,8 @@ export const createContract = async (
   return contractRepository.withTransaction(async (tx) => {
     await contractRepository.lockUser(userId, tx);
     const user = await contractRepository.findUserById(userId, tx);
-    if (!user || !user.isActive) throw new Error("Active user not found");
+    if (!user) throw new AppError("User not found", 404);
+    if (!user.isActive) throw new AppError("User is inactive", 400);
 
     const overlap = await contractRepository.findOverlapping(
       userId,
@@ -23,7 +25,7 @@ export const createContract = async (
       data.effectiveTo ?? null,
       tx,
     );
-    if (overlap) throw new Error("Salary contract dates overlap an existing contract");
+    if (overlap) throw new AppError("Salary contract dates overlap an existing contract", 409);
 
     return contractRepository.create(userId, data, createdById, tx);
   });
@@ -31,7 +33,7 @@ export const createContract = async (
 
 export const getActiveContract = async (userIdValue: string) => {
   const contract = await contractRepository.findActive(parseId(userIdValue), new Date());
-  if (!contract) throw new Error("Active salary contract not found");
+  if (!contract) throw new AppError("Active salary contract not found", 404);
   return contract;
 };
 

@@ -7,11 +7,12 @@ import { validate } from "../../../common/middlewares/validate.middleware.js";
 import {
   closeDonorAccountSchema,
   createDonorAccountSchema,
+  accountIdParamsSchema,
   donorAccountParamsSchema,
+  donorIdParamsSchema,
   listDonorAccountsQuerySchema,
   updateDonorAccountSchema,
 } from "./donor-account.schema.js";
-import { idParamsSchema } from "../../../common/schemas/common.schema.js";
 import { authenticate } from "../../../common/middlewares/authenticate.middleware.js";
 
 const router = Router({ mergeParams: true });
@@ -27,7 +28,7 @@ router.get(
 router.get(
   "/me/accounts/:accountId",
   authorizePrincipal(PrincipalType.DONOR),
-  validate(idParamsSchema, "params"),
+  validate(accountIdParamsSchema, "params"),
   donorAccountController.getMyAccount,
 );
 router.post(
@@ -39,14 +40,14 @@ router.post(
 router.patch(
   "/me/accounts/:accountId",
   authorizePrincipal(PrincipalType.DONOR),
-  validate(idParamsSchema, "params"),
+  validate(accountIdParamsSchema, "params"),
   validate(closeDonorAccountSchema),
   donorAccountController.closeMyAccount,
 );
 router.get(
   "/:donorId/accounts",
   authorize(UserRole.ADMIN, UserRole.FINANCE_MANAGER),
-  validate(idParamsSchema, "params"),
+  validate(donorIdParamsSchema, "params"),
   validate(listDonorAccountsQuerySchema, "query"),
   donorAccountController.listAccountsForDonor,
 );

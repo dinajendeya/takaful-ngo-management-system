@@ -1,12 +1,13 @@
 import type { Request, Response } from "express";
 import { serialize } from "../../../common/utils/serializer.js";
+import { AppError } from "../../../common/utils/AppError.js";
 import * as userService from "./user.service.js";
-import { listUsersQuerySchema } from "./user.schema.js";
+import type { ListUsersQuery } from "./user.types.js";
 
 type UserParams = { id: string };
 
 export const list = async (req: Request, res: Response) => {
-  const query = listUsersQuerySchema.parse(req.query);
+  const query = req.query as unknown as ListUsersQuery;
   const result = await userService.getUsers(query);
   return res.status(200).json({ success: true, ...serialize(result) });
 };
@@ -27,5 +28,9 @@ export const deactivate = async (req: Request<UserParams>, res: Response) =>
   res.status(200).json({ success: true, data: serialize(await userService.deactivateUser(req.params.id, req.user!)) });
 
 export const updateAvatar = async (req: Request<UserParams>, res: Response) => {
-  if (!req.file) throw new Error("Avatar image is required");
-  res.status(200).json({success: true, data: serialize(await userService.updateAvatar(req.user!.sub, req.file.path, req.user!)) }) };
+  if (!req.file) throw new AppError("Avatar image is required", 400);
+  return res.status(200).json({
+    success: true,
+    data: serialize(await userService.updateAvatar(req.user!.sub, req.file.path, req.user!)),
+  });
+};

@@ -23,6 +23,8 @@ export const createFamilySchema = z.object({
   currentAddress: addressSchema,
 });
 
+export const familyIdParamsSchema = z.object({ familyId: idSchema });
+
 export const createEmployeeFamilySchema = createFamilySchema.omit({ password: true });
 
 export const updateFamilySchema = createFamilySchema.partial();

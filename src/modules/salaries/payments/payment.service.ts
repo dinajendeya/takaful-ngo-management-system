@@ -1,6 +1,7 @@
 import { parseId } from "../../../common/utils/parseId.js";
 import { buildPaginationMeta, getPagination } from "../../../common/utils/pagination.js";
 import type { AuthUser } from "../../../common/types/auth-user.js";
+import { AppError } from "../../../common/utils/AppError.js";
 import { recordAudit } from "../../../common/utils/audit.js";
 import * as accountRepository from "../../financial/accounts/account.repository.js";
 import * as contractRepository from "../contracts/contract.repository.js";
@@ -22,7 +23,7 @@ const calculateNetAmount = (
 
 const financialAccountSnapshot = async (id: bigint, tx: Prisma.TransactionClient) => {
   const account = await accountRepository.findById(id, tx);
-  if (!account) throw new Error("Financial account not found while creating salary audit snapshot");
+  if (!account) throw new AppError("Financial account not found while creating salary audit snapshot", 404);
   const [balance, totalReceived, totalSpent] = await Promise.all([
     accountRepository.calculateBalance(id, tx),
     accountRepository.calculateTotalReceived(id, tx),
@@ -81,7 +82,7 @@ export const listPayments = async (query: ListPaymentsQuery) => {
 
 export const getPaymentById = async (idValue: string) => {
   const payment = await paymentRepository.findById(parseId(idValue));
-  if (!payment) throw new Error("Salary payment not found");
+  if (!payment) throw new AppError("Salary payment not found", 404);
   return payment;
 };
 
@@ -96,9 +97,9 @@ export const updatePendingPayment = async (
   return paymentRepository.withTransaction(async (tx) => {
     await paymentRepository.lockPayment(paymentId, tx);
     const oldPayment = await paymentRepository.findById(paymentId, tx);
-    if (!oldPayment) throw new Error("Salary payment not found");
+    if (!oldPayment) throw new AppError("Salary payment not found", 404);
     if (oldPayment.status !== SalaryStatus.PENDING) {
-      throw new Error("Only pending salary payments can be updated");
+      throw new AppError("Only pending salary payments can be updated", 400);
     }
 
     const deductions = data.deductions === undefined
@@ -109,7 +110,7 @@ export const updatePendingPayment = async (
       : new Prisma.Decimal(data.bonuses);
     const netAmount = calculateNetAmount(oldPayment.baseAmount, bonuses, deductions);
     if (netAmount.lessThanOrEqualTo(0)) {
-      throw new Error("Salary net amount must be greater than zero");
+      throw new AppError("Salary net amount must be greater than zero", 400);
     }
 
     const updatedPayment = await paymentRepository.updateAmounts(
@@ -142,16 +143,17 @@ export const paySalary = async (
   return paymentRepository.withTransaction(async (tx) => {
     await paymentRepository.lockPayment(paymentId, tx);
     const payment = await paymentRepository.findById(paymentId, tx);
-    if (!payment) throw new Error("Salary payment not found");
+    if (!payment) throw new AppError("Salary payment not found", 404);
     if (payment.status !== SalaryStatus.PENDING) {
-      throw new Error("Only pending salary payments can be paid");
+      throw new AppError("Only pending salary payments can be paid", 400);
     }
 
     await accountRepository.lockForPosting(financialAccountId, tx);
     const account = await accountRepository.findById(financialAccountId, tx);
-    if (!account || !account.isActive) throw new Error("Financial account not found or inactive");
+    if (!account) throw new AppError("Financial account not found", 404);
+    if (!account.isActive) throw new AppError("Financial account is inactive", 400);
     if (account.currency !== payment.userSalary.currency) {
-      throw new Error("Financial account currency must match the salary currency");
+      throw new AppError("Financial account currency must match the salary currency", 400);
     }
 
     const netAmount = calculateNetAmount(
@@ -160,12 +162,12 @@ export const paySalary = async (
       payment.deductions,
     );
     if (netAmount.lessThanOrEqualTo(0)) {
-      throw new Error("Salary net amount must be greater than zero");
+      throw new AppError("Salary net amount must be greater than zero", 400);
     }
 
     const balance = await accountRepository.calculateBalance(financialAccountId, tx);
     if (balance.lessThan(netAmount)) {
-      throw new Error("Financial account has insufficient funds");
+      throw new AppError("Financial account has insufficient funds", 400);
     }
 
     const oldAccount = await financialAccountSnapshot(financialAccountId, tx);

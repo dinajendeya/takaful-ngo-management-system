@@ -2,7 +2,11 @@ import { Router } from "express";
 import { authorize } from "../../../common/middlewares/authorize.middleware.js";
 import { validate } from "../../../common/middlewares/validate.middleware.js";
 import { UserRole } from "../../../generated/prisma/enums.js";
-import { listDistributionsQuerySchema } from "../distributions/distribution.schema.js";
+import {
+  distributorIdParamsSchema,
+  listDistributionsQuerySchema,
+  projectIdParamsSchema,
+} from "../distributions/distribution.schema.js";
 import * as parcelDistributionController from "./parcel-distribution.controller.js";
 import { createParcelDistributionSchema } from "./parcel-distribution.schema.js";
 import { idParamsSchema } from "../../../common/schemas/common.schema.js";
@@ -12,7 +16,7 @@ const router = Router();
 router.get(
   "/project/:projectId",
   authorize(UserRole.ADMIN, UserRole.BRANCH_MANAGER, UserRole.DISTRIBUTOR, UserRole.PROJECT_MANAGER),
-  validate(idParamsSchema, "params"),
+  validate(projectIdParamsSchema, "params"),
   validate(listDistributionsQuerySchema, "query"),
   parcelDistributionController.findByProject,
 );
@@ -24,7 +28,7 @@ router.get(
     UserRole.BRANCH_MANAGER,
     UserRole.DISTRIBUTOR,
   ),
-  validate(idParamsSchema, "params"),
+  validate(distributorIdParamsSchema, "params"),
   validate(listDistributionsQuerySchema, "query"),
   parcelDistributionController.findByDistributor,
 );

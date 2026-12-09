@@ -1,10 +1,10 @@
 import * as familyMemberRepository from "./family-member.repository.js";
 import { recordAudit } from "../../../common/utils/audit.js";
 import { parseId } from "../../../common/utils/parseId.js";
+import { AppError } from "../../../common/utils/AppError.js";
 import { AuditAction, AuditEntityType, Relationship } from "../../../generated/prisma/enums.js";
-import { PrincipalType, type AuthUser } from "../../../common/types/auth-user.js";
+import type { AuthUser } from "../../../common/types/auth-user.js";
 import { prisma } from "../../../lib/prisma.js";
-import { createFamilyMemberSchema } from "./family-member.schema.js";
 import type { CreateFamilyMemberDto, MemberChangesInput, UpdateFamilyMemberDto } from "./family-member.types.js";
 import { assertFamilyAccess } from "../families/family.service.js";
 import { buildPaginationMeta, getPagination } from "../../../common/utils/pagination.js";
@@ -22,12 +22,12 @@ export const ensureNationalIdAvailable = async (nationalId: string, options: { i
     return;
   }
 
-  throw new Error("National ID already exists");
+  throw new AppError("National ID already exists", 409);
 };
 
 export const ensureMembersBelongToFamily = (familyMemberIds: Set<string>, requestedIds: bigint[]) => {
   if (requestedIds.some((memberId) => !familyMemberIds.has(memberId.toString()))) {
-    throw new Error("Requested member change does not belong to this family");
+    throw new AppError("Requested member change does not belong to this family", 400);
   }
 };
 
@@ -35,19 +35,19 @@ export const ensureNoDuplicateMemberOperations = (updateIds: bigint[], deleteIds
   const updateSet = new Set(updateIds.map(String));
   const deleteSet = new Set(deleteIds.map(String));
   if (updateSet.size !== updateIds.length || deleteSet.size !== deleteIds.length || [...updateSet].some((id) => deleteSet.has(id))) {
-    throw new Error("A family member can only be changed once per request");
+    throw new AppError("A family member can only be changed once per request", 400);
   }
 };
 
 export const ensureSingleFamilyHead = (relationships: Relationship[]) => {
   if (relationships.filter((r) => r === Relationship.HEAD).length !== 1) {
-    throw new Error("A family must have exactly one head after the requested changes");
+    throw new AppError("A family must have exactly one head after the requested changes", 400);
   }
 };
 
 export const validateNationalIds = (nationalIds: string[]) => {
   if (new Set(nationalIds).size !== nationalIds.length) {
-    throw new Error("National IDs must be unique");
+    throw new AppError("National IDs must be unique", 400);
   }
 };
 
@@ -95,9 +95,8 @@ export const validateMemberChanges = async (input: MemberChangesInput) => {
 export const createFamilyMember = async (familyId: string, actor: AuthUser, data: CreateFamilyMemberDto) => {
   const parsedFamilyId = parseId(familyId);
   await assertFamilyAccess(parsedFamilyId, actor, true);
-  if (actor.principalType !== PrincipalType.USER) throw new Error("Forbidden");
 
-  const validated = createFamilyMemberSchema.parse(data);
+  const validated = data;
 
   await ensureNationalIdAvailable(validated.nationalId);
 
@@ -133,9 +132,8 @@ export const createFamilyMember = async (familyId: string, actor: AuthUser, data
 
 export const updateFamilyMemberDirect = async (familyId: string, id: string, data: UpdateFamilyMemberDto, actor: AuthUser) => {
   const member = await getFamilyMemberById(id);
-  if (member.familyId !== parseId(familyId)) throw new Error("Family member not found");
+  if (member.familyId !== parseId(familyId)) throw new AppError("Family member not found", 404);
   await assertFamilyAccess(member.familyId, actor, true);
-  if (actor.principalType !== PrincipalType.USER) throw new Error("Forbidden");
 
   if (data.nationalId !== undefined) await ensureNationalIdAvailable(data.nationalId, { ignoreMemberId: parseId(id) });
 
@@ -154,7 +152,9 @@ export const updateFamilyMemberDirect = async (familyId: string, id: string, dat
   const userId = parseId(actor.sub);
   return prisma.$transaction(async (tx) => {
     const oldMember = await familyMemberRepository.findFamilyMemberById(memberId, tx);
-    if (!oldMember || oldMember.familyId !== parseId(familyId)) throw new Error("Family member not found");
+    if (!oldMember || oldMember.familyId !== parseId(familyId)) {
+      throw new AppError("Family member not found", 404);
+    }
     const updatedMember = await familyMemberRepository.updateFamilyMember(memberId, {
       ...updateData,
       ...(data.birthDate !== undefined && { birthDate: new Date(String(data.birthDate)) }),
@@ -174,9 +174,8 @@ export const updateFamilyMemberDirect = async (familyId: string, id: string, dat
 
 export const deleteFamilyMemberDirect = async (familyId: string, id: string, actor: AuthUser) => {
   const member = await getFamilyMemberById(id);
-  if (member.familyId !== parseId(familyId)) throw new Error("Family member not found");
+  if (member.familyId !== parseId(familyId)) throw new AppError("Family member not found", 404);
   await assertFamilyAccess(member.familyId, actor, true);
-  if (actor.principalType !== PrincipalType.USER) throw new Error("Forbidden");
 
   const siblings = await familyMemberRepository.findFamilyMembersByFamilyId(member.familyId);
   ensureSingleFamilyHead(
@@ -187,7 +186,9 @@ export const deleteFamilyMemberDirect = async (familyId: string, id: string, act
   const userId = parseId(actor.sub);
   return prisma.$transaction(async (tx) => {
     const member = await familyMemberRepository.findFamilyMemberById(memberId, tx);
-    if (!member || member.familyId !== parseId(familyId)) throw new Error("Family member not found");
+    if (!member || member.familyId !== parseId(familyId)) {
+      throw new AppError("Family member not found", 404);
+    }
     const deletedMember = await familyMemberRepository.deleteFamilyMember(memberId, tx);
     await recordAudit({
       userId,
@@ -204,7 +205,7 @@ export const deleteFamilyMemberDirect = async (familyId: string, id: string, act
 
 export const getFamilyMemberById = async (id: string) => {
   const member = await familyMemberRepository.findFamilyMemberById(parseId(id));
-  if (!member) throw new Error("Family member not found");
+  if (!member) throw new AppError("Family member not found", 404);
   return member;
 };
 
@@ -222,6 +223,6 @@ export const getFamilyMembers = async (familyId: string, actor: AuthUser, query:
 export const getFamilyMember = async (familyId: string, memberId: string, actor: AuthUser) => {
   await assertFamilyAccess(parseId(familyId), actor);
   const member = await getFamilyMemberById(memberId);
-  if (member.familyId !== parseId(familyId)) throw new Error("Family member not found");
+  if (member.familyId !== parseId(familyId)) throw new AppError("Family member not found", 404);
   return member;
 };

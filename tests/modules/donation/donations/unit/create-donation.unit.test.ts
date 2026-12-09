@@ -36,7 +36,7 @@ describe("donation creation", () => {
 
     await expect(donationService.create({
       monetary: { amount: 25, donorAccountId: "4" },
-    }, "1")).rejects.toThrow("You can only donate from your own accounts");
+    }, "1")).rejects.toThrow("Forbidden");
 
     expect(mocks.transaction).not.toHaveBeenCalled();
   });

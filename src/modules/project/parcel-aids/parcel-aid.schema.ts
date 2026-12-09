@@ -21,7 +21,5 @@ export const createParcelAidSchema = z.object({
 export const updateParcelAidSchema = z.object({
   parcelTemplateId: idSchema.optional(),
   targetQuantity: z.number().int().min(0).optional(),
-}).refine((data) => Object.keys(data).length > 0, {
-  message: "At least one field must be provided",
-});
+}).refine((data) => Object.keys(data).length > 0, { message: "At least one field must be provided" });
 

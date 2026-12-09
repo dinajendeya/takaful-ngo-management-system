@@ -4,6 +4,7 @@ import { recordAudit } from "../../../common/utils/audit.js";
 import { getPagination, buildPaginationMeta } from "../../../common/utils/pagination.js";
 import { hashPassword } from "../../../common/utils/password.js";
 import { parseId } from "../../../common/utils/parseId.js";
+import { AppError } from "../../../common/utils/AppError.js";
 import { AuditAction, AuditEntityType } from "../../../generated/prisma/enums.js";
 import { prisma } from "../../../lib/prisma.js";
 import * as userRepository from "./user.repository.js";
@@ -25,7 +26,7 @@ export const getUsers = async (query: ListUsersQuery) => {
 
 export const getUserById = async (id: string) => {
   const user = await userRepository.findById(parseId(id));
-  if (!user) throw new Error("User not found");
+  if (!user) throw new AppError("User not found", 404);
   return user;
 };
 
@@ -33,7 +34,9 @@ export const findUserById = async (id: string) =>
   userRepository.findById(parseId(id));
 
 export const createUser = async (data: CreateUserDto, actor: AuthUser) => {
-  if (await userRepository.findByEmail(data.email)) throw new Error("User with this email already exists");
+  if (await userRepository.findByEmail(data.email)) {
+    throw new AppError("User with this email already exists", 409);
+  }
 
   const temporaryPassword = createTemporaryPassword();
   const passwordHash = await hashPassword(temporaryPassword);
@@ -59,14 +62,16 @@ export const updateUser = async (id: string, data: UpdateUserDto, actor: AuthUse
   const userId = parseId(id);
   if (data.email) {
     const existing = await userRepository.findByEmail(data.email);
-    if (existing && existing.id !== userId) throw new Error("User with this email already exists");
+    if (existing && existing.id !== userId) {
+      throw new AppError("User with this email already exists", 409);
+    }
   }
   return prisma.$transaction(async (tx) => {
     const oldUser = await tx.user.findUnique({
       where: { id: userId },
       select: { role: true, branchId: true },
     });
-    if (!oldUser) throw new Error("User not found");
+    if (!oldUser) throw new AppError("User not found", 404);
     const newUser = await userRepository.updateProfile(userId, data, tx);
     await recordAudit({
       userId: parseId(actor.sub),
@@ -85,7 +90,7 @@ export const activateUser = async (id: string, actor: AuthUser) => {
   const userId = parseId(id);
   return prisma.$transaction(async (tx) => {
     const user = await tx.user.findUnique({ where: { id: userId }, select: { id: true } });
-    if (!user) throw new Error("User not found");
+    if (!user) throw new AppError("User not found", 404);
     const updatedUser = await userRepository.activate(userId, tx);
     await recordAudit({
       userId: parseId(actor.sub),
@@ -102,7 +107,7 @@ export const deactivateUser = async (id: string, actor: AuthUser) => {
   const userId = parseId(id);
   return prisma.$transaction(async (tx) => {
     const user = await tx.user.findUnique({ where: { id: userId }, select: { id: true } });
-    if (!user) throw new Error("User not found");
+    if (!user) throw new AppError("User not found", 404);
     const updatedUser = await userRepository.deactivate(userId, tx);
     await recordAudit({
       userId: parseId(actor.sub),
@@ -120,7 +125,7 @@ export const updateAvatar = async (id: string, avatarUrl: string, actor: AuthUse
 
   return prisma.$transaction(async (tx) => {
     const oldUser = await userRepository.findById(userId);
-    if (!oldUser) throw new Error("User not found");
+    if (!oldUser) throw new AppError("User not found", 404);
 
     const user = await userRepository.updateAvatar(userId, avatarUrl, tx);
 

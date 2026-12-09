@@ -10,6 +10,7 @@ import type { AuthUser } from "../../../common/types/auth-user.js";
 import { AuditAction, AuditEntityType, FinancialTransactionType, UserRole } from "../../../generated/prisma/enums.js";
 import { prisma } from "../../../lib/prisma.js";
 import { getPagination, buildPaginationMeta } from "../../../common/utils/pagination.js";
+import { AppError } from "../../../common/utils/AppError.js";
 
 export const create = async (data: CreateProjectExpenseDto, requestUser: AuthUser) => {
   const projectFundId = parseId(data.projectFundId);
@@ -17,21 +18,22 @@ export const create = async (data: CreateProjectExpenseDto, requestUser: AuthUse
 
   return prisma.$transaction(async (tx) => {
     const projectFund = await projectFundRepository.findForPosting(projectFundId, tx);
-    if (!projectFund) throw new Error("Project fund not found");
+    if (!projectFund) throw new AppError("Project fund not found", 404);
     const financialAccountId = projectFund.financialAccountId;
     await financialAccountRepository.lockForPosting(financialAccountId, tx);
     await projectRepository.lockForFinancialPosting(projectFund.projectId, tx);
     await projectFundRepository.lockForPosting(projectFundId, tx);
     const postingFund = await projectFundRepository.findForPosting(projectFundId, tx);
-    if (!postingFund) throw new Error("Project fund not found");
+    if (!postingFund) throw new AppError("Project fund not found", 404);
     if (
       requestUser.role === UserRole.PROJECT_MANAGER
       && postingFund.project.projectManagerId !== userId
     ) {
-      throw new Error("Project fund not found");
+      throw new AppError("Forbidden", 403);
     }
     const financialAccount = await financialAccountRepository.findById(financialAccountId, tx);
-    if (!financialAccount || !financialAccount.isActive) throw new Error("Financial account is not active");
+    if (!financialAccount) throw new AppError("Financial account not found", 404);
+    if (!financialAccount.isActive) throw new AppError("Financial account is inactive", 400);
     const [oldFund, oldFundBalance, oldBankBalance, oldTotalReceived, oldTotalSpent, oldBankReceived, oldBankSpent] = await Promise.all([
       projectFundRepository.findById(projectFundId, tx),
       projectFundRepository.calculateBalance(projectFundId, tx),
@@ -41,12 +43,12 @@ export const create = async (data: CreateProjectExpenseDto, requestUser: AuthUse
       financialAccountRepository.calculateTotalReceived(financialAccountId, tx),
       financialAccountRepository.calculateTotalSpent(financialAccountId, tx),
     ]);
-    if (!oldFund) throw new Error("Project fund not found");
+    if (!oldFund) throw new AppError("Project fund not found", 404);
     if (oldFundBalance.lessThan(data.amount)) {
-      throw new Error(`Project fund has insufficient allocated funds (${financialAccount.currency})`);
+      throw new AppError(`Project fund has insufficient allocated funds (${financialAccount.currency})`, 400);
     }
     if (oldBankBalance.lessThan(data.amount)) {
-      throw new Error(`Financial account has insufficient funds (${financialAccount.currency})`);
+      throw new AppError(`Financial account has insufficient funds (${financialAccount.currency})`, 400);
     }
 
     const expense = await expenseRepository.create({
@@ -75,11 +77,11 @@ export const create = async (data: CreateProjectExpenseDto, requestUser: AuthUse
       financialAccountRepository.calculateTotalReceived(financialAccountId, tx),
       financialAccountRepository.calculateTotalSpent(financialAccountId, tx),
     ]);
-    if (!newFund) throw new Error("Project fund not found after expense posting");
+    if (!newFund) throw new AppError("Project fund not found after expense posting", 500);
     const updatedExpense = await expenseRepository.findById(expense.id, tx);
-    if (!updatedExpense) throw new Error("Project expense not found after posting");
+    if (!updatedExpense) throw new AppError("Project expense not found after posting", 500);
     const transaction = await financialTransactionRepository.findById(financialTransaction.id, tx);
-    if (!transaction) throw new Error("Financial transaction not found after project expense posting");
+    if (!transaction) throw new AppError("Financial transaction not found after project expense posting", 500);
 
     await recordAudit({
       userId,
@@ -121,12 +123,12 @@ export const list = async (query: ListProjectExpensesQuery, requestUser: AuthUse
 
 export const getById = async (id: string, requestUser: AuthUser) => {
   const expense = await expenseRepository.findById(parseId(id));
-  if (!expense) throw new Error("Project Expense not found");
+  if (!expense) throw new AppError("Project Expense not found", 404);
   if (
     requestUser.role === UserRole.PROJECT_MANAGER
     && expense.projectFund.project.projectManagerId !== parseId(requestUser.sub)
   ) {
-    throw new Error("Project Expense not found");
+    throw new AppError("Forbidden", 403);
   }
   return expense;
 };

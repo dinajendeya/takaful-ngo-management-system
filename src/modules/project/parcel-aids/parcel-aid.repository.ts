@@ -3,6 +3,7 @@ import type { ProjectParcelStatus as ProjectParcelState, ProjectStatus as Projec
 import { ProjectParcelStatus, ProjectStatus } from "../../../generated/prisma/enums.js";
 import { prisma } from "../../../lib/prisma.js";
 import { recordAudit } from "../../../common/utils/audit.js";
+import { AppError } from "../../../common/utils/AppError.js";
 
 type DbClient = Prisma.TransactionClient | typeof prisma;
 
@@ -421,18 +422,18 @@ export const updateAid = async (
   tx: Prisma.TransactionClient,
 ) => {
   const oldAid = await findAidById(projectId, aidId, tx);
-  if (!oldAid) throw new Error("Project parcel aid not found");
+  if (!oldAid) throw new AppError("Project parcel aid not found", 404);
   if (
     data.parcelTemplateId !== undefined
     && data.parcelTemplateId !== oldAid.parcelTemplateId
   ) {
     const allocations = await tx.projectParcelAllocation.count({ where: { projectParcelId: aidId } });
     if (allocations > 0) {
-      throw new Error("Parcel template cannot change after inventory has been allocated");
+      throw new AppError("Parcel template cannot change after inventory has been allocated", 400);
     }
     const duplicate = await findAidByProjectTemplate(projectId, data.parcelTemplateId, tx);
     if (duplicate && duplicate.id !== aidId) {
-      throw new Error("This parcel template already has an aid target for the project");
+      throw new AppError("This parcel template already has an aid target for the project", 409);
     }
   }
   const targetQuantity = data.targetQuantity ?? oldAid.targetQuantity;
@@ -525,9 +526,9 @@ export const cancelAid = async (
 ) => {
   await lockAid(aidId, tx);
   const aid = await findAidById(projectId, aidId, tx);
-  if (!aid) throw new Error("Project parcel aid not found");
+  if (!aid) throw new AppError("Project parcel aid not found", 404);
   if (aid.status === ProjectParcelStatus.CANCELLED) {
-    throw new Error("Project parcel aid is already cancelled");
+    throw new AppError("Project parcel aid is already cancelled", 400);
   }
   await tx.projectParcel.update({
     where: { id: aidId },

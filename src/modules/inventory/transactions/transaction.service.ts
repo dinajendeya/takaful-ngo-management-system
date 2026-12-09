@@ -9,6 +9,7 @@ import type { AuthUser } from "../../../common/types/auth-user.js";
 import { prisma } from "../../../lib/prisma.js";
 import type { CreateTransactionDto, ListTransactionsQuery } from "./transaction.types.js";
 import { buildPaginationMeta, getPagination } from "../../../common/utils/pagination.js";
+import { AppError } from "../../../common/utils/AppError.js";
 
 const transactionAuditActions: Record<InventoryTransactionType, AuditAction> = {
   [InventoryTransactionType.DONATION]: AuditAction.RECEIVE,
@@ -23,7 +24,7 @@ export const create = async (
   requestUser: AuthUser,
 ) => {
   if (data.transactionType === InventoryTransactionType.DONATION) {
-    throw new Error("Use the donation receive endpoint to process donated inventory");
+    throw new AppError("Use the donation receive endpoint to process donated inventory", 400);
   }
 
   const sourceInventoryId = data.sourceInventoryId ? parseId(data.sourceInventoryId) : undefined;
@@ -40,22 +41,22 @@ export const create = async (
   let projectOld: Awaited<ReturnType<typeof projectRepository.findById>> | undefined;
   let projectParcelsOld: Awaited<ReturnType<typeof parcelAidRepository.findProjectParcels>> = [];
   if (data.transactionType === InventoryTransactionType.PROJECT_ALLOCATION) {
-    if (!sourceInventoryOld) throw new Error("Source inventory not found");
-    if (!sourceInventoryOld.isActive) throw new Error("Source inventory is inactive");
-    if (!destinationInventoryOld) throw new Error("Destination inventory not found");
-    if (!destinationInventoryOld.isActive) throw new Error("Destination inventory is inactive");
+    if (!sourceInventoryOld) throw new AppError("Source inventory not found", 404);
+    if (!sourceInventoryOld.isActive) throw new AppError("Source inventory is inactive", 400);
+    if (!destinationInventoryOld) throw new AppError("Destination inventory not found", 404);
+    if (!destinationInventoryOld.isActive) throw new AppError("Destination inventory is inactive", 400);
     projectOld = data.projectId ? await projectRepository.findById(parseId(data.projectId)) : undefined;
-    if (!projectOld) throw new Error("Project is required if the transaction type is allocation");
+    if (!projectOld) throw new AppError("Project not found", 404);
     projectParcelsOld = await parcelAidRepository.findProjectParcels(projectOld.id);
   }
 
   if (data.transactionType === InventoryTransactionType.TRANSFER) {
-    if (!sourceInventoryOld) throw new Error("Source inventory not found");
-    if (!destinationInventoryOld) throw new Error("Destination inventory not found");
+    if (!sourceInventoryOld) throw new AppError("Source inventory not found", 404);
+    if (!destinationInventoryOld) throw new AppError("Destination inventory not found", 404);
   }
 
   if (data.transactionType === InventoryTransactionType.ADJUSTMENT) {
-    if (!destinationInventoryOld) throw new Error("Destination inventory not found");
+    if (!destinationInventoryOld) throw new AppError("Destination inventory not found", 404);
   }
     
   const transactionData = {
@@ -123,6 +124,6 @@ export const list = async (query: ListTransactionsQuery) => {
 
 export const getById = async (id: string) => {
   const transaction = await transactionRepository.findById(parseId(id));
-  if (!transaction) throw new Error("Inventory Transaction not found");
+  if (!transaction) throw new AppError("Inventory Transaction not found", 404);
   return transaction;
 };

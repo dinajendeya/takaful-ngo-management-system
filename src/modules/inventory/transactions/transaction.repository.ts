@@ -3,6 +3,7 @@ import type { Prisma } from "../../../generated/prisma/client.js";
 import { InventoryTransactionType, ProjectParcelStatus, ProjectStatus } from "../../../generated/prisma/enums.js";
 import * as parcelAidRepository from "../../project/parcel-aids/parcel-aid.repository.js";
 import type { CreateTransactionData, ListTransactionsQuery } from "./transaction.types.js";
+import { AppError } from "../../../common/utils/AppError.js";
 
 type TransactionFilters = Pick<ListTransactionsQuery, "transactionType" | "search">;
 type DbClient = Prisma.TransactionClient | typeof prisma;
@@ -26,15 +27,15 @@ const executeInTransaction = async (data: CreateTransactionData, tx: Prisma.Tran
 
   if (data.transactionType === InventoryTransactionType.PROJECT_ALLOCATION) {
     if (!data.projectId || !data.sourceInventoryId || !destinationInventoryId) {
-      throw new Error("Project, source inventory, and destination inventory are required for project allocation");
+      throw new AppError("Project, source inventory, and destination inventory are required for project allocation", 400);
     }
     const project = await tx.project.findUnique({
       where: { id: data.projectId },
       select: { id: true, status: true },
     });
-    if (!project) throw new Error("Project not found");
+    if (!project) throw new AppError("Project not found", 404);
     if (project.status === ProjectStatus.CANCELLED || project.status === ProjectStatus.COMPLETED) {
-      throw new Error("Inventory cannot be allocated to a completed or cancelled project");
+      throw new AppError("Inventory cannot be allocated to a completed or cancelled project", 400);
     }
 
     const orderedParcels = [...data.parcels].sort((a, b) =>
@@ -46,12 +47,12 @@ const executeInTransaction = async (data: CreateTransactionData, tx: Prisma.Tran
         parcel.parcelTemplateId,
         tx,
       );
-      if (!projectParcel) throw new Error("Parcel is not configured for the selected project");
+      if (!projectParcel) throw new AppError("Parcel is not configured for the selected project", 400);
       if (
         projectParcel.status === ProjectParcelStatus.CANCELLED
         || projectParcel.status === ProjectParcelStatus.COMPLETED
       ) {
-        throw new Error("Inventory cannot be allocated to a completed or cancelled project parcel");
+        throw new AppError("Inventory cannot be allocated to a completed or cancelled project parcel", 400);
       }
       projectParcels.set(parcel.parcelTemplateId.toString(), projectParcel);
     }
@@ -97,7 +98,7 @@ const executeInTransaction = async (data: CreateTransactionData, tx: Prisma.Tran
         select: { quantity: true },
       });
       if (!stock || Number(stock.quantity) < item.quantity) {
-        throw new Error(`Insufficient stock for item ID ${item.itemId}`);
+        throw new AppError(`Insufficient stock for item ID ${item.itemId}`, 400);
       }
     }
     for (const parcel of data.parcels) {
@@ -117,7 +118,7 @@ const executeInTransaction = async (data: CreateTransactionData, tx: Prisma.Tran
       );
       const unallocatedQuantity = (stock?.quantity ?? 0) - allocatedQuantity;
       if (!stock || unallocatedQuantity < parcel.quantity) {
-        throw new Error(`Insufficient unallocated stock for parcel ID ${parcel.parcelTemplateId}`);
+        throw new AppError(`Insufficient unallocated stock for parcel ID ${parcel.parcelTemplateId}`, 400);
       }
     }
   }
@@ -193,7 +194,7 @@ const executeInTransaction = async (data: CreateTransactionData, tx: Prisma.Tran
   if (data.transactionType === InventoryTransactionType.PROJECT_ALLOCATION && data.projectId && destinationInventoryId) {
     for (const parcel of data.parcels) {
       const projectParcel = projectParcels.get(parcel.parcelTemplateId.toString());
-      if (!projectParcel) throw new Error("Project parcel was not locked for allocation");
+      if (!projectParcel) throw new AppError("Project parcel was not locked for allocation", 500);
       await parcelAidRepository.addInventoryAllocation(
         projectParcel.id,
         destinationInventoryId,

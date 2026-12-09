@@ -1,19 +1,14 @@
 import { parseId } from "../../../common/utils/parseId.js";
+import { AppError } from "../../../common/utils/AppError.js";
 import type { AuthUser } from "../../../common/types/auth-user.js";
 import { UserRole } from "../../../generated/prisma/enums.js";
 import * as distributionRepository from "./distribution.repository.js";
 import type { DistributionFilters, ListDistributionsQuery } from "./distribution.types.js";
 import { getPagination, buildPaginationMeta } from "../../../common/utils/pagination.js";
 
-const forbidden = () => Object.assign(new Error("Forbidden"), { status: 403 });
-
-const requireRole = (actor: AuthUser, ...roles: UserRole[]) => {
-  if (!actor.role || !roles.includes(actor.role)) throw forbidden();
-};
-
 const getScope = (actor: AuthUser): DistributionFilters => {
   if (actor.role === UserRole.BRANCH_MANAGER || actor.role === UserRole.DISTRIBUTOR) {
-    if (!actor.branchId) throw forbidden();
+    if (!actor.branchId) throw new AppError("Forbidden", 403);
     return {
       branchId: parseId(actor.branchId),
       ...(actor.role === UserRole.DISTRIBUTOR && {
@@ -40,7 +35,6 @@ const list = async (
 };
 
 export const findAll = async (query: ListDistributionsQuery, actor: AuthUser) => {
-  requireRole(actor, UserRole.ADMIN, UserRole.BRANCH_MANAGER, UserRole.DISTRIBUTOR);
   return list(query, getScope(actor));
 };
 
@@ -49,21 +43,14 @@ export const findByProject = async (
   query: ListDistributionsQuery,
   actor: AuthUser,
 ) => {
-  requireRole(
-    actor,
-    UserRole.ADMIN,
-    UserRole.BRANCH_MANAGER,
-    UserRole.DISTRIBUTOR,
-    UserRole.PROJECT_MANAGER,
-  );
   const projectId = parseId(projectIdValue);
   const project = await distributionRepository.findProject(projectId);
-  if (!project) throw new Error("Project not found");
+  if (!project) throw new AppError("Project not found", 404);
   if (
     actor.role === UserRole.PROJECT_MANAGER
     && project.projectManagerId !== parseId(actor.sub)
   ) {
-    throw forbidden();
+    throw new AppError("Forbidden", 403);
   }
   return list(query, { ...getScope(actor), projectId });
 };
@@ -73,10 +60,9 @@ export const findByDistributor = async (
   query: ListDistributionsQuery,
   actor: AuthUser,
 ) => {
-  requireRole(actor, UserRole.ADMIN, UserRole.BRANCH_MANAGER, UserRole.DISTRIBUTOR);
   const distributorId = parseId(distributorIdValue);
   if (actor.role === UserRole.DISTRIBUTOR && distributorId !== parseId(actor.sub)) {
-    throw forbidden();
+    throw new AppError("Forbidden", 403);
   }
   return list(query, { ...getScope(actor), distributedById: distributorId });
 };

@@ -45,12 +45,11 @@ import * as transactionService from "../../../../../src/modules/financial/transa
 import { createTransactionSchema } from "../../../../../src/modules/financial/transactions/transaction.schema.js";
 import type { CreateTransactionDto } from "../../../../../src/modules/financial/transactions/transaction.type.js";
 import { PrincipalType } from "../../../../../src/common/types/auth-user.js";
-import { FinancialTransactionType, UserRole } from "../../../../../src/generated/prisma/enums.js";
+import { FinancialTransactionType } from "../../../../../src/generated/prisma/enums.js";
 
 const admin = {
   sub: "10",
   principalType: PrincipalType.USER,
-  role: UserRole.ADMIN,
 };
 
 describe("financial transaction validation", () => {

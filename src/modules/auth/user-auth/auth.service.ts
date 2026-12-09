@@ -2,6 +2,7 @@ import { PrincipalType, type AuthUser } from "../../../common/types/auth-user.js
 import { hashRefreshToken, signAccessToken, signRefreshToken, verifyRefreshToken } from "../../../common/utils/jwt.js";
 import { recordAudit } from "../../../common/utils/audit.js";
 import { parseId } from "../../../common/utils/parseId.js";
+import { AppError } from "../../../common/utils/AppError.js";
 import { hashPassword, verifyPassword } from "../../../common/utils/password.js";
 import { AuditAction, AuditEntityType } from "../../../generated/prisma/enums.js";
 import { prisma } from "../../../lib/prisma.js";
@@ -31,7 +32,7 @@ export const login = async (data: LoginDto) => {
       entityId: BigInt(0),
       newValues: {message: `Failed login attempt for user of email ${data.email} at ${new Date()}`},
     });
-    throw new Error("Invalid email or password");
+    throw new AppError("Invalid email or password", 401);
   }
 
   const authUser = toAuthUser(user);
@@ -39,11 +40,11 @@ export const login = async (data: LoginDto) => {
   const refreshToken = signRefreshToken(authUser);
   
   if (!(await authRepository.saveRefreshToken(user.id, hashRefreshToken(refreshToken)))) {
-    throw new Error("Account is deactivated");
+    throw new AppError("Account is deactivated", 403);
   }
   
   const updatedUser = await authRepository.updateLastLoginAt(user.id);
-  if (!updatedUser) throw new Error("Account is deactivated");
+  if (!updatedUser) throw new AppError("Account is deactivated", 403);
 
   // Log the full updated user object.
   await recordAudit({
@@ -63,21 +64,21 @@ export const refresh = async (data: RefreshDto) => {
   try {
     tokenUser = verifyRefreshToken(data.refreshToken);
   } catch {
-    throw new Error("Invalid refresh token");
+    throw new AppError("Invalid refresh token", 401);
   }
 
   const tokenHash = hashRefreshToken(data.refreshToken);
   const user = await authRepository.findByRefreshToken(tokenHash);
   
   if (!user || !user.isActive || user.id.toString() !== tokenUser.sub || tokenUser.principalType !== PrincipalType.USER) {
-    throw new Error("Invalid refresh token");
+    throw new AppError("Invalid refresh token", 401);
   }
 
   const authUser = toAuthUser(user);
   const nextRefreshToken = signRefreshToken(authUser);
   
   if (!(await authRepository.rotateRefreshToken(user.id, tokenHash, hashRefreshToken(nextRefreshToken)))) {
-    throw new Error("Invalid refresh token");
+    throw new AppError("Invalid refresh token", 401);
   }
 
   // Token refreshes are intentionally not audited to prevent database bloat.
@@ -108,9 +109,9 @@ export const logout = async (id: string) => {
 
 export const changePassword = async (id: string, data: ChangePasswordDto) => {
   const user = await authRepository.findByIdWithPassword(parseId(id));
-  if (!user) throw new Error("User not found");
+  if (!user) throw new AppError("User not found", 404);
   if (!(await verifyPassword(data.currentPassword, user.passwordHash))) {
-    throw new Error("Current password is incorrect");
+    throw new AppError("Current password is incorrect", 400);
   }
 
   const passwordHash = await hashPassword(data.newPassword);

@@ -5,13 +5,14 @@ import * as accountRepository from "../accounts/account.repository.js";
 import type { CreateExpenseDto, ListExpensesQuery } from "./expense.type.js";
 import type { AuthUser } from "../../../common/types/auth-user.js";
 import { recordAudit } from "../../../common/utils/audit.js";
-import { AuditAction, AuditEntityType, ExpenseCategoryEnum } from "../../../generated/prisma/enums.js";
+import { AuditAction, AuditEntityType } from "../../../generated/prisma/enums.js";
 import type { Prisma } from "../../../generated/prisma/client.js";
 import { buildPaginationMeta, getPagination } from "../../../common/utils/pagination.js";
+import { AppError } from "../../../common/utils/AppError.js";
 
 const accountSnapshot = async (id: bigint, tx: Prisma.TransactionClient) => {
   const account = await accountRepository.findById(id, tx);
-  if (!account) throw new Error("Financial account not found");
+  if (!account) throw new AppError("Financial account not found", 404);
   const [balance, totalReceived, totalSpent] = await Promise.all([
     accountRepository.calculateBalance(id, tx),
     accountRepository.calculateTotalReceived(id, tx),
@@ -21,25 +22,18 @@ const accountSnapshot = async (id: bigint, tx: Prisma.TransactionClient) => {
 };
 
 export const create = async (data: CreateExpenseDto, requestUser: AuthUser) => {
-  if (
-    data.category === ExpenseCategoryEnum.OTHER &&
-    (data.description === undefined || data.description.trim().length === 0)
-  ) {
-    throw new Error("Description is required for OTHER expenses");
-  }
   const financialAccountId = parseId(data.financialAccountId);
   const createdById = parseId(requestUser.sub);
 
   return expenseRepository.withTransaction(async (tx) => {
     await accountRepository.lockForPosting(financialAccountId, tx);
     const account = await accountRepository.findById(financialAccountId, tx);
-    if (!account || !account.isActive) {
-      throw new Error("Financial account not found or inactive");
-    }
+    if (!account) throw new AppError("Financial account not found", 404);
+    if (!account.isActive) throw new AppError("Financial account is inactive", 400);
 
     const oldAccount = await accountSnapshot(financialAccountId, tx);
     if (oldAccount.balance.lessThan(data.amount)) {
-      throw new Error("Insufficient funds");
+      throw new AppError("Insufficient funds", 400);
     }
 
     const expense = await expenseRepository.create({
@@ -98,6 +92,6 @@ export const list = async (query: ListExpensesQuery) => {
 
 export const getById = async (id: string) => {
   const expense = await expenseRepository.findById(parseId(id));
-  if (!expense) throw new Error("Expense not found");
+  if (!expense) throw new AppError("Expense not found", 404);
   return expense;
 };

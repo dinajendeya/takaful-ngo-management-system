@@ -32,16 +32,12 @@ vi.mock("../../../../../src/common/utils/audit.js", () => ({
 
 import * as expenseService from "../../../../../src/modules/financial/expenses/expense.service.js";
 import { Prisma } from "../../../../../src/generated/prisma/client.js";
-import {
-  ExpenseCategoryEnum,
-  UserRole,
-} from "../../../../../src/generated/prisma/enums.js";
+import { ExpenseCategoryEnum } from "../../../../../src/generated/prisma/enums.js";
 import { PrincipalType } from "../../../../../src/common/types/auth-user.js";
 
 const admin = {
   sub: "10",
   principalType: PrincipalType.USER,
-  role: UserRole.ADMIN,
 };
 
 const account = {
@@ -66,24 +62,6 @@ describe("create financial expense", () => {
     mocks.calculateTotalSpent.mockResolvedValue(new Prisma.Decimal(0));
     mocks.createExpense.mockResolvedValue({ id: 30n, ...baseExpense });
     mocks.createTransaction.mockResolvedValue({ id: 40n, transactionType: "EXPENSE" });
-  });
-
-  it("rejects actors other than admins and finance managers", async () => {
-    await expect(expenseService.create(baseExpense, {
-      ...admin,
-      role: UserRole.DISTRIBUTOR,
-    })).rejects.toThrow("Forbidden");
-
-    expect(mocks.withTransaction).not.toHaveBeenCalled();
-  });
-
-  it("requires a description for OTHER expenses", async () => {
-    await expect(expenseService.create({
-      ...baseExpense,
-      category: ExpenseCategoryEnum.OTHER,
-    }, admin)).rejects.toThrow("Description is required for OTHER expenses");
-
-    expect(mocks.withTransaction).not.toHaveBeenCalled();
   });
 
   it("rejects expenses that exceed the ledger balance", async () => {

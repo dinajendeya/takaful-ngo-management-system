@@ -17,5 +17,5 @@ export const get = async (req: Request<RequestParams>, res: Response) => {
 export const cancel = async (req: Request<RequestParams>, res: Response) => {
   return res.status(200).json({ success: true, data: serialize(await familyRequestService.cancelRequest(req.params.id, req.user!, req.body as CancelFamilyRequestDto)) });
 };
-export const approve = async (req: Request<RequestParams>, res: Response) => res.status(200).json({ success: true, data: serialize(await familyRequestService.approveRequest(req.params.id, req.user!.sub)) });
-export const reject = async (req: Request<RequestParams>, res: Response) => res.status(200).json({ success: true, data: serialize(await familyRequestService.rejectRequest(req.params.id, req.user!.sub, req.body as RejectFamilyRequestDto)) });
+export const approve = async (req: Request<RequestParams>, res: Response) => res.status(200).json({ success: true, data: serialize(await familyRequestService.approveRequest(req.params.id, req.user!)) });
+export const reject = async (req: Request<RequestParams>, res: Response) => res.status(200).json({ success: true, data: serialize(await familyRequestService.rejectRequest(req.params.id, req.user!, req.body as RejectFamilyRequestDto)) });
