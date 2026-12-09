@@ -95,18 +95,20 @@ describe("project monetary aid templates", () => {
       .expect(400);
   });
 
-  it("requires the monetary-aid currency to match its project's account currency", async () => {
+  it("allows an aid template to be independent of its optional project fund currency", async () => {
     const admin = await createTestUser({ role: UserRole.ADMIN });
     const financeManager = await createTestUser({ role: UserRole.FINANCE_MANAGER });
     const project = await createTestProject(admin.id);
     const account = await createTestFinancialAccount({ currency: "USD" });
     const fund = await createTestProjectFund(project.id, account.id);
 
-    await expect(monetaryAidService.create(project.id.toString(), {
+    const aid = await monetaryAidService.create(project.id.toString(), {
       projectFundId: fund.id.toString(),
       amount: 100,
       currency: "ILS",
-    }, createTestAuthUser(financeManager)))
-      .rejects.toThrow("Monetary aid currency must match the project fund account currency");
+    }, createTestAuthUser(financeManager));
+
+    expect(aid.currency).toBe("ILS");
+    expect(aid.projectFundId).toBe(fund.id);
   });
 });

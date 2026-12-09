@@ -24,14 +24,18 @@ describe("distribution request schemas", () => {
     }).success).toBe(false);
   });
 
-  it("rejects duplicate monetary-aid IDs in one request", () => {
+  it("accepts a monetary aid and the account that will pay for it", () => {
     expect(createMonetaryDistributionSchema.safeParse({
-      projectId: "1",
       familyId: "2",
-      monetaries: [
-        { projectMonetaryAidId: "3" },
-        { projectMonetaryAidId: "3" },
-      ],
+      projectMonetaryAidId: "3",
+      financialAccountId: "4",
+    }).success).toBe(true);
+  });
+
+  it("requires the selected financial account", () => {
+    expect(createMonetaryDistributionSchema.safeParse({
+      familyId: "2",
+      projectMonetaryAidId: "3",
     }).success).toBe(false);
   });
 

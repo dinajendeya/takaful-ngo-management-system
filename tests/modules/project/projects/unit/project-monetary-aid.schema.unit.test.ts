@@ -4,10 +4,16 @@ import { createProjectMonetaryAidSchema } from "../../../../../src/modules/proje
 describe("project monetary aid schema", () => {
   it("accepts a positive amount in a supported currency", () => {
     expect(createProjectMonetaryAidSchema.safeParse({
-      projectFundId: "1",
       amount: 125,
       currency: "ILS",
       description: "Family cash support",
+    }).success).toBe(true);
+  });
+
+  it("allows a null currency and an optional project fund", () => {
+    expect(createProjectMonetaryAidSchema.safeParse({
+      amount: 125,
+      currency: null,
     }).success).toBe(true);
   });
 
@@ -15,6 +21,10 @@ describe("project monetary aid schema", () => {
     expect(createProjectMonetaryAidSchema.safeParse({
       projectFundId: "1",
       amount: 0,
+      currency: "USD",
+    }).success).toBe(false);
+    expect(createProjectMonetaryAidSchema.safeParse({
+      amount: 125,
       currency: "EUR",
     }).success).toBe(false);
   });

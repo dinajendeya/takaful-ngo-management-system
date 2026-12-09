@@ -1,5 +1,5 @@
 import { parseId } from "../../../common/utils/parseId.js";
-import { AuditAction, AuditEntityType, ProjectMonetaryAidStatus, UserRole } from "../../../generated/prisma/enums.js";
+import { AuditAction, AuditEntityType, ProjectMonetaryAidStatus, ProjectStatus, UserRole } from "../../../generated/prisma/enums.js";
 import type { AuthUser } from "../../../common/types/auth-user.js";
 import * as accountRepository from "../../financial/accounts/account.repository.js";
 import * as projectFundRepository from "../project-funds/fund.repository.js";
@@ -28,16 +28,19 @@ export const create = async (
   actor: AuthUser,
 ) => {
   const projectId = parseId(projectIdValue);
-  const projectFundId = parseId(data.projectFundId);
+  const projectFundId = data.projectFundId == null ? null : parseId(data.projectFundId);
 
   return monetaryAidRepository.withTransaction(async (tx) => {
     const project = await monetaryAidRepository.findProjectForCreation(projectId, tx);
     if (!project) throw new AppError("Project not found", 404);
-
-    const fund = await projectFundRepository.findForPosting(projectFundId, tx);
-    if (!fund || fund.projectId !== projectId) throw new AppError("Project fund not found", 404);
-    if (fund.financialAccount.currency !== data.currency) {
-      throw new AppError("Monetary aid currency must match the project fund account currency", 400);
+    if (project.status !== ProjectStatus.ACTIVE) {
+      throw new AppError("Only active projects can have monetary aid created", 400);
+    }
+    if (projectFundId !== null) {
+      const fund = await projectFundRepository.findForPosting(projectFundId, tx);
+      if (!fund || fund.projectId !== projectId) {
+        throw new AppError("Project fund not found", 404);
+      }
     }
 
     const aid = await monetaryAidRepository.create({
@@ -65,7 +68,7 @@ export const listByProject = async (projectIdValue: string, actor: AuthUser) => 
   await getProject(projectId, actor);
   const aids = await monetaryAidRepository.findManyByProjectId(projectId);
 
-  const fundIds = [...new Set(aids.map((aid) => aid.projectFundId))];
+  const fundIds = [...new Set(aids.flatMap((aid) => aid.projectFundId === null ? [] : [aid.projectFundId]))];
   const fundSnapshots = await Promise.all(fundIds.map(async (fundId) => {
     const fund = await projectFundRepository.findById(fundId);
     if (!fund) throw new AppError("Project fund not found", 404);
@@ -80,8 +83,10 @@ export const listByProject = async (projectIdValue: string, actor: AuthUser) => 
   const snapshotsByFundId = new Map(fundSnapshots);
 
   return aids.map((aid) => {
+    if (aid.projectFundId === null) return aid;
     const snapshot = snapshotsByFundId.get(aid.projectFundId.toString());
     if (!snapshot) throw new AppError("Project fund snapshot was not calculated", 500);
+    if (!aid.projectFund) throw new AppError("Project fund not found", 404);
     return {
       ...aid,
       projectFund: {
@@ -131,18 +136,18 @@ export const update = async (
       throw new AppError("Monetary aid cannot be updated after it has been distributed", 400);
     }
 
-    const projectFundId = data.projectFundId === undefined
-      ? oldAid.projectFundId
-      : parseId(data.projectFundId);
-    const fund = await projectFundRepository.findForPosting(projectFundId, tx);
-    if (!fund || fund.projectId !== projectId) throw new AppError("Project fund not found", 404);
-    const currency = data.currency ?? oldAid.currency;
-    if (fund.financialAccount.currency !== currency) {
-      throw new AppError("Monetary aid currency must match the project fund account currency", 400);
+    let projectFund: { connect: { id: bigint } } | { disconnect: true } | undefined;
+    if (data.projectFundId === null) {
+      projectFund = { disconnect: true };
+    } else if (data.projectFundId !== undefined) {
+      const projectFundId = parseId(data.projectFundId);
+      const fund = await projectFundRepository.findForPosting(projectFundId, tx);
+      if (!fund || fund.projectId !== projectId) throw new AppError("Project fund not found", 404);
+      projectFund = { connect: { id: projectFundId } };
     }
 
     const updatedAid = await monetaryAidRepository.update(aidId, {
-      ...(data.projectFundId !== undefined && { projectFund: { connect: { id: projectFundId } } }),
+      ...(projectFund !== undefined && { projectFund }),
       ...(data.amount !== undefined && { amount: data.amount }),
       ...(data.currency !== undefined && { currency: data.currency }),
       ...(data.description !== undefined && { description: data.description }),

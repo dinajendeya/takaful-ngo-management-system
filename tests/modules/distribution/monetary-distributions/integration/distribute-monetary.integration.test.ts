@@ -21,6 +21,12 @@ import { createTestProjectFund } from "../../../../builders/project-fund.builder
 import { createTestProjectMonetaryAid } from "../../../../builders/project-monetary-aid.builder.js";
 import { createTestAuthUser, createTestAccessToken, createTestUser } from "../../../../builders/user.builder.js";
 
+const distributionInput = (familyId: bigint, aidId: bigint, accountId: bigint) => ({
+  familyId: familyId.toString(),
+  projectMonetaryAidId: aidId.toString(),
+  financialAccountId: accountId.toString(),
+});
+
 describe("monetary aid distribution", () => {
   it("posts the receipt and expense to the ledger and prevents repeat aid", async () => {
     const admin = await createTestUser({ role: UserRole.ADMIN });
@@ -44,7 +50,7 @@ describe("monetary aid distribution", () => {
       destinationAccountId: account.id,
       projectFundId: fund.id,
     });
-    const aid = await createTestProjectMonetaryAid(project.id, fund.id, {
+    const aid = await createTestProjectMonetaryAid(project.id, null, {
       amount: 100,
       currency: "USD",
       description: "Cash assistance",
@@ -53,11 +59,7 @@ describe("monetary aid distribution", () => {
     const response = await request(app)
       .post("/api/distributions/monetary")
       .set("Authorization", `Bearer ${createTestAccessToken(distributor)}`)
-      .send({
-        projectId: project.id.toString(),
-        familyId: family.id.toString(),
-        monetaries: [{ projectMonetaryAidId: aid.id.toString() }],
-      })
+      .send(distributionInput(family.id, aid.id, account.id))
       .expect(201);
     const distributionId = BigInt(response.body.data.id);
     expect(response.body.data.receivedMonetaries).toHaveLength(1);
@@ -66,13 +68,19 @@ describe("monetary aid distribution", () => {
       projectMonetaryAid: {
         amount: "100",
         currency: "USD",
-        projectFund: { id: fund.id.toString() },
+        projectFund: null,
       },
       projectExpense: {
-        category: ProjectExpenseCategory.DIRECT_AID,
         financialTransaction: {
-          transactionType: FinancialTransactionType.PROJECT_EXPENSE,
+          projectFund: { id: fund.id.toString() },
+          sourceAccount: { id: account.id.toString() },
         },
+      },
+    });
+    expect(response.body.data.receivedMonetaries[0].projectExpense).toMatchObject({
+      category: ProjectExpenseCategory.DIRECT_AID,
+      financialTransaction: {
+        transactionType: FinancialTransactionType.PROJECT_EXPENSE,
       },
     });
     await request(app)
@@ -92,8 +100,11 @@ describe("monetary aid distribution", () => {
       .set("Authorization", `Bearer ${createTestAccessToken(distributor)}`)
       .expect(200);
     expect(listResponse.body.data).toHaveLength(1);
-    expect(listResponse.body.data[0].receivedMonetaries[0].projectMonetaryAid.projectFund)
-      .toMatchObject({ id: fund.id.toString(), financialAccount: { id: account.id.toString() } });
+    expect(listResponse.body.data[0].receivedMonetaries[0].projectExpense.financialTransaction)
+      .toMatchObject({
+        projectFund: { id: fund.id.toString(), financialAccount: { id: account.id.toString() } },
+        sourceAccount: { id: account.id.toString() },
+      });
 
     const receipt = await prisma.familyReceivedMonetary.findUniqueOrThrow({
       where: {
@@ -137,19 +148,17 @@ describe("monetary aid distribution", () => {
     });
     expect(transaction.amount.toString()).toBe("100");
     expect(audit.oldValues).toMatchObject({
-      projectFunds: [{ allocatedBalance: "1000" }],
-      financialAccounts: [{ balance: "1000" }],
+      projectFund: { allocatedBalance: "1000" },
+      financialAccount: { balance: "1000" },
     });
     expect(audit.newValues).toMatchObject({
-      projectFunds: [{ allocatedBalance: "900" }],
-      financialAccounts: [{ balance: "900" }],
+      projectFund: { allocatedBalance: "900" },
+      financialAccount: { balance: "900" },
       distribution: { id: distributionId.toString() },
     });
 
     await expect(distributionService.create({
-      projectId: project.id.toString(),
-      familyId: family.id.toString(),
-      monetaries: [{ projectMonetaryAidId: aid.id.toString() }],
+      ...distributionInput(family.id, aid.id, account.id),
     }, createTestAuthUser({ ...distributor, branchId: branch.id })))
       .rejects.toThrow("Family has already received this monetary aid");
   });
@@ -164,18 +173,36 @@ describe("monetary aid distribution", () => {
     const family = await createTestFamily(distributor.id, branch.id);
     const project = await createTestProject(admin.id);
     const account = await createTestFinancialAccount({ currency: "USD" });
-    const fund = await createTestProjectFund(project.id, account.id);
-    const aid = await createTestProjectMonetaryAid(project.id, fund.id, { amount: 100 });
+    await createTestProjectFund(project.id, account.id);
+    const aid = await createTestProjectMonetaryAid(project.id, null, { amount: 100 });
 
     await expect(distributionService.create({
-      projectId: project.id.toString(),
-      familyId: family.id.toString(),
-      monetaries: [{ projectMonetaryAidId: aid.id.toString() }],
+      ...distributionInput(family.id, aid.id, account.id),
     }, createTestAuthUser({ ...distributor, branchId: branch.id })))
       .rejects.toThrow("Insufficient funds in Project Fund");
 
     await expect(prisma.distribution.count()).resolves.toBe(0);
     await expect(prisma.projectExpense.count()).resolves.toBe(0);
+  });
+
+  it("does not use a different account's project fund", async () => {
+    const admin = await createTestUser({ role: UserRole.ADMIN });
+    const branch = await createTestBranch();
+    const distributor = await createTestUser({ role: UserRole.DISTRIBUTOR, branchId: branch.id });
+    const family = await createTestFamily(distributor.id, branch.id);
+    const project = await createTestProject(admin.id);
+    const fundedAccount = await createTestFinancialAccount({ currency: "USD" });
+    const selectedAccount = await createTestFinancialAccount({ currency: "USD" });
+    await createTestProjectFund(project.id, fundedAccount.id);
+    const aid = await createTestProjectMonetaryAid(project.id, null, { amount: 100 });
+
+    await expect(distributionService.create(
+      distributionInput(family.id, aid.id, selectedAccount.id),
+      createTestAuthUser({ ...distributor, branchId: branch.id }),
+    )).rejects.toThrow(
+      "No funds have been allocated to this project for this financial account",
+    );
+    await expect(prisma.distribution.count()).resolves.toBe(0);
   });
 
   it("rejects spending when the financial account balance is lower than the aid amount", async () => {
@@ -202,19 +229,17 @@ describe("monetary aid distribution", () => {
       currency: "USD",
       sourceAccountId: account.id,
     });
-    const aid = await createTestProjectMonetaryAid(project.id, fund.id, { amount: 100 });
+    const aid = await createTestProjectMonetaryAid(project.id, null, { amount: 100 });
 
     await expect(distributionService.create({
-      projectId: project.id.toString(),
-      familyId: family.id.toString(),
-      monetaries: [{ projectMonetaryAidId: aid.id.toString() }],
+      ...distributionInput(family.id, aid.id, account.id),
     }, createTestAuthUser({ ...distributor, branchId: branch.id })))
-      .rejects.toThrow("Insufficient funds in Project Fund");
+      .rejects.toThrow("Insufficient funds in Financial Account");
     await expect(prisma.projectFund.count()).resolves.toBe(1);
     await expect(prisma.projectExpense.count()).resolves.toBe(0);
   });
 
-  it("checks the combined amount when multiple aids share a project fund", async () => {
+  it("allows only one concurrent distribution when the fund covers one aid", async () => {
     const admin = await createTestUser({ role: UserRole.ADMIN });
     const branch = await createTestBranch();
     const distributor = await createTestUser({
@@ -232,20 +257,24 @@ describe("monetary aid distribution", () => {
       destinationAccountId: account.id,
       projectFundId: fund.id,
     });
-    const firstAid = await createTestProjectMonetaryAid(project.id, fund.id, { amount: 60 });
-    const secondAid = await createTestProjectMonetaryAid(project.id, fund.id, { amount: 60 });
+    const aid = await createTestProjectMonetaryAid(project.id, null, { amount: 60 });
+    const otherFamily = await createTestFamily(distributor.id, branch.id);
 
-    await expect(distributionService.create({
-      projectId: project.id.toString(),
-      familyId: family.id.toString(),
-      monetaries: [
-        { projectMonetaryAidId: firstAid.id.toString() },
-        { projectMonetaryAidId: secondAid.id.toString() },
-      ],
-    }, createTestAuthUser({ ...distributor, branchId: branch.id })))
-      .rejects.toThrow("Insufficient funds in Project Fund");
-    await expect(prisma.familyReceivedMonetary.count()).resolves.toBe(0);
-    await expect(prisma.projectExpense.count()).resolves.toBe(0);
+    const results = await Promise.allSettled([
+      distributionService.create(
+        distributionInput(family.id, aid.id, account.id),
+        createTestAuthUser({ ...distributor, branchId: branch.id }),
+      ),
+      distributionService.create(
+        distributionInput(otherFamily.id, aid.id, account.id),
+        createTestAuthUser({ ...distributor, branchId: branch.id }),
+      ),
+    ]);
+
+    expect(results.filter((result) => result.status === "fulfilled")).toHaveLength(1);
+    expect(results.filter((result) => result.status === "rejected")).toHaveLength(1);
+    await expect(prisma.familyReceivedMonetary.count()).resolves.toBe(1);
+    await expect(prisma.projectExpense.count()).resolves.toBe(1);
   });
 
   it("allows finance managers to distribute funded aid across branches", async () => {
@@ -263,16 +292,12 @@ describe("monetary aid distribution", () => {
       destinationAccountId: account.id,
       projectFundId: fund.id,
     });
-    const aid = await createTestProjectMonetaryAid(project.id, fund.id, { amount: 100 });
+    const aid = await createTestProjectMonetaryAid(project.id, null, { amount: 100 });
 
     await request(app)
       .post("/api/distributions/monetary")
       .set("Authorization", `Bearer ${createTestAccessToken(financeManager)}`)
-      .send({
-        projectId: project.id.toString(),
-        familyId: family.id.toString(),
-        monetaries: [{ projectMonetaryAidId: aid.id.toString() }],
-      })
+      .send(distributionInput(family.id, aid.id, account.id))
       .expect(201);
   });
 
@@ -294,14 +319,12 @@ describe("monetary aid distribution", () => {
         destinationAccountId: account.id,
         projectFundId: fund.id,
       });
-      const aid = await createTestProjectMonetaryAid(project.id, fund.id, { amount: 100 });
+      const aid = await createTestProjectMonetaryAid(project.id, null, { amount: 100 });
 
       await expect(distributionService.create({
-        projectId: project.id.toString(),
-        familyId: family.id.toString(),
-        monetaries: [{ projectMonetaryAidId: aid.id.toString() }],
+        ...distributionInput(family.id, aid.id, account.id),
       }, createTestAuthUser({ ...actor, branchId: ownBranch.id })))
-        .rejects.toThrow("Forbidden");
+        .rejects.toThrow("You can only distribute to families in your branch");
       await expect(prisma.distribution.count()).resolves.toBe(0);
     },
   );

@@ -45,7 +45,16 @@ const includeRelations = {
           },
         },
       },
-      projectExpense: { include: { financialTransaction: true } },
+      projectExpense: {
+        include: {
+          financialTransaction: {
+            include: {
+              projectFund: { include: { financialAccount: true } },
+              sourceAccount: true,
+            },
+          },
+        },
+      },
     },
   },
 };

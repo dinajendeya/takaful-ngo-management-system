@@ -361,11 +361,6 @@ export type ProjectFundOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
 }
 
-export type ProjectFundScalarRelationFilter = {
-  is?: Prisma.ProjectFundWhereInput
-  isNot?: Prisma.ProjectFundWhereInput
-}
-
 export type ProjectFundNullableScalarRelationFilter = {
   is?: Prisma.ProjectFundWhereInput | null
   isNot?: Prisma.ProjectFundWhereInput | null
@@ -410,6 +405,11 @@ export type ProjectFundSumOrderByAggregateInput = {
   id?: Prisma.SortOrder
   projectId?: Prisma.SortOrder
   financialAccountId?: Prisma.SortOrder
+}
+
+export type ProjectFundScalarRelationFilter = {
+  is?: Prisma.ProjectFundWhereInput
+  isNot?: Prisma.ProjectFundWhereInput
 }
 
 export type ProjectFundCreateNestedManyWithoutProjectInput = {
@@ -460,10 +460,12 @@ export type ProjectFundCreateNestedOneWithoutMonetaryAidsInput = {
   connect?: Prisma.ProjectFundWhereUniqueInput
 }
 
-export type ProjectFundUpdateOneRequiredWithoutMonetaryAidsNestedInput = {
+export type ProjectFundUpdateOneWithoutMonetaryAidsNestedInput = {
   create?: Prisma.XOR<Prisma.ProjectFundCreateWithoutMonetaryAidsInput, Prisma.ProjectFundUncheckedCreateWithoutMonetaryAidsInput>
   connectOrCreate?: Prisma.ProjectFundCreateOrConnectWithoutMonetaryAidsInput
   upsert?: Prisma.ProjectFundUpsertWithoutMonetaryAidsInput
+  disconnect?: Prisma.ProjectFundWhereInput | boolean
+  delete?: Prisma.ProjectFundWhereInput | boolean
   connect?: Prisma.ProjectFundWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.ProjectFundUpdateToOneWithWhereWithoutMonetaryAidsInput, Prisma.ProjectFundUpdateWithoutMonetaryAidsInput>, Prisma.ProjectFundUncheckedUpdateWithoutMonetaryAidsInput>
 }

@@ -17,7 +17,7 @@ export const findProject = async (
   });
 
 export const findProjectForCreation = async (id: bigint, tx: DbClient) =>
-  tx.project.findUnique({ where: { id }, select: { id: true } });
+  tx.project.findUnique({ where: { id }, select: { id: true, status: true } });
 
 const includeRelations = {
   project: { select: { id: true, name: true, projectManagerId: true } },
