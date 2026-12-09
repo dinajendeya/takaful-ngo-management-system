@@ -1,17 +1,16 @@
 import { describe, expect, it } from "vitest";
 import {
-  InventoryTransactionType,
   ProjectParcelStatus,
   UserRole,
-} from "../../../../src/generated/prisma/enums.js";
-import * as transactionService from "../../../../src/modules/inventory/transactions/transaction.service.js";
-import { prisma } from "../../../../src/lib/prisma.js";
-import { createTestBranch } from "../../../builders/branch.builder.js";
-import { createTestInventory, createTestInventoryParcel } from "../../../builders/inventory.builder.js";
-import { createTestParcelTemplate } from "../../../builders/parcel.builder.js";
-import { createTestProjectParcelAid } from "../../../builders/project-parcel-aid.builder.js";
-import { createTestProject } from "../../../builders/project.builder.js";
-import { createTestAuthUser, createTestUser } from "../../../builders/user.builder.js";
+} from "../../../../../src/generated/prisma/enums.js";
+import * as transactionService from "../../../../../src/modules/inventory/transactions/transaction.service.js";
+import { prisma } from "../../../../../src/lib/prisma.js";
+import { createTestBranch } from "../../../../builders/branch.builder.js";
+import { createTestInventory, createTestInventoryParcel } from "../../../../builders/inventory.builder.js";
+import { createTestParcelTemplate } from "../../../../builders/parcel.builder.js";
+import { createTestProjectParcelAid } from "../../../../builders/project-parcel-aid.builder.js";
+import { createTestProject } from "../../../../builders/project.builder.js";
+import { createTestAuthUser, createTestUser } from "../../../../builders/user.builder.js";
 
 describe("project inventory allocation", () => {
   it("allocates stock already in the destination inventory without changing warehouse stock", async () => {
@@ -27,15 +26,13 @@ describe("project inventory allocation", () => {
     });
     await createTestInventoryParcel(inventory.id, parcelTemplate.id, 5);
 
-    const transaction = await transactionService.create(
+    const transaction = await transactionService.createAllocation(
       {
-        transactionType: InventoryTransactionType.PROJECT_ALLOCATION,
         projectId: project.id.toString(),
         sourceInventoryId: inventory.id.toString(),
         items: [],
         parcels: [{ parcelTemplateId: parcelTemplate.id.toString(), quantity: 2 }],
       },
-      admin.id.toString(),
       createTestAuthUser(admin),
     );
 
@@ -86,16 +83,14 @@ describe("project inventory allocation", () => {
     });
     await createTestInventoryParcel(sourceInventory.id, parcelTemplate.id, 5);
 
-    await transactionService.create(
+    await transactionService.createAllocation(
       {
-        transactionType: InventoryTransactionType.PROJECT_ALLOCATION,
         projectId: project.id.toString(),
         sourceInventoryId: sourceInventory.id.toString(),
         destinationInventoryId: destinationInventory.id.toString(),
         items: [],
         parcels: [{ parcelTemplateId: parcelTemplate.id.toString(), quantity: 2 }],
       },
-      admin.id.toString(),
       createTestAuthUser(admin),
     );
 
