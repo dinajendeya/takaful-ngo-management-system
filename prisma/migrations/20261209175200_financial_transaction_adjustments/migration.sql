@@ -1,0 +1,2 @@
+ALTER TYPE "FinancialTransactionType" ADD VALUE 'ADJUSTMENT';
+ALTER TYPE "AuditAction" ADD VALUE 'ADJUSTMENT';

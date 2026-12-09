@@ -32,10 +32,9 @@ describe("financial allocation concurrency", () => {
     const token = createTestAccessToken(admin);
     const allocate = () =>
       request(app)
-        .post("/api/financial/transactions")
+        .post("/api/financial/transactions/allocation")
         .set("Authorization", `Bearer ${token}`)
         .send({
-          transactionType: FinancialTransactionType.ALLOCATION,
           amount: 80,
           sourceAccountId: account.id.toString(),
           projectId: project.id.toString(),
