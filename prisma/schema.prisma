@@ -597,7 +597,7 @@ model ParcelItem {
 
 model Project {
   id               BigInt        @id @default(autoincrement())
-  name             String        @db.VarChar(200)
+  name             String        @unique @db.VarChar(200)
   description      String?       @db.Text
   startDate        DateTime      @map("start_date") @db.Date
   endDate          DateTime?     @map("end_date") @db.Date
