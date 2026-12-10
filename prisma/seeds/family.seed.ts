@@ -1,349 +1,663 @@
-import { prisma } from "../../src/lib/prisma.js";
-import { hashPassword } from "../../src/common/utils/password.js";
-import { 
-  FamilyStatus, 
-  Gender, 
-  Relationship, 
-  EducationLevel, 
-  EmploymentStatus, 
-  HousingType, 
+import type { Prisma, PrismaClient } from "../../src/generated/prisma/client.js";
+import {
+  AuditAction,
+  AuditEntityType,
+  EducationLevel,
+  EmploymentStatus,
+  FamilyRequestStatus,
+  FamilyStatus,
+  GazaGovernorate,
+  Gender,
+  HousingType,
   MaritalStatus,
-  FamilyRequestStatus
+  PrincipalType,
+  Relationship,
+  UserRole,
 } from "../../src/generated/prisma/enums.js";
-import { randomUUID } from "node:crypto";
+import { recordAudit } from "../../src/common/utils/audit.js";
+import { hashPassword } from "../../src/common/utils/password.js";
 
-export async function seedFamilies() {
-  console.log("  -> Seeding Families (Aggregate)...");
+type AddressSeed = {
+  governorate: GazaGovernorate;
+  city: string;
+  neighborhood: string;
+  street: string;
+  nearbyLandmark: string;
+};
 
-  // 1. Fetch Dependencies
-  const rafahBranch = await prisma.branch.findUniqueOrThrow({
-    where: { name: "Rafah Main Branch" },
-  });
-  const researcher = await prisma.user.findUniqueOrThrow({
-    where: { email: "res1@takaful.org" },
-  });
-  const admin = await prisma.user.findUniqueOrThrow({
-    where: { email: "admin@takaful.org" },
-  });
+type MemberSeed = {
+  name: string;
+  age: number;
+  gender: Gender;
+  relationship: Relationship;
+  income?: number;
+  educationLevel?: EducationLevel;
+  educationMajor?: string;
+  educationFees?: number | null;
+  employmentStatus?: EmploymentStatus;
+  maritalStatus?: MaritalStatus;
+  isOrphan?: boolean;
+  isBasedInGaza?: boolean;
+  hasDisability?: boolean;
+  disabilityType?: string;
+  hasChronicDisease?: boolean;
+  diseaseName?: string;
+};
 
-  const defaultPasswordHash = await hashPassword("Family@2024!");
+type FamilySeed = {
+  publicId: string;
+  phone: string;
+  emergencyPhone: string;
+  originalAddress: AddressSeed;
+  currentAddress: AddressSeed;
+  members: MemberSeed[];
+  housingType: HousingType;
+  displaced: boolean;
+  registeredInCamp: boolean;
+  hasElectricity: boolean;
+  hasInternet: boolean;
+  rentCost?: number;
+  assessmentNotes: string;
+  pendingRegistration?: boolean;
+};
 
-  // Helper to generate random IDs
-  const generateNationalId = () => Math.floor(100000000 + Math.random() * 900000000).toString();
-  const generatePhone = () => `059${Math.floor(1000000 + Math.random() * 9000000)}`;
+type RequestSeed = {
+  familyPublicId: string;
+  title: string;
+  beforeData: Prisma.InputJsonValue;
+  afterData: Prisma.InputJsonValue;
+  status: FamilyRequestStatus;
+  justification: string;
+};
 
-  const familiesData = [
-    {
-      publicId: "FAM-001",
-      phone: generatePhone(),
-      original: { governorate: "NORTH_GAZA", city: "Jabalia", neighborhood: "Camp 1" },
-      current: { governorate: "RAFAH", city: "Rafah", neighborhood: "Tel al-Sultan" },
-      housingType: HousingType.TENT,
-      hasElectricity: false,
-      hasInternet: false,
-      members: [
-        { name: "Fatima Ahmed", gender: Gender.FEMALE, age: 35, relationship: Relationship.HEAD, income: 0, orphan: false, disability: false },
-      ],
-    },
-    {
-      publicId: "FAM-002",
-      phone: generatePhone(),
-      original: { governorate: "GAZA", city: "Gaza City", neighborhood: "Rimal" },
-      current: { governorate: "RAFAH", city: "Rafah", neighborhood: "Al-Shaboura" },
-      housingType: HousingType.TENT,
-      hasElectricity: false,
-      hasInternet: false,
-      members: [
-        { name: "Mahmoud Omar", gender: Gender.MALE, age: 65, relationship: Relationship.HEAD, income: 0, orphan: false, disability: true, disease: "Diabetes" },
-        { name: "Zainab Omar", gender: Gender.FEMALE, age: 62, relationship: Relationship.SPOUSE, income: 0, orphan: false, disability: false },
-      ],
-    },
-    {
-      publicId: "FAM-003",
-      phone: generatePhone(),
-      original: { governorate: "KHAN_YOUNIS", city: "Khan Younis", neighborhood: "Al-Amal" },
-      current: { governorate: "KHAN_YOUNIS", city: "Khan Younis", neighborhood: "Al-Amal" },
-      housingType: HousingType.RENT,
-      hasElectricity: true,
-      hasInternet: true,
-      members: [
-        { name: "Ahmad Ali", gender: Gender.MALE, age: 28, relationship: Relationship.HEAD, income: 300, orphan: false },
-        { name: "Mariam Ali", gender: Gender.FEMALE, age: 25, relationship: Relationship.SPOUSE, income: 0, orphan: false },
-      ],
-    },
-    {
-      publicId: "FAM-004",
-      phone: generatePhone(),
-      original: { governorate: "GAZA", city: "Gaza City", neighborhood: "Shujaiya" },
-      current: { governorate: "ABROAD", city: "Cairo", neighborhood: "Nasr City" },
-      housingType: HousingType.FULL_HOUSE,
-      hasElectricity: true,
-      hasInternet: true,
-      members: [
-        { name: "Yousef Hassan", gender: Gender.MALE, age: 45, relationship: Relationship.HEAD, income: 1000, orphan: false },
-        { name: "Salma Hassan", gender: Gender.FEMALE, age: 42, relationship: Relationship.SPOUSE, income: 0, orphan: false },
-        { name: "Rami Hassan", gender: Gender.MALE, age: 18, relationship: Relationship.SON, income: 0, orphan: false, eduLevel: EducationLevel.BACHELOR, major: "Computer Science", fees: 2000 },
-      ],
-    },
-    {
-      publicId: "FAM-005",
-      phone: generatePhone(),
-      original: { governorate: "NORTH_GAZA", city: "Beit Lahia", neighborhood: "Al-Atatra" },
-      current: { governorate: "RAFAH", city: "Rafah", neighborhood: "Yibna Camp" },
-      housingType: HousingType.TOTALLY_DESTROYED,
-      hasElectricity: false,
-      hasInternet: false,
-      members: [
-        { name: "Nabil Khalil", gender: Gender.MALE, age: 40, relationship: Relationship.HEAD, income: 0, orphan: false },
-        { name: "Huda Khalil", gender: Gender.FEMALE, age: 38, relationship: Relationship.SPOUSE, income: 0, orphan: false },
-        // Orphaned children (FAM-005)
-        { name: "Ammar Nabil", gender: Gender.MALE, age: 12, relationship: Relationship.SON, income: 0, orphan: true, eduLevel: EducationLevel.PRIMARY, fees: null },
-        { name: "Lina Nabil", gender: Gender.FEMALE, age: 10, relationship: Relationship.DAUGHTER, income: 0, orphan: true, eduLevel: EducationLevel.PRIMARY, fees: null },
-      ],
-    },
-    {
-      publicId: "FAM-006",
-      phone: generatePhone(),
-      original: { governorate: "GAZA", city: "Gaza City", neighborhood: "Zeitoun" },
-      current: { governorate: "DEIR_AL_BALAH", city: "Deir al-Balah", neighborhood: "Al-Bassa" },
-      housingType: HousingType.HOSTING,
-      hasElectricity: true,
-      hasInternet: false,
-      members: [
-        { name: "Hassan Saeed", gender: Gender.MALE, age: 50, relationship: Relationship.HEAD, income: 200 },
-        { name: "Mona Saeed", gender: Gender.FEMALE, age: 45, relationship: Relationship.SPOUSE },
-        { name: "Omar Saeed", gender: Gender.MALE, age: 20, relationship: Relationship.SON, eduLevel: EducationLevel.BACHELOR, major: "Medicine", fees: 5000 },
-        { name: "Reem Saeed", gender: Gender.FEMALE, age: 18, relationship: Relationship.DAUGHTER, eduLevel: EducationLevel.SECONDARY, fees: 500 },
-        { name: "Kareem Saeed", gender: Gender.MALE, age: 15, relationship: Relationship.SON, eduLevel: EducationLevel.PREPARATORY, fees: 300 },
-      ],
-    },
-    {
-      publicId: "FAM-007",
-      phone: generatePhone(),
-      original: { governorate: "KHAN_YOUNIS", city: "Abasan", neighborhood: "Al-Jadida" },
-      current: { governorate: "RAFAH", city: "Rafah", neighborhood: "Al-Mawasi" },
-      housingType: HousingType.TENT,
-      hasElectricity: false,
-      hasInternet: false,
-      members: [
-        { name: "Ali Mohammed", gender: Gender.MALE, age: 33, relationship: Relationship.HEAD, income: 0 },
-        { name: "Aisha Mohammed", gender: Gender.FEMALE, age: 30, relationship: Relationship.SPOUSE },
-        { name: "Bilal Ali", gender: Gender.MALE, age: 8, relationship: Relationship.SON, eduLevel: EducationLevel.PRIMARY, fees: null },
-        { name: "Sara Ali", gender: Gender.FEMALE, age: 6, relationship: Relationship.DAUGHTER, eduLevel: EducationLevel.KINDERGARTEN, fees: 100 },
-        { name: "Yasmin Ali", gender: Gender.FEMALE, age: 4, relationship: Relationship.DAUGHTER },
-        { name: "Hussein Ali", gender: Gender.MALE, age: 2, relationship: Relationship.SON },
-      ],
-    },
-    {
-      publicId: "FAM-008",
-      phone: generatePhone(),
-      original: { governorate: "GAZA", city: "Gaza City", neighborhood: "Sabra" },
-      current: { governorate: "RAFAH", city: "Rafah", neighborhood: "Tal al-Sultan" },
-      housingType: HousingType.TENT,
-      hasElectricity: false,
-      hasInternet: false,
-      members: [
-        { name: "Khaled Sami", gender: Gender.MALE, age: 42, relationship: Relationship.HEAD, income: 0, disability: true, disease: "Spinal Injury" },
-        { name: "Nour Sami", gender: Gender.FEMALE, age: 39, relationship: Relationship.SPOUSE },
-        // Orphaned children (FAM-008)
-        { name: "Sami Khaled", gender: Gender.MALE, age: 14, relationship: Relationship.SON, orphan: true },
-        { name: "Hala Khaled", gender: Gender.FEMALE, age: 12, relationship: Relationship.DAUGHTER, orphan: true },
-        { name: "Mazen Khaled", gender: Gender.MALE, age: 10, relationship: Relationship.SON, orphan: true },
-        { name: "Dina Khaled", gender: Gender.FEMALE, age: 8, relationship: Relationship.DAUGHTER, orphan: true },
-        { name: "Zaid Khaled", gender: Gender.MALE, age: 5, relationship: Relationship.SON, orphan: true },
-      ],
-    },
-    {
-      publicId: "FAM-009",
-      phone: generatePhone(),
-      original: { governorate: "NORTH_GAZA", city: "Beit Hanoun", neighborhood: "Main St" },
-      current: { governorate: "RAFAH", city: "Rafah", neighborhood: "Brazil Camp" },
-      housingType: HousingType.TOTALLY_DESTROYED,
-      hasElectricity: false,
-      hasInternet: false,
-      members: [
-        { name: "Ibrahim Youssef", gender: Gender.MALE, age: 55, relationship: Relationship.HEAD, income: 0 },
-        { name: "Amna Youssef", gender: Gender.FEMALE, age: 50, relationship: Relationship.SPOUSE },
-        { name: "Tariq Ibrahim", gender: Gender.MALE, age: 22, relationship: Relationship.SON, eduLevel: EducationLevel.BACHELOR, major: "Software Engineering", fees: 1500 },
-        { name: "Rania Ibrahim", gender: Gender.FEMALE, age: 20, relationship: Relationship.DAUGHTER, eduLevel: EducationLevel.BACHELOR, major: "Nursing", fees: 1000 },
-        { name: "Ola Ibrahim", gender: Gender.FEMALE, age: 17, relationship: Relationship.DAUGHTER, eduLevel: EducationLevel.SECONDARY, fees: 400 },
-        { name: "Anas Ibrahim", gender: Gender.MALE, age: 15, relationship: Relationship.SON, eduLevel: EducationLevel.PREPARATORY, fees: 300 },
-        { name: "Malak Ibrahim", gender: Gender.FEMALE, age: 11, relationship: Relationship.DAUGHTER, eduLevel: EducationLevel.PRIMARY, fees: null },
-        { name: "Yazan Ibrahim", gender: Gender.MALE, age: 8, relationship: Relationship.SON, eduLevel: EducationLevel.PRIMARY, fees: null },
-      ],
-    },
-    {
-      publicId: "FAM-010",
-      phone: generatePhone(),
-      original: { governorate: "GAZA", city: "Gaza City", neighborhood: "Nasser" },
-      current: { governorate: "RAFAH", city: "Rafah", neighborhood: "Shaboura" },
-      housingType: HousingType.TENT,
-      hasElectricity: true,
-      hasInternet: true,
-      members: [
-        { name: "Sameer Hani", gender: Gender.MALE, age: 31, relationship: Relationship.HEAD, income: 150 },
-        { name: "Layla Hani", gender: Gender.FEMALE, age: 29, relationship: Relationship.SPOUSE },
-        { name: "Hani Sameer", gender: Gender.MALE, age: 7, relationship: Relationship.SON },
-        { name: "Mira Sameer", gender: Gender.FEMALE, age: 3, relationship: Relationship.DAUGHTER },
-        { name: "Omar Sameer", gender: Gender.MALE, age: 1, relationship: Relationship.SON },
-        { name: "Zainab Sameer", gender: Gender.FEMALE, age: 65, relationship: Relationship.MOTHER },
-      ],
-    },
-    {
-      publicId: "FAM-011",
-      phone: generatePhone(),
-      original: { governorate: "KHAN_YOUNIS", city: "Khan Younis", neighborhood: "Al-Qarara" },
-      current: { governorate: "DEIR_AL_BALAH", city: "Deir al-Balah", neighborhood: "Al-Nuseirat" },
-      housingType: HousingType.PARTIALLY_DESTROYED,
-      hasElectricity: false,
-      hasInternet: false,
-      members: [
-        { name: "Waleed Jaber", gender: Gender.MALE, age: 48, relationship: Relationship.HEAD, income: 100 },
-        { name: "Sanaa Waleed", gender: Gender.FEMALE, age: 44, relationship: Relationship.SPOUSE },
-        { name: "Jaber Waleed", gender: Gender.MALE, age: 21, relationship: Relationship.SON },
-        { name: "Maha Waleed", gender: Gender.FEMALE, age: 19, relationship: Relationship.DAUGHTER, eduLevel: EducationLevel.BACHELOR, major: "Computer Science", fees: 1200 },
-        { name: "Rami Waleed", gender: Gender.MALE, age: 16, relationship: Relationship.SON, eduLevel: EducationLevel.SECONDARY, fees: 450 },
-        { name: "Hiba Waleed", gender: Gender.FEMALE, age: 13, relationship: Relationship.DAUGHTER },
-        { name: "Sajida Waleed", gender: Gender.FEMALE, age: 70, relationship: Relationship.GRANDMOTHER, disease: "Hypertension" },
-      ],
-    },
-    {
-      publicId: "FAM-012",
-      phone: generatePhone(),
-      original: { governorate: "GAZA", city: "Gaza City", neighborhood: "Tuffah" },
-      current: { governorate: "RAFAH", city: "Rafah", neighborhood: "Yibna" },
-      housingType: HousingType.TENT,
-      hasElectricity: false,
-      hasInternet: false,
-      members: [
-        { name: "Fadi Nasser", gender: Gender.MALE, age: 38, relationship: Relationship.HEAD, income: 0 },
-        { name: "Rasha Nasser", gender: Gender.FEMALE, age: 36, relationship: Relationship.SPOUSE },
-        { name: "Nasser Fadi", gender: Gender.MALE, age: 17, relationship: Relationship.SON },
-        { name: "Maysa Fadi", gender: Gender.FEMALE, age: 15, relationship: Relationship.DAUGHTER },
-        { name: "Firas Fadi", gender: Gender.MALE, age: 13, relationship: Relationship.SON },
-        { name: "Aya Fadi", gender: Gender.FEMALE, age: 10, relationship: Relationship.DAUGHTER },
-        { name: "Karam Fadi", gender: Gender.MALE, age: 8, relationship: Relationship.SON },
-        { name: "Layan Fadi", gender: Gender.FEMALE, age: 5, relationship: Relationship.DAUGHTER },
-        { name: "Adam Fadi", gender: Gender.MALE, age: 1, relationship: Relationship.SON }, // Added via Approved Request
-      ],
-    }
-  ];
+const address = (
+  governorate: GazaGovernorate,
+  city: string,
+  neighborhood: string,
+  street: string,
+  nearbyLandmark: string,
+): AddressSeed => ({ governorate, city, neighborhood, street, nearbyLandmark });
 
-  // Helper to map age to birthDate
-  const getBirthDate = (age: number) => {
-    const d = new Date();
-    d.setFullYear(d.getFullYear() - age);
-    return d;
-  };
+const male = (name: string, age: number, relationship: Relationship, income = 0): MemberSeed => ({
+  name,
+  age,
+  gender: Gender.MALE,
+  relationship,
+  income,
+});
 
-  for (const fam of familiesData) {
-    const family = await prisma.family.create({
-      data: {
-        publicId: fam.publicId,
-        branchId: rafahBranch.id,
-        passwordHash: defaultPasswordHash,
-        primaryPhone: fam.phone,
-        mustChangePassword: true,
-        status: FamilyStatus.VERIFIED,
-        createdById: researcher.id,
-        verifiedById: admin.id,
-        verifiedAt: new Date(),
-        
-        originalAddress: {
-          create: {
-            governorate: fam.original.governorate as any,
-            city: fam.original.city,
-            neighborhood: fam.original.neighborhood,
-          }
-        },
-        currentAddress: {
-          create: {
-            governorate: fam.current.governorate as any,
-            city: fam.current.city,
-            neighborhood: fam.current.neighborhood,
-          }
-        },
-        assessment: {
-          create: {
-            assessedById: researcher.id,
-            monthlyFamilyIncome: 0,
-            housingType: fam.housingType,
-            isDisplaced: fam.current.governorate !== "ABROAD",
-            isRegisteredInCamp: fam.housingType === HousingType.TENT,
-            hasElectricity: fam.hasElectricity,
-            hasInternet: fam.hasInternet,
-          }
-        },
-        members: {
-          create: fam.members.map(m => ({
-            createdById: researcher.id,
-            nationalId: generateNationalId(),
-            fullName: m.name,
-            gender: m.gender,
-            birthDate: getBirthDate(m.age),
-            relationship: m.relationship,
-            educationLevel: (m as any).eduLevel || EducationLevel.NONE,
-            educationMajor: (m as any).major || null,
-            educationFees: (m as any).fees ? (m as any).fees : null,
-            employmentStatus: EmploymentStatus.UNEMPLOYED,
-            monthlyIncome: m.income || 0,
-            hasDisability: (m as any).disability || false,
-            hasChronicDisease: !!(m as any).disease,
-            diseaseName: (m as any).disease || null,
-            isOrphan: m.orphan || false,
-          }))
-        }
-      }
-    });
+const female = (name: string, age: number, relationship: Relationship, income = 0): MemberSeed => ({
+  name,
+  age,
+  gender: Gender.FEMALE,
+  relationship,
+  income,
+});
 
-    // Simulate some Approved Update Requests
-    if (fam.publicId === "FAM-001") {
-      await prisma.familyRequest.create({
-        data: {
-          familyId: family.id,
-          title: "Update Current Address",
-          beforeData: { city: "Gaza City" },
-          afterData: { city: "Rafah" },
-          status: FamilyRequestStatus.APPROVED,
-          reviewedById: admin.id,
-          reviewedAt: new Date(),
-        }
-      });
-    } else if (fam.publicId === "FAM-012") {
-      await prisma.familyRequest.create({
-        data: {
-          familyId: family.id,
-          title: "Add Newborn Member",
-          beforeData: { membersCount: 8 },
-          afterData: { membersCount: 9 },
-          status: FamilyRequestStatus.APPROVED,
-          reviewedById: admin.id,
-          reviewedAt: new Date(),
-        }
-      });
-    } else if (fam.publicId === "FAM-005") {
-       await prisma.familyRequest.create({
-        data: {
-          familyId: family.id,
-          title: "Housing Status Update",
-          beforeData: { housingType: HousingType.TENT },
-          afterData: { housingType: HousingType.TOTALLY_DESTROYED },
-          status: FamilyRequestStatus.PENDING,
-        }
-      });
-    }
+const child = (
+  name: string,
+  age: number,
+  gender: Gender,
+  relationship: Relationship,
+  options: Pick<MemberSeed, "isOrphan" | "educationLevel" | "educationMajor" | "educationFees" | "hasDisability" | "disabilityType" | "hasChronicDisease" | "diseaseName"> = {},
+): MemberSeed => ({
+  name,
+  age,
+  gender,
+  relationship,
+  employmentStatus: EmploymentStatus.STUDENT,
+  educationLevel: age < 6
+    ? EducationLevel.KINDERGARTEN
+    : age < 13
+      ? EducationLevel.PRIMARY
+      : age < 16
+        ? EducationLevel.PREPARATORY
+        : EducationLevel.SECONDARY,
+  educationFees: null,
+  ...options,
+});
+
+const familySeeds: FamilySeed[] = [
+  {
+    publicId: "FAM-2026-001",
+    phone: "+970 59 800 1001",
+    emergencyPhone: "+970 59 800 2001",
+    originalAddress: address(GazaGovernorate.NORTH_GAZA, "Jabalia", "Jabalia Camp", "Block 4, local lane", "Jabalia market"),
+    currentAddress: address(GazaGovernorate.RAFAH, "Rafah", "Al-Mawasi", "Shelter access road", "Community aid point"),
+    members: [
+      { ...female("Mariam Khalil", 38, Relationship.HEAD, 0), maritalStatus: MaritalStatus.WIDOWED, hasChronicDisease: true, diseaseName: "Type 2 diabetes" },
+    ],
+    housingType: HousingType.TENT,
+    displaced: true,
+    registeredInCamp: true,
+    hasElectricity: false,
+    hasInternet: false,
+    assessmentNotes: "Single adult household displaced from Jabalia and currently staying in temporary shelter in Rafah.",
+  },
+  {
+    publicId: "FAM-2026-002",
+    phone: "+970 59 800 1002",
+    emergencyPhone: "+970 59 800 2002",
+    originalAddress: address(GazaGovernorate.GAZA, "Gaza City", "Al-Shuja'iyya", "Residential lane near the old market", "Local clinic"),
+    currentAddress: address(GazaGovernorate.RAFAH, "Rafah", "Al-Mawasi", "Tent area, western access road", "Water distribution point"),
+    members: [
+      { ...male("Hassan Abu Rami", 72, Relationship.HEAD), maritalStatus: MaritalStatus.MARRIED, hasChronicDisease: true, diseaseName: "Hypertension" },
+      { ...female("Salma Abu Rami", 68, Relationship.SPOUSE), maritalStatus: MaritalStatus.MARRIED, hasDisability: true, disabilityType: "Limited mobility" },
+    ],
+    housingType: HousingType.TENT,
+    displaced: true,
+    registeredInCamp: true,
+    hasElectricity: false,
+    hasInternet: false,
+    assessmentNotes: "Elderly couple displaced from Gaza City; household requires mobility and chronic-care support.",
+  },
+  {
+    publicId: "FAM-2026-003",
+    phone: "+970 59 800 1003",
+    emergencyPhone: "+970 59 800 2003",
+    originalAddress: address(GazaGovernorate.GAZA, "Gaza City", "Tal al-Hawa", "Residential street near the university district", "Primary health centre"),
+    currentAddress: address(GazaGovernorate.RAFAH, "Rafah", "Al-Junaina", "Shared shelter compound", "Neighbourhood committee"),
+    members: [
+      { ...male("Yazan Nasser", 27, Relationship.HEAD, 400), maritalStatus: MaritalStatus.MARRIED },
+      { ...female("Dima Nasser", 25, Relationship.SPOUSE), maritalStatus: MaritalStatus.MARRIED },
+    ],
+    housingType: HousingType.HOSTING,
+    displaced: true,
+    registeredInCamp: false,
+    hasElectricity: true,
+    hasInternet: false,
+    assessmentNotes: "Young couple staying with relatives after leaving their Gaza City home.",
+  },
+  {
+    publicId: "FAM-2026-004",
+    phone: "+970 59 800 1004",
+    emergencyPhone: "+970 59 800 2004",
+    originalAddress: address(GazaGovernorate.GAZA, "Gaza City", "Rimal", "Street near the public garden", "Former neighbourhood pharmacy"),
+    currentAddress: address(GazaGovernorate.RAFAH, "Rafah", "Al-Mawasi", "Last registered local address; household currently outside Gaza", "Former community centre"),
+    members: [
+      { ...female("Ruba Saleh", 44, Relationship.HEAD, 0), isBasedInGaza: false, maritalStatus: MaritalStatus.WIDOWED },
+      { ...male("Omar Saleh", 19, Relationship.SON), isBasedInGaza: false, educationLevel: EducationLevel.BACHELOR, educationMajor: "Computer Science", educationFees: 900, employmentStatus: EmploymentStatus.STUDENT },
+      { ...female("Lina Saleh", 15, Relationship.DAUGHTER), isBasedInGaza: false, educationLevel: EducationLevel.SECONDARY, educationFees: null, employmentStatus: EmploymentStatus.STUDENT },
+    ],
+    housingType: HousingType.HOSTING,
+    displaced: true,
+    registeredInCamp: false,
+    hasElectricity: true,
+    hasInternet: true,
+    assessmentNotes: "All household members are currently outside Gaza. Address fields retain the household's last registered Gaza address; member location flags record current location.",
+  },
+  {
+    publicId: "FAM-2026-005",
+    phone: "+970 59 800 1005",
+    emergencyPhone: "+970 59 800 2005",
+    originalAddress: address(GazaGovernorate.NORTH_GAZA, "Beit Lahia", "Al-Atatra", "Lane beside the municipal service road", "Former local school"),
+    currentAddress: address(GazaGovernorate.RAFAH, "Rafah", "Al-Mawasi", "Temporary shelter row 12", "Water collection point"),
+    members: [
+      { ...female("Salwa Hamdan", 67, Relationship.HEAD), maritalStatus: MaritalStatus.WIDOWED, hasChronicDisease: true, diseaseName: "Heart disease" },
+      child("Nour Hamdan", 15, Gender.FEMALE, Relationship.DAUGHTER, { isOrphan: true, educationFees: 250 }),
+      child("Khaled Hamdan", 11, Gender.MALE, Relationship.SON, { isOrphan: true, educationFees: null }),
+      child("Mira Hamdan", 7, Gender.FEMALE, Relationship.DAUGHTER, { isOrphan: true, hasDisability: true, disabilityType: "Hearing impairment" }),
+    ],
+    housingType: HousingType.TOTALLY_DESTROYED,
+    displaced: true,
+    registeredInCamp: true,
+    hasElectricity: false,
+    hasInternet: false,
+    assessmentNotes: "Grandmother is the sole caregiver; all children in the household are recorded as orphans. Original home was destroyed.",
+  },
+  {
+    publicId: "FAM-2026-006",
+    phone: "+970 59 800 1006",
+    emergencyPhone: "+970 59 800 2006",
+    originalAddress: address(GazaGovernorate.GAZA, "Gaza City", "Al-Tuffah", "Residential lane near the clinic", "Local mosque"),
+    currentAddress: address(GazaGovernorate.RAFAH, "Rafah", "Al-Shaboura", "Shared apartment, upper floor", "Community kitchen"),
+    members: [
+      { ...male("Fadi Khalaf", 36, Relationship.HEAD, 250), maritalStatus: MaritalStatus.MARRIED },
+      { ...female("Hiba Khalaf", 33, Relationship.SPOUSE), maritalStatus: MaritalStatus.MARRIED, hasChronicDisease: true, diseaseName: "Asthma" },
+      child("Tala Khalaf", 10, Gender.FEMALE, Relationship.DAUGHTER, { educationFees: 300 }),
+      child("Adam Khalaf", 5, Gender.MALE, Relationship.SON),
+    ],
+    housingType: HousingType.HOSTING,
+    displaced: true,
+    registeredInCamp: false,
+    hasElectricity: true,
+    hasInternet: false,
+    assessmentNotes: "Family of four sharing rented accommodation with relatives; school costs are partially unmet.",
+  },
+  {
+    publicId: "FAM-2026-007",
+    phone: "+970 59 800 1007",
+    emergencyPhone: "+970 59 800 2007",
+    originalAddress: address(GazaGovernorate.NORTH_GAZA, "Jabalia", "Jabalia Camp", "Lane near the community clinic", "Former grocery cooperative"),
+    currentAddress: address(GazaGovernorate.RAFAH, "Rafah", "Al-Mawasi", "Tent shelter near the service road", "Mobile medical point"),
+    members: [
+      { ...male("Mahmoud Zaqout", 40, Relationship.HEAD), maritalStatus: MaritalStatus.MARRIED },
+      { ...female("Rana Zaqout", 37, Relationship.SPOUSE), maritalStatus: MaritalStatus.MARRIED },
+      child("Sami Zaqout", 13, Gender.MALE, Relationship.SON, { educationFees: 180 }),
+      child("Aya Zaqout", 9, Gender.FEMALE, Relationship.DAUGHTER),
+      child("Yousef Zaqout", 3, Gender.MALE, Relationship.SON),
+    ],
+    housingType: HousingType.TENT,
+    displaced: true,
+    registeredInCamp: true,
+    hasElectricity: false,
+    hasInternet: false,
+    assessmentNotes: "Five-person household displaced from northern Gaza and living in a family tent.",
+  },
+  {
+    publicId: "FAM-2026-008",
+    phone: "+970 59 800 1008",
+    emergencyPhone: "+970 59 800 2008",
+    originalAddress: address(GazaGovernorate.GAZA, "Gaza City", "Al-Zaytoun", "Residential lane near the market", "Former health post"),
+    currentAddress: address(GazaGovernorate.RAFAH, "Rafah", "Al-Junaina", "Shelter room behind the community hall", "Relief registration desk"),
+    members: [
+      { ...female("Abeer Darwish", 34, Relationship.HEAD, 200), maritalStatus: MaritalStatus.DIVORCED },
+      child("Sahar Darwish", 14, Gender.FEMALE, Relationship.DAUGHTER, { educationFees: 350 }),
+      child("Amir Darwish", 12, Gender.MALE, Relationship.SON, { educationFees: null }),
+      child("Maya Darwish", 8, Gender.FEMALE, Relationship.DAUGHTER),
+      child("Bilal Darwish", 4, Gender.MALE, Relationship.SON),
+      child("Jana Darwish", 1, Gender.FEMALE, Relationship.DAUGHTER),
+    ],
+    housingType: HousingType.TENT,
+    displaced: true,
+    registeredInCamp: true,
+    hasElectricity: false,
+    hasInternet: false,
+    assessmentNotes: "Single-parent household with five dependent children; the family is requesting housing follow-up.",
+  },
+  {
+    publicId: "FAM-2026-009",
+    phone: "+970 59 800 1009",
+    emergencyPhone: "+970 59 800 2009",
+    originalAddress: address(GazaGovernorate.NORTH_GAZA, "Beit Hanoun", "Town centre", "Residential lane near the old clinic", "Former municipal water point"),
+    currentAddress: address(GazaGovernorate.RAFAH, "Rafah", "Al-Mawasi", "Tent shelter section 8", "Field distribution point"),
+    members: [
+      { ...male("Abdul Karim Baraka", 71, Relationship.HEAD), maritalStatus: MaritalStatus.MARRIED },
+      { ...female("Fatima Baraka", 66, Relationship.SPOUSE), maritalStatus: MaritalStatus.MARRIED, hasChronicDisease: true, diseaseName: "Hypertension" },
+      { ...male("Nabil Baraka", 39, Relationship.SON, 300), maritalStatus: MaritalStatus.MARRIED },
+      { ...female("Maha Baraka", 35, Relationship.SPOUSE), maritalStatus: MaritalStatus.MARRIED },
+      child("Tamer Baraka", 12, Gender.MALE, Relationship.SON, { educationFees: 200 }),
+      child("Lama Baraka", 8, Gender.FEMALE, Relationship.DAUGHTER),
+      child("Rami Baraka", 2, Gender.MALE, Relationship.SON),
+    ],
+    housingType: HousingType.TENT,
+    displaced: true,
+    registeredInCamp: true,
+    hasElectricity: false,
+    hasInternet: false,
+    assessmentNotes: "Three generations are sharing one temporary shelter; older adults need regular medication.",
+  },
+  {
+    publicId: "FAM-2026-010",
+    phone: "+970 59 800 1010",
+    emergencyPhone: "+970 59 800 2010",
+    originalAddress: address(GazaGovernorate.GAZA, "Gaza City", "Al-Sabra", "Street near the former community centre", "Local health clinic"),
+    currentAddress: address(GazaGovernorate.RAFAH, "Rafah", "Al-Mawasi", "Shelter row 20", "Aid information tent"),
+    members: [
+      { ...female("Rana Shurrab", 43, Relationship.HEAD), maritalStatus: MaritalStatus.WIDOWED, hasChronicDisease: true, diseaseName: "Chronic kidney disease" },
+      child("Ola Shurrab", 17, Gender.FEMALE, Relationship.DAUGHTER, { isOrphan: true, educationFees: 400 }),
+      child("Kareem Shurrab", 15, Gender.MALE, Relationship.SON, { isOrphan: true, educationFees: null }),
+      child("Hala Shurrab", 12, Gender.FEMALE, Relationship.DAUGHTER, { isOrphan: true }),
+      child("Tariq Shurrab", 9, Gender.MALE, Relationship.SON, { isOrphan: true }),
+      child("Layan Shurrab", 6, Gender.FEMALE, Relationship.DAUGHTER, { isOrphan: true }),
+      child("Bashar Shurrab", 2, Gender.MALE, Relationship.SON, { isOrphan: true }),
+    ],
+    housingType: HousingType.TOTALLY_DESTROYED,
+    displaced: true,
+    registeredInCamp: true,
+    hasElectricity: false,
+    hasInternet: false,
+    assessmentNotes: "Widowed caregiver supports six orphaned children; the original family home was assessed as totally destroyed.",
+  },
+  {
+    publicId: "FAM-2026-011",
+    phone: "+970 59 800 1011",
+    emergencyPhone: "+970 59 800 2011",
+    originalAddress: address(GazaGovernorate.NORTH_GAZA, "Jabalia", "Al-Faluja", "Residential street near the former school", "Local bakery"),
+    currentAddress: address(GazaGovernorate.DEIR_AL_BALAH, "Deir al-Balah", "Al-Bassma", "Shared home near the service road", "Community clinic"),
+    members: [
+      { ...male("Salah Al-Khatib", 46, Relationship.HEAD, 450), maritalStatus: MaritalStatus.MARRIED },
+      { ...female("Nadia Al-Khatib", 42, Relationship.SPOUSE), maritalStatus: MaritalStatus.MARRIED },
+      child("Razan Al-Khatib", 21, Gender.FEMALE, Relationship.DAUGHTER, { educationLevel: EducationLevel.BACHELOR, educationMajor: "Software Engineering", educationFees: 1200 }),
+      child("Khalil Al-Khatib", 18, Gender.MALE, Relationship.SON, { educationLevel: EducationLevel.BACHELOR, educationMajor: "Medicine", educationFees: 1600 }),
+      child("Ruba Al-Khatib", 16, Gender.FEMALE, Relationship.DAUGHTER, { educationFees: 500 }),
+      child("Saeed Al-Khatib", 13, Gender.MALE, Relationship.SON, { educationFees: null }),
+      child("Mariam Al-Khatib", 9, Gender.FEMALE, Relationship.DAUGHTER),
+      child("Majd Al-Khatib", 5, Gender.MALE, Relationship.SON),
+      child("Joud Al-Khatib", 1, Gender.FEMALE, Relationship.DAUGHTER),
+    ],
+    housingType: HousingType.RENT,
+    displaced: true,
+    registeredInCamp: false,
+    hasElectricity: true,
+    hasInternet: true,
+    rentCost: 350,
+    assessmentNotes: "Nine-person household displaced from Jabalia and renting temporary accommodation; includes university students with tuition needs.",
+  },
+  {
+    publicId: "FAM-2026-012",
+    phone: "+970 59 800 1012",
+    emergencyPhone: "+970 59 800 2012",
+    originalAddress: address(GazaGovernorate.GAZA, "Gaza City", "Al-Nasr", "Street near the former health centre", "Community park"),
+    currentAddress: address(GazaGovernorate.RAFAH, "Rafah", "Al-Shaboura", "Shared apartment near the market", "Local pharmacy"),
+    members: [
+      { ...male("Khaled Matar", 32, Relationship.HEAD, 300), maritalStatus: MaritalStatus.MARRIED },
+      { ...female("Noor Matar", 29, Relationship.SPOUSE), maritalStatus: MaritalStatus.MARRIED },
+      child("Razan Matar", 6, Gender.FEMALE, Relationship.DAUGHTER, { educationFees: 180 }),
+      child("Yara Matar", 1, Gender.FEMALE, Relationship.DAUGHTER),
+    ],
+    housingType: HousingType.HOSTING,
+    displaced: true,
+    registeredInCamp: false,
+    hasElectricity: true,
+    hasInternet: false,
+    assessmentNotes: "Newborn has been included in the household record following an approved family update request.",
+  },
+  {
+    publicId: "FAM-2026-013",
+    phone: "+970 59 800 1013",
+    emergencyPhone: "+970 59 800 2013",
+    originalAddress: address(GazaGovernorate.NORTH_GAZA, "Beit Lahia", "Al-Manshiya", "Residential lane near the former school", "Local water point"),
+    currentAddress: address(GazaGovernorate.RAFAH, "Rafah", "Al-Mawasi", "Temporary shelter section 14", "Family registration desk"),
+    members: [
+      { ...male("Wael Nassar", 36, Relationship.HEAD, 150), maritalStatus: MaritalStatus.MARRIED },
+      { ...female("Samar Nassar", 32, Relationship.SPOUSE), maritalStatus: MaritalStatus.MARRIED },
+      child("Tala Nassar", 11, Gender.FEMALE, Relationship.DAUGHTER, { educationFees: 220 }),
+      child("Amin Nassar", 8, Gender.MALE, Relationship.SON),
+      child("Dana Nassar", 3, Gender.FEMALE, Relationship.DAUGHTER),
+    ],
+    housingType: HousingType.TENT,
+    displaced: true,
+    registeredInCamp: true,
+    hasElectricity: false,
+    hasInternet: false,
+    assessmentNotes: "Provisional family record attached to a pending request to register a newly displaced household.",
+    pendingRegistration: true,
+  },
+  {
+    publicId: "FAM-2026-014",
+    phone: "+970 59 800 1014",
+    emergencyPhone: "+970 59 800 2014",
+    originalAddress: address(GazaGovernorate.GAZA, "Gaza City", "Al-Daraj", "Residential lane near the former market", "Local clinic"),
+    currentAddress: address(GazaGovernorate.RAFAH, "Rafah", "Al-Mawasi", "Temporary shelter section 17", "Community aid tent"),
+    members: [
+      { ...female("Hanan Qudaih", 39, Relationship.HEAD, 100), maritalStatus: MaritalStatus.WIDOWED },
+      { ...male("Baraa Qudaih", 16, Relationship.SON), employmentStatus: EmploymentStatus.STUDENT, educationLevel: EducationLevel.SECONDARY, educationFees: 300, hasDisability: true, disabilityType: "Visual impairment" },
+      child("Saja Qudaih", 13, Gender.FEMALE, Relationship.DAUGHTER, { educationFees: null }),
+      child("Nour Qudaih", 10, Gender.FEMALE, Relationship.DAUGHTER, { hasChronicDisease: true, diseaseName: "Asthma" }),
+      child("Omar Qudaih", 6, Gender.MALE, Relationship.SON),
+      child("Lana Qudaih", 2, Gender.FEMALE, Relationship.DAUGHTER),
+    ],
+    housingType: HousingType.TENT,
+    displaced: true,
+    registeredInCamp: true,
+    hasElectricity: false,
+    hasInternet: false,
+    assessmentNotes: "Provisional family record attached to a pending registration request; household includes a member with a visual impairment.",
+    pendingRegistration: true,
+  },
+];
+
+const requestSeeds: RequestSeed[] = [
+  {
+    familyPublicId: "FAM-2026-013",
+    title: "Register New Family",
+    beforeData: {},
+    afterData: { publicId: "FAM-2026-013", householdSize: 5, currentGovernorate: "RAFAH" },
+    status: FamilyRequestStatus.PENDING,
+    justification: "Newly displaced household awaiting verification and registration.",
+  },
+  {
+    familyPublicId: "FAM-2026-014",
+    title: "Register New Family",
+    beforeData: {},
+    afterData: { publicId: "FAM-2026-014", householdSize: 6, currentGovernorate: "RAFAH" },
+    status: FamilyRequestStatus.PENDING,
+    justification: "Newly displaced household awaiting verification and registration.",
+  },
+  {
+    familyPublicId: "FAM-2026-001",
+    title: "Update Current Address",
+    beforeData: { governorate: "GAZA", city: "Gaza City" },
+    afterData: { governorate: "RAFAH", city: "Rafah", neighborhood: "Al-Mawasi" },
+    status: FamilyRequestStatus.APPROVED,
+    justification: "Household relocation was confirmed by the field researcher and is reflected in the current address.",
+  },
+  {
+    familyPublicId: "FAM-2026-012",
+    title: "Add Newborn",
+    beforeData: { householdSize: 3 },
+    afterData: { householdSize: 4, memberName: "Yara Matar", relationship: "DAUGHTER" },
+    status: FamilyRequestStatus.APPROVED,
+    justification: "Birth was verified; the newborn is included in the family member list.",
+  },
+  {
+    familyPublicId: "FAM-2026-005",
+    title: "Change Housing Status",
+    beforeData: { housingType: "TENT" },
+    afterData: { housingType: "TOTALLY_DESTROYED" },
+    status: FamilyRequestStatus.APPROVED,
+    justification: "Field assessment confirmed that the original home was totally destroyed.",
+  },
+  {
+    familyPublicId: "FAM-2026-011",
+    title: "Add University Student",
+    beforeData: { universityStudents: 1 },
+    afterData: { universityStudents: 2, memberNames: ["Razan Al-Khatib", "Khalil Al-Khatib"] },
+    status: FamilyRequestStatus.APPROVED,
+    justification: "University enrolment was verified and is represented in the family member records.",
+  },
+  {
+    familyPublicId: "FAM-2026-002",
+    title: "Update Emergency Contact",
+    beforeData: { emergencyPhone: null },
+    afterData: { emergencyPhone: "+970 59 800 2002" },
+    status: FamilyRequestStatus.PENDING,
+    justification: "Researcher requested confirmation of the household's updated emergency contact.",
+  },
+  {
+    familyPublicId: "FAM-2026-008",
+    title: "Request Housing Assistance",
+    beforeData: { housingType: "TENT" },
+    afterData: { requestedSupport: "Alternative temporary accommodation" },
+    status: FamilyRequestStatus.PENDING,
+    justification: "Single-parent household requests review for safer temporary accommodation.",
+  },
+];
+
+const includedFamily = {
+  originalAddress: true,
+  currentAddress: true,
+  members: true,
+  assessment: true,
+} satisfies Prisma.FamilyInclude;
+
+const fixedVerificationDate = new Date("2026-11-15T12:00:00.000Z");
+const fixedRequestReviewDate = new Date("2026-11-20T12:00:00.000Z");
+
+export async function seedFamilies(prisma: PrismaClient) {
+  console.log("  -> Seeding Families...");
+
+  const [branch, researcher, admin] = await Promise.all([
+    prisma.branch.findUnique({ where: { name: "Rafah Main Branch" } }),
+    prisma.user.findUnique({ where: { email: "res1@takaful.org" } }),
+    prisma.user.findUnique({ where: { email: "admin@takaful.org" } }),
+  ]);
+
+  if (!branch?.isActive) {
+    throw new Error('Active branch "Rafah Main Branch" not found. Run seedBranches first.');
+  }
+  if (!researcher?.isActive || researcher.role !== UserRole.FIELD_RESEARCHER) {
+    throw new Error('Active field researcher "res1@takaful.org" not found. Run seedUsers first.');
+  }
+  if (!admin?.isActive || admin.role !== UserRole.ADMIN) {
+    throw new Error('Active administrator "admin@takaful.org" not found. Run seedUsers first.');
   }
 
-  // Create a generic PENDING creation request
-  await prisma.familyRequest.create({
-    data: {
-      familyId: (await prisma.family.findFirstOrThrow()).id, // Dummy link for schema, usually null in real flow
-      title: "Register New Family (Pending Review)",
-      beforeData: { status: "NONE" },
-      afterData: { familyName: "Al-Masri", members: 4, location: "Rafah" },
-      status: FamilyRequestStatus.PENDING,
+  const passwordHash = await hashPassword("Family@2026!");
+  const familyIds = new Map<string, bigint>();
+
+  await prisma.$transaction(async (tx) => {
+    for (const [familyIndex, familySeed] of familySeeds.entries()) {
+      const existing = await tx.family.findUnique({
+        where: { publicId: familySeed.publicId },
+        include: includedFamily,
+      });
+
+      const created = await tx.family.upsert({
+        where: { publicId: familySeed.publicId },
+        update: {},
+        create: {
+          publicId: familySeed.publicId,
+          passwordHash,
+          mustChangePassword: true,
+          primaryPhone: familySeed.phone,
+          emergencyPhone: familySeed.emergencyPhone,
+          status: FamilyStatus.PENDING,
+          branch: { connect: { id: branch.id } },
+          createdBy: { connect: { id: researcher.id } },
+          originalAddress: { create: familySeed.originalAddress },
+          currentAddress: { create: familySeed.currentAddress },
+          members: {
+            create: familySeed.members.map((member, memberIndex) => ({
+              nationalId: String(800_000_000 + (familyIndex + 1) * 100 + memberIndex + 1),
+              fullName: member.name,
+              gender: member.gender,
+              birthDate: new Date(Date.UTC(2026 - member.age, 5, 15)),
+              relationship: member.relationship,
+              educationLevel: member.educationLevel,
+              educationMajor: member.educationMajor,
+              educationFees: member.educationFees,
+              employmentStatus: member.employmentStatus,
+              monthlyIncome: member.income ?? 0,
+              hasDisability: member.hasDisability ?? false,
+              disabilityType: member.disabilityType,
+              hasChronicDisease: member.hasChronicDisease ?? false,
+              diseaseName: member.diseaseName,
+              maritalStatus: member.maritalStatus,
+              isOrphan: member.isOrphan ?? false,
+              isBasedInGaza: member.isBasedInGaza ?? true,
+              createdBy: { connect: { id: researcher.id } },
+            })),
+          },
+          assessment: {
+            create: {
+              assessedBy: { connect: { id: researcher.id } },
+              monthlyFamilyIncome: familySeed.members.reduce((total, member) => total + (member.income ?? 0), 0),
+              rentCost: familySeed.rentCost,
+              housingType: familySeed.housingType,
+              isDisplaced: familySeed.displaced,
+              isRegisteredInCamp: familySeed.registeredInCamp,
+              hasElectricity: familySeed.hasElectricity,
+              hasInternet: familySeed.hasInternet,
+              notes: familySeed.assessmentNotes,
+              assessedAt: fixedVerificationDate,
+            },
+          },
+        },
+        include: includedFamily,
+      });
+      familyIds.set(familySeed.publicId, created.id);
+
+      if (!existing) {
+        await recordAudit({
+          userId: researcher.id,
+          principalType: PrincipalType.USER,
+          action: AuditAction.CREATE,
+          entityType: AuditEntityType.FAMILY,
+          entityId: created.id,
+          newValues: created,
+        }, tx);
+
+        if (!familySeed.pendingRegistration) {
+          const verified = await tx.family.update({
+            where: { id: created.id },
+            data: {
+              status: FamilyStatus.VERIFIED,
+              verifiedBy: { connect: { id: admin.id } },
+              verifiedAt: fixedVerificationDate,
+            },
+            include: includedFamily,
+          });
+          await recordAudit({
+            userId: admin.id,
+            principalType: PrincipalType.USER,
+            action: AuditAction.VERIFY,
+            entityType: AuditEntityType.FAMILY,
+            entityId: verified.id,
+            oldValues: created,
+            newValues: verified,
+          }, tx);
+        }
+      } else {
+        const existingAudit = await tx.auditLog.findFirst({
+          where: { entityType: AuditEntityType.FAMILY, entityId: created.id },
+          select: { id: true },
+        });
+        if (!existingAudit) {
+          await recordAudit({
+            userId: researcher.id,
+            principalType: PrincipalType.USER,
+            action: AuditAction.CREATE,
+            entityType: AuditEntityType.FAMILY,
+            entityId: created.id,
+            newValues: created,
+          }, tx);
+        }
+      }
+    }
+
+    for (const requestSeed of requestSeeds) {
+      const familyId = familyIds.get(requestSeed.familyPublicId);
+      if (familyId === undefined) {
+        throw new Error(`Seed family "${requestSeed.familyPublicId}" was not created.`);
+      }
+
+      const existing = await tx.familyRequest.findFirst({
+        where: { familyId, title: requestSeed.title },
+      });
+      if (existing) {
+        const existingAudit = await tx.auditLog.findFirst({
+          where: { entityType: AuditEntityType.FAMILY_REQUEST, entityId: existing.id },
+          select: { id: true },
+        });
+        if (!existingAudit) {
+          await recordAudit({
+            userId: researcher.id,
+            principalType: PrincipalType.USER,
+            action: AuditAction.CREATE,
+            entityType: AuditEntityType.FAMILY_REQUEST,
+            entityId: existing.id,
+            newValues: existing,
+          }, tx);
+        }
+        continue;
+      }
+
+      const request = await tx.familyRequest.create({
+        data: {
+          title: requestSeed.title,
+          beforeData: requestSeed.beforeData,
+          afterData: requestSeed.afterData,
+          justification: requestSeed.justification,
+          status: requestSeed.status,
+          family: { connect: { id: familyId } },
+          ...(requestSeed.status === FamilyRequestStatus.APPROVED && {
+            reviewedBy: { connect: { id: admin.id } },
+            reviewedAt: fixedRequestReviewDate,
+          }),
+        },
+      });
+      await recordAudit({
+        userId: researcher.id,
+        principalType: PrincipalType.USER,
+        action: AuditAction.CREATE,
+        entityType: AuditEntityType.FAMILY_REQUEST,
+        entityId: request.id,
+        newValues: request,
+      }, tx);
     }
   });
 
-  console.log(`  ✅ Families seeded.`);
+  console.log(`✅ Families seeded successfully (${familySeeds.length} families, ${requestSeeds.length} requests).`);
 }

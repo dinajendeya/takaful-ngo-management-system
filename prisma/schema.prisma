@@ -111,8 +111,10 @@ enum FamilyRequestStatus {
 
 enum CategoryType {
   FOOD
+  CLOTHING
   CLEANING
   BLANKETS
+  SHELTER
   SCHOOL
   ELECTRONICS
   MEDICAL
@@ -488,7 +490,7 @@ model FamilyRequest {
 
 model Category {
   id          BigInt       @id @default(autoincrement())
-  name        CategoryType
+  name        CategoryType @unique
   description String?      @db.Text
   createdAt   DateTime     @default(now()) @map("created_at")
   updatedAt   DateTime     @updatedAt @map("updated_at")

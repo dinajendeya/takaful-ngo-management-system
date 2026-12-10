@@ -1,13 +1,17 @@
 import { prisma } from "../../src/lib/prisma.js";
 import { seedBranches } from "./branch.seed.js";
 import { seedUsers } from "./user.seed.js";
-import { seedSalaries } from "./salary.seed.js";
+import { seedFamilies } from "./family.seed.js";
+import { seedCatalog } from "./catalog.seed.js";
+import { seedParcels } from "./parcel.seed.js";
 
 async function main() {
   console.log("🌱 Starting database seed...");
-  await seedBranches(prisma)
-  await seedUsers();
-  await seedSalaries(prisma);
+  await seedBranches(prisma);
+  await seedUsers(prisma);
+  await seedFamilies(prisma);
+  await seedCatalog(prisma);
+  await seedParcels(prisma);
   
   console.log("✅ Seeding completed successfully.");
 }
