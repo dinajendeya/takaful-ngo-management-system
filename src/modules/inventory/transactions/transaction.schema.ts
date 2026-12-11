@@ -53,6 +53,13 @@ export const createAdjustmentSchema = z.object({
   path: ["items"],
 });
 
+export const createPackingSchema = z.object({
+  inventoryId: idSchema,
+  parcelTemplateId: idSchema,
+  quantityToPack: z.number().int().positive("Quantity to pack must be a positive integer"),
+  notes: z.string().max(5000).optional(),
+});
+
 export const listTransactionsQuerySchema = z.object({
   page: z.coerce.number().int().positive().default(1),
   limit: z.coerce.number().int().positive().max(100).default(20),

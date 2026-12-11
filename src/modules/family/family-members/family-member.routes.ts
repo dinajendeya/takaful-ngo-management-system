@@ -9,11 +9,12 @@ import * as controller from "./family-member.controller.js";
 import { createFamilyMemberSchema, listFamilyMembersQuerySchema, updateFamilyMemberSchema, paramsSchema, memberParamsSchema } from "./family-member.schema.js";
 
 const router = Router({ mergeParams: true });
+router.use(authenticate);
 
-router.post("/", authenticate, authorize(UserRole.ADMIN, UserRole.BRANCH_MANAGER, UserRole.FIELD_RESEARCHER), requireFamilyPasswordChanged, validate(paramsSchema, "params"), validate(createFamilyMemberSchema), controller.create);
-router.get("/", authenticate, authorizeFamilyOrStaff(UserRole.ADMIN, UserRole.BRANCH_MANAGER, UserRole.FIELD_RESEARCHER), requireFamilyPasswordChanged, validate(paramsSchema, "params"), validate(listFamilyMembersQuerySchema, "query"), controller.list);
-router.get("/:memberId", authenticate, authorizeFamilyOrStaff(UserRole.ADMIN, UserRole.BRANCH_MANAGER, UserRole.FIELD_RESEARCHER), requireFamilyPasswordChanged, validate(memberParamsSchema, "params"), controller.get);
-router.patch("/:memberId", authenticate, authorize(UserRole.ADMIN, UserRole.BRANCH_MANAGER, UserRole.FIELD_RESEARCHER), requireFamilyPasswordChanged, validate(memberParamsSchema, "params"), validate(updateFamilyMemberSchema), controller.update);
-router.delete("/:memberId", authenticate, authorize(UserRole.ADMIN, UserRole.BRANCH_MANAGER, UserRole.FIELD_RESEARCHER), requireFamilyPasswordChanged, validate(memberParamsSchema, "params"), controller.remove);
+router.post("/", authorize(UserRole.ADMIN, UserRole.BRANCH_MANAGER, UserRole.FIELD_RESEARCHER), requireFamilyPasswordChanged, validate(paramsSchema, "params"), validate(createFamilyMemberSchema), controller.create);
+router.get("/", authorizeFamilyOrStaff(UserRole.ADMIN, UserRole.BRANCH_MANAGER, UserRole.FIELD_RESEARCHER), requireFamilyPasswordChanged, validate(paramsSchema, "params"), validate(listFamilyMembersQuerySchema, "query"), controller.list);
+router.get("/:memberId", authorizeFamilyOrStaff(UserRole.ADMIN, UserRole.BRANCH_MANAGER, UserRole.FIELD_RESEARCHER), requireFamilyPasswordChanged, validate(memberParamsSchema, "params"), controller.get);
+router.patch("/:memberId", authorize(UserRole.ADMIN, UserRole.BRANCH_MANAGER, UserRole.FIELD_RESEARCHER), requireFamilyPasswordChanged, validate(memberParamsSchema, "params"), validate(updateFamilyMemberSchema), controller.update);
+router.delete("/:memberId", authorize(UserRole.ADMIN, UserRole.BRANCH_MANAGER, UserRole.FIELD_RESEARCHER), requireFamilyPasswordChanged, validate(memberParamsSchema, "params"), controller.remove);
 
 export default router;

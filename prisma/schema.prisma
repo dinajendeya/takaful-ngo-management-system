@@ -118,7 +118,6 @@ enum CategoryType {
   SCHOOL
   ELECTRONICS
   MEDICAL
-  MONETARY
   HOUSING_APPLIANCE
 
   @@map("category")
@@ -245,6 +244,7 @@ enum InventoryTransactionType {
   PROJECT_ALLOCATION
   ADJUSTMENT
   DISTRIBUTION
+  PACKING
 }
 
 enum AuditAction {

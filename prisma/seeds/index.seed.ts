@@ -4,6 +4,8 @@ import { seedUsers } from "./user.seed.js";
 import { seedFamilies } from "./family.seed.js";
 import { seedCatalog } from "./catalog.seed.js";
 import { seedParcels } from "./parcel.seed.js";
+import { seedProjects } from "./project.seed.js";
+import { seedInventory } from "./inventory.seed.js";
 
 async function main() {
   console.log("🌱 Starting database seed...");
@@ -12,6 +14,8 @@ async function main() {
   await seedFamilies(prisma);
   await seedCatalog(prisma);
   await seedParcels(prisma);
+  await seedProjects(prisma);
+  await seedInventory(prisma);
   
   console.log("✅ Seeding completed successfully.");
 }

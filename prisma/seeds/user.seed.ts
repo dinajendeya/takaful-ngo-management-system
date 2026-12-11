@@ -14,7 +14,7 @@ export async function seedUsers(prisma: PrismaClient) {
   console.log("  -> Seeding Users...");
 
   const passwordHash = await hashPassword(defaultPassword);
-  const branches = await prisma.branch.findMany({ where: { isActive: true } });
+  const branches = await prisma.branch.findMany();
   const branchMap = new Map<string, bigint>(branches.map((branch) => [branch.name, branch.id]));
 
   const usersToSeed = [
@@ -49,7 +49,7 @@ export async function seedUsers(prisma: PrismaClient) {
     for (const userData of usersToSeed) {
       const branchId = userData.branch ? branchMap.get(userData.branch) : null;
       if (userData.branch && branchId === undefined) {
-        throw new Error(`Active branch "${userData.branch}" not found. Run seedBranches first.`);
+        throw new Error(`Branch "${userData.branch}" not found. Run seedBranches first.`);
       }
 
       const existing = await tx.user.findUnique({ where: { email: userData.email } });

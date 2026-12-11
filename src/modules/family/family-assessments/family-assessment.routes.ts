@@ -10,9 +10,10 @@ import * as controller from "./family-assessment.controller.js";
 import { createAssessmentSchema, updateAssessmentSchema } from "./family-assessment.schema.js";
 
 const router = Router({ mergeParams: true });
+router.use(authenticate);
 
-router.post("/", authenticate, authorize(UserRole.ADMIN, UserRole.BRANCH_MANAGER, UserRole.FIELD_RESEARCHER), requireFamilyPasswordChanged, validate(familyIdParamsSchema, "params"), validate(createAssessmentSchema), controller.create);
-router.get("/", authenticate, authorizeFamilyOrStaff(UserRole.ADMIN, UserRole.BRANCH_MANAGER, UserRole.FIELD_RESEARCHER), requireFamilyPasswordChanged, validate(familyIdParamsSchema, "params"), controller.get);
-router.patch("/", authenticate, authorize(UserRole.ADMIN, UserRole.BRANCH_MANAGER, UserRole.FIELD_RESEARCHER), requireFamilyPasswordChanged, validate(familyIdParamsSchema, "params"), validate(updateAssessmentSchema), controller.update);
+router.post("/", authorize(UserRole.ADMIN, UserRole.BRANCH_MANAGER, UserRole.FIELD_RESEARCHER), requireFamilyPasswordChanged, validate(familyIdParamsSchema, "params"), validate(createAssessmentSchema), controller.create);
+router.get("/", authorizeFamilyOrStaff(UserRole.ADMIN, UserRole.BRANCH_MANAGER, UserRole.FIELD_RESEARCHER), requireFamilyPasswordChanged, validate(familyIdParamsSchema, "params"), controller.get);
+router.patch("/", authorize(UserRole.ADMIN, UserRole.BRANCH_MANAGER, UserRole.FIELD_RESEARCHER), requireFamilyPasswordChanged, validate(familyIdParamsSchema, "params"), validate(updateAssessmentSchema), controller.update);
 
 export default router;

@@ -1,0 +1,1 @@
+ALTER TYPE "InventoryTransactionType" ADD VALUE IF NOT EXISTS 'PACKING';

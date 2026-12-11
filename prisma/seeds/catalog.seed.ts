@@ -16,7 +16,6 @@ const categoriesToSeed = [
   { name: CategoryType.SCHOOL, description: "Educational supplies for students." },
   { name: CategoryType.MEDICAL, description: "First aid, medicines, and medical supplies." },
   { name: CategoryType.ELECTRONICS, description: "Essential electronics and off-grid power supplies." },
-  { name: CategoryType.MONETARY, description: "Cash assistance recorded in the financial ledger, not inventory." },
 ];
 
 const itemsToSeed = [
@@ -39,9 +38,14 @@ const itemsToSeed = [
   { name: "Women's Abaya - 46", category: CategoryType.CLOTHING, unit: Unit.PIECE, description: "Modest abaya, clothing size 46." },
   { name: "Children's Sweater - Age 4-6", category: CategoryType.CLOTHING, unit: Unit.PIECE, description: "Warm children's sweater, approximate age range 4 to 6." },
   { name: "Children's Sweater - Age 7-9", category: CategoryType.CLOTHING, unit: Unit.PIECE, description: "Warm children's sweater, approximate age range 7 to 9." },
+  { name: "Children's Winter Coat - Age 5-7", category: CategoryType.CLOTHING, unit: Unit.PIECE, description: "Warm winter coat sized for children approximately 5 to 7 years old." },
+  { name: "Children's Winter Outfit - Under 10", category: CategoryType.CLOTHING, unit: Unit.SET, description: "Winter clothing set sized for children under 10 years old." },
+  { name: "Children's Winter Outfit - Under 12", category: CategoryType.CLOTHING, unit: Unit.SET, description: "Winter clothing set sized for children under 12 years old." },
   { name: "Sneakers - Size 40", category: CategoryType.CLOTHING, unit: Unit.PAIR, description: "Durable sneakers, shoe size 40." },
   { name: "Sneakers - Size 42", category: CategoryType.CLOTHING, unit: Unit.PAIR, description: "Durable sneakers, shoe size 42." },
   { name: "Sneakers - Size 44", category: CategoryType.CLOTHING, unit: Unit.PAIR, description: "Durable sneakers, shoe size 44." },
+  { name: "Children's Sneakers - Size 30", category: CategoryType.CLOTHING, unit: Unit.PAIR, description: "Durable children's sneakers, shoe size 30." },
+  { name: "Children's Sneakers - Size 34", category: CategoryType.CLOTHING, unit: Unit.PAIR, description: "Durable children's sneakers, shoe size 34." },
   { name: "Socks (Pack of 3)", category: CategoryType.CLOTHING, unit: Unit.PACKAGE, description: "Pack of three warm everyday sock pairs." },
   { name: "Pajamas - Size 6", category: CategoryType.CLOTHING, unit: Unit.PIECE, description: "Children's pajama set, size 6." },
   { name: "Pajamas - Size 8", category: CategoryType.CLOTHING, unit: Unit.PIECE, description: "Children's pajama set, size 8." },
@@ -58,6 +62,9 @@ const itemsToSeed = [
   { name: "Heavy-Duty Tarpaulin", category: CategoryType.SHELTER, unit: Unit.METER, description: "Reinforced waterproof tarpaulin sold by the meter." },
   { name: "Thermal Insulation Sheet", category: CategoryType.SHELTER, unit: Unit.ROLL, description: "Thermal insulation sheet supplied as a roll." },
   { name: "Nylon Rope", category: CategoryType.SHELTER, unit: Unit.ROLL, description: "Durable nylon rope for tent securing and shelter repair." },
+  { name: "Thermal Winter Blanket", category: CategoryType.SHELTER, unit: Unit.PIECE, description: "Thermal blanket for cold-weather sleeping conditions." },
+  { name: "Fleece Blanket", category: CategoryType.SHELTER, unit: Unit.PIECE, description: "Warm fleece blanket for household use." },
+  { name: "Foam Mattress", category: CategoryType.SHELTER, unit: Unit.PIECE, description: "Foam sleeping mattress for temporary accommodation." },
 
   { name: "Cooking Pot", category: CategoryType.HOUSING_APPLIANCE, unit: Unit.PIECE, description: "Large durable cooking pot for family use." },
   { name: "Plastic Plates Set", category: CategoryType.HOUSING_APPLIANCE, unit: Unit.SET, description: "Reusable set of household plates." },
@@ -73,9 +80,14 @@ const itemsToSeed = [
   { name: "Paracetamol", category: CategoryType.MEDICAL, unit: Unit.BOX, description: "Box of paracetamol; dispense according to clinical guidance." },
   { name: "Sterile Bandages", category: CategoryType.MEDICAL, unit: Unit.PACKAGE, description: "Package of sterile wound dressings." },
   { name: "Dermatology Cream", category: CategoryType.MEDICAL, unit: Unit.PIECE, description: "Topical dermatology cream; use according to clinical guidance." },
+  { name: "Digital Blood Pressure Monitor", category: CategoryType.MEDICAL, unit: Unit.PIECE, description: "Digital blood pressure monitor for home health monitoring." },
+  { name: "Blood Glucose Monitor", category: CategoryType.MEDICAL, unit: Unit.PIECE, description: "Blood glucose meter for routine monitoring." },
+  { name: "Glucose Test Strips", category: CategoryType.MEDICAL, unit: Unit.PACKAGE, description: "Compatible glucose test strips; use with the matching meter." },
+  { name: "Weekly Pill Organizer", category: CategoryType.MEDICAL, unit: Unit.PIECE, description: "Reusable weekly medicine organizer; does not contain medication." },
 
   { name: "Portable Solar Panel", category: CategoryType.ELECTRONICS, unit: Unit.PIECE, description: "Portable solar panel for basic off-grid charging." },
   { name: "Rechargeable LED Lamp", category: CategoryType.ELECTRONICS, unit: Unit.PIECE, description: "Rechargeable LED lamp for lighting during power interruptions." },
+  { name: "Power Bank 20000mAh", category: CategoryType.ELECTRONICS, unit: Unit.PIECE, description: "Rechargeable 20,000 mAh power bank for student device charging." },
 ] satisfies Array<{
   name: string;
   category: CategoryType;

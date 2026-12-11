@@ -484,8 +484,8 @@ export async function seedFamilies(prisma: PrismaClient) {
     prisma.user.findUnique({ where: { email: "admin@takaful.org" } }),
   ]);
 
-  if (!branch?.isActive) {
-    throw new Error('Active branch "Rafah Main Branch" not found. Run seedBranches first.');
+  if (!branch) {
+    throw new Error('Branch "Rafah Main Branch" not found. Run seedBranches first.');
   }
   if (!researcher?.isActive || researcher.role !== UserRole.FIELD_RESEARCHER) {
     throw new Error('Active field researcher "res1@takaful.org" not found. Run seedUsers first.');

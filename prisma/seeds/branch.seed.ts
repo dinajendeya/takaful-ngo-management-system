@@ -11,14 +11,14 @@ export async function seedBranches(prisma: PrismaClient) {
       governorate: GazaGovernorate.NORTH_GAZA,
       address: "Jabalia Camp, Main Street",
       phone: "+970 59 111 2233",
-      isActive: false,
+      isActive: true,
     },
     {
       name: "Gaza City Center",
       governorate: GazaGovernorate.GAZA,
       address: "Omar Al-Mukhtar Street, Rimal",
       phone: "+970 59 222 3344",
-      isActive: false,
+      isActive: true,
     },
     {
       name: "Deir al-Balah Branch",
@@ -39,7 +39,7 @@ export async function seedBranches(prisma: PrismaClient) {
       governorate: GazaGovernorate.RAFAH,
       address: "Tel al-Sultan, Near Kuwaiti Hospital",
       phone: "+970 59 555 6677",
-      isActive: true,
+      isActive: false,
     },
   ];
 
