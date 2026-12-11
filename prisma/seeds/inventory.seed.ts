@@ -44,7 +44,7 @@ type ProjectAidWithAllocations = Prisma.ProjectParcelAidGetPayload<{
   include: {
     project: true;
     parcelTemplate: true;
-    allocations: { select: { inventoryId: true; availableQuantity: true } };
+    allocations: { select: { inventoryId: true; availableQuantity: true; beneficiariesCount: true } };
   };
 }>;
 
@@ -337,7 +337,7 @@ export async function seedInventory(prisma: PrismaClient) {
       include: {
         project: true,
         parcelTemplate: true,
-        allocations: { select: { inventoryId: true, availableQuantity: true } },
+        allocations: { select: { inventoryId: true, availableQuantity: true, beneficiariesCount: true } },
       },
       orderBy: { id: "asc" },
     }),
@@ -567,9 +567,33 @@ export async function seedInventory(prisma: PrismaClient) {
     && (reservePolicy.get(`${aid.project.name}|${aid.parcelTemplate.name}`) ?? 0) === 100,
   );
   for (const aid of zeroAllocationAids) {
-    const allocated = aid.allocations.reduce((total, allocation) => total + allocation.availableQuantity, 0);
-    if (allocated > 0) {
-      throw new Error(`"${aid.project.name}" / "${aid.parcelTemplate.name}" must remain unallocated for the donation module.`);
+    const committed = aid.allocations.reduce(
+      (total, allocation) => total + allocation.availableQuantity + allocation.beneficiariesCount,
+      0,
+    );
+    if (committed > aid.targetQuantity) {
+      throw new Error(
+        `Donation allocations exceed target for "${aid.project.name}" / "${aid.parcelTemplate.name}".`,
+      );
+    }
+
+    const donated = await prisma.inventoryTransactionParcel.aggregate({
+      where: {
+        parcelTemplateId: aid.parcelTemplateId,
+        transaction: {
+          is: {
+            transactionType: InventoryTransactionType.DONATION,
+            projectId: aid.projectId,
+            donationId: { not: null },
+          },
+        },
+      },
+      _sum: { quantity: true },
+    });
+    if (committed !== (donated._sum.quantity ?? 0)) {
+      throw new Error(
+        `"${aid.project.name}" / "${aid.parcelTemplate.name}" is reserved for received donations.`,
+      );
     }
   }
 

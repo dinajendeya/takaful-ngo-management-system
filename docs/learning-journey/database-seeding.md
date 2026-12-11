@@ -36,8 +36,15 @@ prisma/
     └── inventory.seed.ts
 ```
 
-### The Orchestrator (`index.seed.ts`)
-This is the entry point. It imports all the individual seed files and runs them **in a strict order**. You cannot seed Users before Branches, and you cannot seed Inventory before Projects. 
+### The Orchestrator (`index.seed.ts`) & The Critical Order of Operations
+This is the entry point. It imports all the individual seed files and runs them **in a strict order**. You cannot seed Users before Branches, and you cannot fund Project Accounts before the Projects themselves are created. 
+
+I order my seeds by dependency:
+1.  **Base:** Branches and Users.
+2.  **Dependencies:** Catalog, Parcels, and Salaries.
+3.  **Entities:** Families and Projects.
+4.  **Financials:** Accounts and Project Funds.
+5.  **Inventory:** Allocating parcels into the funded projects.
 
 ```typescript
 import { prisma } from "../../src/lib/prisma.js";
@@ -48,13 +55,15 @@ const main = async () => {
   console.log("🌱 Starting database seed...");
   await seedBranches(prisma);
   await seedUsers(prisma);
+  await seedSalaries(prisma);
   await seedCatalog(prisma);
   await seedParcels(prisma);
-  // ...
+  await seedFamilies(prisma);
+  await seedProjects(prisma);
+  await seedFinancial(prisma); // Funds the projects
+  await seedInventory(prisma); // Allocates stock to the funded projects
   console.log("✅ Seeding completed successfully.");
 };
-// ...
-```
 
 ### The Single Command
 To run all of this with one single command, I configured my `package.json` to tell Prisma where my orchestrator lives:
@@ -98,6 +107,7 @@ const email = `user-${randomUUID()}@takaful.org`;
 ### 3. The "Audit Backfill" Trick
 This is one of my favorite tricks in the Catalog seed. I needed to ensure that every Category and Item had an AuditLog. But what if the item already existed from a previous seed run?
 Instead of just skipping it, my seed actually checks if the audit log exists. If it's missing, it *backfills* it:
+
 ```typescript
 if (existing) {
   const existingAudit = await tx.auditLog.findFirst({ where: { entityType: "ITEM", entityId: existing.id } });
@@ -114,6 +124,19 @@ My `inventory.seed.ts` doesn't just hardcode stock. It uses an algorithm to spli
 
 ### 5. Using Production Services in the Seed
 In my Inventory seed, I actually import and call my real `createAllocation` service function to move stock from the warehouse to the project. This ensures my seed data generates real `InventoryTransaction` audit logs, proving my production code works exactly as intended.
+
+### 6. The "Simulated Ledger" Consistency
+The ultimate test of a good seed script is consistency across multiple modules. When I seeded the Financial module, I didn't just insert a balance. I used my actual production logic to ensure every adjustment, expense, and salary payment was strictly reflected in the ledger. For example, when the seed funds a project, it calculates the available balance of the bank account before allowing the transaction, ensuring the simulated reality is mathematically flawless:
+
+```typescript
+// Inside financial.seed.ts
+const available = await accountRepository.calculateAvailableForAllocation(account.id, tx);
+if (available.lessThan(allocationAmount)) {
+  throw new Error(`Insufficient ${currency} funds to allocate to "${project.name}".`);
+}
+```
+
+By verifying the ledger balance before inserting the seed transaction, I guarantee that my application's financial reporting will never show negative balances or corrupted data during development.
 
 ## Conclusion
 Seeding is not just about creating dummy data. It is about engineering a simulated reality. A great seed script becomes a living piece of documentation that proves your database schema can handle the complexities of a real NGO operating in Gaza.
