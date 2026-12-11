@@ -348,26 +348,26 @@ model User {
   branch Branch? @relation(fields: [branchId], references: [id])
 
   // Family module relations
-  createdFamilies        Family[]               @relation("FamilyCreatedBy")
-  verifiedFamilies       Family[]               @relation("FamilyVerifiedBy")
-  createdFamilyMembers   FamilyMember[]         @relation("FamilyMemberCreatedBy")
-  assessments            FamilyAssessment[]     @relation("FamilyAssessedBy")
-  reviewedFamilyRequests FamilyRequest[]        @relation("FamilyRequestReviewedBy")
-  reviewedVolunteers     Volunteer[]            @relation("VolunteerReviewedBy")
-  assignedVolunteerAssignments VolunteerAssignment[] @relation("VolunteerAssignedBy")
+  createdFamilies              Family[]               @relation("FamilyCreatedBy")
+  verifiedFamilies             Family[]               @relation("FamilyVerifiedBy")
+  createdFamilyMembers         FamilyMember[]         @relation("FamilyMemberCreatedBy")
+  assessments                  FamilyAssessment[]     @relation("FamilyAssessedBy")
+  reviewedFamilyRequests       FamilyRequest[]        @relation("FamilyRequestReviewedBy")
+  reviewedVolunteers           Volunteer[]            @relation("VolunteerReviewedBy")
+  assignedVolunteerAssignments VolunteerAssignment[]  @relation("VolunteerAssignedBy")
   // Inventory and parcel relations
-  createdInventories     Inventory[]
-  createdParcelTemplates ParcelTemplate[]
-  createdProjects        Project[]              @relation("ProjectCreatedBy")
-  managedProjects        Project[]              @relation("ProjectManager")
-  distributions          Distribution[]
-  financialTransactions  FinancialTransaction[]
-  createdProjectExpenses ProjectExpense[]
-  inventoryTransactions  InventoryTransaction[]
-  createdExpenses        Expense[]              @relation("ExpenseCreatedBy")
-  salaryRecords          UserSalary[]           @relation("SalaryUser")
-  createdSalaries        UserSalary[]           @relation("SalaryCreatedBy")
-  salaryPaymentsCreated  SalaryPayment[]        @relation("PaymentCreatedBy")
+  createdInventories           Inventory[]
+  createdParcelTemplates       ParcelTemplate[]
+  createdProjects              Project[]              @relation("ProjectCreatedBy")
+  managedProjects              Project[]              @relation("ProjectManager")
+  distributions                Distribution[]
+  financialTransactions        FinancialTransaction[]
+  createdProjectExpenses       ProjectExpense[]
+  inventoryTransactions        InventoryTransaction[]
+  createdExpenses              Expense[]              @relation("ExpenseCreatedBy")
+  salaryRecords                UserSalary[]           @relation("SalaryUser")
+  createdSalaries              UserSalary[]           @relation("SalaryCreatedBy")
+  salaryPaymentsCreated        SalaryPayment[]        @relation("PaymentCreatedBy")
 
   @@index([role])
   @@index([branchId])
@@ -470,7 +470,7 @@ model Volunteer {
   reviewedAt      DateTime?       @map("reviewed_at")
   rejectionReason String?         @map("rejection_reason") @db.Text
 
-  reviewedBy  User?                  @relation("VolunteerReviewedBy", fields: [reviewedById], references: [id])
+  reviewedBy  User?                 @relation("VolunteerReviewedBy", fields: [reviewedById], references: [id])
   assignments VolunteerAssignment[]
 
   @@index([status, createdAt])

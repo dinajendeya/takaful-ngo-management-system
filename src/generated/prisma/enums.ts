@@ -52,6 +52,16 @@ export const FamilyStatus = {
 export type FamilyStatus = (typeof FamilyStatus)[keyof typeof FamilyStatus]
 
 
+export const VolunteerStatus = {
+  PENDING: 'PENDING',
+  APPROVED: 'APPROVED',
+  REJECTED: 'REJECTED',
+  CANCELLED: 'CANCELLED'
+} as const
+
+export type VolunteerStatus = (typeof VolunteerStatus)[keyof typeof VolunteerStatus]
+
+
 export const Gender = {
   MALE: 'MALE',
   FEMALE: 'FEMALE'
@@ -336,7 +346,8 @@ export const AuditAction = {
   ADJUSTMENT: 'ADJUSTMENT',
   PROCESS: 'PROCESS',
   PAY_SALARY: 'PAY_SALARY',
-  EXPENSE: 'EXPENSE'
+  EXPENSE: 'EXPENSE',
+  ASSIGN: 'ASSIGN'
 } as const
 
 export type AuditAction = (typeof AuditAction)[keyof typeof AuditAction]
@@ -364,7 +375,9 @@ export const AuditEntityType = {
   EXPENSE_CATEGORY: 'EXPENSE_CATEGORY',
   FINANCIAL_TRANSACTION: 'FINANCIAL_TRANSACTION',
   SALARY: 'SALARY',
-  EXPENSE: 'EXPENSE'
+  EXPENSE: 'EXPENSE',
+  VOLUNTEER: 'VOLUNTEER',
+  VOLUNTEER_ASSIGNMENT: 'VOLUNTEER_ASSIGNMENT'
 } as const
 
 export type AuditEntityType = (typeof AuditEntityType)[keyof typeof AuditEntityType]

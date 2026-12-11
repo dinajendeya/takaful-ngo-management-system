@@ -30,6 +30,8 @@ const clearTestDatabase = async () => {
     prisma.donor.deleteMany(),
     prisma.familyReceivedParcel.deleteMany(),
     prisma.distribution.deleteMany(),
+    prisma.volunteerAssignment.deleteMany(),
+    prisma.volunteer.deleteMany(),
     prisma.projectParcelAid.deleteMany(),
     prisma.project.deleteMany(),
     prisma.inventoryParcel.deleteMany(),

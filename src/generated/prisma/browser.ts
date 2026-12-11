@@ -43,6 +43,11 @@ export type Family = Prisma.FamilyModel
  */
 export type FamilyMember = Prisma.FamilyMemberModel
 /**
+ * Model Volunteer
+ * 
+ */
+export type Volunteer = Prisma.VolunteerModel
+/**
  * Model FamilyAssessment
  * 
  */
@@ -92,6 +97,11 @@ export type ParcelItem = Prisma.ParcelItemModel
  * 
  */
 export type Project = Prisma.ProjectModel
+/**
+ * Model VolunteerAssignment
+ * 
+ */
+export type VolunteerAssignment = Prisma.VolunteerAssignmentModel
 /**
  * Model ProjectParcelAid
  * 
