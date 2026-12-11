@@ -4,12 +4,14 @@ import * as transactionRepository from "./transaction.repository.js";
 import * as inventoryRepository from "../inventories/inventory.repository.js";
 import * as projectRepository from "../../project/projects/project.repository.js";
 import * as parcelAidRepository from "../../project/parcel-aids/parcel-aid.repository.js";
+import { Prisma } from "../../../generated/prisma/client.js";
 import { AuditAction, AuditEntityType, InventoryTransactionType } from "../../../generated/prisma/enums.js";
 import type { AuthUser } from "../../../common/types/auth-user.js";
 import { prisma } from "../../../lib/prisma.js";
 import type {
   CreateAdjustmentDto,
   CreateAllocationDto,
+  CreatePackingDto,
   CreateTransactionData,
   CreateTransferDto,
   ListTransactionsQuery,
@@ -23,6 +25,7 @@ const transactionAuditActions: Record<InventoryTransactionType, AuditAction> = {
   [InventoryTransactionType.PROJECT_ALLOCATION]: AuditAction.PROCESS,
   [InventoryTransactionType.ADJUSTMENT]: AuditAction.PROCESS,
   [InventoryTransactionType.DISTRIBUTION]: AuditAction.DISTRIBUTE,
+  [InventoryTransactionType.PACKING]: AuditAction.PROCESS,
 };
 
 type MovementDto = {
@@ -168,6 +171,162 @@ export const createAdjustment = async (data: CreateAdjustmentDto, requestUser: A
     undefined,
     destinationInventoryOld,
   );
+};
+
+export const createPacking = async (data: CreatePackingDto, requestUser: AuthUser) => {
+  const inventoryId = parseId(data.inventoryId);
+  const parcelTemplateId = parseId(data.parcelTemplateId);
+  const userId = parseId(requestUser.sub);
+
+  return prisma.$transaction(async (tx) => {
+    const parcelTemplate = await tx.parcelTemplate.findUnique({
+      where: { id: parcelTemplateId },
+      include: { parcelItems: { include: { item: true } } },
+    });
+    if (!parcelTemplate) throw new AppError("Parcel template not found", 404);
+    if (parcelTemplate.parcelItems.length === 0) {
+      throw new AppError("Parcel template has no items to pack", 400);
+    }
+
+    const inventory = await tx.inventory.findUnique({ where: { id: inventoryId } });
+    if (!inventory) throw new AppError("Inventory not found", 404);
+    if (!inventory.isActive) throw new AppError("Inventory is inactive", 400);
+
+    await tx.$queryRaw`
+      SELECT "id"
+      FROM "inventories"
+      WHERE "id" = ${inventoryId}
+      FOR UPDATE
+    `;
+
+    const lockedInventory = await tx.inventory.findUnique({ where: { id: inventoryId } });
+    if (!lockedInventory) throw new AppError("Inventory not found", 404);
+    if (!lockedInventory.isActive) throw new AppError("Inventory is inactive", 400);
+
+    const orderedParcelItems = [...parcelTemplate.parcelItems].sort((left, right) =>
+      left.itemId < right.itemId ? -1 : left.itemId > right.itemId ? 1 : 0,
+    );
+    for (const parcelItem of orderedParcelItems) {
+      await tx.$queryRaw`
+        SELECT "item_id"
+        FROM "inventory_items"
+        WHERE "inventory_id" = ${inventoryId}
+          AND "item_id" = ${parcelItem.itemId}
+        FOR UPDATE
+      `;
+    }
+    await tx.$queryRaw`
+      SELECT "inventory_id"
+      FROM "inventory_parcels"
+      WHERE "inventory_id" = ${inventoryId}
+        AND "parcel_template_id" = ${parcelTemplateId}
+      FOR UPDATE
+    `;
+
+    const packQuantity = new Prisma.Decimal(data.quantityToPack);
+    const itemMovements = orderedParcelItems.map((parcelItem) => ({
+      itemId: parcelItem.itemId,
+      itemName: parcelItem.item.name,
+      quantity: parcelItem.quantity.mul(packQuantity),
+    }));
+    const oldInventoryItems = [];
+
+    for (const movement of itemMovements) {
+      const stock = await tx.inventoryItem.findUnique({
+        where: { inventoryId_itemId: { inventoryId, itemId: movement.itemId } },
+        include: { item: true },
+      });
+      if (!stock || stock.quantity.lessThan(movement.quantity)) {
+        throw new AppError(`Insufficient loose stock for item ${movement.itemName}`, 400);
+      }
+      oldInventoryItems.push({
+        itemId: movement.itemId.toString(),
+        itemName: movement.itemName,
+        quantity: stock.quantity.toString(),
+      });
+    }
+
+    const oldInventoryParcel = await tx.inventoryParcel.findUnique({
+      where: { inventoryId_parcelTemplateId: { inventoryId, parcelTemplateId } },
+    });
+
+    for (const movement of itemMovements) {
+      await tx.inventoryItem.update({
+        where: { inventoryId_itemId: { inventoryId, itemId: movement.itemId } },
+        data: { quantity: { decrement: movement.quantity } },
+      });
+    }
+
+    const inventoryParcel = await tx.inventoryParcel.upsert({
+      where: { inventoryId_parcelTemplateId: { inventoryId, parcelTemplateId } },
+      update: { quantity: { increment: data.quantityToPack } },
+      create: { inventoryId, parcelTemplateId, quantity: data.quantityToPack },
+    });
+
+    const transaction = await tx.inventoryTransaction.create({
+      data: {
+        transactionType: InventoryTransactionType.PACKING,
+        destinationInventoryId: inventoryId,
+        createdById: userId,
+        ...(data.notes !== undefined && { notes: data.notes }),
+        items: {
+          create: itemMovements.map((movement) => ({
+            itemId: movement.itemId,
+            quantity: movement.quantity,
+          })),
+        },
+        parcels: {
+          create: { parcelTemplateId, quantity: data.quantityToPack },
+        },
+      },
+      include: {
+        destinationInventory: true,
+        items: { include: { item: true } },
+        parcels: { include: { parcelTemplate: true } },
+      },
+    });
+
+    const newInventoryItems = await Promise.all(itemMovements.map(async (movement) => {
+      const stock = await tx.inventoryItem.findUnique({
+        where: { inventoryId_itemId: { inventoryId, itemId: movement.itemId } },
+      });
+      if (!stock) throw new AppError("Packed inventory item could not be retrieved", 500);
+      return {
+        itemId: movement.itemId.toString(),
+        itemName: movement.itemName,
+        quantity: stock.quantity.toString(),
+      };
+    }));
+
+    await recordAudit({
+      userId,
+      principalType: requestUser.principalType,
+      action: transactionAuditActions[InventoryTransactionType.PACKING],
+      entityType: AuditEntityType.INVENTORY_TRANSACTION,
+      entityId: transaction.id,
+      oldValues: {
+        inventory: { id: inventoryId.toString(), name: inventory.name },
+        inventoryItems: oldInventoryItems,
+        inventoryParcel: oldInventoryParcel
+          ? {
+            parcelTemplateId: parcelTemplateId.toString(),
+            quantity: oldInventoryParcel.quantity,
+          }
+          : null,
+      },
+      newValues: {
+        inventory: { id: inventoryId.toString(), name: inventory.name },
+        inventoryItems: newInventoryItems,
+        inventoryParcel: {
+          parcelTemplateId: parcelTemplateId.toString(),
+          quantity: inventoryParcel.quantity,
+        },
+        inventoryTransaction: transaction,
+      },
+    }, tx);
+
+    return transaction;
+  });
 };
 
 export const list = async (query: ListTransactionsQuery) => {

@@ -10,8 +10,10 @@ const router = Router({mergeParams: true});
 
 router.post("/login", validate(familyLoginSchema), controller.login);
 router.post("/refresh", validate(familyRefreshSchema), controller.refresh);
-router.get("/me", authenticate, authorizePrincipal(PrincipalType.FAMILY), controller.me);
-router.post("/logout", authenticate, authorizePrincipal(PrincipalType.FAMILY), controller.logout);
-router.patch("/password", authenticate, authorizePrincipal(PrincipalType.FAMILY), validate(familyPasswordSchema), controller.changePassword);
+
+router.use(authenticate);
+router.get("/me", authorizePrincipal(PrincipalType.FAMILY), controller.me);
+router.post("/logout", authorizePrincipal(PrincipalType.FAMILY), controller.logout);
+router.patch("/password", authorizePrincipal(PrincipalType.FAMILY), validate(familyPasswordSchema), controller.changePassword);
 
 export default router;

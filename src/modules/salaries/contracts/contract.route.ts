@@ -4,8 +4,11 @@ import { authorize } from "../../../common/middlewares/authorize.middleware.js";
 import { validate } from "../../../common/middlewares/validate.middleware.js";
 import { UserRole } from "../../../generated/prisma/enums.js";
 import * as contractController from "./contract.controller.js";
-import { createContractSchema, listContractsQuerySchema } from "./contract.schema.js";
-import { idParamsSchema } from "../../../common/schemas/common.schema.js";
+import {
+  contractUserParamsSchema,
+  createContractSchema,
+  listContractsQuerySchema,
+} from "./contract.schema.js";
 
 const router = Router();
 router.use(authenticate);
@@ -25,7 +28,7 @@ router.get(
 router.get(
   "/:userId",
   authorize(UserRole.ADMIN, UserRole.FINANCE_MANAGER),
-  validate(idParamsSchema, "params"),
+  validate(contractUserParamsSchema, "params"),
   contractController.findActive,
 );
 

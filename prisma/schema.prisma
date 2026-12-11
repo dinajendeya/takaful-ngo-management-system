@@ -111,13 +111,14 @@ enum FamilyRequestStatus {
 
 enum CategoryType {
   FOOD
+  CLOTHING
   CLEANING
   BLANKETS
+  SHELTER
   SCHOOL
   ELECTRONICS
   MEDICAL
-  MONETARY
-  COURSE
+  HOUSING_APPLIANCE
 
   @@map("category")
 }
@@ -243,6 +244,7 @@ enum InventoryTransactionType {
   PROJECT_ALLOCATION
   ADJUSTMENT
   DISTRIBUTION
+  PACKING
 }
 
 enum AuditAction {
@@ -488,7 +490,7 @@ model FamilyRequest {
 
 model Category {
   id          BigInt       @id @default(autoincrement())
-  name        CategoryType
+  name        CategoryType @unique
   description String?      @db.Text
   createdAt   DateTime     @default(now()) @map("created_at")
   updatedAt   DateTime     @updatedAt @map("updated_at")
@@ -527,13 +529,13 @@ model Inventory {
   updatedAt   DateTime @updatedAt @map("updated_at")
   createdById BigInt   @map("created_by_id")
 
-  branch                  Branch                 @relation(fields: [branchId], references: [id])
-  createdBy               User                   @relation(fields: [createdById], references: [id])
-  inventoryItems          InventoryItem[]
-  inventoryParcels        InventoryParcel[]
+  branch                   Branch                    @relation(fields: [branchId], references: [id])
+  createdBy                User                      @relation(fields: [createdById], references: [id])
+  inventoryItems           InventoryItem[]
+  inventoryParcels         InventoryParcel[]
   projectParcelAllocations ProjectParcelAllocation[]
-  sourceTransactions      InventoryTransaction[] @relation("SourceInventory")
-  destinationTransactions InventoryTransaction[] @relation("DestinationInventory")
+  sourceTransactions       InventoryTransaction[]    @relation("SourceInventory")
+  destinationTransactions  InventoryTransaction[]    @relation("DestinationInventory")
 
   @@unique([branchId, name])
   @@index([createdById])
@@ -626,14 +628,14 @@ model Project {
 }
 
 model ProjectParcelAid {
-  id                 BigInt              @id @default(autoincrement())
-  projectId          BigInt              @map("project_id")
-  parcelTemplateId   BigInt              @map("parcel_template_id")
-  targetQuantity     Int                 @map("target_quantity")
-  status             ProjectParcelStatus @default(PENDING)
+  id               BigInt              @id @default(autoincrement())
+  projectId        BigInt              @map("project_id")
+  parcelTemplateId BigInt              @map("parcel_template_id")
+  targetQuantity   Int                 @map("target_quantity")
+  status           ProjectParcelStatus @default(PENDING)
 
-  project        Project                    @relation(fields: [projectId], references: [id], onDelete: Cascade)
-  parcelTemplate ParcelTemplate             @relation(fields: [parcelTemplateId], references: [id], onDelete: Restrict)
+  project        Project                   @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  parcelTemplate ParcelTemplate            @relation(fields: [parcelTemplateId], references: [id], onDelete: Restrict)
   allocations    ProjectParcelAllocation[]
 
   @@unique([projectId, parcelTemplateId])
@@ -648,8 +650,8 @@ model ProjectParcelAllocation {
   availableQuantity  Int    @default(0) @map("available_quantity")
   beneficiariesCount Int    @default(0) @map("beneficiaries_count")
 
-  projectParcel ProjectParcelAid     @relation(fields: [projectParcelId], references: [id], onDelete: Cascade)
-  inventory     Inventory             @relation(fields: [inventoryId], references: [id], onDelete: Restrict)
+  projectParcel ProjectParcelAid       @relation(fields: [projectParcelId], references: [id], onDelete: Cascade)
+  inventory     Inventory              @relation(fields: [inventoryId], references: [id], onDelete: Restrict)
   receipts      FamilyReceivedParcel[]
 
   @@unique([projectParcelId, inventoryId])
@@ -665,11 +667,11 @@ model Distribution {
   distributedAt   DateTime @default(now()) @map("distributed_at")
   notes           String?  @db.Text
 
-  branch             Branch                   @relation(fields: [branchId], references: [id])
-  project            Project                  @relation(fields: [projectId], references: [id])
-  distributedBy      User                     @relation(fields: [distributedById], references: [id])
-  receivedParcels    FamilyReceivedParcel[]
-  receivedMonetaries FamilyReceivedMonetary[]
+  branch                Branch                   @relation(fields: [branchId], references: [id])
+  project               Project                  @relation(fields: [projectId], references: [id])
+  distributedBy         User                     @relation(fields: [distributedById], references: [id])
+  receivedParcels       FamilyReceivedParcel[]
+  receivedMonetaries    FamilyReceivedMonetary[]
   inventoryTransactions InventoryTransaction[]
 
   @@index([projectId])
@@ -679,14 +681,14 @@ model Distribution {
 }
 
 model FamilyReceivedParcel {
-  id                      BigInt @id @default(autoincrement())
-  distributionId          BigInt @map("distribution_id")
-  familyId                BigInt @map("family_id")
+  id                        BigInt @id @default(autoincrement())
+  distributionId            BigInt @map("distribution_id")
+  familyId                  BigInt @map("family_id")
   projectParcelAllocationId BigInt @map("project_parcel_allocation_id")
 
-  distribution   Distribution            @relation(fields: [distributionId], references: [id], onDelete: Cascade)
-  family         Family                  @relation(fields: [familyId], references: [id])
-  allocation     ProjectParcelAllocation @relation(fields: [projectParcelAllocationId], references: [id], onDelete: Restrict)
+  distribution Distribution            @relation(fields: [distributionId], references: [id], onDelete: Cascade)
+  family       Family                  @relation(fields: [familyId], references: [id])
+  allocation   ProjectParcelAllocation @relation(fields: [projectParcelAllocationId], references: [id], onDelete: Restrict)
 
   @@unique([distributionId, familyId, projectParcelAllocationId])
   @@index([distributionId])
@@ -696,14 +698,14 @@ model FamilyReceivedParcel {
 }
 
 model ProjectMonetaryAid {
-  id            BigInt   @id @default(autoincrement())
-  projectId     BigInt   @map("project_id")
-  projectFundId BigInt?  @map("project_fund_id")
-  targetQuantity Int     @default(1) @map("target_quantity")
-  amount        Decimal  @db.Decimal(15, 2)
-  currency      String?  @db.VarChar(3)
-  description   String?  @db.VarChar(255)
-  status        ProjectMonetaryAidStatus @default(ACTIVE)
+  id             BigInt                   @id @default(autoincrement())
+  projectId      BigInt                   @map("project_id")
+  projectFundId  BigInt?                  @map("project_fund_id")
+  targetQuantity Int                      @default(1) @map("target_quantity")
+  amount         Decimal                  @db.Decimal(15, 2)
+  currency       String?                  @db.VarChar(3)
+  description    String?                  @db.VarChar(255)
+  status         ProjectMonetaryAidStatus @default(ACTIVE)
 
   project      Project                  @relation(fields: [projectId], references: [id], onDelete: Cascade)
   projectFund  ProjectFund?             @relation(fields: [projectFundId], references: [id], onDelete: Restrict)
@@ -845,12 +847,12 @@ model InventoryTransaction {
   createdAt              DateTime                 @default(now()) @map("created_at")
   createdById            BigInt                   @map("created_by")
 
-  donation             Donation?  @relation(fields: [donationId], references: [id], onDelete: SetNull)
+  donation             Donation?     @relation(fields: [donationId], references: [id], onDelete: SetNull)
   distribution         Distribution? @relation(fields: [distributionId], references: [id], onDelete: SetNull)
-  project              Project?   @relation(fields: [projectId], references: [id], onDelete: SetNull)
-  sourceInventory      Inventory? @relation("SourceInventory", fields: [sourceInventoryId], references: [id], onDelete: SetNull)
-  destinationInventory Inventory? @relation("DestinationInventory", fields: [destinationInventoryId], references: [id], onDelete: SetNull)
-  createdBy            User       @relation(fields: [createdById], references: [id], onDelete: Restrict)
+  project              Project?      @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  sourceInventory      Inventory?    @relation("SourceInventory", fields: [sourceInventoryId], references: [id], onDelete: SetNull)
+  destinationInventory Inventory?    @relation("DestinationInventory", fields: [destinationInventoryId], references: [id], onDelete: SetNull)
+  createdBy            User          @relation(fields: [createdById], references: [id], onDelete: Restrict)
 
   items   InventoryTransactionItem[]
   parcels InventoryTransactionParcel[]
@@ -908,13 +910,13 @@ model FinancialAccount {
 }
 
 model Expense {
-  id                 BigInt             @id @default(autoincrement())
+  id                 BigInt              @id @default(autoincrement())
   category           ExpenseCategoryEnum
-  amount             Decimal            @db.Decimal(15, 2)
-  financialAccountId BigInt             @map("financial_account_id")
-  createdById        BigInt             @map("created_by")
-  createdAt          DateTime           @default(now()) @map("created_at")
-  description        String?            @db.Text
+  amount             Decimal             @db.Decimal(15, 2)
+  financialAccountId BigInt              @map("financial_account_id")
+  createdById        BigInt              @map("created_by")
+  createdAt          DateTime            @default(now()) @map("created_at")
+  description        String?             @db.Text
 
   financialAccount     FinancialAccount      @relation(fields: [financialAccountId], references: [id], onDelete: Restrict)
   createdBy            User                  @relation("ExpenseCreatedBy", fields: [createdById], references: [id], onDelete: Restrict)
@@ -945,7 +947,7 @@ model FinancialTransaction {
 
   sourceAccount      FinancialAccount? @relation("SourceAccount", fields: [sourceAccountId], references: [id])
   destinationAccount FinancialAccount? @relation("DestinationAccount", fields: [destinationAccountId], references: [id])
-  expense              Expense?          @relation(fields: [expenseCategoryId], references: [id], onDelete: Restrict)
+  expense            Expense?          @relation(fields: [expenseCategoryId], references: [id], onDelete: Restrict)
   donation           Donation?         @relation(fields: [donationId], references: [id])
   projectFund        ProjectFund?      @relation(fields: [projectFundId], references: [id], onDelete: SetNull)
   projectExpense     ProjectExpense?   @relation(fields: [projectExpenseId], references: [id], onDelete: Restrict)
@@ -989,9 +991,9 @@ model SalaryPayment {
   createdAt          DateTime     @default(now()) @map("created_at")
   createdById        BigInt       @map("created_by")
 
-  userSalary           UserSalary           @relation(fields: [userSalaryId], references: [id])
-  financialAccount     FinancialAccount?    @relation(fields: [financialAccountId], references: [id])
-  createdBy            User                 @relation("PaymentCreatedBy", fields: [createdById], references: [id])
+  userSalary           UserSalary            @relation(fields: [userSalaryId], references: [id])
+  financialAccount     FinancialAccount?     @relation(fields: [financialAccountId], references: [id])
+  createdBy            User                  @relation("PaymentCreatedBy", fields: [createdById], references: [id])
   financialTransaction FinancialTransaction?
 
   @@unique([userSalaryId, month, year])

@@ -10,6 +10,13 @@ export const createContract = async (
   data: CreateContractData,
   requestUser: AuthUser,
 ) => {
+  if (data.baseAmount <= 0) {
+    throw new AppError("Salary base amount must be greater than zero", 400);
+  }
+  if (data.effectiveTo && data.effectiveTo < data.effectiveFrom) {
+    throw new AppError("Effective end date must be on or after the start date", 400);
+  }
+
   const userId = parseId(userIdValue);
   const createdById = parseId(requestUser.sub);
 

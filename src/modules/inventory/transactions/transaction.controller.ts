@@ -4,6 +4,7 @@ import { serialize } from "../../../common/utils/serializer.js";
 import type {
   CreateAdjustmentDto,
   CreateAllocationDto,
+  CreatePackingDto,
   CreateTransferDto,
   ListTransactionsQuery,
 } from "./transaction.types.js";
@@ -22,6 +23,11 @@ export const createAllocation = async (req: Request, res: Response) => {
 
 export const createAdjustment = async (req: Request, res: Response) => {
   const transaction = await transactionService.createAdjustment(req.body as CreateAdjustmentDto, req.user!);
+  return res.status(201).json({ success: true, data: serialize(transaction) });
+};
+
+export const createPacking = async (req: Request, res: Response) => {
+  const transaction = await transactionService.createPacking(req.body as CreatePackingDto, req.user!);
   return res.status(201).json({ success: true, data: serialize(transaction) });
 };
 

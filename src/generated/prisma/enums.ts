@@ -139,13 +139,14 @@ export type FamilyRequestStatus = (typeof FamilyRequestStatus)[keyof typeof Fami
 
 export const CategoryType = {
   FOOD: 'FOOD',
+  CLOTHING: 'CLOTHING',
   CLEANING: 'CLEANING',
   BLANKETS: 'BLANKETS',
+  SHELTER: 'SHELTER',
   SCHOOL: 'SCHOOL',
   ELECTRONICS: 'ELECTRONICS',
   MEDICAL: 'MEDICAL',
-  MONETARY: 'MONETARY',
-  COURSE: 'COURSE'
+  HOUSING_APPLIANCE: 'HOUSING_APPLIANCE'
 } as const
 
 export type CategoryType = (typeof CategoryType)[keyof typeof CategoryType]
@@ -306,7 +307,8 @@ export const InventoryTransactionType = {
   TRANSFER: 'TRANSFER',
   PROJECT_ALLOCATION: 'PROJECT_ALLOCATION',
   ADJUSTMENT: 'ADJUSTMENT',
-  DISTRIBUTION: 'DISTRIBUTION'
+  DISTRIBUTION: 'DISTRIBUTION',
+  PACKING: 'PACKING'
 } as const
 
 export type InventoryTransactionType = (typeof InventoryTransactionType)[keyof typeof InventoryTransactionType]
