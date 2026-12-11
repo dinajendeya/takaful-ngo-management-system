@@ -6,16 +6,20 @@ import { seedCatalog } from "./catalog.seed.js";
 import { seedParcels } from "./parcel.seed.js";
 import { seedProjects } from "./project.seed.js";
 import { seedInventory } from "./inventory.seed.js";
+import { seedSalaries } from "./salary.seed.js";
+import { seedFinancial } from "./financial.seed.js";
 
 async function main() {
   console.log("🌱 Starting database seed...");
   await seedBranches(prisma);
   await seedUsers(prisma);
+  await seedSalaries(prisma);
   await seedFamilies(prisma);
   await seedCatalog(prisma);
   await seedParcels(prisma);
   await seedProjects(prisma);
   await seedInventory(prisma);
+  await seedFinancial(prisma);
   
   console.log("✅ Seeding completed successfully.");
 }
