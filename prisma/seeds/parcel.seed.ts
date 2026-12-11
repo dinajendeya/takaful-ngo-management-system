@@ -162,6 +162,111 @@ const parcelsToSeed: ParcelSeed[] = [
       { name: "Thermal Insulation Sheet", quantity: 1 },
     ],
   },
+  {
+    name: "Chronic Disease Medical Kit",
+    description: "Home monitoring and medication-organization supplies for people with chronic conditions; medication remains subject to clinical prescription.",
+    items: [
+      { name: "Digital Blood Pressure Monitor", quantity: 1 },
+      { name: "Blood Glucose Monitor", quantity: 1 },
+      { name: "Glucose Test Strips", quantity: 2 },
+      { name: "Weekly Pill Organizer", quantity: 1 },
+    ],
+  },
+  {
+    name: "Orphan Clothes",
+    description: "Sized winter clothing and footwear for school-age orphaned children.",
+    items: [
+      { name: "Children's Sweater - Age 7-9", quantity: 1 },
+      { name: "Pajamas - Size 8", quantity: 1 },
+      { name: "Children's Sneakers - Size 30", quantity: 1 },
+      { name: "Socks (Pack of 3)", quantity: 1 },
+    ],
+  },
+  {
+    name: "Orphan School Aid",
+    description: "School supplies for orphaned children attending primary and middle school.",
+    items: [
+      { name: "A4 Notebooks", quantity: 3 },
+      { name: "School Backpack", quantity: 1 },
+      { name: "Pencil Case", quantity: 1 },
+      { name: "Math Textbook", quantity: 1 },
+    ],
+  },
+  {
+    name: "Ramadan Food Basket 2026",
+    description: "Staple foods and shelf-stable protein for a household during Ramadan 2026.",
+    items: [
+      { name: "Wheat Flour", quantity: 10 },
+      { name: "White Rice", quantity: 5 },
+      { name: "Cooking Oil", quantity: 3 },
+      { name: "Dates", quantity: 2 },
+      { name: "Red Lentils", quantity: 2 },
+      { name: "Canned Beans", quantity: 4 },
+      { name: "Canned Chicken", quantity: 2 },
+    ],
+  },
+  {
+    name: "Ramadan Hot Meal Kit",
+    description: "Shelf-stable ingredients for preparing a family meal during Ramadan.",
+    items: [
+      { name: "Canned Beans", quantity: 2 },
+      { name: "Pasta", quantity: 2 },
+      { name: "Canned Chicken", quantity: 1 },
+      { name: "Cooking Oil", quantity: 1 },
+      { name: "Dates", quantity: 1 },
+    ],
+  },
+  {
+    name: "Winter Warmth Kit (Blankets)",
+    description: "Thermal blankets to help families stay warm in temporary accommodation.",
+    items: [
+      { name: "Thermal Winter Blanket", quantity: 2 },
+      { name: "Fleece Blanket", quantity: 1 },
+    ],
+  },
+  {
+    name: "Winter Comfort Kit (Mattresses)",
+    description: "Sleeping and thermal insulation supplies for households in temporary shelters.",
+    items: [
+      { name: "Foam Mattress", quantity: 2 },
+      { name: "Thermal Winter Blanket", quantity: 2 },
+    ],
+  },
+  {
+    name: "Winter Clothing - Children Ages 5-7",
+    description: "Winter clothing kit sized for children approximately 5 to 7 years old.",
+    items: [
+      { name: "Children's Winter Coat - Age 5-7", quantity: 1 },
+      { name: "Pajamas - Size 6", quantity: 1 },
+      { name: "Children's Sneakers - Size 30", quantity: 1 },
+    ],
+  },
+  {
+    name: "Winter Clothing - Children Under 10",
+    description: "Winter clothing kit sized for children under 10 years old.",
+    items: [
+      { name: "Children's Winter Outfit - Under 10", quantity: 1 },
+      { name: "Pajamas - Size 8", quantity: 1 },
+      { name: "Children's Sneakers - Size 30", quantity: 1 },
+    ],
+  },
+  {
+    name: "Winter Clothing - Children Under 12",
+    description: "Winter clothing kit sized for children under 12 years old.",
+    items: [
+      { name: "Children's Winter Outfit - Under 12", quantity: 1 },
+      { name: "Pajamas - Size 10", quantity: 1 },
+      { name: "Children's Sneakers - Size 34", quantity: 1 },
+    ],
+  },
+  {
+    name: "Student Power Bank Support Kit",
+    description: "Portable charging support for students with limited access to electricity.",
+    items: [
+      { name: "Power Bank 20000mAh", quantity: 1 },
+      { name: "Rechargeable LED Lamp", quantity: 1 },
+    ],
+  },
 ];
 
 export async function seedParcels(prisma: PrismaClient) {
