@@ -1,13 +1,17 @@
 import type { z } from "zod";
 import type {
-  createTransactionSchema,
+  createAdjustmentSchema,
+  createAllocationSchema,
+  createTransferSchema,
   listTransactionsQuerySchema,
   transactionParamsSchema,
 } from "./transaction.schema.js";
 import type { Prisma } from "../../../generated/prisma/client.js";
 import type { FinancialTransactionType } from "../../../generated/prisma/enums.js";
 
-export type CreateTransactionDto = z.infer<typeof createTransactionSchema>;
+export type CreateTransferDto = z.infer<typeof createTransferSchema>;
+export type CreateAllocationDto = z.infer<typeof createAllocationSchema>;
+export type CreateAdjustmentDto = z.infer<typeof createAdjustmentSchema>;
 export type ListTransactionsQuery = z.infer<typeof listTransactionsQuerySchema>;
 export type TransactionParams = z.infer<typeof transactionParamsSchema>;
 

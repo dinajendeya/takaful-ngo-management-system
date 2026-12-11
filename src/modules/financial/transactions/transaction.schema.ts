@@ -5,42 +5,34 @@ import { paginationSchema } from "../../../common/schemas/pagination.schema.js";
 
 export const transactionParamsSchema = idParamsSchema;
 
-const creatableTransactionTypes = [
-  FinancialTransactionType.ALLOCATION,
-  FinancialTransactionType.TRANSFER,
-] as const;
+const amountSchema = z.number().positive("Amount must be greater than zero");
+const optionalNotesSchema = z.string().max(5000).optional();
 
-export const createTransactionSchema = z.object({
-  transactionType: z.enum(creatableTransactionTypes),
-  amount: z.number().positive("Amount must be greater than zero"),
-  currency: z.enum(["ILS", "USD", "JOD"]).optional(),
-  notes: z.string().max(5000).optional(),
-  sourceAccountId: idSchema.optional(),
-  destinationAccountId: idSchema.optional(),
-  projectId: idSchema.optional(),
+export const createTransferSchema = z.object({
+  sourceAccountId: idSchema,
+  destinationAccountId: idSchema,
+  amount: amountSchema,
+  notes: optionalNotesSchema,
 }).superRefine((data, context) => {
-  if (data.transactionType === FinancialTransactionType.TRANSFER) {
-    if (!data.sourceAccountId) {
-      context.addIssue({ code: "custom", path: ["sourceAccountId"], message: "Source account is required for transfers" });
-    }
-    if (!data.destinationAccountId) {
-      context.addIssue({ code: "custom", path: ["destinationAccountId"], message: "Destination account is required for transfers" });
-    }
-    if (data.projectId) {
-      context.addIssue({ code: "custom", path: ["projectId"], message: "Project is only valid for allocations" });
-    }
-  } else {
-    if (!data.sourceAccountId) {
-      context.addIssue({ code: "custom", path: ["sourceAccountId"], message: "Source account is required for allocations" });
-    }
-    if (!data.projectId) {
-      context.addIssue({ code: "custom", path: ["projectId"], message: "Project is required for allocations" });
-    }
+  if (data.sourceAccountId === data.destinationAccountId) {
+    context.addIssue({
+      code: "custom",
+      path: ["destinationAccountId"],
+      message: "Source and destination accounts must be different",
+    });
   }
+});
+
+export const createAllocationSchema = z.object({
+  sourceAccountId: idSchema,
+  destinationAccountId: idSchema.optional(),
+  projectId: idSchema,
+  amount: amountSchema,
+  notes: optionalNotesSchema,
+}).superRefine((data, context) => {
   if (
-    data.sourceAccountId !== undefined &&
-    data.destinationAccountId !== undefined &&
-    data.sourceAccountId === data.destinationAccountId
+    data.destinationAccountId !== undefined
+    && data.sourceAccountId === data.destinationAccountId
   ) {
     context.addIssue({
       code: "custom",
@@ -48,6 +40,12 @@ export const createTransactionSchema = z.object({
       message: "Source and destination accounts must be different",
     });
   }
+});
+
+export const createAdjustmentSchema = z.object({
+  destinationAccountId: idSchema,
+  amount: amountSchema,
+  notes: z.string().min(1).max(5000),
 });
 
 export const listTransactionsQuerySchema = z.object({

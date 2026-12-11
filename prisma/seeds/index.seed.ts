@@ -1,16 +1,22 @@
 import { prisma } from "../../src/lib/prisma.js";
 import { seedBranches } from "./branch.seed.js";
-import { seedUsers } from "./auth.seed.js";
+import { seedUsers } from "./user.seed.js";
+import { seedSalaries } from "./salary.seed.js";
 
-const main = async () => {
-  await seedBranches();
+async function main() {
+  console.log("🌱 Starting database seed...");
+  await seedBranches(prisma)
   await seedUsers();
-  console.log("Branches and users seeded");
-};
+  await seedSalaries(prisma);
+  
+  console.log("✅ Seeding completed successfully.");
+}
 
 main()
-  .catch((error) => {
-    console.error("Database seeding failed", error);
-    process.exitCode = 1;
+  .catch((e) => {
+    console.error("❌ Seeding failed:", e);
+    process.exit(1);
   })
-  .finally(async () => prisma.$disconnect());
+  .finally(async () => {
+    await prisma.$disconnect();
+  });

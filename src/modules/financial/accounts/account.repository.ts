@@ -10,6 +10,7 @@ const receivedTypes = [
   FinancialTransactionType.PROJECT_DESIGNATED_DONATION,
   FinancialTransactionType.TRANSFER,
   FinancialTransactionType.ALLOCATION,
+  FinancialTransactionType.ADJUSTMENT,
 ];
 const spentTypes = [
   FinancialTransactionType.EXPENSE,
