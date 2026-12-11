@@ -23,7 +23,8 @@ export type GazaGovernorate = (typeof GazaGovernorate)[keyof typeof GazaGovernor
 export const PrincipalType = {
   USER: 'USER',
   FAMILY: 'FAMILY',
-  DONOR: 'DONOR'
+  DONOR: 'DONOR',
+  VOLUNTEER: 'VOLUNTEER'
 } as const
 
 export type PrincipalType = (typeof PrincipalType)[keyof typeof PrincipalType]

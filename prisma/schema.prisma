@@ -26,6 +26,7 @@ enum PrincipalType {
   USER
   FAMILY
   DONOR
+  VOLUNTEER
 }
 
 enum UserRole {
@@ -1047,8 +1048,6 @@ model AuditLog {
   entityId      BigInt?         @map("entity_id")
   oldValues     Json?           @map("old_values")
   newValues     Json?           @map("new_values")
-  ipAddress     String?         @map("ip_address") @db.VarChar(100)
-  userAgent     String?         @map("user_agent") @db.VarChar(255)
   createdAt     DateTime        @default(now()) @map("created_at")
 
   @@index([userId])
