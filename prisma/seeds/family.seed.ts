@@ -398,6 +398,23 @@ const familySeeds: FamilySeed[] = [
   },
 ];
 
+const distributionBranchByFamilyPublicId = new Map<string, string>([
+  ["FAM-2026-001", "Deir al-Balah Branch"],
+  ["FAM-2026-002", "Khan Younis Branch"],
+  ["FAM-2026-003", "Deir al-Balah Branch"],
+  ["FAM-2026-004", "Khan Younis Branch"],
+  ["FAM-2026-005", "Deir al-Balah Branch"],
+  ["FAM-2026-006", "Khan Younis Branch"],
+  ["FAM-2026-007", "Deir al-Balah Branch"],
+  ["FAM-2026-008", "Khan Younis Branch"],
+  ["FAM-2026-009", "Deir al-Balah Branch"],
+  ["FAM-2026-010", "Deir al-Balah Branch"],
+  ["FAM-2026-011", "Khan Younis Branch"],
+  ["FAM-2026-012", "Khan Younis Branch"],
+  ["FAM-2026-013", "Deir al-Balah Branch"],
+  ["FAM-2026-014", "Khan Younis Branch"],
+]);
+
 const requestSeeds: RequestSeed[] = [
   {
     familyPublicId: "FAM-2026-013",
@@ -468,6 +485,7 @@ const requestSeeds: RequestSeed[] = [
 const includedFamily = {
   originalAddress: true,
   currentAddress: true,
+  branch: { select: { id: true, name: true } },
   members: true,
   assessment: true,
 } satisfies Prisma.FamilyInclude;
@@ -478,14 +496,22 @@ const fixedRequestReviewDate = new Date("2026-11-20T12:00:00.000Z");
 export async function seedFamilies(prisma: PrismaClient) {
   console.log("  -> Seeding Families...");
 
-  const [branch, researcher, admin] = await Promise.all([
-    prisma.branch.findUnique({ where: { name: "Rafah Main Branch" } }),
+  const [branches, researcher, admin] = await Promise.all([
+    prisma.branch.findMany({
+      where: {
+        name: { in: [...new Set(distributionBranchByFamilyPublicId.values())] },
+        isActive: true,
+      },
+    }),
     prisma.user.findUnique({ where: { email: "res1@takaful.org" } }),
     prisma.user.findUnique({ where: { email: "admin@takaful.org" } }),
   ]);
 
-  if (!branch) {
-    throw new Error('Branch "Rafah Main Branch" not found. Run seedBranches first.');
+  const branchMap = new Map(branches.map((branch) => [branch.name, branch]));
+  for (const branchName of new Set(distributionBranchByFamilyPublicId.values())) {
+    if (!branchMap.has(branchName)) {
+      throw new Error(`Active branch "${branchName}" not found. Run seedBranches first.`);
+    }
   }
   if (!researcher?.isActive || researcher.role !== UserRole.FIELD_RESEARCHER) {
     throw new Error('Active field researcher "res1@takaful.org" not found. Run seedUsers first.');
@@ -499,6 +525,12 @@ export async function seedFamilies(prisma: PrismaClient) {
 
   await prisma.$transaction(async (tx) => {
     for (const [familyIndex, familySeed] of familySeeds.entries()) {
+      const branchName = distributionBranchByFamilyPublicId.get(familySeed.publicId);
+      const familyBranch = branchName ? branchMap.get(branchName) : undefined;
+      if (!familyBranch) {
+        throw new Error(`Distribution branch for family "${familySeed.publicId}" was not fetched.`);
+      }
+
       const existing = await tx.family.findUnique({
         where: { publicId: familySeed.publicId },
         include: includedFamily,
@@ -506,7 +538,7 @@ export async function seedFamilies(prisma: PrismaClient) {
 
       const created = await tx.family.upsert({
         where: { publicId: familySeed.publicId },
-        update: {},
+        update: { branchId: familyBranch.id },
         create: {
           publicId: familySeed.publicId,
           passwordHash,
@@ -514,7 +546,7 @@ export async function seedFamilies(prisma: PrismaClient) {
           primaryPhone: familySeed.phone,
           emergencyPhone: familySeed.emergencyPhone,
           status: FamilyStatus.PENDING,
-          branch: { connect: { id: branch.id } },
+          branch: { connect: { id: familyBranch.id } },
           createdBy: { connect: { id: researcher.id } },
           originalAddress: { create: familySeed.originalAddress },
           currentAddress: { create: familySeed.currentAddress },
@@ -590,19 +622,31 @@ export async function seedFamilies(prisma: PrismaClient) {
           }, tx);
         }
       } else {
-        const existingAudit = await tx.auditLog.findFirst({
-          where: { entityType: AuditEntityType.FAMILY, entityId: created.id },
-          select: { id: true },
-        });
-        if (!existingAudit) {
+        if (existing.branchId !== familyBranch.id) {
           await recordAudit({
-            userId: researcher.id,
+            userId: admin.id,
             principalType: PrincipalType.USER,
-            action: AuditAction.CREATE,
+            action: AuditAction.UPDATE,
             entityType: AuditEntityType.FAMILY,
             entityId: created.id,
+            oldValues: existing,
             newValues: created,
           }, tx);
+        } else {
+          const existingAudit = await tx.auditLog.findFirst({
+            where: { entityType: AuditEntityType.FAMILY, entityId: created.id },
+            select: { id: true },
+          });
+          if (!existingAudit) {
+            await recordAudit({
+              userId: researcher.id,
+              principalType: PrincipalType.USER,
+              action: AuditAction.CREATE,
+              entityType: AuditEntityType.FAMILY,
+              entityId: created.id,
+              newValues: created,
+            }, tx);
+          }
         }
       }
     }

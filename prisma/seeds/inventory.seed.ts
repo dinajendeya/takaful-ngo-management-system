@@ -92,8 +92,8 @@ const reservePolicy = new Map<string, number>([
   ["Higher Education and Student Power Support 2026|Student Power Bank Support Kit", 40],
   ["Medical Aid for Elderly|Chronic Disease Medical Kit", 35],
   ["Orphan School Support 2026|Orphan School Aid", 100],
-  ["School Support 2026|School Kit - Secondary", 100],
-  ["Emergency Shelter Assistance|Shelter Repair Materials Kit", 100],
+  ["School Support 2026|School Kit - Secondary", 90],
+  ["Emergency Shelter Assistance|Shelter Repair Materials Kit", 90],
 ]);
 
 const GazaShares = [28, 30, 32, 29, 31, 27, 33];
@@ -198,19 +198,19 @@ const buildAllocationPlan = (
     const reservePercent = reservePolicy.get(key) ?? 0;
     if (reservePolicy.has(key)) foundReservePolicies.add(key);
 
-    const currentAllocationTotal = aid.allocations.reduce(
-      (total, allocation) => total + allocation.availableQuantity,
+    const currentCommittedTotal = aid.allocations.reduce(
+      (total, allocation) => total + allocation.availableQuantity + allocation.beneficiariesCount,
       0,
     );
-    if (currentAllocationTotal > aid.targetQuantity) {
+    if (currentCommittedTotal > aid.targetQuantity) {
       throw new Error(
-        `Existing allocations exceed target for "${aid.project.name}" / "${aid.parcelTemplate.name}".`,
+        `Existing allocations and distributions exceed target for "${aid.project.name}" / "${aid.parcelTemplate.name}".`,
       );
     }
 
     const targetUnallocated = Math.floor(aid.targetQuantity * reservePercent / 100);
     const plannedAllocationTotal = aid.targetQuantity - targetUnallocated;
-    const amountToAdd = Math.max(0, plannedAllocationTotal - currentAllocationTotal);
+    const amountToAdd = Math.max(0, plannedAllocationTotal - currentCommittedTotal);
     const split = splitByWarehouse(amountToAdd, aidIndex, warehouses);
 
     for (const warehouse of warehouses) {
@@ -624,15 +624,18 @@ export async function seedInventory(prisma: PrismaClient) {
 
   const allocationTotals = await prisma.projectParcelAllocation.groupBy({
     by: ["projectParcelId"],
-    _sum: { availableQuantity: true },
+    _sum: { availableQuantity: true, beneficiariesCount: true },
   });
   const allocationTotalByAid = new Map(
-    allocationTotals.map((allocation) => [allocation.projectParcelId, allocation._sum.availableQuantity ?? 0]),
+    allocationTotals.map((allocation) => [
+      allocation.projectParcelId,
+      (allocation._sum.availableQuantity ?? 0) + (allocation._sum.beneficiariesCount ?? 0),
+    ]),
   );
   for (const aid of projectAids) {
     const total = allocationTotalByAid.get(aid.id) ?? 0;
     if (total > aid.targetQuantity) {
-      throw new Error(`Seeded allocations exceed the target for "${aid.project.name}" / "${aid.parcelTemplate.name}".`);
+      throw new Error(`Seeded allocations and distributions exceed the target for "${aid.project.name}" / "${aid.parcelTemplate.name}".`);
     }
   }
 

@@ -9,6 +9,7 @@ import { seedInventory } from "./inventory.seed.js";
 import { seedSalaries } from "./salary.seed.js";
 import { seedFinancial } from "./financial.seed.js";
 import { seedDonations } from "./donation.seed.js";
+import { seedDistributions } from "./distribution.seed.js";
 
 async function main() {
   console.log("🌱 Starting database seed...");
@@ -22,6 +23,7 @@ async function main() {
   await seedInventory(prisma);
   await seedFinancial(prisma);
   await seedDonations(prisma);
+  await seedDistributions(prisma);
   
   console.log("✅ Seeding completed successfully.");
 }
