@@ -45,6 +45,13 @@ enum FamilyStatus {
   REJECTED
 }
 
+enum VolunteerStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  CANCELLED
+}
+
 enum Gender {
   MALE
   FEMALE
@@ -270,6 +277,7 @@ enum AuditAction {
   PROCESS
   PAY_SALARY
   EXPENSE
+  ASSIGN
 }
 
 enum AuditEntityType {
@@ -295,6 +303,8 @@ enum AuditEntityType {
   FINANCIAL_TRANSACTION
   SALARY
   EXPENSE
+  VOLUNTEER
+  VOLUNTEER_ASSIGNMENT
 }
 
 // ─────────────────────────────────────────────
@@ -343,6 +353,8 @@ model User {
   createdFamilyMembers   FamilyMember[]         @relation("FamilyMemberCreatedBy")
   assessments            FamilyAssessment[]     @relation("FamilyAssessedBy")
   reviewedFamilyRequests FamilyRequest[]        @relation("FamilyRequestReviewedBy")
+  reviewedVolunteers     Volunteer[]            @relation("VolunteerReviewedBy")
+  assignedVolunteerAssignments VolunteerAssignment[] @relation("VolunteerAssignedBy")
   // Inventory and parcel relations
   createdInventories     Inventory[]
   createdParcelTemplates ParcelTemplate[]
@@ -444,6 +456,26 @@ model FamilyMember {
   @@index([familyId])
   @@index([createdById])
   @@map("family_members")
+}
+
+model Volunteer {
+  id              BigInt          @id @default(autoincrement())
+  fullName        String          @map("full_name") @db.VarChar(150)
+  email           String          @unique @db.VarChar(255)
+  phone           String          @db.VarChar(30)
+  skills          String?         @db.Text
+  status          VolunteerStatus @default(PENDING)
+  createdAt       DateTime        @default(now()) @map("created_at")
+  reviewedById    BigInt?         @map("reviewed_by")
+  reviewedAt      DateTime?       @map("reviewed_at")
+  rejectionReason String?         @map("rejection_reason") @db.Text
+
+  reviewedBy  User?                  @relation("VolunteerReviewedBy", fields: [reviewedById], references: [id])
+  assignments VolunteerAssignment[]
+
+  @@index([status, createdAt])
+  @@index([reviewedById])
+  @@map("volunteers")
 }
 
 model FamilyAssessment {
@@ -622,10 +654,29 @@ model Project {
   monetaryAids          ProjectMonetaryAid[]
   inventoryTransactions InventoryTransaction[]
   donations             Donation[]
+  volunteerAssignments  VolunteerAssignment[]
 
   @@index([createdById])
   @@index([projectManagerId])
   @@map("projects")
+}
+
+model VolunteerAssignment {
+  id           BigInt   @id @default(autoincrement())
+  volunteerId  BigInt   @map("volunteer_id")
+  projectId    BigInt   @map("project_id")
+  assignedById BigInt   @map("assigned_by_id")
+  assignedAt   DateTime @default(now()) @map("assigned_at")
+  notes        String?  @db.Text
+
+  volunteer  Volunteer @relation(fields: [volunteerId], references: [id], onDelete: Cascade)
+  project    Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  assignedBy User      @relation("VolunteerAssignedBy", fields: [assignedById], references: [id])
+
+  @@unique([volunteerId, projectId])
+  @@index([projectId])
+  @@index([assignedById])
+  @@map("volunteer_assignments")
 }
 
 model ProjectParcelAid {
