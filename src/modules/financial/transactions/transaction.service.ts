@@ -90,6 +90,7 @@ const createAndAudit = async (
     action,
     entityType: AuditEntityType.FINANCIAL_TRANSACTION,
     entityId: transaction.id,
+    ...(updatedProjectFund && { projectId: updatedProjectFund.projectId }),
     oldValues,
     newValues: {
       sourceAccount: updatedSourceAccount,

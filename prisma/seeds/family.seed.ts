@@ -598,6 +598,7 @@ export async function seedFamilies(prisma: PrismaClient) {
           action: AuditAction.CREATE,
           entityType: AuditEntityType.FAMILY,
           entityId: created.id,
+          branchId: created.branchId,
           newValues: created,
         }, tx);
 
@@ -617,6 +618,7 @@ export async function seedFamilies(prisma: PrismaClient) {
             action: AuditAction.VERIFY,
             entityType: AuditEntityType.FAMILY,
             entityId: verified.id,
+            branchId: verified.branchId,
             oldValues: created,
             newValues: verified,
           }, tx);
@@ -629,6 +631,7 @@ export async function seedFamilies(prisma: PrismaClient) {
             action: AuditAction.UPDATE,
             entityType: AuditEntityType.FAMILY,
             entityId: created.id,
+            branchId: created.branchId,
             oldValues: existing,
             newValues: created,
           }, tx);
@@ -644,6 +647,7 @@ export async function seedFamilies(prisma: PrismaClient) {
               action: AuditAction.CREATE,
               entityType: AuditEntityType.FAMILY,
               entityId: created.id,
+              branchId: created.branchId,
               newValues: created,
             }, tx);
           }
@@ -660,6 +664,10 @@ export async function seedFamilies(prisma: PrismaClient) {
       const existing = await tx.familyRequest.findFirst({
         where: { familyId, title: requestSeed.title },
       });
+      const requestFamily = await tx.family.findUniqueOrThrow({
+        where: { id: familyId },
+        select: { branchId: true },
+      });
       if (existing) {
         const existingAudit = await tx.auditLog.findFirst({
           where: { entityType: AuditEntityType.FAMILY_REQUEST, entityId: existing.id },
@@ -672,6 +680,7 @@ export async function seedFamilies(prisma: PrismaClient) {
             action: AuditAction.CREATE,
             entityType: AuditEntityType.FAMILY_REQUEST,
             entityId: existing.id,
+            branchId: requestFamily.branchId,
             newValues: existing,
           }, tx);
         }
@@ -698,6 +707,7 @@ export async function seedFamilies(prisma: PrismaClient) {
         action: AuditAction.CREATE,
         entityType: AuditEntityType.FAMILY_REQUEST,
         entityId: request.id,
+        branchId: requestFamily.branchId,
         newValues: request,
       }, tx);
     }

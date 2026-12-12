@@ -41,7 +41,7 @@ describe("project parcel aid CRUD", () => {
     await expect(prisma.auditLog.findFirstOrThrow({
       where: {
         entityId: BigInt(aidId),
-        entityType: AuditEntityType.PROJECT_PARCEL,
+        entityType: AuditEntityType.PROJECT_PARCEL_AID,
         action: AuditAction.CREATE,
       },
     })).resolves.toMatchObject({
@@ -97,7 +97,7 @@ describe("project parcel aid CRUD", () => {
     const updateAudit = await prisma.auditLog.findFirstOrThrow({
       where: {
         entityId: BigInt(aidId),
-        entityType: AuditEntityType.PROJECT_PARCEL,
+        entityType: AuditEntityType.PROJECT_PARCEL_AID,
         action: AuditAction.UPDATE,
       },
     });

@@ -4000,6 +4000,8 @@ export const AuditLogScalarFieldEnum = {
   action: 'action',
   entityType: 'entityType',
   entityId: 'entityId',
+  branchId: 'branchId',
+  projectId: 'projectId',
   oldValues: 'oldValues',
   newValues: 'newValues',
   createdAt: 'createdAt'

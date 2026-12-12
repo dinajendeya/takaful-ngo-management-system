@@ -63,6 +63,7 @@ export const createUpdateRequest = async (data: UpdatingFamilyRequestDto, actor:
       action: AuditAction.CREATE,
       entityType: AuditEntityType.FAMILY_REQUEST,
       entityId: parseId(request.id.toString()),
+      branchId: family.branchId,
       newValues: request,
     }, tx);
     return request;
@@ -163,6 +164,7 @@ export const approveRequest = async (requestId: string, reviewer: AuthUser) => {
       action: AuditAction.APPROVE,
       entityType: AuditEntityType.FAMILY_REQUEST,
       entityId: parseId(approvedRequest.id.toString()),
+      branchId: approvedRequest.family.branchId,
       oldValues: { status: request.status },
       newValues: { status: approvedRequest.status },
     }, tx);
@@ -192,6 +194,7 @@ export const rejectRequest = async (requestId: string, reviewer: AuthUser, data:
       action: AuditAction.REJECT,
       entityType: AuditEntityType.FAMILY_REQUEST,
       entityId: parseId(rejectedRequest.id.toString()),
+      branchId: rejectedRequest.family.branchId,
       oldValues: { status: oldRequest.status },
       newValues: { status: rejectedRequest.status },
     }, tx);
@@ -225,6 +228,7 @@ export const cancelRequest = async (requestId: string, actor: AuthUser, data: Ca
       action: AuditAction.CANCEL,
       entityType: AuditEntityType.FAMILY_REQUEST,
       entityId: parseId(cancelledRequest.id.toString()),
+      branchId: cancelledRequest.family.branchId,
       oldValues: { status: oldRequest.status },
       newValues: { status: cancelledRequest.status },
     }, tx);

@@ -40,10 +40,14 @@ export const rotateRefreshToken = async (id: bigint, currentToken: string, nextT
   })).count === 1;
 
 export const removeRefreshToken = async (id: bigint) =>
-  prisma.user.update({ where: { id }, data: { refreshToken: null } });
+  prisma.user.update({
+    where: { id },
+    data: { refreshToken: null },
+    select: { id: true, branchId: true },
+  });
 
 export const findByIdWithPassword = async (id: bigint) =>
-  prisma.user.findUnique({ where: { id }, select: { id: true, passwordHash: true } });
+  prisma.user.findUnique({ where: { id }, select: { id: true, passwordHash: true, branchId: true } });
 
 export const updatePassword = async (
   id: bigint,
@@ -53,7 +57,7 @@ export const updatePassword = async (
   tx.user.update({
     where: { id },
     data: { passwordHash, mustChangePassword: false, refreshToken: null },
-    select: { id: true },
+    select: { id: true, branchId: true },
   });
 
 export const getPasswordChangeStatus = async (id: bigint) =>

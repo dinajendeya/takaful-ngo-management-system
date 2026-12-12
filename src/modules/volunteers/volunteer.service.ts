@@ -184,6 +184,7 @@ export const assign = async (
         action: AuditAction.ASSIGN,
         entityType: AuditEntityType.VOLUNTEER_ASSIGNMENT,
         entityId: assignment.id,
+        projectId,
         newValues: assignment,
       }, tx);
       return assignment;
@@ -244,6 +245,7 @@ export const payStipend = async (
       action: AuditAction.EXPENSE,
       entityType: AuditEntityType.VOLUNTEER,
       entityId: volunteerId,
+      projectId: projectFund.projectId,
       newValues: expense,
     }, tx);
 

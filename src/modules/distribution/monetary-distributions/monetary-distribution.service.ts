@@ -190,8 +190,10 @@ export const create = async (data: CreateMonetaryDistributionDto, requestUser: A
       userId,
       principalType: requestUser.principalType,
       action: AuditAction.DISTRIBUTE,
-      entityType: AuditEntityType.DISTRIBUTION,
+      entityType: AuditEntityType.MONETARY_DISTRIBUTION,
       entityId: distribution.id,
+      branchId: updatedDistribution.branchId,
+      projectId: updatedDistribution.projectId,
       oldValues: {
         projectFund: oldFundSnapshot,
         financialAccount: oldAccountSnapshot,

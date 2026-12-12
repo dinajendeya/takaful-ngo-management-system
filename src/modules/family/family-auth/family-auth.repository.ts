@@ -4,7 +4,7 @@ import { prisma } from "../../../lib/prisma.js";
 export const findFamilyByPublicId = async (publicId: string) =>
   prisma.family.findFirst({
     where: { publicId, deletedAt: null },
-    select: { id: true, publicId: true, passwordHash: true, mustChangePassword: true },
+    select: { id: true, publicId: true, passwordHash: true, mustChangePassword: true, branchId: true },
   });
 
 export const findFamilyById = async (id: bigint) =>
@@ -21,7 +21,10 @@ export const findFamilyById = async (id: bigint) =>
   });
 
 export const findFamilyByIdForAuth = async (id: bigint) =>
-  prisma.family.findFirst({ where: { id, deletedAt: null }, select: { id: true, passwordHash: true } });
+  prisma.family.findFirst({
+    where: { id, deletedAt: null },
+    select: { id: true, passwordHash: true, branchId: true },
+  });
 
 export const findFamilyPasswordStatus = async (id: bigint) =>
   prisma.family.findFirst({ where: { id, deletedAt: null }, select: { mustChangePassword: true } });
@@ -31,7 +34,7 @@ export const updateFamilyAuth = async (
   data: Prisma.FamilyUncheckedUpdateInput,
   tx: Prisma.TransactionClient | typeof prisma = prisma,
 ) =>
-  tx.family.update({ where: { id }, data, select: { id: true } });
+  tx.family.update({ where: { id }, data, select: { id: true, branchId: true } });
 
 export const findFamilyByRefreshToken = async (refreshToken: string) =>
   prisma.family.findFirst({

@@ -59,8 +59,9 @@ export const create = async (
       userId: parseId(actor.sub),
       principalType: actor.principalType,
       action: AuditAction.CREATE,
-      entityType: AuditEntityType.PROJECT_PARCEL,
+      entityType: AuditEntityType.PROJECT_PARCEL_AID,
       entityId: aid.id,
+      projectId,
       newValues: aid,
     }, tx);
     return aid;
@@ -125,8 +126,9 @@ export const update = async (
       userId: parseId(actor.sub),
       principalType: actor.principalType,
       action: AuditAction.UPDATE,
-      entityType: AuditEntityType.PROJECT_PARCEL,
+      entityType: AuditEntityType.PROJECT_PARCEL_AID,
       entityId: aidId,
+      projectId,
       oldValues: { projectStatus: oldProject.status, projectParcel: oldAid },
       newValues: { projectStatus: updatedProject.status, projectParcel: aid },
     }, tx);
@@ -154,8 +156,9 @@ export const cancelAid = async (
       userId: parseId(actor.sub),
       principalType: actor.principalType,
       action: AuditAction.CANCEL,
-      entityType: AuditEntityType.PROJECT_PARCEL,
+      entityType: AuditEntityType.PROJECT_PARCEL_AID,
       entityId: aidId,
+      projectId,
       oldValues: { projectStatus: oldProject.status, projectParcel: oldAid },
       newValues: { projectStatus: updatedProject.status, projectParcel: aid },
     }, tx);
@@ -204,8 +207,9 @@ export const cancelParcel = async (
       userId: parseId(actor.sub),
       principalType: actor.principalType,
       action: AuditAction.CANCEL,
-      entityType: AuditEntityType.PROJECT_PARCEL,
+      entityType: AuditEntityType.PROJECT_PARCEL_AID,
       entityId: oldParcel.id,
+      projectId,
       oldValues: { status: oldParcel.status },
       newValues: { status: "CANCELLED" },
     }, tx);

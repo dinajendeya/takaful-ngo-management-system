@@ -38,6 +38,7 @@ export const create = async (data: CreateInventoryDto, requestUser: AuthUser) =>
       action: AuditAction.CREATE,
       entityType: AuditEntityType.INVENTORY,
       entityId: parseId(inventory.id.toString()),
+      branchId: inventory.branchId,
       newValues: inventory,
     }, tx);
     return inventory;
@@ -114,6 +115,7 @@ export const update = async (id: string, data: UpdateInventoryDto, requestUser: 
       action: AuditAction.UPDATE,
       entityType: AuditEntityType.INVENTORY,
       entityId: parseId(inventoryId.toString()),
+      branchId: updatedInventory.branchId,
       oldValues: oldInventory,
       newValues: updatedInventory,
     }, tx);
@@ -141,6 +143,7 @@ export const deactivate = async (id: string, requestUser: AuthUser) => {
       action: AuditAction.DEACTIVATE,
       entityType: AuditEntityType.INVENTORY,
       entityId: parseId(inventoryId.toString()),
+      branchId: deactivatedInventory.branchId,
       oldValues: { isActive: oldInventory.isActive },
       newValues: { isActive: deactivatedInventory.isActive },
     }, tx);

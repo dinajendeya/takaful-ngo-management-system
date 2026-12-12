@@ -25,6 +25,7 @@ type InventorySpec = {
 type Warehouse = {
   id: bigint;
   name: string;
+  branchId: bigint;
   branchName: string;
 };
 
@@ -428,6 +429,7 @@ export async function seedInventory(prisma: PrismaClient) {
           action: existing ? AuditAction.UPDATE : AuditAction.CREATE,
           entityType: AuditEntityType.INVENTORY,
           entityId: inventory.id,
+          branchId: inventory.branchId,
           ...(existing && { oldValues: existing }),
           newValues: inventory,
         }, tx);
@@ -435,6 +437,7 @@ export async function seedInventory(prisma: PrismaClient) {
       inventoryMap.set(spec.branchName, {
         id: inventory.id,
         name: inventory.name,
+        branchId: inventory.branchId,
         branchName: spec.branchName,
       });
     }
@@ -543,6 +546,7 @@ export async function seedInventory(prisma: PrismaClient) {
         action: AuditAction.PROCESS,
         entityType: AuditEntityType.INVENTORY_TRANSACTION,
         entityId: transaction.id,
+        branchId: warehouse.branchId,
         oldValues: {
           destinationInventoryId: warehouse.id,
           inventoryItemCount: 0,

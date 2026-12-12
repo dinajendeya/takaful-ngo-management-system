@@ -134,7 +134,7 @@ describe("monetary aid distribution", () => {
       prisma.auditLog.findFirstOrThrow({
         where: {
           action: AuditAction.DISTRIBUTE,
-          entityType: AuditEntityType.DISTRIBUTION,
+          entityType: AuditEntityType.MONETARY_DISTRIBUTION,
           entityId: distributionId,
         },
       }),
@@ -142,6 +142,8 @@ describe("monetary aid distribution", () => {
 
     expect(fundBalance.toString()).toBe("900");
     expect(accountBalance.toString()).toBe("900");
+    expect(audit.branchId).toBe(family.branchId);
+    expect(audit.projectId).toBe(project.id);
     await expect(prisma.projectMonetaryAid.findUniqueOrThrow({ where: { id: aid.id } }))
       .resolves.toMatchObject({ status: ProjectMonetaryAidStatus.ACTIVE });
     expect(expense).toMatchObject({

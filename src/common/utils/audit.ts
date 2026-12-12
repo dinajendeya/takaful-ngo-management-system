@@ -20,6 +20,8 @@ export type AuditData = {
   action: AuditAction;
   entityType: AuditEntityType;
   entityId: bigint | null;
+  branchId?: bigint | null;
+  projectId?: bigint | null;
   oldValues?: any;
   newValues?: any;
 };
@@ -51,6 +53,8 @@ export const recordAudit = async (
         action: data.action,
         entityType: data.entityType,
         entityId: data.entityId,
+        ...(data.branchId !== undefined && { branchId: data.branchId }),
+        ...(data.projectId !== undefined && { projectId: data.projectId }),
         ...(safeOldValues && { oldValues: safeOldValues }),
         ...(safeNewValues && { newValues: safeNewValues }),
       },

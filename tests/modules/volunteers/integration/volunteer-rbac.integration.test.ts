@@ -156,6 +156,6 @@ describe("Volunteer authorization and scoping", () => {
         entityId: BigInt(response.body.data[0].assignments[0].id),
       },
     });
-    expect(assignmentAudit).not.toBeNull();
+    expect(assignmentAudit).toMatchObject({ projectId: projectA.id });
   });
 });

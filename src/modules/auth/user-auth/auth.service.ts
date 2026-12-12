@@ -30,6 +30,7 @@ export const login = async (data: LoginDto) => {
       action: AuditAction.LOGIN_FAILED,
       entityType: AuditEntityType.USER,
       entityId: BigInt(0),
+      ...(user && { branchId: user.branchId }),
       newValues: {message: `Failed login attempt for user of email ${data.email} at ${new Date()}`},
     });
     throw new AppError("Invalid email or password", 401);
@@ -53,6 +54,7 @@ export const login = async (data: LoginDto) => {
     action: AuditAction.LOGIN,
     entityType: AuditEntityType.USER,
     entityId: updatedUser.id,
+    branchId: updatedUser.branchId,
     newValues: {message: `successful login attempt for user of email ${data.email} at ${new Date()}`},
   });
 
@@ -92,7 +94,7 @@ export const refresh = async (data: RefreshDto) => {
 
 export const logout = async (id: string) => {
   const userId = parseId(id);
-  await authRepository.removeRefreshToken(userId);
+  const user = await authRepository.removeRefreshToken(userId);
   
   await recordAudit({
     userId,
@@ -100,6 +102,7 @@ export const logout = async (id: string) => {
     action: AuditAction.LOGOUT,
     entityType: AuditEntityType.USER,
     entityId: userId,
+    branchId: user.branchId,
     oldValues: { sessionActive: true },
     newValues: { sessionActive: false },
   });
@@ -117,7 +120,7 @@ export const changePassword = async (id: string, data: ChangePasswordDto) => {
   const passwordHash = await hashPassword(data.newPassword);
   
   return prisma.$transaction(async (tx) => {
-    await authRepository.updatePassword(user.id, passwordHash, tx);
+    const updatedUser = await authRepository.updatePassword(user.id, passwordHash, tx);
     
     await recordAudit({
       userId: user.id,
@@ -125,6 +128,7 @@ export const changePassword = async (id: string, data: ChangePasswordDto) => {
       action: AuditAction.CHANGE_PASSWORD,
       entityType: AuditEntityType.USER,
       entityId: user.id,
+      branchId: updatedUser.branchId,
       oldValues: user,
       newValues:  ` User of Id ${user.id} has chnaged his password successfully`
     }, tx);

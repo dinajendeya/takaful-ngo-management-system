@@ -84,6 +84,7 @@ export const createFamily = async (data: CreateEmployeeFamilyDto, actor: AuthUse
       action: AuditAction.CREATE,
       entityType: AuditEntityType.FAMILY,
       entityId: parseId(createdFamily.id.toString()),
+      branchId: createdFamily.branchId,
       newValues: createdFamily,
     }, tx);
     return createdFamily;
@@ -162,6 +163,7 @@ export const updateFamily = async (id: string, data: UpdateFamilyDto, actor: Aut
       action: AuditAction.UPDATE,
       entityType: AuditEntityType.FAMILY,
       entityId: parseId(familyId.toString()),
+      branchId: updatedFamily.branchId,
       oldValues: oldFamily,
       newValues: updatedFamily
     }, tx);
@@ -186,6 +188,7 @@ export const verifyFamily = async (familyId: string, verifiedById: string, actor
       action: AuditAction.VERIFY,
       entityType: AuditEntityType.FAMILY,
       entityId: parseId(verifiedFamily.id.toString()),
+      branchId: verifiedFamily.branchId,
       oldValues: { status: oldFamily.status },
       newValues: { status: verifiedFamily.status },
     }, tx);
@@ -209,6 +212,7 @@ export const rejectFamily = async (familyId: string, verifiedById: string, actor
       action: AuditAction.REJECT,
       entityType: AuditEntityType.FAMILY,
       entityId: parseId(rejectedFamily.id.toString()),
+      branchId: rejectedFamily.branchId,
       oldValues: { status: oldFamily.status },
       newValues: { status: rejectedFamily.status },
     }, tx);
@@ -229,6 +233,7 @@ export const softDeleteFamily = async (familyId: string, actor: AuthUser) => {
       action: AuditAction.DELETE,
       entityType: AuditEntityType.FAMILY,
       entityId: parseId(deletedFamily.id.toString()),
+      branchId: deletedFamily.branchId,
       oldValues: { deletedAt: family.deletedAt?.toISOString() ?? null },
       newValues: { deletedAt: deletedFamily.deletedAt?.toISOString() ?? null },
     }, tx);

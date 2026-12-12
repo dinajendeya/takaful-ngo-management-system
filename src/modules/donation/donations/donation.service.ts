@@ -133,6 +133,7 @@ export const create = async (data: CreateDonationDto, donorId: string) => {
       action: AuditAction.CREATE,
       entityType: AuditEntityType.DONATION,
       entityId: donation.id,
+      ...(donation.projectId !== null && { projectId: donation.projectId }),
       newValues: donation,
     }, tx);
     return donation;
@@ -283,8 +284,9 @@ export const receiveFinancial = async (
       userId: parseId(requestUser.sub),
       principalType: requestUser.principalType,
       action: AuditAction.RECEIVE,
-      entityType: AuditEntityType.DONATION,
+      entityType: AuditEntityType.MONETARY_DONATION,
       entityId: id,
+      ...(donation.projectId !== null && { projectId: donation.projectId }),
       oldValues: {
         donation: oldDonation,
         donorAccount: oldDonorAccount,
@@ -505,25 +507,33 @@ export const receiveInventory = async (
       tx,
     );
     if (!inventoryTransaction) throw new AppError("Inventory transaction could not be retrieved after receipt", 500);
-    await recordAudit({
-      userId: parseId(requestUser.sub),
-      principalType: requestUser.principalType,
-      action: AuditAction.RECEIVE,
-      entityType: AuditEntityType.DONATION,
-      entityId: id,
-      oldValues: {
-        donation: oldDonation,
-        inventory: oldInventory,
-        projectParcels: oldProjectParcels,
-        inventoryTransaction: null,
-      },
-      newValues: {
-        donation: updatedDonation,
-        inventory: updatedInventory,
-        projectParcels: updatedProjectParcels,
-        inventoryTransaction,
-      },
-    }, tx);
+    const inventoryDonationEntityTypes = [
+      ...(donation.pledgedItems.length > 0 ? [AuditEntityType.ITEM_DONATION] : []),
+      ...(donation.pledgedParcels.length > 0 ? [AuditEntityType.PARCEL_DONATION] : []),
+    ];
+    for (const entityType of inventoryDonationEntityTypes) {
+      await recordAudit({
+        userId: parseId(requestUser.sub),
+        principalType: requestUser.principalType,
+        action: AuditAction.RECEIVE,
+        entityType,
+        entityId: id,
+        branchId: updatedInventory.branchId,
+        ...(projectId !== undefined && { projectId }),
+        oldValues: {
+          donation: oldDonation,
+          inventory: oldInventory,
+          projectParcels: oldProjectParcels,
+          inventoryTransaction: null,
+        },
+        newValues: {
+          donation: updatedDonation,
+          inventory: updatedInventory,
+          projectParcels: updatedProjectParcels,
+          inventoryTransaction,
+        },
+      }, tx);
+    }
     return updatedDonation;
   });
 };
@@ -574,6 +584,7 @@ export const cancel = async (donationId: string, requestUser: AuthUser) => {
       action: AuditAction.CANCEL,
       entityType: AuditEntityType.DONATION,
       entityId: id,
+      ...(updatedDonation.projectId !== null && { projectId: updatedDonation.projectId }),
       oldValues: oldDonation,
       newValues: updatedDonation,
     }, tx);

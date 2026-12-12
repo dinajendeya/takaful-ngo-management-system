@@ -93,6 +93,7 @@ export async function seedUsers(prisma: PrismaClient) {
           action: existing ? AuditAction.UPDATE : AuditAction.CREATE,
           entityType: AuditEntityType.USER,
           entityId: seededUser.id,
+          ...(seededUser.branchId !== null && { branchId: seededUser.branchId }),
           ...(existing && { oldValues: existing }),
           newValues: seededUser,
         }, tx);
