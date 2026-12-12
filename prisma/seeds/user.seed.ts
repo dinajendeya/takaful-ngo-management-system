@@ -19,6 +19,7 @@ export async function seedUsers(prisma: PrismaClient) {
 
   const usersToSeed = [
     { email: "admin@takaful.org", fullName: "Mohammed Admin", role: UserRole.ADMIN, branch: null, mustChange: false },
+    { email: "hr@takaful.org", fullName: "Takaful HR", role: UserRole.HR, branch: null, mustChange: false },
     { email: "finance1@takaful.org", fullName: "Ahmad Finance", role: UserRole.FINANCE_MANAGER, branch: null, mustChange: false },
     { email: "finance2@takaful.org", fullName: "Sara Finance", role: UserRole.FINANCE_MANAGER, branch: null, mustChange: false },
     { email: "inventory1@takaful.org", fullName: "Khaled Inventory", role: UserRole.INVENTORY_MANAGER, branch: null, mustChange: false },

@@ -5,7 +5,7 @@ import { AppError } from "../../../common/utils/AppError.js";
 import { recordAudit } from "../../../common/utils/audit.js";
 import * as accountRepository from "../../financial/accounts/account.repository.js";
 import * as contractRepository from "../contracts/contract.repository.js";
-import { AuditAction, AuditEntityType, SalaryStatus } from "../../../generated/prisma/enums.js";
+import { AuditAction, AuditEntityType, SalaryStatus, UserRole } from "../../../generated/prisma/enums.js";
 import { Prisma } from "../../../generated/prisma/client.js";
 import * as paymentRepository from "./payment.repository.js";
 import type {
@@ -65,10 +65,20 @@ export const generatePayroll = async (
   });
 };
 
-export const listPayments = async (query: ListPaymentsQuery) => {
+export const listPayments = async (query: ListPaymentsQuery, requestUser: AuthUser) => {
+  if (
+    requestUser.role === UserRole.HR
+    && query.status !== undefined
+    && query.status !== SalaryStatus.PENDING
+  ) {
+    throw new AppError("HR can only view pending salary payments", 403);
+  }
+
   const { skip, take, page, limit } = getPagination(query.page, query.limit);
   const filters = {
-    ...(query.status !== undefined && { status: query.status }),
+    ...(requestUser.role === UserRole.HR
+      ? { status: SalaryStatus.PENDING }
+      : query.status !== undefined && { status: query.status }),
     ...(query.month !== undefined && { month: query.month }),
     ...(query.year !== undefined && { year: query.year }),
     ...(query.userId !== undefined && { userId: parseId(query.userId) }),
@@ -80,9 +90,12 @@ export const listPayments = async (query: ListPaymentsQuery) => {
   return { data, meta: buildPaginationMeta(total, page, limit) };
 };
 
-export const getPaymentById = async (idValue: string) => {
+export const getPaymentById = async (idValue: string, requestUser: AuthUser) => {
   const payment = await paymentRepository.findById(parseId(idValue));
   if (!payment) throw new AppError("Salary payment not found", 404);
+  if (requestUser.role === UserRole.HR && payment.status !== SalaryStatus.PENDING) {
+    throw new AppError("HR can only view pending salary payments", 403);
+  }
   return payment;
 };
 

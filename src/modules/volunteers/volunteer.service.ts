@@ -27,7 +27,11 @@ const isUniqueConstraintViolation = (
   error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002";
 
 const requireStaffRole = (actor: AuthUser) => {
-  if (actor.role !== UserRole.ADMIN && actor.role !== UserRole.PROJECT_MANAGER) {
+  if (
+    actor.role !== UserRole.ADMIN
+    && actor.role !== UserRole.HR
+    && actor.role !== UserRole.PROJECT_MANAGER
+  ) {
     throw new AppError("Forbidden", 403);
   }
 };

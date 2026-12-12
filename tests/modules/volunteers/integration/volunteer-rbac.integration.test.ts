@@ -74,6 +74,46 @@ describe("Volunteer authorization and scoping", () => {
     })).toBe(0);
   });
 
+  it("allows HR to review and assign volunteers to any active project", async () => {
+    const admin = await createTestUser({ role: UserRole.ADMIN });
+    const hr = await createTestUser({ role: UserRole.HR });
+    const projectManager = await createTestUser({ role: UserRole.PROJECT_MANAGER });
+    const project = await createTestProject(admin.id, { projectManagerId: projectManager.id });
+    const applied = await apply("hr-assignment@example.com").expect(201);
+    const volunteerId = applied.body.data.id as string;
+    const hrToken = `Bearer ${createTestAccessToken(hr)}`;
+
+    const review = await request(app)
+      .patch(`/api/volunteers/${volunteerId}/review`)
+      .set("Authorization", hrToken)
+      .send({ status: VolunteerStatus.APPROVED })
+      .expect(200);
+    expect(review.body).toEqual({
+      success: true,
+      data: expect.objectContaining({ id: volunteerId, status: VolunteerStatus.APPROVED }),
+    });
+
+    const assignment = await request(app)
+      .post(`/api/volunteers/${volunteerId}/assign`)
+      .set("Authorization", hrToken)
+      .send({ projectId: project.id.toString() })
+      .expect(201);
+    expect(assignment.body).toEqual({
+      success: true,
+      data: expect.objectContaining({
+        volunteer: expect.objectContaining({ id: volunteerId }),
+        project: expect.objectContaining({ id: project.id.toString() }),
+      }),
+    });
+
+    const listed = await request(app)
+      .get("/api/volunteers")
+      .set("Authorization", hrToken)
+      .expect(200);
+    expect(listed.body.data.map((volunteer: { id: string }) => volunteer.id))
+      .toContain(volunteerId);
+  });
+
   it("lists only volunteers assigned to projects managed by the caller", async () => {
     const admin = await createTestUser({ role: UserRole.ADMIN });
     const managerA = await createTestUser({ role: UserRole.PROJECT_MANAGER });

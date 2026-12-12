@@ -32,6 +32,7 @@ export type PrincipalType = (typeof PrincipalType)[keyof typeof PrincipalType]
 
 export const UserRole = {
   ADMIN: 'ADMIN',
+  HR: 'HR',
   BRANCH_MANAGER: 'BRANCH_MANAGER',
   FIELD_RESEARCHER: 'FIELD_RESEARCHER',
   INVENTORY_MANAGER: 'INVENTORY_MANAGER',

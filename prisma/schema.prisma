@@ -31,6 +31,7 @@ enum PrincipalType {
 
 enum UserRole {
   ADMIN
+  HR
   BRANCH_MANAGER
   FIELD_RESEARCHER
   INVENTORY_MANAGER

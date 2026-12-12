@@ -26,7 +26,7 @@ router.patch(
 router.patch(
   "/:id/review",
   authenticate,
-  authorize(UserRole.ADMIN),
+  authorize(UserRole.ADMIN, UserRole.HR),
   validate(volunteerIdParamsSchema, "params"),
   validate(reviewVolunteerSchema),
   volunteerController.review,
@@ -34,7 +34,7 @@ router.patch(
 router.post(
   "/:id/assign",
   authenticate,
-  authorize(UserRole.ADMIN, UserRole.PROJECT_MANAGER),
+  authorize(UserRole.ADMIN, UserRole.HR, UserRole.PROJECT_MANAGER),
   validate(volunteerIdParamsSchema, "params"),
   validate(assignVolunteerSchema),
   volunteerController.assign,
@@ -42,14 +42,14 @@ router.post(
 router.get(
   "/",
   authenticate,
-  authorize(UserRole.ADMIN, UserRole.PROJECT_MANAGER),
+  authorize(UserRole.ADMIN, UserRole.HR, UserRole.PROJECT_MANAGER),
   validate(listVolunteersQuerySchema, "query"),
   volunteerController.list,
 );
 router.get(
   "/:id",
   authenticate,
-  authorize(UserRole.ADMIN, UserRole.PROJECT_MANAGER),
+  authorize(UserRole.ADMIN, UserRole.HR, UserRole.PROJECT_MANAGER),
   validate(volunteerIdParamsSchema, "params"),
   volunteerController.getById,
 );
