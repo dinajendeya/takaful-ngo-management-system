@@ -569,6 +569,7 @@ export async function seedFinancial(prisma: PrismaClient) {
           action: AuditAction.PROCESS,
           entityType: AuditEntityType.FINANCIAL_TRANSACTION,
           entityId: transaction.id,
+          projectId: project.id,
           oldValues: {
             sourceAccount: oldAccount,
             destinationAccount: null,
@@ -590,6 +591,7 @@ export async function seedFinancial(prisma: PrismaClient) {
             action: AuditAction.PROCESS,
             entityType: AuditEntityType.PROJECT,
             entityId: project.id,
+            projectId: project.id,
             oldValues: { projectFund: null },
             newValues: { projectFund: newFund, financialTransaction: transaction },
           }, `project-fund:${fund.id}`);
@@ -664,6 +666,7 @@ export async function seedFinancial(prisma: PrismaClient) {
         action: AuditAction.PROCESS,
         entityType: AuditEntityType.FINANCIAL_TRANSACTION,
         entityId: transaction.id,
+        projectId: project.id,
         oldValues: {
           sourceAccount: oldAccount,
           projectFund: oldFund,
@@ -681,8 +684,9 @@ export async function seedFinancial(prisma: PrismaClient) {
         userId: financeManager.id,
         principalType: PrincipalType.USER,
         action: AuditAction.CREATE,
-        entityType: AuditEntityType.EXPENSE,
+        entityType: AuditEntityType.PROJECT_EXPENSE,
         entityId: expense.id,
+        projectId: project.id,
         oldValues: null,
         newValues: { projectExpense: expense, financialTransaction: transaction },
       }, `project-expense:${expenseSeed.key}`);

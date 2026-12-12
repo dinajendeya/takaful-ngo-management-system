@@ -61,6 +61,7 @@ export const createUser = async (data: CreateUserDto, actor: AuthUser) => {
       action: AuditAction.CREATE,
       entityType: AuditEntityType.USER,
       entityId: newUser.id,
+      branchId: newUser.branchId,
       newValues: newUser,
     }, tx);
     return newUser;
@@ -91,6 +92,7 @@ export const updateUser = async (id: string, data: UpdateUserDto, actor: AuthUse
       action: AuditAction.UPDATE,
       entityType: AuditEntityType.USER,
       entityId: userId,
+      branchId: newUser.branchId,
       oldValues: oldUser,
       newValues: newUser,
     }, tx);
@@ -101,7 +103,7 @@ export const updateUser = async (id: string, data: UpdateUserDto, actor: AuthUse
 export const activateUser = async (id: string, actor: AuthUser) => {
   const userId = parseId(id);
   return prisma.$transaction(async (tx) => {
-    const user = await tx.user.findUnique({ where: { id: userId }, select: { id: true } });
+    const user = await tx.user.findUnique({ where: { id: userId }, select: { id: true, branchId: true } });
     if (!user) throw new AppError("User not found", 404);
     const updatedUser = await userRepository.activate(userId, tx);
     await recordAudit({
@@ -110,6 +112,7 @@ export const activateUser = async (id: string, actor: AuthUser) => {
       action: AuditAction.ACTIVATE,
       entityType: AuditEntityType.USER,
       entityId: userId,
+      branchId: updatedUser.branchId ?? user.branchId,
     }, tx);
     return updatedUser;
   });
@@ -118,7 +121,7 @@ export const activateUser = async (id: string, actor: AuthUser) => {
 export const deactivateUser = async (id: string, actor: AuthUser) => {
   const userId = parseId(id);
   return prisma.$transaction(async (tx) => {
-    const user = await tx.user.findUnique({ where: { id: userId }, select: { id: true } });
+    const user = await tx.user.findUnique({ where: { id: userId }, select: { id: true, branchId: true } });
     if (!user) throw new AppError("User not found", 404);
     const updatedUser = await userRepository.deactivate(userId, tx);
     await recordAudit({
@@ -127,6 +130,7 @@ export const deactivateUser = async (id: string, actor: AuthUser) => {
       action: AuditAction.DEACTIVATE,
       entityType: AuditEntityType.USER,
       entityId: userId,
+      branchId: updatedUser.branchId ?? user.branchId,
     }, tx);
     return updatedUser;
   });
@@ -147,6 +151,7 @@ export const updateAvatar = async (id: string, avatarUrl: string, actor: AuthUse
       action: AuditAction.UPDATE,
       entityType: AuditEntityType.USER,
       entityId: userId,
+      branchId: user.branchId,
       oldValues: oldUser.avatarUrl,
       newValues:  avatarUrl
     }, tx);

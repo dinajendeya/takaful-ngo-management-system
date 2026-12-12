@@ -110,8 +110,9 @@ export const create = async (
       userId,
       principalType: requestUser.principalType,
       action: AuditAction.PROCESS,
-      entityType: AuditEntityType.FINANCIAL_TRANSACTION,
-      entityId: financialTransaction.id,
+      entityType: AuditEntityType.PROJECT_EXPENSE,
+      entityId: expense.id,
+      projectId: projectFund.projectId,
       oldValues: {
         projectFund: { ...oldFund, allocatedBalance: oldFundBalance, totalReceived: oldTotalReceived, totalSpent: oldTotalSpent },
         financialAccount: { ...financialAccount, balance: oldBankBalance, totalReceived: oldBankReceived, totalSpent: oldBankSpent },

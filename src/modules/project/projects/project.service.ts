@@ -42,6 +42,7 @@ export const create = async (data: CreateProjectDto, requestUser: AuthUser) => {
       action: AuditAction.CREATE,
       entityType: AuditEntityType.PROJECT,
       entityId: parseId(createdProject.id.toString()),
+      projectId: createdProject.id,
       newValues: createdProject
     }, tx);
     return createdProject;
@@ -102,6 +103,7 @@ export const update = async (id: string, data: UpdateProjectDto, requestUser: Au
       action: AuditAction.UPDATE,
       entityType: AuditEntityType.PROJECT,
       entityId: projectId,
+      projectId,
       oldValues: oldProject,
       newValues: updatedProject
     }, tx);
@@ -121,6 +123,7 @@ export const cancel = async (id: string, requestUser: AuthUser) => {
       action: AuditAction.CANCEL,
       entityType: AuditEntityType.PROJECT,
       entityId: projectId,
+      projectId,
       oldValues: { status: oldProject.status },
       newValues: { status: cancelledProject.status },
     }, tx);

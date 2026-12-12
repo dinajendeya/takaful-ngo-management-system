@@ -28,6 +28,7 @@ export const createBranch = async (data: CreateBranchDto, requestUser: AuthUser)
       action: AuditAction.CREATE,
       entityType: AuditEntityType.BRANCH,
       entityId: branch.id,
+      branchId: branch.id,
       newValues: branch,
     }, tx);
     return branch;
@@ -101,6 +102,7 @@ export const updateBranch = async (id: string, data: UpdateBranchDto, requestUse
       action: AuditAction.UPDATE,
       entityType: AuditEntityType.BRANCH,
       entityId: branchId,
+      branchId,
       oldValues: oldBranch,
       newValues: updatedBranch,
     }, tx);
@@ -125,6 +127,7 @@ export const activateBranch = async (id: string, requestUser: AuthUser) => {
       action: AuditAction.ACTIVATE,
       entityType: AuditEntityType.BRANCH,
       entityId: branchId,
+      branchId,
       oldValues: oldBranch,
       newValues: branch,
     }, tx);
@@ -149,6 +152,7 @@ export const deactivateBranch = async (id: string, requestUser: AuthUser) => {
       action: AuditAction.DEACTIVATE,
       entityType: AuditEntityType.BRANCH,
       entityId: branchId,
+      branchId,
       oldValues: oldBranch,
       newValues: branch,
     }, tx);

@@ -58,6 +58,7 @@ export const create = async (
       action: AuditAction.CREATE,
       entityType: AuditEntityType.PROJECT_MONETARY_AID,
       entityId: aid.id,
+      projectId,
       newValues: aid,
     }, tx);
     return aid;
@@ -163,6 +164,7 @@ export const update = async (
       action: AuditAction.UPDATE,
       entityType: AuditEntityType.PROJECT_MONETARY_AID,
       entityId: aidId,
+      projectId,
       oldValues: oldAid,
       newValues: updatedAid,
     }, tx);
@@ -199,6 +201,7 @@ export const cancel = async (
       action: AuditAction.CANCEL,
       entityType: AuditEntityType.PROJECT_MONETARY_AID,
       entityId: aidId,
+      projectId,
       oldValues: oldAid,
       newValues: updatedAid,
     }, tx);

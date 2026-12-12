@@ -106,7 +106,7 @@ describe("parcel distribution concurrency", () => {
         },
       }),
       prisma.auditLog.count({
-        where: { action: AuditAction.DISTRIBUTE, entityType: AuditEntityType.DISTRIBUTION },
+        where: { action: AuditAction.DISTRIBUTE, entityType: AuditEntityType.PARCEL_DISTRIBUTION },
       }),
     ]);
 

@@ -162,8 +162,10 @@ export const create = async (data: CreateParcelDistributionDto, requestUser: Aut
       userId: parseId(requestUser.sub),
       principalType: requestUser.principalType,
       action: AuditAction.DISTRIBUTE,
-      entityType: AuditEntityType.DISTRIBUTION,
+      entityType: AuditEntityType.PARCEL_DISTRIBUTION,
       entityId: parseId(distribution.id.toString()),
+      branchId: updatedDistribution.branchId,
+      projectId: updatedDistribution.projectId,
       oldValues: {
         projectStatus: project.status,
         projectParcels: oldProjectParcels,

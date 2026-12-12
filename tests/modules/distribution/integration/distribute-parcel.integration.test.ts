@@ -112,13 +112,15 @@ describe("distribution inventory allocation", () => {
     expect(inventoryTransaction.parcels).toMatchObject([
       { parcelTemplateId: parcelTemplate.id, quantity: 1 },
     ]);
-    await expect(prisma.auditLog.findFirstOrThrow({
+    const audit = await prisma.auditLog.findFirstOrThrow({
       where: {
         action: AuditAction.DISTRIBUTE,
-        entityType: AuditEntityType.DISTRIBUTION,
+        entityType: AuditEntityType.PARCEL_DISTRIBUTION,
         entityId: BigInt(response.body.data.id),
       },
-    })).resolves.toBeDefined();
+    });
+    expect(audit.branchId).toBe(branch.id);
+    expect(audit.projectId).toBe(project.id);
   });
 
   it("completes a parcel aid after its beneficiary target is reached", async () => {
@@ -154,10 +156,12 @@ describe("distribution inventory allocation", () => {
     const audit = await prisma.auditLog.findFirstOrThrow({
       where: {
         action: AuditAction.DISTRIBUTE,
-        entityType: AuditEntityType.DISTRIBUTION,
+        entityType: AuditEntityType.PARCEL_DISTRIBUTION,
         entityId: BigInt(response.body.data.id),
       },
     });
+    expect(audit.branchId).toBe(branch.id);
+    expect(audit.projectId).toBe(project.id);
     expect(audit.oldValues).toMatchObject({
       projectParcels: [{ status: ProjectParcelStatus.ACTIVE }],
     });

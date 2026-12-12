@@ -291,9 +291,13 @@ enum AuditEntityType {
   INVENTORY_TRANSACTION
   PARCEL
   PROJECT
-  PROJECT_PARCEL
+  PROJECT_PARCEL_AID
   PROJECT_MONETARY_AID
-  DISTRIBUTION
+  MONETARY_DONATION
+  PARCEL_DONATION
+  ITEM_DONATION
+  MONETARY_DISTRIBUTION
+  PARCEL_DISTRIBUTION
   DONOR
   DONOR_ACCOUNT
   DONATION
@@ -302,6 +306,7 @@ enum AuditEntityType {
   FINANCIAL_TRANSACTION
   SALARY
   EXPENSE
+  PROJECT_EXPENSE
   VOLUNTEER
   VOLUNTEER_ASSIGNMENT
 }
@@ -1099,6 +1104,8 @@ model AuditLog {
   action        AuditAction
   entityType    AuditEntityType @map("entity_type")
   entityId      BigInt?         @map("entity_id")
+  branchId      BigInt?         @map("branch_id")
+  projectId     BigInt?         @map("project_id")
   oldValues     Json?           @map("old_values")
   newValues     Json?           @map("new_values")
   createdAt     DateTime        @default(now()) @map("created_at")
@@ -1106,6 +1113,8 @@ model AuditLog {
   @@index([userId])
   @@index([principalType, userId])
   @@index([entityType, entityId])
+  @@index([branchId])
+  @@index([projectId])
   @@index([action])
   @@index([createdAt])
   @@map("audit_logs")

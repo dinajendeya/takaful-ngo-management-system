@@ -20,6 +20,7 @@ export const login = async (data: FamilyLoginDto) => {
       action: AuditAction.LOGIN_FAILED,
       entityType: AuditEntityType.FAMILY,
       entityId: null,
+      ...(family && { branchId: family.branchId }),
       newValues: {message: `Failed login attempt for family ID ${family?.publicId} at ${new Date()}`},
     });
     throw new AppError("Invalid family ID or password", 401);
@@ -34,6 +35,7 @@ export const login = async (data: FamilyLoginDto) => {
     action: AuditAction.LOGIN,
     entityType: AuditEntityType.FAMILY,
     entityId: parseId(family.id.toString()),
+    branchId: family.branchId,
     newValues: {message: `successful login attempt for family ID ${family?.publicId} at ${new Date()}`},
   });
   return { accessToken, refreshToken, mustChangePassword: family.mustChangePassword };
@@ -56,13 +58,14 @@ export const refresh = async (token: string) => {
 
 export const logout = async (id: string) => {
   const familyId = parseId(id);
-  await familyAuthRepository.updateFamilyAuth(familyId, { refreshToken: null });
+  const family = await familyAuthRepository.updateFamilyAuth(familyId, { refreshToken: null });
   await recordAudit({
     userId: familyId,
     principalType: PrincipalType.FAMILY,
     action: AuditAction.LOGOUT,
     entityType: AuditEntityType.FAMILY,
     entityId: parseId(id),
+    branchId: family.branchId,
   });
   return { message: "Logged out successfully" };
 };
@@ -81,7 +84,7 @@ export const changePassword = async (id: string, currentPassword: string, newPas
   }
   const passwordHash = await hashPassword(newPassword);
   await prisma.$transaction(async (tx) => {
-    await familyAuthRepository.updateFamilyAuth(family.id, {
+    const updatedFamily = await familyAuthRepository.updateFamilyAuth(family.id, {
       passwordHash,
       mustChangePassword: false,
     }, tx);
@@ -91,6 +94,7 @@ export const changePassword = async (id: string, currentPassword: string, newPas
       action: AuditAction.CHANGE_PASSWORD,
       entityType: AuditEntityType.FAMILY,
       entityId: parseId(family.id.toString()),
+      branchId: updatedFamily.branchId,
     }, tx);
   });
   return { message: "Password changed successfully" };

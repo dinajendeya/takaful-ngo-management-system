@@ -10,7 +10,7 @@ import type { CreateAssessmentDto, UpdateAssessmentDto } from "./family-assessme
 
 export const createAssessment = async (familyId: string, data: CreateAssessmentDto, actor: AuthUser) => {
   const id = parseId(familyId);
-  await assertFamilyAccess(id, actor, true);
+  const family = await assertFamilyAccess(id, actor, true);
   if (await assessmentRepository.findAssessmentByFamilyId(id)) {
     throw new AppError("Family assessment already exists", 409);
   }
@@ -28,6 +28,7 @@ export const createAssessment = async (familyId: string, data: CreateAssessmentD
       action: AuditAction.CREATE,
       entityType: AuditEntityType.FAMILY,
       entityId: parseId(id.toString()),
+      branchId: family.branchId,
       newValues: assessment,
     }, tx);
     return assessment;
@@ -44,7 +45,7 @@ export const getAssessment = async (familyId: string, actor: AuthUser) => {
 
 export const updateAssessment = async (familyId: string, data: UpdateAssessmentDto, actor: AuthUser) => {
   const id = parseId(familyId);
-  await assertFamilyAccess(id, actor, true);
+  const family = await assertFamilyAccess(id, actor, true);
   const payload = data;
   const current = await assessmentRepository.findAssessmentByFamilyId(id);
   if (!current) throw new AppError("Family assessment not found", 404);
@@ -62,6 +63,7 @@ export const updateAssessment = async (familyId: string, data: UpdateAssessmentD
       action: AuditAction.UPDATE,
       entityType: AuditEntityType.FAMILY,
       entityId: parseId(id.toString()),
+      branchId: family.branchId,
       oldValues: oldAssessment,
       newValues: updatedAssessment,
     }, tx);

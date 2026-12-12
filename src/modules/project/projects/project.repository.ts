@@ -63,6 +63,12 @@ export const findMany = async (filters: ProjectFilters, skip: number, take: numb
     orderBy: { createdAt: "desc" },
   });
 
+export const findIdsByManagerId = async (projectManagerId: bigint) =>
+  prisma.project.findMany({
+    where: { projectManagerId },
+    select: { id: true },
+  }).then((projects) => projects.map((project) => project.id));
+
 export const count = async (filters: ProjectFilters) =>
   prisma.project.count({ where: buildWhere(filters) });
 

@@ -84,6 +84,12 @@ const runCommand = async (
       action: transactionAuditActions[createdTransaction.transactionType],
       entityType: AuditEntityType.INVENTORY_TRANSACTION,
       entityId: createdTransaction.id,
+      ...((sourceInventoryOld?.branchId ?? destinationInventoryOld?.branchId) !== undefined && {
+        branchId: sourceInventoryOld?.branchId ?? destinationInventoryOld?.branchId,
+      }),
+      ...((projectOld?.id ?? transactionData.projectId) !== undefined && {
+        projectId: projectOld?.id ?? transactionData.projectId,
+      }),
       oldValues: {
         sourceInventory: sourceInventoryOld ?? null,
         destinationInventory: destinationInventoryOld ?? null,
@@ -304,6 +310,7 @@ export const createPacking = async (data: CreatePackingDto, requestUser: AuthUse
       action: transactionAuditActions[InventoryTransactionType.PACKING],
       entityType: AuditEntityType.INVENTORY_TRANSACTION,
       entityId: transaction.id,
+      branchId: inventory.branchId,
       oldValues: {
         inventory: { id: inventoryId.toString(), name: inventory.name },
         inventoryItems: oldInventoryItems,

@@ -73,10 +73,11 @@ describe("project expense ledger", () => {
     const audit = await prisma.auditLog.findFirstOrThrow({
       where: {
         userId: manager.id,
-        entityType: AuditEntityType.FINANCIAL_TRANSACTION,
-        entityId: expense.financialTransaction.id,
+        entityType: AuditEntityType.PROJECT_EXPENSE,
+        entityId: expense.id,
       },
     });
+    expect(audit.projectId).toBe(project.id);
     expect(audit.oldValues).toMatchObject({
       financialAccount: { balance: "1000" },
       projectFund: { allocatedBalance: "100" },

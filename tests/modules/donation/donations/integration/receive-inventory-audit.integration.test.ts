@@ -43,11 +43,13 @@ describe("inventory donation receipt audit", () => {
 
     const audit = await prisma.auditLog.findFirstOrThrow({
       where: {
-        entityType: AuditEntityType.DONATION,
+        entityType: AuditEntityType.PARCEL_DONATION,
         entityId: donation.id,
       },
     });
 
+    expect(audit.branchId).toBe(branch.id);
+    expect(audit.projectId).toBe(project.id);
     expect(audit.oldValues).toMatchObject({
       inventory: {
         id: inventory.id.toString(),

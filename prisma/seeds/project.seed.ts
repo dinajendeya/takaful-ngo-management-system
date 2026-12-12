@@ -267,6 +267,7 @@ export async function seedProjects(prisma: PrismaClient) {
         action: AuditAction.CREATE,
         entityType: AuditEntityType.PROJECT,
         entityId: project.id,
+        projectId: project.id,
         newValues: project,
       }, tx);
 
@@ -275,8 +276,9 @@ export async function seedProjects(prisma: PrismaClient) {
           userId: admin.id,
           principalType: PrincipalType.USER,
           action: AuditAction.CREATE,
-          entityType: AuditEntityType.PROJECT_PARCEL,
+          entityType: AuditEntityType.PROJECT_PARCEL_AID,
           entityId: parcelAid.id,
+          projectId: project.id,
           newValues: parcelAid,
         }, tx);
       }
@@ -287,6 +289,7 @@ export async function seedProjects(prisma: PrismaClient) {
           action: AuditAction.CREATE,
           entityType: AuditEntityType.PROJECT_MONETARY_AID,
           entityId: monetaryAid.id,
+          projectId: project.id,
           newValues: monetaryAid,
         }, tx);
       }
