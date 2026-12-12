@@ -24,6 +24,7 @@ export const create = async (
 
 const buildWhere = (filters: ProjectExpenseFilters): Prisma.ProjectExpenseWhereInput => ({
   ...(filters.projectFundId && { projectFundId: filters.projectFundId }),
+  ...(filters.volunteerId !== undefined && { volunteerId: filters.volunteerId }),
   ...(filters.projectManagerId !== undefined && {
     projectFund: { project: { projectManagerId: filters.projectManagerId } },
   }),

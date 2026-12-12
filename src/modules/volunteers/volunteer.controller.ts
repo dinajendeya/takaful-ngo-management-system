@@ -6,6 +6,7 @@ import type {
   AssignVolunteerDto,
   CancelVolunteerDto,
   ListVolunteersQuery,
+  PayStipendDto,
   ReviewVolunteerDto,
 } from "./volunteer.types.js";
 
@@ -40,6 +41,15 @@ export const assign = async (req: Request<VolunteerParams>, res: Response) => {
     req.user!,
   );
   return res.status(201).json({ success: true, data: serialize(assignment) });
+};
+
+export const payStipend = async (req: Request<VolunteerParams>, res: Response) => {
+  const expense = await volunteerService.payStipend(
+    req.params.id,
+    req.body as PayStipendDto,
+    req.user!,
+  );
+  return res.status(201).json({ success: true, data: serialize(expense) });
 };
 
 export const list = async (req: Request, res: Response) => {

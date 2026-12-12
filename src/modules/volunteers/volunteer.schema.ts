@@ -30,6 +30,12 @@ export const assignVolunteerSchema = z.object({
   projectId: idSchema,
 });
 
+export const payStipendSchema = z.object({
+  projectFundId: idSchema,
+  amount: z.number().positive("Amount must be greater than 0"),
+  notes: z.string().trim().max(5000).optional(),
+});
+
 export const listVolunteersQuerySchema = paginationSchema.extend({
   status: z.enum(VolunteerStatus).optional(),
   projectId: idSchema.optional(),

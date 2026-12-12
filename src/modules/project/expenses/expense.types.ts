@@ -17,11 +17,13 @@ export type CreateProjectExpenseData = {
   amount: Prisma.Decimal | number;
   description?: string;
   familyReceivedMonetaryId?: bigint;
+  volunteerId?: bigint;
   createdById: bigint;
 };
 
 export type ProjectExpenseFilters = {
   projectFundId?: bigint;
   category?: ProjectExpenseCategory;
+  volunteerId?: bigint;
   projectManagerId?: bigint;
 };

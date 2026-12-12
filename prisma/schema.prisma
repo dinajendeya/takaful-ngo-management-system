@@ -161,7 +161,6 @@ enum ParcelTemplateStatus {
 enum ProjectStatus {
   DRAFT
   ACTIVE
-  PAUSED
   COMPLETED
   CANCELLED
 }
@@ -169,7 +168,6 @@ enum ProjectStatus {
 enum ProjectParcelStatus {
   PENDING
   ACTIVE
-  PAUSED
   COMPLETED
   CANCELLED
 }

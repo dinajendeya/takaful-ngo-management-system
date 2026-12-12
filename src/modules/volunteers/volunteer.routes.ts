@@ -9,6 +9,7 @@ import {
   assignVolunteerSchema,
   cancelVolunteerSchema,
   listVolunteersQuerySchema,
+  payStipendSchema,
   reviewVolunteerSchema,
   volunteerIdParamsSchema,
 } from "./volunteer.schema.js";
@@ -38,6 +39,14 @@ router.post(
   validate(volunteerIdParamsSchema, "params"),
   validate(assignVolunteerSchema),
   volunteerController.assign,
+);
+router.post(
+  "/:id/pay-stipend",
+  authenticate,
+  authorize(UserRole.ADMIN, UserRole.FINANCE_MANAGER),
+  validate(volunteerIdParamsSchema, "params"),
+  validate(payStipendSchema),
+  volunteerController.payStipend,
 );
 router.get(
   "/",

@@ -7,17 +7,21 @@ import { Prisma } from "../../generated/prisma/client.js";
 import {
   AuditAction,
   AuditEntityType,
+  ProjectExpenseCategory,
   ProjectStatus,
   UserRole,
   VolunteerStatus,
 } from "../../generated/prisma/enums.js";
 import { prisma } from "../../lib/prisma.js";
+import * as projectExpenseService from "../project/expenses/expense.service.js";
+import * as projectFundRepository from "../project/project-funds/fund.repository.js";
 import * as volunteerRepository from "./volunteer.repository.js";
 import type {
   ApplyVolunteerDto,
   AssignVolunteerDto,
   CancelVolunteerDto,
   ListVolunteersQuery,
+  PayStipendDto,
   ReviewVolunteerDto,
 } from "./volunteer.types.js";
 
@@ -191,6 +195,60 @@ export const assign = async (
     }
     throw error;
   }
+};
+
+export const payStipend = async (
+  idValue: string,
+  data: PayStipendDto,
+  actor: AuthUser,
+) => {
+  const volunteerId = parseId(idValue);
+  const projectFundId = parseId(data.projectFundId);
+
+  return prisma.$transaction(async (tx) => {
+    const volunteer = await volunteerRepository.findById(volunteerId, tx);
+    if (!volunteer) throw new AppError("Volunteer not found", 404);
+    if (volunteer.status !== VolunteerStatus.APPROVED) {
+      throw new AppError("Only approved volunteers can receive stipends", 400);
+    }
+
+    const projectFund = await projectFundRepository.findForPosting(projectFundId, tx);
+    if (!projectFund) throw new AppError("Project fund not found", 404);
+    if (projectFund.project.status !== ProjectStatus.ACTIVE) {
+      throw new AppError("Only active projects can pay volunteer stipends", 400);
+    }
+
+    const assignment = await volunteerRepository.findAssignment(
+      volunteerId,
+      projectFund.projectId,
+      tx,
+    );
+    if (!assignment) {
+      throw new AppError("Volunteer is not assigned to this project", 400);
+    }
+
+    const description = `Volunteer stipend: ${volunteer.fullName}${
+      data.notes ? ` - ${data.notes}` : ""
+    }`;
+    const expense = await projectExpenseService.create({
+      projectFundId: data.projectFundId,
+      category: ProjectExpenseCategory.VOLUNTEERS,
+      amount: data.amount,
+      description,
+      volunteerId,
+    }, actor, tx);
+
+    await recordAudit({
+      userId: parseId(actor.sub),
+      principalType: actor.principalType,
+      action: AuditAction.EXPENSE,
+      entityType: AuditEntityType.VOLUNTEER,
+      entityId: volunteerId,
+      newValues: expense,
+    }, tx);
+
+    return expense;
+  });
 };
 
 export const list = async (actor: AuthUser, query: ListVolunteersQuery) => {
