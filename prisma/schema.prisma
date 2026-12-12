@@ -26,10 +26,12 @@ enum PrincipalType {
   USER
   FAMILY
   DONOR
+  VOLUNTEER
 }
 
 enum UserRole {
   ADMIN
+  HR
   BRANCH_MANAGER
   FIELD_RESEARCHER
   INVENTORY_MANAGER
@@ -42,6 +44,13 @@ enum FamilyStatus {
   PENDING
   VERIFIED
   REJECTED
+}
+
+enum VolunteerStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  CANCELLED
 }
 
 enum Gender {
@@ -152,7 +161,6 @@ enum ParcelTemplateStatus {
 enum ProjectStatus {
   DRAFT
   ACTIVE
-  PAUSED
   COMPLETED
   CANCELLED
 }
@@ -160,7 +168,6 @@ enum ProjectStatus {
 enum ProjectParcelStatus {
   PENDING
   ACTIVE
-  PAUSED
   COMPLETED
   CANCELLED
 }
@@ -269,6 +276,7 @@ enum AuditAction {
   PROCESS
   PAY_SALARY
   EXPENSE
+  ASSIGN
 }
 
 enum AuditEntityType {
@@ -294,6 +302,8 @@ enum AuditEntityType {
   FINANCIAL_TRANSACTION
   SALARY
   EXPENSE
+  VOLUNTEER
+  VOLUNTEER_ASSIGNMENT
 }
 
 // ─────────────────────────────────────────────
@@ -337,24 +347,26 @@ model User {
   branch Branch? @relation(fields: [branchId], references: [id])
 
   // Family module relations
-  createdFamilies        Family[]               @relation("FamilyCreatedBy")
-  verifiedFamilies       Family[]               @relation("FamilyVerifiedBy")
-  createdFamilyMembers   FamilyMember[]         @relation("FamilyMemberCreatedBy")
-  assessments            FamilyAssessment[]     @relation("FamilyAssessedBy")
-  reviewedFamilyRequests FamilyRequest[]        @relation("FamilyRequestReviewedBy")
+  createdFamilies              Family[]               @relation("FamilyCreatedBy")
+  verifiedFamilies             Family[]               @relation("FamilyVerifiedBy")
+  createdFamilyMembers         FamilyMember[]         @relation("FamilyMemberCreatedBy")
+  assessments                  FamilyAssessment[]     @relation("FamilyAssessedBy")
+  reviewedFamilyRequests       FamilyRequest[]        @relation("FamilyRequestReviewedBy")
+  reviewedVolunteers           Volunteer[]            @relation("VolunteerReviewedBy")
+  assignedVolunteerAssignments VolunteerAssignment[]  @relation("VolunteerAssignedBy")
   // Inventory and parcel relations
-  createdInventories     Inventory[]
-  createdParcelTemplates ParcelTemplate[]
-  createdProjects        Project[]              @relation("ProjectCreatedBy")
-  managedProjects        Project[]              @relation("ProjectManager")
-  distributions          Distribution[]
-  financialTransactions  FinancialTransaction[]
-  createdProjectExpenses ProjectExpense[]
-  inventoryTransactions  InventoryTransaction[]
-  createdExpenses        Expense[]              @relation("ExpenseCreatedBy")
-  salaryRecords          UserSalary[]           @relation("SalaryUser")
-  createdSalaries        UserSalary[]           @relation("SalaryCreatedBy")
-  salaryPaymentsCreated  SalaryPayment[]        @relation("PaymentCreatedBy")
+  createdInventories           Inventory[]
+  createdParcelTemplates       ParcelTemplate[]
+  createdProjects              Project[]              @relation("ProjectCreatedBy")
+  managedProjects              Project[]              @relation("ProjectManager")
+  distributions                Distribution[]
+  financialTransactions        FinancialTransaction[]
+  createdProjectExpenses       ProjectExpense[]
+  inventoryTransactions        InventoryTransaction[]
+  createdExpenses              Expense[]              @relation("ExpenseCreatedBy")
+  salaryRecords                UserSalary[]           @relation("SalaryUser")
+  createdSalaries              UserSalary[]           @relation("SalaryCreatedBy")
+  salaryPaymentsCreated        SalaryPayment[]        @relation("PaymentCreatedBy")
 
   @@index([role])
   @@index([branchId])
@@ -443,6 +455,27 @@ model FamilyMember {
   @@index([familyId])
   @@index([createdById])
   @@map("family_members")
+}
+
+model Volunteer {
+  id              BigInt          @id @default(autoincrement())
+  fullName        String          @map("full_name") @db.VarChar(150)
+  email           String          @unique @db.VarChar(255)
+  phone           String          @db.VarChar(30)
+  skills          String?         @db.Text
+  status          VolunteerStatus @default(PENDING)
+  createdAt       DateTime        @default(now()) @map("created_at")
+  reviewedById    BigInt?         @map("reviewed_by")
+  reviewedAt      DateTime?       @map("reviewed_at")
+  rejectionReason String?         @map("rejection_reason") @db.Text
+
+  reviewedBy      User?                 @relation("VolunteerReviewedBy", fields: [reviewedById], references: [id])
+  assignments     VolunteerAssignment[]
+  projectExpenses ProjectExpense[]
+
+  @@index([status, createdAt])
+  @@index([reviewedById])
+  @@map("volunteers")
 }
 
 model FamilyAssessment {
@@ -621,10 +654,29 @@ model Project {
   monetaryAids          ProjectMonetaryAid[]
   inventoryTransactions InventoryTransaction[]
   donations             Donation[]
+  volunteerAssignments  VolunteerAssignment[]
 
   @@index([createdById])
   @@index([projectManagerId])
   @@map("projects")
+}
+
+model VolunteerAssignment {
+  id           BigInt   @id @default(autoincrement())
+  volunteerId  BigInt   @map("volunteer_id")
+  projectId    BigInt   @map("project_id")
+  assignedById BigInt   @map("assigned_by_id")
+  assignedAt   DateTime @default(now()) @map("assigned_at")
+  notes        String?  @db.Text
+
+  volunteer  Volunteer @relation(fields: [volunteerId], references: [id], onDelete: Cascade)
+  project    Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  assignedBy User      @relation("VolunteerAssignedBy", fields: [assignedById], references: [id])
+
+  @@unique([volunteerId, projectId])
+  @@index([projectId])
+  @@index([assignedById])
+  @@map("volunteer_assignments")
 }
 
 model ProjectParcelAid {
@@ -1022,6 +1074,7 @@ model ProjectExpense {
   id                       BigInt                 @id @default(autoincrement())
   projectFundId            BigInt                 @map("project_fund_id")
   familyReceivedMonetaryId BigInt?                @unique @map("family_received_monetary_id")
+  volunteerId              BigInt?                @map("volunteer_id")
   category                 ProjectExpenseCategory
   amount                   Decimal                @db.Decimal(15, 2)
   description              String?                @db.Text
@@ -1031,6 +1084,7 @@ model ProjectExpense {
 
   financialTransaction   FinancialTransaction?
   familyReceivedMonetary FamilyReceivedMonetary? @relation(fields: [familyReceivedMonetaryId], references: [id], onDelete: Restrict)
+  volunteer              Volunteer?              @relation(fields: [volunteerId], references: [id])
   projectFund            ProjectFund             @relation(fields: [projectFundId], references: [id], onDelete: Restrict)
   createdBy              User                    @relation(fields: [createdById], references: [id])
 
@@ -1047,8 +1101,6 @@ model AuditLog {
   entityId      BigInt?         @map("entity_id")
   oldValues     Json?           @map("old_values")
   newValues     Json?           @map("new_values")
-  ipAddress     String?         @map("ip_address") @db.VarChar(100)
-  userAgent     String?         @map("user_agent") @db.VarChar(255)
   createdAt     DateTime        @default(now()) @map("created_at")
 
   @@index([userId])

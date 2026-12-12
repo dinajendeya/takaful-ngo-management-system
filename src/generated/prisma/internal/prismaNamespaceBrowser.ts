@@ -56,6 +56,7 @@ export const ModelName = {
   Address: 'Address',
   Family: 'Family',
   FamilyMember: 'FamilyMember',
+  Volunteer: 'Volunteer',
   FamilyAssessment: 'FamilyAssessment',
   FamilyRequest: 'FamilyRequest',
   Category: 'Category',
@@ -66,6 +67,7 @@ export const ModelName = {
   ParcelTemplate: 'ParcelTemplate',
   ParcelItem: 'ParcelItem',
   Project: 'Project',
+  VolunteerAssignment: 'VolunteerAssignment',
   ProjectParcelAid: 'ProjectParcelAid',
   ProjectParcelAllocation: 'ProjectParcelAllocation',
   Distribution: 'Distribution',
@@ -204,6 +206,22 @@ export const FamilyMemberScalarFieldEnum = {
 export type FamilyMemberScalarFieldEnum = (typeof FamilyMemberScalarFieldEnum)[keyof typeof FamilyMemberScalarFieldEnum]
 
 
+export const VolunteerScalarFieldEnum = {
+  id: 'id',
+  fullName: 'fullName',
+  email: 'email',
+  phone: 'phone',
+  skills: 'skills',
+  status: 'status',
+  createdAt: 'createdAt',
+  reviewedById: 'reviewedById',
+  reviewedAt: 'reviewedAt',
+  rejectionReason: 'rejectionReason'
+} as const
+
+export type VolunteerScalarFieldEnum = (typeof VolunteerScalarFieldEnum)[keyof typeof VolunteerScalarFieldEnum]
+
+
 export const FamilyAssessmentScalarFieldEnum = {
   id: 'id',
   familyId: 'familyId',
@@ -333,6 +351,18 @@ export const ProjectScalarFieldEnum = {
 } as const
 
 export type ProjectScalarFieldEnum = (typeof ProjectScalarFieldEnum)[keyof typeof ProjectScalarFieldEnum]
+
+
+export const VolunteerAssignmentScalarFieldEnum = {
+  id: 'id',
+  volunteerId: 'volunteerId',
+  projectId: 'projectId',
+  assignedById: 'assignedById',
+  assignedAt: 'assignedAt',
+  notes: 'notes'
+} as const
+
+export type VolunteerAssignmentScalarFieldEnum = (typeof VolunteerAssignmentScalarFieldEnum)[keyof typeof VolunteerAssignmentScalarFieldEnum]
 
 
 export const ProjectParcelAidScalarFieldEnum = {
@@ -606,6 +636,7 @@ export const ProjectExpenseScalarFieldEnum = {
   id: 'id',
   projectFundId: 'projectFundId',
   familyReceivedMonetaryId: 'familyReceivedMonetaryId',
+  volunteerId: 'volunteerId',
   category: 'category',
   amount: 'amount',
   description: 'description',
@@ -625,8 +656,6 @@ export const AuditLogScalarFieldEnum = {
   entityId: 'entityId',
   oldValues: 'oldValues',
   newValues: 'newValues',
-  ipAddress: 'ipAddress',
-  userAgent: 'userAgent',
   createdAt: 'createdAt'
 } as const
 

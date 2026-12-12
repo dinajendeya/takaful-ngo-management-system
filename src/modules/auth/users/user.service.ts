@@ -5,12 +5,21 @@ import { getPagination, buildPaginationMeta } from "../../../common/utils/pagina
 import { hashPassword } from "../../../common/utils/password.js";
 import { parseId } from "../../../common/utils/parseId.js";
 import { AppError } from "../../../common/utils/AppError.js";
-import { AuditAction, AuditEntityType } from "../../../generated/prisma/enums.js";
+import { AuditAction, AuditEntityType, UserRole } from "../../../generated/prisma/enums.js";
 import { prisma } from "../../../lib/prisma.js";
 import * as userRepository from "./user.repository.js";
 import type { CreateUserDto, ListUsersQuery, UpdateUserDto } from "./user.types.js";
 
 const createTemporaryPassword = () => `${randomBytes(24).toString("base64url")}Aa1!`;
+
+const ensureHrCanManageRole = (requestUser: AuthUser, role: UserRole | undefined) => {
+  if (
+    requestUser.role === UserRole.HR
+    && (role === UserRole.ADMIN || role === UserRole.HR)
+  ) {
+    throw new AppError("HR cannot manage admin accounts", 403);
+  }
+};
 
 export const getUsers = async (query: ListUsersQuery) => {
   const { skip, take, page, limit } = getPagination(query.page, query.limit);
@@ -34,6 +43,7 @@ export const findUserById = async (id: string) =>
   userRepository.findById(parseId(id));
 
 export const createUser = async (data: CreateUserDto, actor: AuthUser) => {
+  ensureHrCanManageRole(actor, data.role);
   if (await userRepository.findByEmail(data.email)) {
     throw new AppError("User with this email already exists", 409);
   }
@@ -60,6 +70,7 @@ export const createUser = async (data: CreateUserDto, actor: AuthUser) => {
 
 export const updateUser = async (id: string, data: UpdateUserDto, actor: AuthUser) => {
   const userId = parseId(id);
+  ensureHrCanManageRole(actor, data.role);
   if (data.email) {
     const existing = await userRepository.findByEmail(data.email);
     if (existing && existing.id !== userId) {
@@ -72,6 +83,7 @@ export const updateUser = async (id: string, data: UpdateUserDto, actor: AuthUse
       select: { role: true, branchId: true },
     });
     if (!oldUser) throw new AppError("User not found", 404);
+    ensureHrCanManageRole(actor, oldUser.role);
     const newUser = await userRepository.updateProfile(userId, data, tx);
     await recordAudit({
       userId: parseId(actor.sub),

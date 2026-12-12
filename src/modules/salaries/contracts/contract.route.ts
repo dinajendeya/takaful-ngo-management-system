@@ -15,19 +15,19 @@ router.use(authenticate);
 
 router.post(
   "/",
-  authorize(UserRole.ADMIN, UserRole.FINANCE_MANAGER),
+  authorize(UserRole.ADMIN, UserRole.HR, UserRole.FINANCE_MANAGER),
   validate(createContractSchema),
   contractController.create,
 );
 router.get(
   "/",
-  authorize(UserRole.ADMIN, UserRole.FINANCE_MANAGER),
+  authorize(UserRole.ADMIN, UserRole.HR, UserRole.FINANCE_MANAGER),
   validate(listContractsQuerySchema, "query"),
   contractController.findAll,
 );
 router.get(
   "/:userId",
-  authorize(UserRole.ADMIN, UserRole.FINANCE_MANAGER),
+  authorize(UserRole.ADMIN, UserRole.HR, UserRole.FINANCE_MANAGER),
   validate(contractUserParamsSchema, "params"),
   contractController.findActive,
 );

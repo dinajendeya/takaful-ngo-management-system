@@ -118,6 +118,6 @@ describe("parcel distribution concurrency", () => {
     expect(auditLogs).toBe(6);
     await expect(prisma.projectParcelAid.findUniqueOrThrow({
       where: { id: projectParcelAid.id },
-    })).resolves.toMatchObject({ status: ProjectParcelStatus.PAUSED });
+    })).resolves.toMatchObject({ status: ProjectParcelStatus.ACTIVE });
   }, 30_000);
 });

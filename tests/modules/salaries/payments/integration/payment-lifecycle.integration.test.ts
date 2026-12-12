@@ -63,6 +63,66 @@ describe("salary payment lifecycle", () => {
     })).toBe(2);
   });
 
+  it("allows HR to generate payroll and view pending payments only", async () => {
+    const admin = await createTestUser({ role: UserRole.ADMIN });
+    const hr = await createTestUser({ role: UserRole.HR });
+    const employee = await createTestUser();
+    const contract = await createTestUserSalary(employee.id, admin.id, {
+      baseAmount: 1_000,
+      effectiveFrom: new Date("2024-01-01T00:00:00.000Z"),
+    });
+
+    const generated = await request(app)
+      .post("/api/salaries/payments/generate")
+      .set("Authorization", `Bearer ${createTestAccessToken(hr)}`)
+      .send({ month: 12, year: 2024 })
+      .expect(201);
+    expect(generated.body).toMatchObject({
+      success: true,
+      data: { eligibleContracts: 1, createdPayments: 1, skippedExistingPayments: 0 },
+    });
+
+    const pending = await request(app)
+      .get("/api/salaries/payments?status=PENDING")
+      .set("Authorization", `Bearer ${createTestAccessToken(hr)}`)
+      .expect(200);
+    expect(pending.body.data).toHaveLength(1);
+    expect(pending.body.data[0]).toMatchObject({
+      userSalaryId: contract.id.toString(),
+      status: SalaryStatus.PENDING,
+    });
+
+    const paidPayment = await createTestSalaryPayment(contract.id, admin.id, {
+      month: 11,
+      year: 2024,
+      status: SalaryStatus.PAID,
+      paidAt: new Date("2024-11-30T12:00:00.000Z"),
+    });
+    const paidFiltered = await request(app)
+      .get("/api/salaries/payments?status=PAID")
+      .set("Authorization", `Bearer ${createTestAccessToken(hr)}`)
+      .expect(403);
+    expect(paidFiltered.body).toEqual({
+      success: false,
+      message: "HR can only view pending salary payments",
+    });
+
+    const pendingIndividual = await request(app)
+      .get(`/api/salaries/payments/${pending.body.data[0].id}`)
+      .set("Authorization", `Bearer ${createTestAccessToken(hr)}`)
+      .expect(200);
+    expect(pendingIndividual.body.data.status).toBe(SalaryStatus.PENDING);
+
+    const paidIndividual = await request(app)
+      .get(`/api/salaries/payments/${paidPayment.id}`)
+      .set("Authorization", `Bearer ${createTestAccessToken(hr)}`)
+      .expect(403);
+    expect(paidIndividual.body).toEqual({
+      success: false,
+      message: "HR can only view pending salary payments",
+    });
+  });
+
   it("pays salary once, deducts the ledger balance, and records the payment audit", async () => {
     const admin = await createTestUser({ role: UserRole.ADMIN });
     const financeManager = await createTestUser({ role: UserRole.FINANCE_MANAGER });
@@ -151,6 +211,7 @@ describe("salary payment lifecycle", () => {
     const admin = await createTestUser({ role: UserRole.ADMIN });
     const employee = await createTestUser();
     const distributor = await createTestUser({ role: UserRole.DISTRIBUTOR });
+    const hr = await createTestUser({ role: UserRole.HR });
     const contract = await createTestUserSalary(employee.id, admin.id);
     const payment = await createTestSalaryPayment(contract.id, admin.id);
     const response = await request(app)
@@ -166,5 +227,15 @@ describe("salary payment lifecycle", () => {
       .send({ financialAccountId: "1" })
       .expect(403);
     expectApiError(payResponse);
+
+    const hrPayResponse = await request(app)
+      .patch(`/api/salaries/payments/${payment.id}/pay`)
+      .set("Authorization", `Bearer ${createTestAccessToken(hr)}`)
+      .send({ financialAccountId: "1" })
+      .expect(403);
+    expect(hrPayResponse.body).toEqual({
+      success: false,
+      message: "Forbidden",
+    });
   });
 });

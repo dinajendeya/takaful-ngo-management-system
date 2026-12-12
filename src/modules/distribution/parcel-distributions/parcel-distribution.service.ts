@@ -54,10 +54,7 @@ export const create = async (data: CreateParcelDistributionDto, requestUser: Aut
     for (const parcelTemplateId of parcelTemplateIds) {
       const projectParcel = projectParcelByTemplate.get(parcelTemplateId.toString());
       if (!projectParcel) throw new AppError("This parcel is not part of the selected project", 400);
-      if (
-        projectParcel.status !== ProjectParcelStatus.ACTIVE
-        && projectParcel.status !== ProjectParcelStatus.PAUSED
-      ) {
+      if ( projectParcel.status !== ProjectParcelStatus.ACTIVE ) {
         throw new AppError("A selected parcel is not active", 400);
       }
 

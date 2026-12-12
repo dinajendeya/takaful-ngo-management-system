@@ -11,18 +11,31 @@ import {
   AuditAction,
   AuditEntityType,
   FinancialTransactionType,
+  ProjectExpenseCategory,
   ProjectStatus,
   UserRole,
 } from "../../../generated/prisma/enums.js";
 import { prisma } from "../../../lib/prisma.js";
 import { getPagination, buildPaginationMeta } from "../../../common/utils/pagination.js";
 import { AppError } from "../../../common/utils/AppError.js";
+import type { Prisma } from "../../../generated/prisma/client.js";
 
-export const create = async (data: CreateProjectExpenseDto, requestUser: AuthUser) => {
+export const create = async (
+  data: CreateProjectExpenseDto & { volunteerId?: bigint },
+  requestUser: AuthUser,
+  transaction?: Prisma.TransactionClient,
+) => {
+  if (
+    data.category === ProjectExpenseCategory.VOLUNTEERS
+    && data.volunteerId === undefined
+  ) {
+    throw new AppError("Volunteer expenses must be paid through the stipend workflow", 400);
+  }
+
   const projectFundId = parseId(data.projectFundId);
   const userId = parseId(requestUser.sub);
 
-  return prisma.$transaction(async (tx) => {
+  const createWithClient = async (tx: Prisma.TransactionClient) => {
     const projectFund = await projectFundRepository.findForPosting(projectFundId, tx);
     if (!projectFund) throw new AppError("Project fund not found", 404);
     const financialAccountId = projectFund.financialAccountId;
@@ -65,6 +78,7 @@ export const create = async (data: CreateProjectExpenseDto, requestUser: AuthUse
       category: data.category,
       amount: data.amount,
       ...(data.description && { description: data.description }),
+      ...(data.volunteerId !== undefined && { volunteerId: data.volunteerId }),
       createdById: userId,
     }, tx);
     const financialTransaction = await financialTransactionRepository.create({
@@ -113,13 +127,18 @@ export const create = async (data: CreateProjectExpenseDto, requestUser: AuthUse
     }, tx);
 
     return updatedExpense;
-  });
+  };
+
+  return transaction
+    ? createWithClient(transaction)
+    : prisma.$transaction(createWithClient);
 };
 
 export const list = async (query: ListProjectExpensesQuery, requestUser: AuthUser) => {
   const filters = {
     ...(query.projectFundId && { projectFundId: parseId(query.projectFundId) }),
     ...(query.category && { category: query.category }),
+    ...(query.volunteerId && { volunteerId: parseId(query.volunteerId) }),
     ...(requestUser.role === UserRole.PROJECT_MANAGER && { projectManagerId: parseId(requestUser.sub) }),
   };
   const { skip, take, page, limit } = getPagination(query.page, query.limit);

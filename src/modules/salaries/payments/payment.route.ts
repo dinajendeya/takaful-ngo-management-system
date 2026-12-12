@@ -17,19 +17,19 @@ router.use(authenticate);
 
 router.post(
   "/generate",
-  authorize(UserRole.ADMIN, UserRole.FINANCE_MANAGER),
+  authorize(UserRole.ADMIN, UserRole.HR, UserRole.FINANCE_MANAGER),
   validate(generatePayrollSchema),
   paymentController.generatePayroll,
 );
 router.get(
   "/",
-  authorize(UserRole.ADMIN, UserRole.FINANCE_MANAGER),
+  authorize(UserRole.ADMIN, UserRole.HR, UserRole.FINANCE_MANAGER),
   validate(listPaymentsQuerySchema, "query"),
   paymentController.findAll,
 );
 router.get(
   "/:id",
-  authorize(UserRole.ADMIN, UserRole.FINANCE_MANAGER),
+  authorize(UserRole.ADMIN, UserRole.HR, UserRole.FINANCE_MANAGER),
   validate(idParamsSchema, "params"),
   paymentController.findOne,
 );

@@ -392,6 +392,23 @@ export type EnumMaritalStatusWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedEnumMaritalStatusFilter<$PrismaModel>
 }
 
+export type EnumVolunteerStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.VolunteerStatus | Prisma.EnumVolunteerStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.VolunteerStatus[] | Prisma.ListEnumVolunteerStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.VolunteerStatus[] | Prisma.ListEnumVolunteerStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumVolunteerStatusFilter<$PrismaModel> | $Enums.VolunteerStatus
+}
+
+export type EnumVolunteerStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.VolunteerStatus | Prisma.EnumVolunteerStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.VolunteerStatus[] | Prisma.ListEnumVolunteerStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.VolunteerStatus[] | Prisma.ListEnumVolunteerStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumVolunteerStatusWithAggregatesFilter<$PrismaModel> | $Enums.VolunteerStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumVolunteerStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumVolunteerStatusFilter<$PrismaModel>
+}
+
 export type EnumHousingTypeFilter<$PrismaModel = never> = {
   equals?: $Enums.HousingType | Prisma.EnumHousingTypeFieldRefInput<$PrismaModel>
   in?: $Enums.HousingType[] | Prisma.ListEnumHousingTypeFieldRefInput<$PrismaModel>
@@ -1272,6 +1289,23 @@ export type NestedEnumMaritalStatusWithAggregatesFilter<$PrismaModel = never> = 
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumMaritalStatusFilter<$PrismaModel>
   _max?: Prisma.NestedEnumMaritalStatusFilter<$PrismaModel>
+}
+
+export type NestedEnumVolunteerStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.VolunteerStatus | Prisma.EnumVolunteerStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.VolunteerStatus[] | Prisma.ListEnumVolunteerStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.VolunteerStatus[] | Prisma.ListEnumVolunteerStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumVolunteerStatusFilter<$PrismaModel> | $Enums.VolunteerStatus
+}
+
+export type NestedEnumVolunteerStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.VolunteerStatus | Prisma.EnumVolunteerStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.VolunteerStatus[] | Prisma.ListEnumVolunteerStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.VolunteerStatus[] | Prisma.ListEnumVolunteerStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumVolunteerStatusWithAggregatesFilter<$PrismaModel> | $Enums.VolunteerStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumVolunteerStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumVolunteerStatusFilter<$PrismaModel>
 }
 
 export type NestedEnumHousingTypeFilter<$PrismaModel = never> = {

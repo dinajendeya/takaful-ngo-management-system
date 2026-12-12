@@ -264,6 +264,7 @@ export type ProjectWhereInput = {
   monetaryAids?: Prisma.ProjectMonetaryAidListRelationFilter
   inventoryTransactions?: Prisma.InventoryTransactionListRelationFilter
   donations?: Prisma.DonationListRelationFilter
+  volunteerAssignments?: Prisma.VolunteerAssignmentListRelationFilter
 }
 
 export type ProjectOrderByWithRelationInput = {
@@ -284,6 +285,7 @@ export type ProjectOrderByWithRelationInput = {
   monetaryAids?: Prisma.ProjectMonetaryAidOrderByRelationAggregateInput
   inventoryTransactions?: Prisma.InventoryTransactionOrderByRelationAggregateInput
   donations?: Prisma.DonationOrderByRelationAggregateInput
+  volunteerAssignments?: Prisma.VolunteerAssignmentOrderByRelationAggregateInput
 }
 
 export type ProjectWhereUniqueInput = Prisma.AtLeast<{
@@ -307,6 +309,7 @@ export type ProjectWhereUniqueInput = Prisma.AtLeast<{
   monetaryAids?: Prisma.ProjectMonetaryAidListRelationFilter
   inventoryTransactions?: Prisma.InventoryTransactionListRelationFilter
   donations?: Prisma.DonationListRelationFilter
+  volunteerAssignments?: Prisma.VolunteerAssignmentListRelationFilter
 }, "id" | "name">
 
 export type ProjectOrderByWithAggregationInput = {
@@ -357,6 +360,7 @@ export type ProjectCreateInput = {
   monetaryAids?: Prisma.ProjectMonetaryAidCreateNestedManyWithoutProjectInput
   inventoryTransactions?: Prisma.InventoryTransactionCreateNestedManyWithoutProjectInput
   donations?: Prisma.DonationCreateNestedManyWithoutProjectInput
+  volunteerAssignments?: Prisma.VolunteerAssignmentCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectUncheckedCreateInput = {
@@ -375,6 +379,7 @@ export type ProjectUncheckedCreateInput = {
   monetaryAids?: Prisma.ProjectMonetaryAidUncheckedCreateNestedManyWithoutProjectInput
   inventoryTransactions?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutProjectInput
   donations?: Prisma.DonationUncheckedCreateNestedManyWithoutProjectInput
+  volunteerAssignments?: Prisma.VolunteerAssignmentUncheckedCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectUpdateInput = {
@@ -393,6 +398,7 @@ export type ProjectUpdateInput = {
   monetaryAids?: Prisma.ProjectMonetaryAidUpdateManyWithoutProjectNestedInput
   inventoryTransactions?: Prisma.InventoryTransactionUpdateManyWithoutProjectNestedInput
   donations?: Prisma.DonationUpdateManyWithoutProjectNestedInput
+  volunteerAssignments?: Prisma.VolunteerAssignmentUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectUncheckedUpdateInput = {
@@ -411,6 +417,7 @@ export type ProjectUncheckedUpdateInput = {
   monetaryAids?: Prisma.ProjectMonetaryAidUncheckedUpdateManyWithoutProjectNestedInput
   inventoryTransactions?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutProjectNestedInput
   donations?: Prisma.DonationUncheckedUpdateManyWithoutProjectNestedInput
+  volunteerAssignments?: Prisma.VolunteerAssignmentUncheckedUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectCreateManyInput = {
@@ -603,6 +610,20 @@ export type EnumProjectStatusFieldUpdateOperationsInput = {
   set?: $Enums.ProjectStatus
 }
 
+export type ProjectCreateNestedOneWithoutVolunteerAssignmentsInput = {
+  create?: Prisma.XOR<Prisma.ProjectCreateWithoutVolunteerAssignmentsInput, Prisma.ProjectUncheckedCreateWithoutVolunteerAssignmentsInput>
+  connectOrCreate?: Prisma.ProjectCreateOrConnectWithoutVolunteerAssignmentsInput
+  connect?: Prisma.ProjectWhereUniqueInput
+}
+
+export type ProjectUpdateOneRequiredWithoutVolunteerAssignmentsNestedInput = {
+  create?: Prisma.XOR<Prisma.ProjectCreateWithoutVolunteerAssignmentsInput, Prisma.ProjectUncheckedCreateWithoutVolunteerAssignmentsInput>
+  connectOrCreate?: Prisma.ProjectCreateOrConnectWithoutVolunteerAssignmentsInput
+  upsert?: Prisma.ProjectUpsertWithoutVolunteerAssignmentsInput
+  connect?: Prisma.ProjectWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ProjectUpdateToOneWithWhereWithoutVolunteerAssignmentsInput, Prisma.ProjectUpdateWithoutVolunteerAssignmentsInput>, Prisma.ProjectUncheckedUpdateWithoutVolunteerAssignmentsInput>
+}
+
 export type ProjectCreateNestedOneWithoutProjectParcelsInput = {
   create?: Prisma.XOR<Prisma.ProjectCreateWithoutProjectParcelsInput, Prisma.ProjectUncheckedCreateWithoutProjectParcelsInput>
   connectOrCreate?: Prisma.ProjectCreateOrConnectWithoutProjectParcelsInput
@@ -706,6 +727,7 @@ export type ProjectCreateWithoutCreatedByInput = {
   monetaryAids?: Prisma.ProjectMonetaryAidCreateNestedManyWithoutProjectInput
   inventoryTransactions?: Prisma.InventoryTransactionCreateNestedManyWithoutProjectInput
   donations?: Prisma.DonationCreateNestedManyWithoutProjectInput
+  volunteerAssignments?: Prisma.VolunteerAssignmentCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectUncheckedCreateWithoutCreatedByInput = {
@@ -723,6 +745,7 @@ export type ProjectUncheckedCreateWithoutCreatedByInput = {
   monetaryAids?: Prisma.ProjectMonetaryAidUncheckedCreateNestedManyWithoutProjectInput
   inventoryTransactions?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutProjectInput
   donations?: Prisma.DonationUncheckedCreateNestedManyWithoutProjectInput
+  volunteerAssignments?: Prisma.VolunteerAssignmentUncheckedCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectCreateOrConnectWithoutCreatedByInput = {
@@ -750,6 +773,7 @@ export type ProjectCreateWithoutProjectManagerInput = {
   monetaryAids?: Prisma.ProjectMonetaryAidCreateNestedManyWithoutProjectInput
   inventoryTransactions?: Prisma.InventoryTransactionCreateNestedManyWithoutProjectInput
   donations?: Prisma.DonationCreateNestedManyWithoutProjectInput
+  volunteerAssignments?: Prisma.VolunteerAssignmentCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectUncheckedCreateWithoutProjectManagerInput = {
@@ -767,6 +791,7 @@ export type ProjectUncheckedCreateWithoutProjectManagerInput = {
   monetaryAids?: Prisma.ProjectMonetaryAidUncheckedCreateNestedManyWithoutProjectInput
   inventoryTransactions?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutProjectInput
   donations?: Prisma.DonationUncheckedCreateNestedManyWithoutProjectInput
+  volunteerAssignments?: Prisma.VolunteerAssignmentUncheckedCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectCreateOrConnectWithoutProjectManagerInput = {
@@ -826,6 +851,94 @@ export type ProjectUpdateManyWithWhereWithoutProjectManagerInput = {
   data: Prisma.XOR<Prisma.ProjectUpdateManyMutationInput, Prisma.ProjectUncheckedUpdateManyWithoutProjectManagerInput>
 }
 
+export type ProjectCreateWithoutVolunteerAssignmentsInput = {
+  id?: bigint | number
+  name: string
+  description?: string | null
+  startDate: Date | string
+  endDate?: Date | string | null
+  status?: $Enums.ProjectStatus
+  createdAt?: Date | string
+  createdBy: Prisma.UserCreateNestedOneWithoutCreatedProjectsInput
+  projectManager?: Prisma.UserCreateNestedOneWithoutManagedProjectsInput
+  projectParcels?: Prisma.ProjectParcelAidCreateNestedManyWithoutProjectInput
+  distributions?: Prisma.DistributionCreateNestedManyWithoutProjectInput
+  projectFunds?: Prisma.ProjectFundCreateNestedManyWithoutProjectInput
+  monetaryAids?: Prisma.ProjectMonetaryAidCreateNestedManyWithoutProjectInput
+  inventoryTransactions?: Prisma.InventoryTransactionCreateNestedManyWithoutProjectInput
+  donations?: Prisma.DonationCreateNestedManyWithoutProjectInput
+}
+
+export type ProjectUncheckedCreateWithoutVolunteerAssignmentsInput = {
+  id?: bigint | number
+  name: string
+  description?: string | null
+  startDate: Date | string
+  endDate?: Date | string | null
+  status?: $Enums.ProjectStatus
+  createdById: bigint | number
+  projectManagerId?: bigint | number | null
+  createdAt?: Date | string
+  projectParcels?: Prisma.ProjectParcelAidUncheckedCreateNestedManyWithoutProjectInput
+  distributions?: Prisma.DistributionUncheckedCreateNestedManyWithoutProjectInput
+  projectFunds?: Prisma.ProjectFundUncheckedCreateNestedManyWithoutProjectInput
+  monetaryAids?: Prisma.ProjectMonetaryAidUncheckedCreateNestedManyWithoutProjectInput
+  inventoryTransactions?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutProjectInput
+  donations?: Prisma.DonationUncheckedCreateNestedManyWithoutProjectInput
+}
+
+export type ProjectCreateOrConnectWithoutVolunteerAssignmentsInput = {
+  where: Prisma.ProjectWhereUniqueInput
+  create: Prisma.XOR<Prisma.ProjectCreateWithoutVolunteerAssignmentsInput, Prisma.ProjectUncheckedCreateWithoutVolunteerAssignmentsInput>
+}
+
+export type ProjectUpsertWithoutVolunteerAssignmentsInput = {
+  update: Prisma.XOR<Prisma.ProjectUpdateWithoutVolunteerAssignmentsInput, Prisma.ProjectUncheckedUpdateWithoutVolunteerAssignmentsInput>
+  create: Prisma.XOR<Prisma.ProjectCreateWithoutVolunteerAssignmentsInput, Prisma.ProjectUncheckedCreateWithoutVolunteerAssignmentsInput>
+  where?: Prisma.ProjectWhereInput
+}
+
+export type ProjectUpdateToOneWithWhereWithoutVolunteerAssignmentsInput = {
+  where?: Prisma.ProjectWhereInput
+  data: Prisma.XOR<Prisma.ProjectUpdateWithoutVolunteerAssignmentsInput, Prisma.ProjectUncheckedUpdateWithoutVolunteerAssignmentsInput>
+}
+
+export type ProjectUpdateWithoutVolunteerAssignmentsInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  status?: Prisma.EnumProjectStatusFieldUpdateOperationsInput | $Enums.ProjectStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdBy?: Prisma.UserUpdateOneRequiredWithoutCreatedProjectsNestedInput
+  projectManager?: Prisma.UserUpdateOneWithoutManagedProjectsNestedInput
+  projectParcels?: Prisma.ProjectParcelAidUpdateManyWithoutProjectNestedInput
+  distributions?: Prisma.DistributionUpdateManyWithoutProjectNestedInput
+  projectFunds?: Prisma.ProjectFundUpdateManyWithoutProjectNestedInput
+  monetaryAids?: Prisma.ProjectMonetaryAidUpdateManyWithoutProjectNestedInput
+  inventoryTransactions?: Prisma.InventoryTransactionUpdateManyWithoutProjectNestedInput
+  donations?: Prisma.DonationUpdateManyWithoutProjectNestedInput
+}
+
+export type ProjectUncheckedUpdateWithoutVolunteerAssignmentsInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  status?: Prisma.EnumProjectStatusFieldUpdateOperationsInput | $Enums.ProjectStatus
+  createdById?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  projectManagerId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  projectParcels?: Prisma.ProjectParcelAidUncheckedUpdateManyWithoutProjectNestedInput
+  distributions?: Prisma.DistributionUncheckedUpdateManyWithoutProjectNestedInput
+  projectFunds?: Prisma.ProjectFundUncheckedUpdateManyWithoutProjectNestedInput
+  monetaryAids?: Prisma.ProjectMonetaryAidUncheckedUpdateManyWithoutProjectNestedInput
+  inventoryTransactions?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutProjectNestedInput
+  donations?: Prisma.DonationUncheckedUpdateManyWithoutProjectNestedInput
+}
+
 export type ProjectCreateWithoutProjectParcelsInput = {
   id?: bigint | number
   name: string
@@ -841,6 +954,7 @@ export type ProjectCreateWithoutProjectParcelsInput = {
   monetaryAids?: Prisma.ProjectMonetaryAidCreateNestedManyWithoutProjectInput
   inventoryTransactions?: Prisma.InventoryTransactionCreateNestedManyWithoutProjectInput
   donations?: Prisma.DonationCreateNestedManyWithoutProjectInput
+  volunteerAssignments?: Prisma.VolunteerAssignmentCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectUncheckedCreateWithoutProjectParcelsInput = {
@@ -858,6 +972,7 @@ export type ProjectUncheckedCreateWithoutProjectParcelsInput = {
   monetaryAids?: Prisma.ProjectMonetaryAidUncheckedCreateNestedManyWithoutProjectInput
   inventoryTransactions?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutProjectInput
   donations?: Prisma.DonationUncheckedCreateNestedManyWithoutProjectInput
+  volunteerAssignments?: Prisma.VolunteerAssignmentUncheckedCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectCreateOrConnectWithoutProjectParcelsInput = {
@@ -891,6 +1006,7 @@ export type ProjectUpdateWithoutProjectParcelsInput = {
   monetaryAids?: Prisma.ProjectMonetaryAidUpdateManyWithoutProjectNestedInput
   inventoryTransactions?: Prisma.InventoryTransactionUpdateManyWithoutProjectNestedInput
   donations?: Prisma.DonationUpdateManyWithoutProjectNestedInput
+  volunteerAssignments?: Prisma.VolunteerAssignmentUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectUncheckedUpdateWithoutProjectParcelsInput = {
@@ -908,6 +1024,7 @@ export type ProjectUncheckedUpdateWithoutProjectParcelsInput = {
   monetaryAids?: Prisma.ProjectMonetaryAidUncheckedUpdateManyWithoutProjectNestedInput
   inventoryTransactions?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutProjectNestedInput
   donations?: Prisma.DonationUncheckedUpdateManyWithoutProjectNestedInput
+  volunteerAssignments?: Prisma.VolunteerAssignmentUncheckedUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectCreateWithoutDistributionsInput = {
@@ -925,6 +1042,7 @@ export type ProjectCreateWithoutDistributionsInput = {
   monetaryAids?: Prisma.ProjectMonetaryAidCreateNestedManyWithoutProjectInput
   inventoryTransactions?: Prisma.InventoryTransactionCreateNestedManyWithoutProjectInput
   donations?: Prisma.DonationCreateNestedManyWithoutProjectInput
+  volunteerAssignments?: Prisma.VolunteerAssignmentCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectUncheckedCreateWithoutDistributionsInput = {
@@ -942,6 +1060,7 @@ export type ProjectUncheckedCreateWithoutDistributionsInput = {
   monetaryAids?: Prisma.ProjectMonetaryAidUncheckedCreateNestedManyWithoutProjectInput
   inventoryTransactions?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutProjectInput
   donations?: Prisma.DonationUncheckedCreateNestedManyWithoutProjectInput
+  volunteerAssignments?: Prisma.VolunteerAssignmentUncheckedCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectCreateOrConnectWithoutDistributionsInput = {
@@ -975,6 +1094,7 @@ export type ProjectUpdateWithoutDistributionsInput = {
   monetaryAids?: Prisma.ProjectMonetaryAidUpdateManyWithoutProjectNestedInput
   inventoryTransactions?: Prisma.InventoryTransactionUpdateManyWithoutProjectNestedInput
   donations?: Prisma.DonationUpdateManyWithoutProjectNestedInput
+  volunteerAssignments?: Prisma.VolunteerAssignmentUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectUncheckedUpdateWithoutDistributionsInput = {
@@ -992,6 +1112,7 @@ export type ProjectUncheckedUpdateWithoutDistributionsInput = {
   monetaryAids?: Prisma.ProjectMonetaryAidUncheckedUpdateManyWithoutProjectNestedInput
   inventoryTransactions?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutProjectNestedInput
   donations?: Prisma.DonationUncheckedUpdateManyWithoutProjectNestedInput
+  volunteerAssignments?: Prisma.VolunteerAssignmentUncheckedUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectCreateWithoutMonetaryAidsInput = {
@@ -1009,6 +1130,7 @@ export type ProjectCreateWithoutMonetaryAidsInput = {
   projectFunds?: Prisma.ProjectFundCreateNestedManyWithoutProjectInput
   inventoryTransactions?: Prisma.InventoryTransactionCreateNestedManyWithoutProjectInput
   donations?: Prisma.DonationCreateNestedManyWithoutProjectInput
+  volunteerAssignments?: Prisma.VolunteerAssignmentCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectUncheckedCreateWithoutMonetaryAidsInput = {
@@ -1026,6 +1148,7 @@ export type ProjectUncheckedCreateWithoutMonetaryAidsInput = {
   projectFunds?: Prisma.ProjectFundUncheckedCreateNestedManyWithoutProjectInput
   inventoryTransactions?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutProjectInput
   donations?: Prisma.DonationUncheckedCreateNestedManyWithoutProjectInput
+  volunteerAssignments?: Prisma.VolunteerAssignmentUncheckedCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectCreateOrConnectWithoutMonetaryAidsInput = {
@@ -1059,6 +1182,7 @@ export type ProjectUpdateWithoutMonetaryAidsInput = {
   projectFunds?: Prisma.ProjectFundUpdateManyWithoutProjectNestedInput
   inventoryTransactions?: Prisma.InventoryTransactionUpdateManyWithoutProjectNestedInput
   donations?: Prisma.DonationUpdateManyWithoutProjectNestedInput
+  volunteerAssignments?: Prisma.VolunteerAssignmentUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectUncheckedUpdateWithoutMonetaryAidsInput = {
@@ -1076,6 +1200,7 @@ export type ProjectUncheckedUpdateWithoutMonetaryAidsInput = {
   projectFunds?: Prisma.ProjectFundUncheckedUpdateManyWithoutProjectNestedInput
   inventoryTransactions?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutProjectNestedInput
   donations?: Prisma.DonationUncheckedUpdateManyWithoutProjectNestedInput
+  volunteerAssignments?: Prisma.VolunteerAssignmentUncheckedUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectCreateWithoutDonationsInput = {
@@ -1093,6 +1218,7 @@ export type ProjectCreateWithoutDonationsInput = {
   projectFunds?: Prisma.ProjectFundCreateNestedManyWithoutProjectInput
   monetaryAids?: Prisma.ProjectMonetaryAidCreateNestedManyWithoutProjectInput
   inventoryTransactions?: Prisma.InventoryTransactionCreateNestedManyWithoutProjectInput
+  volunteerAssignments?: Prisma.VolunteerAssignmentCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectUncheckedCreateWithoutDonationsInput = {
@@ -1110,6 +1236,7 @@ export type ProjectUncheckedCreateWithoutDonationsInput = {
   projectFunds?: Prisma.ProjectFundUncheckedCreateNestedManyWithoutProjectInput
   monetaryAids?: Prisma.ProjectMonetaryAidUncheckedCreateNestedManyWithoutProjectInput
   inventoryTransactions?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutProjectInput
+  volunteerAssignments?: Prisma.VolunteerAssignmentUncheckedCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectCreateOrConnectWithoutDonationsInput = {
@@ -1143,6 +1270,7 @@ export type ProjectUpdateWithoutDonationsInput = {
   projectFunds?: Prisma.ProjectFundUpdateManyWithoutProjectNestedInput
   monetaryAids?: Prisma.ProjectMonetaryAidUpdateManyWithoutProjectNestedInput
   inventoryTransactions?: Prisma.InventoryTransactionUpdateManyWithoutProjectNestedInput
+  volunteerAssignments?: Prisma.VolunteerAssignmentUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectUncheckedUpdateWithoutDonationsInput = {
@@ -1160,6 +1288,7 @@ export type ProjectUncheckedUpdateWithoutDonationsInput = {
   projectFunds?: Prisma.ProjectFundUncheckedUpdateManyWithoutProjectNestedInput
   monetaryAids?: Prisma.ProjectMonetaryAidUncheckedUpdateManyWithoutProjectNestedInput
   inventoryTransactions?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutProjectNestedInput
+  volunteerAssignments?: Prisma.VolunteerAssignmentUncheckedUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectCreateWithoutInventoryTransactionsInput = {
@@ -1177,6 +1306,7 @@ export type ProjectCreateWithoutInventoryTransactionsInput = {
   projectFunds?: Prisma.ProjectFundCreateNestedManyWithoutProjectInput
   monetaryAids?: Prisma.ProjectMonetaryAidCreateNestedManyWithoutProjectInput
   donations?: Prisma.DonationCreateNestedManyWithoutProjectInput
+  volunteerAssignments?: Prisma.VolunteerAssignmentCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectUncheckedCreateWithoutInventoryTransactionsInput = {
@@ -1194,6 +1324,7 @@ export type ProjectUncheckedCreateWithoutInventoryTransactionsInput = {
   projectFunds?: Prisma.ProjectFundUncheckedCreateNestedManyWithoutProjectInput
   monetaryAids?: Prisma.ProjectMonetaryAidUncheckedCreateNestedManyWithoutProjectInput
   donations?: Prisma.DonationUncheckedCreateNestedManyWithoutProjectInput
+  volunteerAssignments?: Prisma.VolunteerAssignmentUncheckedCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectCreateOrConnectWithoutInventoryTransactionsInput = {
@@ -1227,6 +1358,7 @@ export type ProjectUpdateWithoutInventoryTransactionsInput = {
   projectFunds?: Prisma.ProjectFundUpdateManyWithoutProjectNestedInput
   monetaryAids?: Prisma.ProjectMonetaryAidUpdateManyWithoutProjectNestedInput
   donations?: Prisma.DonationUpdateManyWithoutProjectNestedInput
+  volunteerAssignments?: Prisma.VolunteerAssignmentUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectUncheckedUpdateWithoutInventoryTransactionsInput = {
@@ -1244,6 +1376,7 @@ export type ProjectUncheckedUpdateWithoutInventoryTransactionsInput = {
   projectFunds?: Prisma.ProjectFundUncheckedUpdateManyWithoutProjectNestedInput
   monetaryAids?: Prisma.ProjectMonetaryAidUncheckedUpdateManyWithoutProjectNestedInput
   donations?: Prisma.DonationUncheckedUpdateManyWithoutProjectNestedInput
+  volunteerAssignments?: Prisma.VolunteerAssignmentUncheckedUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectCreateWithoutProjectFundsInput = {
@@ -1261,6 +1394,7 @@ export type ProjectCreateWithoutProjectFundsInput = {
   monetaryAids?: Prisma.ProjectMonetaryAidCreateNestedManyWithoutProjectInput
   inventoryTransactions?: Prisma.InventoryTransactionCreateNestedManyWithoutProjectInput
   donations?: Prisma.DonationCreateNestedManyWithoutProjectInput
+  volunteerAssignments?: Prisma.VolunteerAssignmentCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectUncheckedCreateWithoutProjectFundsInput = {
@@ -1278,6 +1412,7 @@ export type ProjectUncheckedCreateWithoutProjectFundsInput = {
   monetaryAids?: Prisma.ProjectMonetaryAidUncheckedCreateNestedManyWithoutProjectInput
   inventoryTransactions?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutProjectInput
   donations?: Prisma.DonationUncheckedCreateNestedManyWithoutProjectInput
+  volunteerAssignments?: Prisma.VolunteerAssignmentUncheckedCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectCreateOrConnectWithoutProjectFundsInput = {
@@ -1311,6 +1446,7 @@ export type ProjectUpdateWithoutProjectFundsInput = {
   monetaryAids?: Prisma.ProjectMonetaryAidUpdateManyWithoutProjectNestedInput
   inventoryTransactions?: Prisma.InventoryTransactionUpdateManyWithoutProjectNestedInput
   donations?: Prisma.DonationUpdateManyWithoutProjectNestedInput
+  volunteerAssignments?: Prisma.VolunteerAssignmentUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectUncheckedUpdateWithoutProjectFundsInput = {
@@ -1328,6 +1464,7 @@ export type ProjectUncheckedUpdateWithoutProjectFundsInput = {
   monetaryAids?: Prisma.ProjectMonetaryAidUncheckedUpdateManyWithoutProjectNestedInput
   inventoryTransactions?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutProjectNestedInput
   donations?: Prisma.DonationUncheckedUpdateManyWithoutProjectNestedInput
+  volunteerAssignments?: Prisma.VolunteerAssignmentUncheckedUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectCreateManyCreatedByInput = {
@@ -1367,6 +1504,7 @@ export type ProjectUpdateWithoutCreatedByInput = {
   monetaryAids?: Prisma.ProjectMonetaryAidUpdateManyWithoutProjectNestedInput
   inventoryTransactions?: Prisma.InventoryTransactionUpdateManyWithoutProjectNestedInput
   donations?: Prisma.DonationUpdateManyWithoutProjectNestedInput
+  volunteerAssignments?: Prisma.VolunteerAssignmentUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectUncheckedUpdateWithoutCreatedByInput = {
@@ -1384,6 +1522,7 @@ export type ProjectUncheckedUpdateWithoutCreatedByInput = {
   monetaryAids?: Prisma.ProjectMonetaryAidUncheckedUpdateManyWithoutProjectNestedInput
   inventoryTransactions?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutProjectNestedInput
   donations?: Prisma.DonationUncheckedUpdateManyWithoutProjectNestedInput
+  volunteerAssignments?: Prisma.VolunteerAssignmentUncheckedUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectUncheckedUpdateManyWithoutCreatedByInput = {
@@ -1412,6 +1551,7 @@ export type ProjectUpdateWithoutProjectManagerInput = {
   monetaryAids?: Prisma.ProjectMonetaryAidUpdateManyWithoutProjectNestedInput
   inventoryTransactions?: Prisma.InventoryTransactionUpdateManyWithoutProjectNestedInput
   donations?: Prisma.DonationUpdateManyWithoutProjectNestedInput
+  volunteerAssignments?: Prisma.VolunteerAssignmentUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectUncheckedUpdateWithoutProjectManagerInput = {
@@ -1429,6 +1569,7 @@ export type ProjectUncheckedUpdateWithoutProjectManagerInput = {
   monetaryAids?: Prisma.ProjectMonetaryAidUncheckedUpdateManyWithoutProjectNestedInput
   inventoryTransactions?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutProjectNestedInput
   donations?: Prisma.DonationUncheckedUpdateManyWithoutProjectNestedInput
+  volunteerAssignments?: Prisma.VolunteerAssignmentUncheckedUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectUncheckedUpdateManyWithoutProjectManagerInput = {
@@ -1454,6 +1595,7 @@ export type ProjectCountOutputType = {
   monetaryAids: number
   inventoryTransactions: number
   donations: number
+  volunteerAssignments: number
 }
 
 export type ProjectCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1463,6 +1605,7 @@ export type ProjectCountOutputTypeSelect<ExtArgs extends runtime.Types.Extension
   monetaryAids?: boolean | ProjectCountOutputTypeCountMonetaryAidsArgs
   inventoryTransactions?: boolean | ProjectCountOutputTypeCountInventoryTransactionsArgs
   donations?: boolean | ProjectCountOutputTypeCountDonationsArgs
+  volunteerAssignments?: boolean | ProjectCountOutputTypeCountVolunteerAssignmentsArgs
 }
 
 /**
@@ -1517,6 +1660,13 @@ export type ProjectCountOutputTypeCountDonationsArgs<ExtArgs extends runtime.Typ
   where?: Prisma.DonationWhereInput
 }
 
+/**
+ * ProjectCountOutputType without action
+ */
+export type ProjectCountOutputTypeCountVolunteerAssignmentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.VolunteerAssignmentWhereInput
+}
+
 
 export type ProjectSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1536,6 +1686,7 @@ export type ProjectSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   monetaryAids?: boolean | Prisma.Project$monetaryAidsArgs<ExtArgs>
   inventoryTransactions?: boolean | Prisma.Project$inventoryTransactionsArgs<ExtArgs>
   donations?: boolean | Prisma.Project$donationsArgs<ExtArgs>
+  volunteerAssignments?: boolean | Prisma.Project$volunteerAssignmentsArgs<ExtArgs>
   _count?: boolean | Prisma.ProjectCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["project"]>
 
@@ -1589,6 +1740,7 @@ export type ProjectInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs
   monetaryAids?: boolean | Prisma.Project$monetaryAidsArgs<ExtArgs>
   inventoryTransactions?: boolean | Prisma.Project$inventoryTransactionsArgs<ExtArgs>
   donations?: boolean | Prisma.Project$donationsArgs<ExtArgs>
+  volunteerAssignments?: boolean | Prisma.Project$volunteerAssignmentsArgs<ExtArgs>
   _count?: boolean | Prisma.ProjectCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type ProjectIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1611,6 +1763,7 @@ export type $ProjectPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     monetaryAids: Prisma.$ProjectMonetaryAidPayload<ExtArgs>[]
     inventoryTransactions: Prisma.$InventoryTransactionPayload<ExtArgs>[]
     donations: Prisma.$DonationPayload<ExtArgs>[]
+    volunteerAssignments: Prisma.$VolunteerAssignmentPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: bigint
@@ -2024,6 +2177,7 @@ export interface Prisma__ProjectClient<T, Null = never, ExtArgs extends runtime.
   monetaryAids<T extends Prisma.Project$monetaryAidsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Project$monetaryAidsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProjectMonetaryAidPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   inventoryTransactions<T extends Prisma.Project$inventoryTransactionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Project$inventoryTransactionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InventoryTransactionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   donations<T extends Prisma.Project$donationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Project$donationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DonationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  volunteerAssignments<T extends Prisma.Project$volunteerAssignmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Project$volunteerAssignmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$VolunteerAssignmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2623,6 +2777,30 @@ export type Project$donationsArgs<ExtArgs extends runtime.Types.Extensions.Inter
   take?: number
   skip?: number
   distinct?: Prisma.DonationScalarFieldEnum | Prisma.DonationScalarFieldEnum[]
+}
+
+/**
+ * Project.volunteerAssignments
+ */
+export type Project$volunteerAssignmentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the VolunteerAssignment
+   */
+  select?: Prisma.VolunteerAssignmentSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the VolunteerAssignment
+   */
+  omit?: Prisma.VolunteerAssignmentOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.VolunteerAssignmentInclude<ExtArgs> | null
+  where?: Prisma.VolunteerAssignmentWhereInput
+  orderBy?: Prisma.VolunteerAssignmentOrderByWithRelationInput | Prisma.VolunteerAssignmentOrderByWithRelationInput[]
+  cursor?: Prisma.VolunteerAssignmentWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.VolunteerAssignmentScalarFieldEnum | Prisma.VolunteerAssignmentScalarFieldEnum[]
 }
 
 /**

@@ -27,6 +27,7 @@ export async function seedSalaries(prisma: PrismaClient) {
 
   const salaryMap: Record<UserRole, number> = {
     [UserRole.ADMIN]: 1500,
+    [UserRole.HR]: 1200,
     [UserRole.FINANCE_MANAGER]: 1200,
     [UserRole.INVENTORY_MANAGER]: 1000,
     [UserRole.BRANCH_MANAGER]: 1100,

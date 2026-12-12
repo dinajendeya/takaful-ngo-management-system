@@ -20,12 +20,13 @@ export const generatePayroll = async (
 export const findAll = async (req: Request, res: Response) => {
   const result = await paymentService.listPayments(
     req.query as unknown as ListPaymentsQuery,
+    req.user!,
   );
   return res.status(200).json({ success: true, ...serialize(result) });
 };
 
 export const findOne = async (req: Request<PaymentParams>, res: Response) => {
-  const payment = await paymentService.getPaymentById(req.params.id);
+  const payment = await paymentService.getPaymentById(req.params.id, req.user!);
   return res.status(200).json({ success: true, data: serialize(payment) });
 };
 

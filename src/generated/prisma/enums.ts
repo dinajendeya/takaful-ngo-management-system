@@ -23,7 +23,8 @@ export type GazaGovernorate = (typeof GazaGovernorate)[keyof typeof GazaGovernor
 export const PrincipalType = {
   USER: 'USER',
   FAMILY: 'FAMILY',
-  DONOR: 'DONOR'
+  DONOR: 'DONOR',
+  VOLUNTEER: 'VOLUNTEER'
 } as const
 
 export type PrincipalType = (typeof PrincipalType)[keyof typeof PrincipalType]
@@ -31,6 +32,7 @@ export type PrincipalType = (typeof PrincipalType)[keyof typeof PrincipalType]
 
 export const UserRole = {
   ADMIN: 'ADMIN',
+  HR: 'HR',
   BRANCH_MANAGER: 'BRANCH_MANAGER',
   FIELD_RESEARCHER: 'FIELD_RESEARCHER',
   INVENTORY_MANAGER: 'INVENTORY_MANAGER',
@@ -49,6 +51,16 @@ export const FamilyStatus = {
 } as const
 
 export type FamilyStatus = (typeof FamilyStatus)[keyof typeof FamilyStatus]
+
+
+export const VolunteerStatus = {
+  PENDING: 'PENDING',
+  APPROVED: 'APPROVED',
+  REJECTED: 'REJECTED',
+  CANCELLED: 'CANCELLED'
+} as const
+
+export type VolunteerStatus = (typeof VolunteerStatus)[keyof typeof VolunteerStatus]
 
 
 export const Gender = {
@@ -183,7 +195,6 @@ export type ParcelTemplateStatus = (typeof ParcelTemplateStatus)[keyof typeof Pa
 export const ProjectStatus = {
   DRAFT: 'DRAFT',
   ACTIVE: 'ACTIVE',
-  PAUSED: 'PAUSED',
   COMPLETED: 'COMPLETED',
   CANCELLED: 'CANCELLED'
 } as const
@@ -194,7 +205,6 @@ export type ProjectStatus = (typeof ProjectStatus)[keyof typeof ProjectStatus]
 export const ProjectParcelStatus = {
   PENDING: 'PENDING',
   ACTIVE: 'ACTIVE',
-  PAUSED: 'PAUSED',
   COMPLETED: 'COMPLETED',
   CANCELLED: 'CANCELLED'
 } as const
@@ -335,7 +345,8 @@ export const AuditAction = {
   ADJUSTMENT: 'ADJUSTMENT',
   PROCESS: 'PROCESS',
   PAY_SALARY: 'PAY_SALARY',
-  EXPENSE: 'EXPENSE'
+  EXPENSE: 'EXPENSE',
+  ASSIGN: 'ASSIGN'
 } as const
 
 export type AuditAction = (typeof AuditAction)[keyof typeof AuditAction]
@@ -363,7 +374,9 @@ export const AuditEntityType = {
   EXPENSE_CATEGORY: 'EXPENSE_CATEGORY',
   FINANCIAL_TRANSACTION: 'FINANCIAL_TRANSACTION',
   SALARY: 'SALARY',
-  EXPENSE: 'EXPENSE'
+  EXPENSE: 'EXPENSE',
+  VOLUNTEER: 'VOLUNTEER',
+  VOLUNTEER_ASSIGNMENT: 'VOLUNTEER_ASSIGNMENT'
 } as const
 
 export type AuditEntityType = (typeof AuditEntityType)[keyof typeof AuditEntityType]

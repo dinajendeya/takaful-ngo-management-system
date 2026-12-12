@@ -15,4 +15,5 @@ export const createProjectExpenseSchema = z.object({
 export const listProjectExpensesQuerySchema = z.object({
   projectFundId: idSchema.optional(),
   category: z.enum(ProjectExpenseCategory).optional(),
+  volunteerId: idSchema.optional(),
 }).extend(paginationSchema.shape);

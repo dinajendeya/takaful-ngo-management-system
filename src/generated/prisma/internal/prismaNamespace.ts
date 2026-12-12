@@ -402,6 +402,7 @@ export const ModelName = {
   Address: 'Address',
   Family: 'Family',
   FamilyMember: 'FamilyMember',
+  Volunteer: 'Volunteer',
   FamilyAssessment: 'FamilyAssessment',
   FamilyRequest: 'FamilyRequest',
   Category: 'Category',
@@ -412,6 +413,7 @@ export const ModelName = {
   ParcelTemplate: 'ParcelTemplate',
   ParcelItem: 'ParcelItem',
   Project: 'Project',
+  VolunteerAssignment: 'VolunteerAssignment',
   ProjectParcelAid: 'ProjectParcelAid',
   ProjectParcelAllocation: 'ProjectParcelAllocation',
   Distribution: 'Distribution',
@@ -450,7 +452,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "branch" | "user" | "address" | "family" | "familyMember" | "familyAssessment" | "familyRequest" | "category" | "item" | "inventory" | "inventoryParcel" | "inventoryItem" | "parcelTemplate" | "parcelItem" | "project" | "projectParcelAid" | "projectParcelAllocation" | "distribution" | "familyReceivedParcel" | "projectMonetaryAid" | "familyReceivedMonetary" | "donor" | "donorAccount" | "donation" | "donationMonetary" | "donationItem" | "donationParcel" | "inventoryTransaction" | "inventoryTransactionItem" | "inventoryTransactionParcel" | "financialAccount" | "expense" | "financialTransaction" | "userSalary" | "salaryPayment" | "projectFund" | "projectExpense" | "auditLog"
+    modelProps: "branch" | "user" | "address" | "family" | "familyMember" | "volunteer" | "familyAssessment" | "familyRequest" | "category" | "item" | "inventory" | "inventoryParcel" | "inventoryItem" | "parcelTemplate" | "parcelItem" | "project" | "volunteerAssignment" | "projectParcelAid" | "projectParcelAllocation" | "distribution" | "familyReceivedParcel" | "projectMonetaryAid" | "familyReceivedMonetary" | "donor" | "donorAccount" | "donation" | "donationMonetary" | "donationItem" | "donationParcel" | "inventoryTransaction" | "inventoryTransactionItem" | "inventoryTransactionParcel" | "financialAccount" | "expense" | "financialTransaction" | "userSalary" | "salaryPayment" | "projectFund" | "projectExpense" | "auditLog"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -821,6 +823,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.FamilyMemberCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.FamilyMemberCountAggregateOutputType> | number
+        }
+      }
+    }
+    Volunteer: {
+      payload: Prisma.$VolunteerPayload<ExtArgs>
+      fields: Prisma.VolunteerFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.VolunteerFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VolunteerPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.VolunteerFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VolunteerPayload>
+        }
+        findFirst: {
+          args: Prisma.VolunteerFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VolunteerPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.VolunteerFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VolunteerPayload>
+        }
+        findMany: {
+          args: Prisma.VolunteerFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VolunteerPayload>[]
+        }
+        create: {
+          args: Prisma.VolunteerCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VolunteerPayload>
+        }
+        createMany: {
+          args: Prisma.VolunteerCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.VolunteerCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VolunteerPayload>[]
+        }
+        delete: {
+          args: Prisma.VolunteerDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VolunteerPayload>
+        }
+        update: {
+          args: Prisma.VolunteerUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VolunteerPayload>
+        }
+        deleteMany: {
+          args: Prisma.VolunteerDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.VolunteerUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.VolunteerUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VolunteerPayload>[]
+        }
+        upsert: {
+          args: Prisma.VolunteerUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VolunteerPayload>
+        }
+        aggregate: {
+          args: Prisma.VolunteerAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateVolunteer>
+        }
+        groupBy: {
+          args: Prisma.VolunteerGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.VolunteerGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.VolunteerCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.VolunteerCountAggregateOutputType> | number
         }
       }
     }
@@ -1561,6 +1637,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.ProjectCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.ProjectCountAggregateOutputType> | number
+        }
+      }
+    }
+    VolunteerAssignment: {
+      payload: Prisma.$VolunteerAssignmentPayload<ExtArgs>
+      fields: Prisma.VolunteerAssignmentFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.VolunteerAssignmentFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VolunteerAssignmentPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.VolunteerAssignmentFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VolunteerAssignmentPayload>
+        }
+        findFirst: {
+          args: Prisma.VolunteerAssignmentFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VolunteerAssignmentPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.VolunteerAssignmentFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VolunteerAssignmentPayload>
+        }
+        findMany: {
+          args: Prisma.VolunteerAssignmentFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VolunteerAssignmentPayload>[]
+        }
+        create: {
+          args: Prisma.VolunteerAssignmentCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VolunteerAssignmentPayload>
+        }
+        createMany: {
+          args: Prisma.VolunteerAssignmentCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.VolunteerAssignmentCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VolunteerAssignmentPayload>[]
+        }
+        delete: {
+          args: Prisma.VolunteerAssignmentDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VolunteerAssignmentPayload>
+        }
+        update: {
+          args: Prisma.VolunteerAssignmentUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VolunteerAssignmentPayload>
+        }
+        deleteMany: {
+          args: Prisma.VolunteerAssignmentDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.VolunteerAssignmentUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.VolunteerAssignmentUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VolunteerAssignmentPayload>[]
+        }
+        upsert: {
+          args: Prisma.VolunteerAssignmentUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VolunteerAssignmentPayload>
+        }
+        aggregate: {
+          args: Prisma.VolunteerAssignmentAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateVolunteerAssignment>
+        }
+        groupBy: {
+          args: Prisma.VolunteerAssignmentGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.VolunteerAssignmentGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.VolunteerAssignmentCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.VolunteerAssignmentCountAggregateOutputType> | number
         }
       }
     }
@@ -3402,6 +3552,22 @@ export const FamilyMemberScalarFieldEnum = {
 export type FamilyMemberScalarFieldEnum = (typeof FamilyMemberScalarFieldEnum)[keyof typeof FamilyMemberScalarFieldEnum]
 
 
+export const VolunteerScalarFieldEnum = {
+  id: 'id',
+  fullName: 'fullName',
+  email: 'email',
+  phone: 'phone',
+  skills: 'skills',
+  status: 'status',
+  createdAt: 'createdAt',
+  reviewedById: 'reviewedById',
+  reviewedAt: 'reviewedAt',
+  rejectionReason: 'rejectionReason'
+} as const
+
+export type VolunteerScalarFieldEnum = (typeof VolunteerScalarFieldEnum)[keyof typeof VolunteerScalarFieldEnum]
+
+
 export const FamilyAssessmentScalarFieldEnum = {
   id: 'id',
   familyId: 'familyId',
@@ -3531,6 +3697,18 @@ export const ProjectScalarFieldEnum = {
 } as const
 
 export type ProjectScalarFieldEnum = (typeof ProjectScalarFieldEnum)[keyof typeof ProjectScalarFieldEnum]
+
+
+export const VolunteerAssignmentScalarFieldEnum = {
+  id: 'id',
+  volunteerId: 'volunteerId',
+  projectId: 'projectId',
+  assignedById: 'assignedById',
+  assignedAt: 'assignedAt',
+  notes: 'notes'
+} as const
+
+export type VolunteerAssignmentScalarFieldEnum = (typeof VolunteerAssignmentScalarFieldEnum)[keyof typeof VolunteerAssignmentScalarFieldEnum]
 
 
 export const ProjectParcelAidScalarFieldEnum = {
@@ -3804,6 +3982,7 @@ export const ProjectExpenseScalarFieldEnum = {
   id: 'id',
   projectFundId: 'projectFundId',
   familyReceivedMonetaryId: 'familyReceivedMonetaryId',
+  volunteerId: 'volunteerId',
   category: 'category',
   amount: 'amount',
   description: 'description',
@@ -3823,8 +4002,6 @@ export const AuditLogScalarFieldEnum = {
   entityId: 'entityId',
   oldValues: 'oldValues',
   newValues: 'newValues',
-  ipAddress: 'ipAddress',
-  userAgent: 'userAgent',
   createdAt: 'createdAt'
 } as const
 
@@ -4057,6 +4234,20 @@ export type EnumMaritalStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$Pr
  * Reference to a field of type 'MaritalStatus[]'
  */
 export type ListEnumMaritalStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'MaritalStatus[]'>
+    
+
+
+/**
+ * Reference to a field of type 'VolunteerStatus'
+ */
+export type EnumVolunteerStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'VolunteerStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'VolunteerStatus[]'
+ */
+export type ListEnumVolunteerStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'VolunteerStatus[]'>
     
 
 
@@ -4537,6 +4728,7 @@ export type GlobalOmitConfig = {
   address?: Prisma.AddressOmit
   family?: Prisma.FamilyOmit
   familyMember?: Prisma.FamilyMemberOmit
+  volunteer?: Prisma.VolunteerOmit
   familyAssessment?: Prisma.FamilyAssessmentOmit
   familyRequest?: Prisma.FamilyRequestOmit
   category?: Prisma.CategoryOmit
@@ -4547,6 +4739,7 @@ export type GlobalOmitConfig = {
   parcelTemplate?: Prisma.ParcelTemplateOmit
   parcelItem?: Prisma.ParcelItemOmit
   project?: Prisma.ProjectOmit
+  volunteerAssignment?: Prisma.VolunteerAssignmentOmit
   projectParcelAid?: Prisma.ProjectParcelAidOmit
   projectParcelAllocation?: Prisma.ProjectParcelAllocationOmit
   distribution?: Prisma.DistributionOmit

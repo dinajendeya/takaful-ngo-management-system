@@ -322,9 +322,9 @@ export const recalculateParcelStatus = async (
   const totalBeneficiaries = totals._sum.beneficiariesCount ?? 0;
   const status = totalBeneficiaries >= projectParcel.targetQuantity
     ? ProjectParcelStatus.COMPLETED
-    : totalAvailable === 0
-      ? ProjectParcelStatus.PAUSED
-      : ProjectParcelStatus.ACTIVE;
+    : totalAvailable > 0 || totalBeneficiaries > 0
+      ? ProjectParcelStatus.ACTIVE
+      : ProjectParcelStatus.PENDING;
   await tx.projectParcelAid.update({ where: { id: projectParcelId }, data: { status } });
   return status;
 };
@@ -335,11 +335,6 @@ export const evaluateProjectStatus = (statuses: ProjectParcelState[]): ProjectSt
   if (statuses.every((status) => status === ProjectParcelStatus.COMPLETED || status === ProjectParcelStatus.CANCELLED)) {
     return ProjectStatus.COMPLETED;
   }
-  if (statuses.every((status) =>
-    status === ProjectParcelStatus.COMPLETED
-    || status === ProjectParcelStatus.PAUSED
-    || status === ProjectParcelStatus.CANCELLED
-  )) return ProjectStatus.PAUSED;
   return ProjectStatus.ACTIVE;
 };
 
@@ -447,11 +442,9 @@ export const updateAid = async (
     ? ProjectParcelStatus.CANCELLED
     : beneficiaries >= targetQuantity
       ? ProjectParcelStatus.COMPLETED
-      : available > 0
+      : available > 0 || beneficiaries > 0
         ? ProjectParcelStatus.ACTIVE
-        : beneficiaries > 0
-          ? ProjectParcelStatus.PAUSED
-          : ProjectParcelStatus.PENDING;
+        : ProjectParcelStatus.PENDING;
 
   const aid = await tx.projectParcelAid.update({
     where: { id: aidId },

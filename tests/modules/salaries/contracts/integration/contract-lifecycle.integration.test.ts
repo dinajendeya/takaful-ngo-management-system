@@ -22,9 +22,11 @@ const contractPayload = (userId: string) => ({
 describe("salary contract lifecycle", () => {
   it("allows administrators and finance managers to create contracts and rejects other roles", async () => {
     const admin = await createTestUser({ role: UserRole.ADMIN });
+    const hr = await createTestUser({ role: UserRole.HR });
     const financeManager = await createTestUser({ role: UserRole.FINANCE_MANAGER });
     const distributor = await createTestUser({ role: UserRole.DISTRIBUTOR });
     const adminContractUser = await createTestUser();
+    const hrContractUser = await createTestUser();
     const financeContractUser = await createTestUser();
 
     await request(app)
@@ -32,6 +34,13 @@ describe("salary contract lifecycle", () => {
       .set("Authorization", `Bearer ${createTestAccessToken(admin)}`)
       .send(contractPayload(adminContractUser.id.toString()))
       .expect(201);
+
+    const hrContract = await request(app)
+      .post("/api/salaries/contracts")
+      .set("Authorization", `Bearer ${createTestAccessToken(hr)}`)
+      .send(contractPayload(hrContractUser.id.toString()))
+      .expect(201);
+    expect(hrContract.body.success).toBe(true);
 
     await request(app)
       .post("/api/salaries/contracts")
@@ -45,6 +54,26 @@ describe("salary contract lifecycle", () => {
       .send(contractPayload(adminContractUser.id.toString()))
       .expect(403);
     expectApiError(rejected);
+  });
+
+  it("allows HR to view salary contracts", async () => {
+    const admin = await createTestUser({ role: UserRole.ADMIN });
+    const hr = await createTestUser({ role: UserRole.HR });
+    const employee = await createTestUser();
+    await request(app)
+      .post("/api/salaries/contracts")
+      .set("Authorization", `Bearer ${createTestAccessToken(admin)}`)
+      .send(contractPayload(employee.id.toString()))
+      .expect(201);
+
+    const response = await request(app)
+      .get(`/api/salaries/contracts/${employee.id}`)
+      .set("Authorization", `Bearer ${createTestAccessToken(hr)}`)
+      .expect(200);
+    expect(response.body.data).toMatchObject({
+      userId: employee.id.toString(),
+      currency: "USD",
+    });
   });
 
   it("returns the active contract for the requested user", async () => {
