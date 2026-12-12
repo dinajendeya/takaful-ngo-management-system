@@ -636,6 +636,7 @@ export const ProjectExpenseScalarFieldEnum = {
   id: 'id',
   projectFundId: 'projectFundId',
   familyReceivedMonetaryId: 'familyReceivedMonetaryId',
+  volunteerId: 'volunteerId',
   category: 'category',
   amount: 'amount',
   description: 'description',

@@ -262,6 +262,7 @@ export type VolunteerWhereInput = {
   rejectionReason?: Prisma.StringNullableFilter<"Volunteer"> | string | null
   reviewedBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   assignments?: Prisma.VolunteerAssignmentListRelationFilter
+  projectExpenses?: Prisma.ProjectExpenseListRelationFilter
 }
 
 export type VolunteerOrderByWithRelationInput = {
@@ -277,6 +278,7 @@ export type VolunteerOrderByWithRelationInput = {
   rejectionReason?: Prisma.SortOrderInput | Prisma.SortOrder
   reviewedBy?: Prisma.UserOrderByWithRelationInput
   assignments?: Prisma.VolunteerAssignmentOrderByRelationAggregateInput
+  projectExpenses?: Prisma.ProjectExpenseOrderByRelationAggregateInput
 }
 
 export type VolunteerWhereUniqueInput = Prisma.AtLeast<{
@@ -295,6 +297,7 @@ export type VolunteerWhereUniqueInput = Prisma.AtLeast<{
   rejectionReason?: Prisma.StringNullableFilter<"Volunteer"> | string | null
   reviewedBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   assignments?: Prisma.VolunteerAssignmentListRelationFilter
+  projectExpenses?: Prisma.ProjectExpenseListRelationFilter
 }, "id" | "email">
 
 export type VolunteerOrderByWithAggregationInput = {
@@ -343,6 +346,7 @@ export type VolunteerCreateInput = {
   rejectionReason?: string | null
   reviewedBy?: Prisma.UserCreateNestedOneWithoutReviewedVolunteersInput
   assignments?: Prisma.VolunteerAssignmentCreateNestedManyWithoutVolunteerInput
+  projectExpenses?: Prisma.ProjectExpenseCreateNestedManyWithoutVolunteerInput
 }
 
 export type VolunteerUncheckedCreateInput = {
@@ -357,6 +361,7 @@ export type VolunteerUncheckedCreateInput = {
   reviewedAt?: Date | string | null
   rejectionReason?: string | null
   assignments?: Prisma.VolunteerAssignmentUncheckedCreateNestedManyWithoutVolunteerInput
+  projectExpenses?: Prisma.ProjectExpenseUncheckedCreateNestedManyWithoutVolunteerInput
 }
 
 export type VolunteerUpdateInput = {
@@ -371,6 +376,7 @@ export type VolunteerUpdateInput = {
   rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reviewedBy?: Prisma.UserUpdateOneWithoutReviewedVolunteersNestedInput
   assignments?: Prisma.VolunteerAssignmentUpdateManyWithoutVolunteerNestedInput
+  projectExpenses?: Prisma.ProjectExpenseUpdateManyWithoutVolunteerNestedInput
 }
 
 export type VolunteerUncheckedUpdateInput = {
@@ -385,6 +391,7 @@ export type VolunteerUncheckedUpdateInput = {
   reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   assignments?: Prisma.VolunteerAssignmentUncheckedUpdateManyWithoutVolunteerNestedInput
+  projectExpenses?: Prisma.ProjectExpenseUncheckedUpdateManyWithoutVolunteerNestedInput
 }
 
 export type VolunteerCreateManyInput = {
@@ -489,6 +496,11 @@ export type VolunteerScalarRelationFilter = {
   isNot?: Prisma.VolunteerWhereInput
 }
 
+export type VolunteerNullableScalarRelationFilter = {
+  is?: Prisma.VolunteerWhereInput | null
+  isNot?: Prisma.VolunteerWhereInput | null
+}
+
 export type VolunteerCreateNestedManyWithoutReviewedByInput = {
   create?: Prisma.XOR<Prisma.VolunteerCreateWithoutReviewedByInput, Prisma.VolunteerUncheckedCreateWithoutReviewedByInput> | Prisma.VolunteerCreateWithoutReviewedByInput[] | Prisma.VolunteerUncheckedCreateWithoutReviewedByInput[]
   connectOrCreate?: Prisma.VolunteerCreateOrConnectWithoutReviewedByInput | Prisma.VolunteerCreateOrConnectWithoutReviewedByInput[]
@@ -549,6 +561,22 @@ export type VolunteerUpdateOneRequiredWithoutAssignmentsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.VolunteerUpdateToOneWithWhereWithoutAssignmentsInput, Prisma.VolunteerUpdateWithoutAssignmentsInput>, Prisma.VolunteerUncheckedUpdateWithoutAssignmentsInput>
 }
 
+export type VolunteerCreateNestedOneWithoutProjectExpensesInput = {
+  create?: Prisma.XOR<Prisma.VolunteerCreateWithoutProjectExpensesInput, Prisma.VolunteerUncheckedCreateWithoutProjectExpensesInput>
+  connectOrCreate?: Prisma.VolunteerCreateOrConnectWithoutProjectExpensesInput
+  connect?: Prisma.VolunteerWhereUniqueInput
+}
+
+export type VolunteerUpdateOneWithoutProjectExpensesNestedInput = {
+  create?: Prisma.XOR<Prisma.VolunteerCreateWithoutProjectExpensesInput, Prisma.VolunteerUncheckedCreateWithoutProjectExpensesInput>
+  connectOrCreate?: Prisma.VolunteerCreateOrConnectWithoutProjectExpensesInput
+  upsert?: Prisma.VolunteerUpsertWithoutProjectExpensesInput
+  disconnect?: Prisma.VolunteerWhereInput | boolean
+  delete?: Prisma.VolunteerWhereInput | boolean
+  connect?: Prisma.VolunteerWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.VolunteerUpdateToOneWithWhereWithoutProjectExpensesInput, Prisma.VolunteerUpdateWithoutProjectExpensesInput>, Prisma.VolunteerUncheckedUpdateWithoutProjectExpensesInput>
+}
+
 export type VolunteerCreateWithoutReviewedByInput = {
   id?: bigint | number
   fullName: string
@@ -560,6 +588,7 @@ export type VolunteerCreateWithoutReviewedByInput = {
   reviewedAt?: Date | string | null
   rejectionReason?: string | null
   assignments?: Prisma.VolunteerAssignmentCreateNestedManyWithoutVolunteerInput
+  projectExpenses?: Prisma.ProjectExpenseCreateNestedManyWithoutVolunteerInput
 }
 
 export type VolunteerUncheckedCreateWithoutReviewedByInput = {
@@ -573,6 +602,7 @@ export type VolunteerUncheckedCreateWithoutReviewedByInput = {
   reviewedAt?: Date | string | null
   rejectionReason?: string | null
   assignments?: Prisma.VolunteerAssignmentUncheckedCreateNestedManyWithoutVolunteerInput
+  projectExpenses?: Prisma.ProjectExpenseUncheckedCreateNestedManyWithoutVolunteerInput
 }
 
 export type VolunteerCreateOrConnectWithoutReviewedByInput = {
@@ -628,6 +658,7 @@ export type VolunteerCreateWithoutAssignmentsInput = {
   reviewedAt?: Date | string | null
   rejectionReason?: string | null
   reviewedBy?: Prisma.UserCreateNestedOneWithoutReviewedVolunteersInput
+  projectExpenses?: Prisma.ProjectExpenseCreateNestedManyWithoutVolunteerInput
 }
 
 export type VolunteerUncheckedCreateWithoutAssignmentsInput = {
@@ -641,6 +672,7 @@ export type VolunteerUncheckedCreateWithoutAssignmentsInput = {
   reviewedById?: bigint | number | null
   reviewedAt?: Date | string | null
   rejectionReason?: string | null
+  projectExpenses?: Prisma.ProjectExpenseUncheckedCreateNestedManyWithoutVolunteerInput
 }
 
 export type VolunteerCreateOrConnectWithoutAssignmentsInput = {
@@ -670,6 +702,7 @@ export type VolunteerUpdateWithoutAssignmentsInput = {
   reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reviewedBy?: Prisma.UserUpdateOneWithoutReviewedVolunteersNestedInput
+  projectExpenses?: Prisma.ProjectExpenseUpdateManyWithoutVolunteerNestedInput
 }
 
 export type VolunteerUncheckedUpdateWithoutAssignmentsInput = {
@@ -683,6 +716,79 @@ export type VolunteerUncheckedUpdateWithoutAssignmentsInput = {
   reviewedById?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  projectExpenses?: Prisma.ProjectExpenseUncheckedUpdateManyWithoutVolunteerNestedInput
+}
+
+export type VolunteerCreateWithoutProjectExpensesInput = {
+  id?: bigint | number
+  fullName: string
+  email: string
+  phone: string
+  skills?: string | null
+  status?: $Enums.VolunteerStatus
+  createdAt?: Date | string
+  reviewedAt?: Date | string | null
+  rejectionReason?: string | null
+  reviewedBy?: Prisma.UserCreateNestedOneWithoutReviewedVolunteersInput
+  assignments?: Prisma.VolunteerAssignmentCreateNestedManyWithoutVolunteerInput
+}
+
+export type VolunteerUncheckedCreateWithoutProjectExpensesInput = {
+  id?: bigint | number
+  fullName: string
+  email: string
+  phone: string
+  skills?: string | null
+  status?: $Enums.VolunteerStatus
+  createdAt?: Date | string
+  reviewedById?: bigint | number | null
+  reviewedAt?: Date | string | null
+  rejectionReason?: string | null
+  assignments?: Prisma.VolunteerAssignmentUncheckedCreateNestedManyWithoutVolunteerInput
+}
+
+export type VolunteerCreateOrConnectWithoutProjectExpensesInput = {
+  where: Prisma.VolunteerWhereUniqueInput
+  create: Prisma.XOR<Prisma.VolunteerCreateWithoutProjectExpensesInput, Prisma.VolunteerUncheckedCreateWithoutProjectExpensesInput>
+}
+
+export type VolunteerUpsertWithoutProjectExpensesInput = {
+  update: Prisma.XOR<Prisma.VolunteerUpdateWithoutProjectExpensesInput, Prisma.VolunteerUncheckedUpdateWithoutProjectExpensesInput>
+  create: Prisma.XOR<Prisma.VolunteerCreateWithoutProjectExpensesInput, Prisma.VolunteerUncheckedCreateWithoutProjectExpensesInput>
+  where?: Prisma.VolunteerWhereInput
+}
+
+export type VolunteerUpdateToOneWithWhereWithoutProjectExpensesInput = {
+  where?: Prisma.VolunteerWhereInput
+  data: Prisma.XOR<Prisma.VolunteerUpdateWithoutProjectExpensesInput, Prisma.VolunteerUncheckedUpdateWithoutProjectExpensesInput>
+}
+
+export type VolunteerUpdateWithoutProjectExpensesInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  fullName?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  skills?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumVolunteerStatusFieldUpdateOperationsInput | $Enums.VolunteerStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewedBy?: Prisma.UserUpdateOneWithoutReviewedVolunteersNestedInput
+  assignments?: Prisma.VolunteerAssignmentUpdateManyWithoutVolunteerNestedInput
+}
+
+export type VolunteerUncheckedUpdateWithoutProjectExpensesInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  fullName?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  skills?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumVolunteerStatusFieldUpdateOperationsInput | $Enums.VolunteerStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  reviewedById?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  assignments?: Prisma.VolunteerAssignmentUncheckedUpdateManyWithoutVolunteerNestedInput
 }
 
 export type VolunteerCreateManyReviewedByInput = {
@@ -708,6 +814,7 @@ export type VolunteerUpdateWithoutReviewedByInput = {
   reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   assignments?: Prisma.VolunteerAssignmentUpdateManyWithoutVolunteerNestedInput
+  projectExpenses?: Prisma.ProjectExpenseUpdateManyWithoutVolunteerNestedInput
 }
 
 export type VolunteerUncheckedUpdateWithoutReviewedByInput = {
@@ -721,6 +828,7 @@ export type VolunteerUncheckedUpdateWithoutReviewedByInput = {
   reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   assignments?: Prisma.VolunteerAssignmentUncheckedUpdateManyWithoutVolunteerNestedInput
+  projectExpenses?: Prisma.ProjectExpenseUncheckedUpdateManyWithoutVolunteerNestedInput
 }
 
 export type VolunteerUncheckedUpdateManyWithoutReviewedByInput = {
@@ -742,10 +850,12 @@ export type VolunteerUncheckedUpdateManyWithoutReviewedByInput = {
 
 export type VolunteerCountOutputType = {
   assignments: number
+  projectExpenses: number
 }
 
 export type VolunteerCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   assignments?: boolean | VolunteerCountOutputTypeCountAssignmentsArgs
+  projectExpenses?: boolean | VolunteerCountOutputTypeCountProjectExpensesArgs
 }
 
 /**
@@ -765,6 +875,13 @@ export type VolunteerCountOutputTypeCountAssignmentsArgs<ExtArgs extends runtime
   where?: Prisma.VolunteerAssignmentWhereInput
 }
 
+/**
+ * VolunteerCountOutputType without action
+ */
+export type VolunteerCountOutputTypeCountProjectExpensesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ProjectExpenseWhereInput
+}
+
 
 export type VolunteerSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -779,6 +896,7 @@ export type VolunteerSelect<ExtArgs extends runtime.Types.Extensions.InternalArg
   rejectionReason?: boolean
   reviewedBy?: boolean | Prisma.Volunteer$reviewedByArgs<ExtArgs>
   assignments?: boolean | Prisma.Volunteer$assignmentsArgs<ExtArgs>
+  projectExpenses?: boolean | Prisma.Volunteer$projectExpensesArgs<ExtArgs>
   _count?: boolean | Prisma.VolunteerCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["volunteer"]>
 
@@ -827,6 +945,7 @@ export type VolunteerOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs 
 export type VolunteerInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   reviewedBy?: boolean | Prisma.Volunteer$reviewedByArgs<ExtArgs>
   assignments?: boolean | Prisma.Volunteer$assignmentsArgs<ExtArgs>
+  projectExpenses?: boolean | Prisma.Volunteer$projectExpensesArgs<ExtArgs>
   _count?: boolean | Prisma.VolunteerCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type VolunteerIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -841,6 +960,7 @@ export type $VolunteerPayload<ExtArgs extends runtime.Types.Extensions.InternalA
   objects: {
     reviewedBy: Prisma.$UserPayload<ExtArgs> | null
     assignments: Prisma.$VolunteerAssignmentPayload<ExtArgs>[]
+    projectExpenses: Prisma.$ProjectExpensePayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: bigint
@@ -1249,6 +1369,7 @@ export interface Prisma__VolunteerClient<T, Null = never, ExtArgs extends runtim
   readonly [Symbol.toStringTag]: "PrismaPromise"
   reviewedBy<T extends Prisma.Volunteer$reviewedByArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Volunteer$reviewedByArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   assignments<T extends Prisma.Volunteer$assignmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Volunteer$assignmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$VolunteerAssignmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  projectExpenses<T extends Prisma.Volunteer$projectExpensesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Volunteer$projectExpensesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProjectExpensePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1729,6 +1850,30 @@ export type Volunteer$assignmentsArgs<ExtArgs extends runtime.Types.Extensions.I
   take?: number
   skip?: number
   distinct?: Prisma.VolunteerAssignmentScalarFieldEnum | Prisma.VolunteerAssignmentScalarFieldEnum[]
+}
+
+/**
+ * Volunteer.projectExpenses
+ */
+export type Volunteer$projectExpensesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ProjectExpense
+   */
+  select?: Prisma.ProjectExpenseSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ProjectExpense
+   */
+  omit?: Prisma.ProjectExpenseOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ProjectExpenseInclude<ExtArgs> | null
+  where?: Prisma.ProjectExpenseWhereInput
+  orderBy?: Prisma.ProjectExpenseOrderByWithRelationInput | Prisma.ProjectExpenseOrderByWithRelationInput[]
+  cursor?: Prisma.ProjectExpenseWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ProjectExpenseScalarFieldEnum | Prisma.ProjectExpenseScalarFieldEnum[]
 }
 
 /**

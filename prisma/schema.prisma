@@ -471,8 +471,9 @@ model Volunteer {
   reviewedAt      DateTime?       @map("reviewed_at")
   rejectionReason String?         @map("rejection_reason") @db.Text
 
-  reviewedBy  User?                 @relation("VolunteerReviewedBy", fields: [reviewedById], references: [id])
-  assignments VolunteerAssignment[]
+  reviewedBy      User?                 @relation("VolunteerReviewedBy", fields: [reviewedById], references: [id])
+  assignments     VolunteerAssignment[]
+  projectExpenses ProjectExpense[]
 
   @@index([status, createdAt])
   @@index([reviewedById])
@@ -1075,6 +1076,7 @@ model ProjectExpense {
   id                       BigInt                 @id @default(autoincrement())
   projectFundId            BigInt                 @map("project_fund_id")
   familyReceivedMonetaryId BigInt?                @unique @map("family_received_monetary_id")
+  volunteerId              BigInt?                @map("volunteer_id")
   category                 ProjectExpenseCategory
   amount                   Decimal                @db.Decimal(15, 2)
   description              String?                @db.Text
@@ -1084,6 +1086,7 @@ model ProjectExpense {
 
   financialTransaction   FinancialTransaction?
   familyReceivedMonetary FamilyReceivedMonetary? @relation(fields: [familyReceivedMonetaryId], references: [id], onDelete: Restrict)
+  volunteer              Volunteer?              @relation(fields: [volunteerId], references: [id])
   projectFund            ProjectFund             @relation(fields: [projectFundId], references: [id], onDelete: Restrict)
   createdBy              User                    @relation(fields: [createdById], references: [id])
 
