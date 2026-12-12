@@ -188,7 +188,7 @@ describe("monetary distribution service", () => {
   });
 
   it("rejects distribution when the project is not active", async () => {
-    mocks.findProject.mockResolvedValue({ ...project, status: ProjectStatus.PAUSED });
+    mocks.findProject.mockResolvedValue({ ...project, status: ProjectStatus.COMPLETED });
 
     await expectAppError(
       monetaryDistributionService.create(input, actor),

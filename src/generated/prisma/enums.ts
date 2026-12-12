@@ -195,7 +195,6 @@ export type ParcelTemplateStatus = (typeof ParcelTemplateStatus)[keyof typeof Pa
 export const ProjectStatus = {
   DRAFT: 'DRAFT',
   ACTIVE: 'ACTIVE',
-  PAUSED: 'PAUSED',
   COMPLETED: 'COMPLETED',
   CANCELLED: 'CANCELLED'
 } as const
@@ -206,7 +205,6 @@ export type ProjectStatus = (typeof ProjectStatus)[keyof typeof ProjectStatus]
 export const ProjectParcelStatus = {
   PENDING: 'PENDING',
   ACTIVE: 'ACTIVE',
-  PAUSED: 'PAUSED',
   COMPLETED: 'COMPLETED',
   CANCELLED: 'CANCELLED'
 } as const

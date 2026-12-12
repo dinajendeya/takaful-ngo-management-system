@@ -93,8 +93,8 @@ describe("distribution inventory allocation", () => {
     expect(stock.quantity).toBe(0);
     expect(allocation.availableQuantity).toBe(0);
     expect(allocation.beneficiariesCount).toBe(1);
-    expect(projectParcel.status).toBe(ProjectParcelStatus.PAUSED);
-    expect(updatedProject.status).toBe(ProjectStatus.PAUSED);
+    expect(projectParcel.status).toBe(ProjectParcelStatus.ACTIVE);
+    expect(updatedProject.status).toBe(ProjectStatus.ACTIVE);
     expect(response.body.data.receivedParcels).toHaveLength(1);
     expect(response.body.data.receivedParcels[0]?.projectParcelAllocationId).toBe(allocation.id.toString());
 
