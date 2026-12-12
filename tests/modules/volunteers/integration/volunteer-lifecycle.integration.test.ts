@@ -23,7 +23,16 @@ describe("Volunteer lifecycle", () => {
   it("supports public application and pending-only cancellation with email ownership", async () => {
     const response = await apply("applicant@example.com").expect(201);
     const volunteerId = response.body.data.id as string;
+    expect(response.body).toEqual({
+      success: true,
+      data: expect.objectContaining({ id: volunteerId, email: "applicant@example.com" }),
+    });
     expect(response.body.data.status).toBe("PENDING");
+
+    const volunteer = await prisma.volunteer.findUniqueOrThrow({
+      where: { id: BigInt(volunteerId) },
+    });
+    expect(volunteer.status).toBe("PENDING");
 
     const applicationAudit = await prisma.auditLog.findFirst({
       where: {
@@ -73,17 +82,47 @@ describe("Volunteer lifecycle", () => {
       .send({ status: "APPROVED" })
       .expect(403);
 
-    await request(app)
+    const reviewed = await request(app)
       .patch(`/api/volunteers/${volunteerId}/review`)
       .set("Authorization", adminToken)
       .send({ status: "APPROVED" })
       .expect(200);
+    expect(reviewed.body).toEqual({
+      success: true,
+      data: expect.objectContaining({ id: volunteerId, status: "APPROVED" }),
+    });
+    const approvedVolunteer = await prisma.volunteer.findUniqueOrThrow({
+      where: { id: BigInt(volunteerId) },
+    });
+    expect(approvedVolunteer.status).toBe("APPROVED");
 
-    await request(app)
+    const approvedAudit = await prisma.auditLog.findFirstOrThrow({
+      where: {
+        entityType: AuditEntityType.VOLUNTEER,
+        entityId: BigInt(volunteerId),
+        action: AuditAction.APPROVE,
+      },
+    });
+    expect(approvedAudit.userId).toBe(admin.id);
+
+    const assigned = await request(app)
       .post(`/api/volunteers/${volunteerId}/assign`)
       .set("Authorization", managerToken)
       .send({ projectId: ownProject.id.toString() })
       .expect(201);
+    expect(assigned.body).toEqual({
+      success: true,
+      data: expect.objectContaining({
+        volunteer: expect.objectContaining({ id: volunteerId }),
+        project: expect.objectContaining({ id: ownProject.id.toString() }),
+      }),
+    });
+
+    const assignment = await prisma.volunteerAssignment.findUniqueOrThrow({
+      where: {
+        volunteerId_projectId: { volunteerId: BigInt(volunteerId), projectId: ownProject.id },
+      },
+    });
 
     await request(app)
       .post(`/api/volunteers/${volunteerId}/assign`)
@@ -114,6 +153,7 @@ describe("Volunteer lifecycle", () => {
       where: {
         entityType: AuditEntityType.VOLUNTEER_ASSIGNMENT,
         action: AuditAction.ASSIGN,
+        entityId: assignment.id,
       },
     });
     expect(assignmentAudit?.userId).toBe(manager.id);
