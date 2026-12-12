@@ -69,7 +69,6 @@ export const review = async (
   data: ReviewVolunteerDto,
   actor: AuthUser,
 ) => {
-  if (actor.role !== UserRole.ADMIN) throw new AppError("Forbidden", 403);
   const volunteerId = parseId(idValue);
   const reviewerId = parseId(actor.sub);
 
@@ -80,17 +79,11 @@ export const review = async (
       throw new AppError("Only pending volunteers can be reviewed", 400);
     }
 
-    const result = await tx.volunteer.updateMany({
-      where: { id: volunteerId, status: VolunteerStatus.PENDING },
-      data: {
-        status: data.status,
-        reviewedById: reviewerId,
-        reviewedAt: new Date(),
-        rejectionReason: data.status === VolunteerStatus.REJECTED
-          ? data.rejectionReason ?? null
-          : null,
-      },
-    });
+    const result = await volunteerRepository.reviewPending(volunteerId, {
+      status: data.status,
+      reviewerId,
+      ...(data.rejectionReason !== undefined && { rejectionReason: data.rejectionReason }),
+    }, tx);
     if (result.count !== 1) {
       throw new AppError("Volunteer is no longer pending review", 400);
     }
@@ -121,14 +114,7 @@ export const cancel = async (idValue: string, data: CancelVolunteerDto) => {
       throw new AppError("Only pending volunteer applications can be cancelled", 400);
     }
 
-    const result = await tx.volunteer.updateMany({
-      where: {
-        id: volunteerId,
-        email: data.email,
-        status: VolunteerStatus.PENDING,
-      },
-      data: { status: VolunteerStatus.CANCELLED },
-    });
+    const result = await volunteerRepository.cancelPending(volunteerId, data.email, tx);
     if (result.count !== 1) {
       throw new AppError("Only pending volunteer applications can be cancelled", 400);
     }

@@ -1,6 +1,6 @@
 import { prisma } from "../../lib/prisma.js";
 import type { Prisma } from "../../generated/prisma/client.js";
-import type { VolunteerStatus } from "../../generated/prisma/enums.js";
+import { VolunteerStatus } from "../../generated/prisma/enums.js";
 import type { ApplyVolunteerDto } from "./volunteer.types.js";
 
 type DbClient = Prisma.TransactionClient | typeof prisma;
@@ -60,6 +60,37 @@ export const findById = (id: bigint, tx: DbClient = prisma) =>
 
 export const findByEmail = (email: string, tx: DbClient = prisma) =>
   tx.volunteer.findUnique({ where: { email } });
+
+export const reviewPending = (
+  id: bigint,
+  data: {
+    status: VolunteerStatus;
+    reviewerId: bigint;
+    rejectionReason?: string;
+  },
+  tx: Prisma.TransactionClient,
+) =>
+  tx.volunteer.updateMany({
+    where: { id, status: VolunteerStatus.PENDING },
+    data: {
+      status: data.status,
+      reviewedById: data.reviewerId,
+      reviewedAt: new Date(),
+      rejectionReason: data.status === VolunteerStatus.REJECTED
+        ? data.rejectionReason ?? null
+        : null,
+    },
+  });
+
+export const cancelPending = (
+  id: bigint,
+  email: string,
+  tx: Prisma.TransactionClient,
+) =>
+  tx.volunteer.updateMany({
+    where: { id, email, status: VolunteerStatus.PENDING },
+    data: { status: VolunteerStatus.CANCELLED },
+  });
 
 export const findProjectById = (id: bigint, tx: DbClient = prisma) =>
   tx.project.findUnique({
