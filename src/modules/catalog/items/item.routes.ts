@@ -10,8 +10,18 @@ const router = Router();
 
 router.use(authenticate);
 
-router.get("/", validate(listItemsQuerySchema, "query"), itemController.findAll);
-router.get("/:id", validate(idParamsSchema, "params"), itemController.findOne);
+router.get(
+  "/",
+  authorize(UserRole.ADMIN, UserRole.INVENTORY_MANAGER),
+  validate(listItemsQuerySchema, "query"),
+  itemController.findAll,
+);
+router.get(
+  "/:id",
+  authorize(UserRole.ADMIN, UserRole.INVENTORY_MANAGER),
+  validate(idParamsSchema, "params"),
+  itemController.findOne,
+);
 router.post("/", authorize(UserRole.ADMIN, UserRole.BRANCH_MANAGER, UserRole.INVENTORY_MANAGER), validate(createItemSchema), itemController.create);
 router.patch("/:id", authorize(UserRole.ADMIN, UserRole.BRANCH_MANAGER, UserRole.INVENTORY_MANAGER), validate(idParamsSchema, "params"), validate(updateItemSchema), itemController.update);
 router.delete("/:id", authorize(UserRole.ADMIN), validate(idParamsSchema, "params"), itemController.remove);
