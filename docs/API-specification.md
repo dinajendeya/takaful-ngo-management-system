@@ -1,1619 +1,481 @@
-# API Specification
+# Takaful API Specification
 
-## Gaza Aid Distribution & NGO Management System
+This specification reflects the Express routers currently mounted by `src/app.ts` and their nested route definitions. It documents effective paths (not router-relative paths), HTTP methods, route handlers, authentication/authorization middleware, and declared query parameters. It does not describe endpoints that are not registered.
 
-**Version:** 1.0  
-**Document Type:** REST API Specification  
-**Base URL:** `/api/v1`  
-**Authentication:** JWT Bearer Token  
-**Total Endpoints:** 157
+## Conventions and scope
 
----
+- There is no global `/api/v1` prefix. The `/api` prefix appears only on mounts that define it; family routes are mounted at `/families` and `/family-requests`.
+- `{id}`-style placeholders are documentation notation for Express `:param` segments. More descriptive placeholder names are used where the route purpose is clear.
+- `Public` means no authentication middleware is attached. `Authenticated` means a valid authenticated principal is required, with no route-level role restriction.
+- Role names below are the application's `UserRole` values. `Family principal` and `Donor principal` refer to their respective authenticated principal types.
+- Query parameters are listed only where a route validates or consumes a query schema. `page` defaults to `1`; `limit` defaults to `20` and is capped at `100` where the shared pagination schema is used.
+- Unless noted otherwise, request-body and path-parameter validation follows the schemas attached to each route.
 
-## Standard Query Parameters
+## Route inventory
 
-The following query parameters are standardized across all listing endpoints:
+### `auth/user-auth`
 
-| Parameter | Purpose | Default |
-|---|---|---|
-| `page` | Current page number | 1 |
-| `pageSize` | Items per page | 25 |
-| `search` | Free-text search | None |
-| `sortBy` | Sort field | `createdAt` |
-| `sortDirection` | `asc` or `desc` | `desc` |
+Mount: `/api/auth` · 5 endpoints
 
-Example: `GET /api/v1/families?page=1&pageSize=25&sortBy=createdAt&sortDirection=desc`
-
----
-
-## Module 01: Authentication
-
-**Base URL:** `/api/v1/auth`  
-**Endpoint Count:** 13
-
-| Action | Method | Path | Query Parameters | Allowed Users |
+| Method | Effective path | Handler | Access | Query parameters |
 |---|---|---|---|---|
-| Register Beneficiary Account | POST | `/register/beneficiary` | None | Public |
-| Register Donor Account | POST | `/register/donor` | None | Public |
-| Login | POST | `/login` | None | Public |
-| Logout | POST | `/logout` | None | Authenticated Users |
-| Refresh Token | POST | `/refresh` | None | Authenticated Users |
-| Forgot Password | POST | `/forgot-password` | None | Public |
-| Reset Password | POST | `/reset-password` | None | Public |
-| Change Password | PUT | `/change-password` | None | Authenticated Users |
-| Get My Profile | GET | `/me` | None | Authenticated Users |
-| Update My Profile | PUT | `/me` | None | Authenticated Users |
-| Verify Email | POST | `/verify-email` | None | Public |
-| Resend Verification Email | POST | `/resend-verification` | None | Public |
-| Get Session Info | GET | `/session` | None | Authenticated Users |
+| POST | `/api/auth/login` | `authController.login` | Public | — |
+| POST | `/api/auth/refresh` | `authController.refresh` | Public | — |
+| POST | `/api/auth/logout` | `authController.logout` | Authenticated user principal | — |
+| GET | `/api/auth/me` | `authController.me` | Authenticated user principal | — |
+| PATCH | `/api/auth/change-password` | `authController.changePassword` | Authenticated user principal | — |
 
----
+### `auth/users`
 
-## Module 02: Branches
+Mount: `/api/users` · 7 endpoints
 
-**Base URL:** `/api/v1/branches`  
-**Endpoint Count:** 7
-
-| Action | Method | Path | Query Parameters | Allowed Users |
+| Method | Effective path | Handler | Access | Query parameters |
 |---|---|---|---|---|
-| Create Branch | POST | `/` | None | ADM |
-| Get Branches | GET | `/` | `page`, `pageSize`, `search`, `governorate`, `sortBy`, `sortDirection` | ADM |
-| Get Branch Details | GET | `/{branchId}` | None | ADM |
-| Update Branch | PUT | `/{branchId}` | None | ADM |
-| Deactivate Branch | PATCH | `/{branchId}/deactivate` | None | ADM |
-| Activate Branch | PATCH | `/{branchId}/activate` | None | ADM |
-| Get Branch Statistics | GET | `/{branchId}/statistics` | None | ADM, MGR |
+| GET | `/api/users` | `userController.list` | `ADMIN` | `search`, `page`, `limit`* |
+| GET | `/api/users/{userId}` | `userController.get` | `ADMIN` | — |
+| POST | `/api/users` | `userController.create` | `ADMIN`, `HR` | — |
+| PATCH | `/api/users/{userId}` | `userController.update` | `ADMIN`, `HR` | — |
+| PATCH | `/api/users/{userId}/activate` | `userController.activate` | `ADMIN`, `HR` | — |
+| PATCH | `/api/users/{userId}/deactivate` | `userController.deactivate` | `ADMIN`, `HR` | — |
+| PATCH | `/api/users/me/avater` | `userController.updateAvatar` | Authenticated | — |
 
----
+`*` The list schema declares `search`, `page`, and `limit`, but the route calls `validate(listUsersQuerySchema)` without specifying the query source. The validation middleware therefore validates the request body by default, while the list handler reads `req.query`. Query validation/defaulting is consequently not wired correctly on this endpoint; this documentation records the declared and consumed parameters without changing the source.
 
-## Module 03: Users
+### `family/family-auth`
 
-**Base URL:** `/api/v1/users`  
-**Endpoint Count:** 10
+Nested mount: `/families` · 5 endpoints
 
-| Action | Method | Path | Query Parameters | Allowed Users |
+| Method | Effective path | Handler | Access | Query parameters |
 |---|---|---|---|---|
-| Create User | POST | `/` | None | ADM |
-| Get Users | GET | `/` | `page`, `pageSize`, `search`, `role`, `branchId`, `isActive`, `sortBy`, `sortDirection` | ADM |
-| Get User | GET | `/{userId}` | None | ADM |
-| Update User | PUT | `/{userId}` | None | ADM |
-| Activate User | PATCH | `/{userId}/activate` | None | ADM |
-| Deactivate User | PATCH | `/{userId}/deactivate` | None | ADM |
-| Reset Password | POST | `/{userId}/reset-password` | None | ADM |
-| Get User Activity | GET | `/{userId}/activity` | `page`, `pageSize`, `action`, `dateFrom`, `dateTo` | ADM |
-| Get Users by Branch | GET | `/branch/{branchId}` | `page`, `pageSize`, `role` | ADM, MGR |
-| Get User Statistics | GET | `/statistics` | None | ADM |
+| POST | `/families/login` | `controller.login` | Public | — |
+| POST | `/families/refresh` | `controller.refresh` | Public | — |
+| GET | `/families/me` | `controller.me` | Family principal | — |
+| POST | `/families/logout` | `controller.logout` | Family principal | — |
+| PATCH | `/families/password` | `controller.changePassword` | Family principal | — |
 
----
+### `family/families`
 
-## Module 04: Families
+Mount: `/families` · 7 endpoints
 
-**Base URL:** `/api/v1/families`  
-**Endpoint Count:** 14
-
-| Action | Method | Path | Query Parameters | Allowed Users |
+| Method | Effective path | Handler | Access | Query parameters |
 |---|---|---|---|---|
-| Create Family | POST | `/` | None | ADM, MGR, RES |
-| Get Families | GET | `/` | `page`, `pageSize`, `search`, `status`, `governorate`, `publicId`, `phone`, `createdBy`, `verifiedBy`, `createdFrom`, `createdTo`, `sortBy`, `sortDirection` | ADM, MGR, RES |
-| Get Family Details | GET | `/{familyId}` | None | ADM, MGR, RES, MBR |
-| Update Family | PUT | `/{familyId}` | None | ADM, MGR, RES |
-| Verify Family | PATCH | `/{familyId}/verify` | None | ADM, MGR |
-| Reject Family | PATCH | `/{familyId}/reject` | None | ADM, MGR |
-| Request Reassessment | POST | `/{familyId}/reassessment` | None | ADM, MGR |
-| Get Family Distribution History | GET | `/{familyId}/distributions` | `page`, `pageSize`, `projectId`, `dateFrom`, `dateTo` | ADM, MGR, RES, MBR |
-| Get Family Statistics | GET | `/statistics` | `branchId`, `governorate` | ADM, MGR |
-| Get Family Timeline | GET | `/{familyId}/timeline` | None | ADM, MGR, RES |
-| Get Family Assessment History | GET | `/{familyId}/assessments` | `page`, `pageSize` | ADM, MGR, RES |
-| Get Family Members Summary | GET | `/{familyId}/members-summary` | None | ADM, MGR, RES, MBR |
-| Bulk Verify Families | PATCH | `/bulk/verify` | None | ADM, MGR |
-| Export Families | GET | `/export` | `format`, `status`, `governorate`, `createdFrom`, `createdTo` | ADM, MGR |
+| POST | `/families` | `controller.create` | `ADMIN`, `BRANCH_MANAGER`, `FIELD_RESEARCHER` | — |
+| GET | `/families` | `controller.list` | `ADMIN`, `BRANCH_MANAGER`, `FIELD_RESEARCHER` | `status`, `branchId`, `primaryPhone`, `page`, `limit` |
+| GET | `/families/{familyId}` | `controller.get` | Family principal or `ADMIN`, `BRANCH_MANAGER`, `FIELD_RESEARCHER` | — |
+| PATCH | `/families/{familyId}` | `controller.update` | `ADMIN`, `BRANCH_MANAGER`, `FIELD_RESEARCHER` | — |
+| PATCH | `/families/{familyId}/verify` | `controller.verify` | `ADMIN`, `BRANCH_MANAGER` | — |
+| PATCH | `/families/{familyId}/reject` | `controller.reject` | `ADMIN`, `BRANCH_MANAGER` | — |
+| DELETE | `/families/{familyId}` | `controller.remove` | `ADMIN` | — |
 
----
+The family-detail, update, verify, reject, and delete routes also apply the family-password-changed middleware. Family-principal access to the detail route is subject to the family authorization middleware.
 
-## Module 05: Family Members
+### `family/family-members`
 
-**Base URL:** `/api/v1/families/{familyId}/members`  
-**Endpoint Count:** 9
+Nested mount: `/families/{familyId}/members` · 5 endpoints
 
-| Action | Method | Path | Query Parameters | Allowed Users |
+| Method | Effective path | Handler | Access | Query parameters |
 |---|---|---|---|---|
-| Create Family Member | POST | `/` | None | ADM, MGR, RES |
-| Get Family Members | GET | `/` | `page`, `pageSize`, `search`, `nationalId`, `isHeadOfFamily`, `gender`, `educationLevel`, `employmentStatus`, `hasDisability`, `hasChronicDisease`, `isOrphan`, `sortBy`, `sortDirection` | ADM, MGR, RES, MBR |
-| Get Family Member | GET | `/{memberId}` | None | ADM, MGR, RES, MBR |
-| Update Family Member | PUT | `/{memberId}` | None | ADM, MGR, RES |
-| Delete Family Member | DELETE | `/{memberId}` | None | ADM, MGR |
-| Set Head Of Family | PATCH | `/{memberId}/head` | None | ADM, MGR |
-| Get Member Statistics | GET | `/statistics` | None | ADM, MGR, RES |
-| Search Member by National ID | GET | `/search/national-id` | `nationalId` | ADM, MGR, RES |
-| Export Family Members | GET | `/export` | `format` | ADM, MGR |
+| POST | `/families/{familyId}/members` | `controller.create` | `ADMIN`, `BRANCH_MANAGER`, `FIELD_RESEARCHER` | — |
+| GET | `/families/{familyId}/members` | `controller.list` | Family principal or `ADMIN`, `BRANCH_MANAGER`, `FIELD_RESEARCHER` | `page`, `limit` |
+| GET | `/families/{familyId}/members/{memberId}` | `controller.get` | Family principal or `ADMIN`, `BRANCH_MANAGER`, `FIELD_RESEARCHER` | — |
+| PATCH | `/families/{familyId}/members/{memberId}` | `controller.update` | `ADMIN`, `BRANCH_MANAGER`, `FIELD_RESEARCHER` | — |
+| DELETE | `/families/{familyId}/members/{memberId}` | `controller.remove` | `ADMIN`, `BRANCH_MANAGER`, `FIELD_RESEARCHER` | — |
 
----
+The nested member routes require authentication and apply the family-password-changed middleware.
 
-## Module 06: Family Assessments
+### `family/family-assessments`
 
-**Base URL:** `/api/v1/families/{familyId}/assessment`  
-**Endpoint Count:** 5
+Nested mount: `/families/{familyId}/assessment` · 3 endpoints
 
-| Action | Method | Path | Query Parameters | Allowed Users |
+| Method | Effective path | Handler | Access | Query parameters |
 |---|---|---|---|---|
-| Create Assessment | POST | `/` | None | ADM, MGR, RES |
-| Get Assessment | GET | `/` | None | ADM, MGR, RES, MBR |
-| Update Assessment | PUT | `/` | None | ADM, MGR, RES |
-| Get Assessment History | GET | `/history` | `page`, `pageSize` | ADM, MGR, RES |
-| Compare Assessments | GET | `/compare` | `assessmentId1`, `assessmentId2` | ADM, MGR, RES |
+| POST | `/families/{familyId}/assessment` | `controller.create` | `ADMIN`, `BRANCH_MANAGER`, `FIELD_RESEARCHER` | — |
+| GET | `/families/{familyId}/assessment` | `controller.get` | Family principal or `ADMIN`, `BRANCH_MANAGER`, `FIELD_RESEARCHER` | — |
+| PATCH | `/families/{familyId}/assessment` | `controller.update` | `ADMIN`, `BRANCH_MANAGER`, `FIELD_RESEARCHER` | — |
 
----
+These routes require authentication and apply the family-password-changed middleware.
 
-## Module 07: Family Requests
+### `family/family-requests`
 
-**Base URL:** `/api/v1/family-requests`  
-**Endpoint Count:** 9
+Mount: `/family-requests` · 7 endpoints
 
-| Action | Method | Path | Query Parameters | Allowed Users |
+| Method | Effective path | Handler | Access | Query parameters |
 |---|---|---|---|---|
-| Create Family Request | POST | `/` | None | MBR |
-| Get My Requests | GET | `/my` | `page`, `pageSize`, `status`, `sortBy`, `sortDirection` | MBR |
-| Get Request Details | GET | `/{requestId}` | None | MBR, MGR, ADM |
-| Cancel Request | PATCH | `/{requestId}/cancel` | None | MBR |
-| Approve Request | PATCH | `/{requestId}/approve` | None | MGR, ADM |
-| Reject Request | PATCH | `/{requestId}/reject` | None | MGR, ADM |
-| Get Pending Requests | GET | `/pending` | `page`, `pageSize`, `status`, `familyId`, `requestedBy`, `sortBy`, `sortDirection` | MGR, ADM |
-| Get Request Statistics | GET | `/statistics` | `branchId`, `dateFrom`, `dateTo` | ADM, MGR |
-| Get Request History | GET | `/{requestId}/history` | None | ADM, MGR |
+| POST | `/family-requests` | `controller.create` | Family principal | — |
+| GET | `/family-requests/my` | `controller.my` | Family principal | `page`, `limit` |
+| GET | `/family-requests/pending` | `controller.pending` | `ADMIN`, `BRANCH_MANAGER` | `page`, `limit` |
+| GET | `/family-requests/{requestId}` | `controller.get` | Family principal or `ADMIN`, `BRANCH_MANAGER` | — |
+| PATCH | `/family-requests/{requestId}/cancel` | `controller.cancel` | Family principal | — |
+| PATCH | `/family-requests/{requestId}/approve` | `controller.approve` | `ADMIN`, `BRANCH_MANAGER` | — |
+| PATCH | `/family-requests/{requestId}/reject` | `controller.reject` | `ADMIN`, `BRANCH_MANAGER` | — |
 
----
+The family-principal routes apply the family-password-changed middleware. Access to an individual request is additionally governed by the family authorization middleware.
 
-## Module 08: Projects
+### `branches`
 
-**Base URL:** `/api/v1/projects`  
-**Endpoint Count:** 12
+Mount: `/api/branches` · 6 endpoints
 
-| Action | Method | Path | Query Parameters | Allowed Users |
+| Method | Effective path | Handler | Access | Query parameters |
 |---|---|---|---|---|
-| Create Project | POST | `/` | None | ADM, MGR |
-| Get Projects | GET | `/` | `page`, `pageSize`, `search`, `status`, `createdBy`, `startDate`, `endDate`, `sortBy`, `sortDirection` | ADM, MGR, RES, DNR |
-| Get Project Details | GET | `/{projectId}` | None | ADM, MGR, RES, DNR |
-| Update Project | PUT | `/{projectId}` | None | ADM, MGR |
-| Activate Project | PATCH | `/{projectId}/activate` | None | ADM, MGR |
-| Complete Project | PATCH | `/{projectId}/complete` | None | ADM, MGR |
-| Cancel Project | PATCH | `/{projectId}/cancel` | None | ADM, MGR |
-| Delete Draft Project | DELETE | `/{projectId}` | None | ADM, MGR |
-| Get Project Summary | GET | `/{projectId}/summary` | None | ADM, MGR, DNR |
-| Get Project Statistics | GET | `/statistics` | `branchId`, `status`, `dateFrom`, `dateTo` | ADM, MGR |
-| Get Project Timeline | GET | `/{projectId}/timeline` | None | ADM, MGR |
-| Export Project Report | GET | `/{projectId}/export` | `format` | ADM, MGR |
+| POST | `/api/branches` | `branchController.create` | `ADMIN` | — |
+| GET | `/api/branches` | `branchController.findAll` | `ADMIN`, `BRANCH_MANAGER` | `search`, `governorate`, `isActive`, `page`, `limit` |
+| GET | `/api/branches/{branchId}` | `branchController.findOne` | `ADMIN`, `BRANCH_MANAGER` | — |
+| PATCH | `/api/branches/{branchId}` | `branchController.update` | `ADMIN` | — |
+| PATCH | `/api/branches/{branchId}/activate` | `branchController.activate` | `ADMIN` | — |
+| PATCH | `/api/branches/{branchId}/deactivate` | `branchController.deactivate` | `ADMIN` | — |
 
----
+Branch-manager responses are visibility-scoped by the service: their own branch is returned in full, while other branches are represented as summaries.
 
-## Module 09: Project Beneficiaries
+### `catalog/categories`
 
-**Base URL:** `/api/v1/projects/{projectId}/beneficiaries`  
-**Endpoint Count:** 7
+Mount: `/api/categories` · 5 endpoints
 
-| Action | Method | Path | Query Parameters | Allowed Users |
+| Method | Effective path | Handler | Access | Query parameters |
 |---|---|---|---|---|
-| Generate Beneficiary List | POST | `/generate` | `housingType`, `incomeLessThan`, `isDisplaced`, `isRegisteredInCamp`, `hasElectricity`, `hasInternet`, `hasDisability`, `hasChronicDisease`, `isOrphan`, `educationLevel`, `ageMin`, `ageMax` | ADM, MGR |
-| View Beneficiary List | GET | `/` | `page`, `pageSize`, `search`, `sortBy`, `sortDirection` | ADM, MGR |
-| Remove Family From List | DELETE | `/{familyId}` | None | ADM, MGR |
-| Regenerate List | POST | `/regenerate` | None | ADM, MGR |
-| Get Beneficiary Statistics | GET | `/statistics` | None | ADM, MGR |
-| Export Beneficiary List | GET | `/export` | `format` | ADM, MGR |
-| Check Family Eligibility | GET | `/check/{familyId}` | None | ADM, MGR |
+| GET | `/api/categories` | `categoryController.findAll` | `ADMIN`, `INVENTORY_MANAGER` | `page`, `limit` |
+| GET | `/api/categories/{categoryId}` | `categoryController.findOne` | `ADMIN`, `INVENTORY_MANAGER` | — |
+| POST | `/api/categories` | `categoryController.create` | `ADMIN`, `BRANCH_MANAGER`, `INVENTORY_MANAGER` | — |
+| PATCH | `/api/categories/{categoryId}` | `categoryController.update` | `ADMIN`, `BRANCH_MANAGER`, `INVENTORY_MANAGER` | — |
+| DELETE | `/api/categories/{categoryId}` | `categoryController.remove` | `ADMIN` | — |
 
----
+### `catalog/items`
 
-## Module 10: Categories
+Mount: `/api/items` · 6 endpoints
 
-**Base URL:** `/api/v1/categories`  
-**Endpoint Count:** 6
-
-| Action | Method | Path | Query Parameters | Allowed Users |
+| Method | Effective path | Handler | Access | Query parameters |
 |---|---|---|---|---|
-| Create Category | POST | `/` | None | INV |
-| Get Categories | GET | `/` | `page`, `pageSize`, `search`, `sortBy`, `sortDirection` | INV, ADM |
-| Update Category | PUT | `/{categoryId}` | None | INV |
-| View Category Details | GET | `/{categoryId}` | None | INV, ADM |
-| Delete Category | DELETE | `/{categoryId}` | None | INV |
-| Get Category Items | GET | `/{categoryId}/items` | `page`, `pageSize` | INV, ADM |
+| GET | `/api/items` | `itemController.findAll` | `ADMIN`, `INVENTORY_MANAGER` | `categoryId`, `search`, `includeDeleted`, `page`, `limit` |
+| GET | `/api/items/{itemId}` | `itemController.findOne` | `ADMIN`, `INVENTORY_MANAGER` | — |
+| POST | `/api/items` | `itemController.create` | `ADMIN`, `BRANCH_MANAGER`, `INVENTORY_MANAGER` | — |
+| PATCH | `/api/items/{itemId}` | `itemController.update` | `ADMIN`, `BRANCH_MANAGER`, `INVENTORY_MANAGER` | — |
+| DELETE | `/api/items/{itemId}` | `itemController.remove` | `ADMIN` | — |
+| PATCH | `/api/items/{itemId}/restore` | `itemController.restore` | `ADMIN` | — |
 
----
+`includeDeleted` accepts the string values `true` or `false`; it defaults to `false`.
 
-## Module 11: Items
+### `parcels`
 
-**Base URL:** `/api/v1/items`  
-**Endpoint Count:** 7
+Mount: `/api/templates` · 5 endpoints
 
-| Action | Method | Path | Query Parameters | Allowed Users |
+| Method | Effective path | Handler | Access | Query parameters |
 |---|---|---|---|---|
-| Create Item | POST | `/` | None | INV |
-| Get Items | GET | `/` | `page`, `pageSize`, `search`, `categoryId`, `sortBy`, `sortDirection` | INV, ADM, MGR |
-| Get Item Details | GET | `/{itemId}` | None | INV, ADM, MGR |
-| Update Item | PUT | `/{itemId}` | None | INV |
-| Delete Item | DELETE | `/{itemId}` | None | INV |
-| Get Item Stock Across Inventories | GET | `/{itemId}/stock` | None | INV, ADM |
-| Get Item Movement History | GET | `/{itemId}/movements` | `page`, `pageSize`, `dateFrom`, `dateTo` | INV, ADM |
+| GET | `/api/templates` | `templateController.findAll` | Authenticated | `search`, `status`, `page`, `limit` |
+| GET | `/api/templates/{templateId}` | `templateController.findOne` | Authenticated | — |
+| POST | `/api/templates` | `templateController.create` | `ADMIN`, `BRANCH_MANAGER`, `INVENTORY_MANAGER` | — |
+| PATCH | `/api/templates/{templateId}` | `templateController.update` | `ADMIN`, `BRANCH_MANAGER`, `INVENTORY_MANAGER` | — |
+| DELETE | `/api/templates/{templateId}` | `templateController.archive` | `ADMIN` | — |
 
----
+### `inventory/inventories`
 
-## Module 12: Parcel Templates
+Mount: `/api/inventories` · 6 endpoints
 
-**Base URL:** `/api/v1/parcels`  
-**Endpoint Count:** 9
-
-| Action | Method | Path | Query Parameters | Allowed Users |
+| Method | Effective path | Handler | Access | Query parameters |
 |---|---|---|---|---|
-| Create Parcel Template | POST | `/` | None | INV |
-| Get Parcels | GET | `/` | `page`, `pageSize`, `search`, `sortBy`, `sortDirection` | INV, ADM, MGR |
-| Get Parcel Details | GET | `/{parcelId}` | None | INV, ADM, MGR |
-| Update Parcel Template | PUT | `/{parcelId}` | None | INV |
-| Add Parcel Item | POST | `/{parcelId}/items` | None | INV |
-| Remove Parcel Item | DELETE | `/{parcelId}/items/{itemId}` | None | INV |
-| Update Parcel Item Quantity | PATCH | `/{parcelId}/items/{itemId}` | None | INV |
-| Get Parcel Items | GET | `/{parcelId}/items` | None | INV, ADM, MGR |
-| Get Parcel Usage | GET | `/{parcelId}/usage` | `page`, `pageSize` | INV, ADM, MGR |
+| GET | `/api/inventories` | `inventoryController.findAll` | Authenticated | `search`, `page`, `limit` |
+| GET | `/api/inventories/{inventoryId}` | `inventoryController.findOne` | Authenticated | — |
+| GET | `/api/inventories/{inventoryId}/stock` | `inventoryController.findStock` | Authenticated | — |
+| POST | `/api/inventories` | `inventoryController.create` | `ADMIN`, `BRANCH_MANAGER`, `INVENTORY_MANAGER` | — |
+| PATCH | `/api/inventories/{inventoryId}` | `inventoryController.update` | `ADMIN`, `BRANCH_MANAGER`, `INVENTORY_MANAGER` | — |
+| DELETE | `/api/inventories/{inventoryId}` | `inventoryController.deactivate` | `ADMIN`, `BRANCH_MANAGER` | — |
 
----
+Branch managers are restricted by service logic to their own branch for inventory operations.
 
-## Module 13: Inventories
+### `inventory/transactions`
 
-**Base URL:** `/api/v1/inventories`  
-**Endpoint Count:** 9
+Mount: `/api/inventory-transactions` · 6 endpoints
 
-| Action | Method | Path | Query Parameters | Allowed Users |
+| Method | Effective path | Handler | Access | Query parameters |
 |---|---|---|---|---|
-| Create Inventory | POST | `/` | None | INV |
-| List Inventories | GET | `/` | `page`, `pageSize`, `search`, `inventoryType`, `branchId`, `sortBy`, `sortDirection` | INV, ADM, MGR |
-| Get Inventory Details | GET | `/{inventoryId}` | None | INV, ADM, MGR |
-| Update Inventory | PUT | `/{inventoryId}` | None | INV |
-| View Inventory Stock | GET | `/{inventoryId}/stock` | `page`, `pageSize`, `search`, `categoryId`, `sortBy`, `sortDirection` | INV, ADM, MGR |
-| Get Inventory Summary | GET | `/{inventoryId}/summary` | None | INV, ADM |
-| Get Low Stock Items | GET | `/low-stock` | `branchId`, `threshold` | INV, ADM |
-| Get Inventory Movement History | GET | `/{inventoryId}/movements` | `page`, `pageSize`, `dateFrom`, `dateTo`, `transactionType` | INV, ADM |
-| Export Inventory Report | GET | `/{inventoryId}/export` | `format` | INV, ADM |
+| GET | `/api/inventory-transactions` | `transactionController.findAll` | `ADMIN`, `INVENTORY_MANAGER` | `transactionType`, `search`, `page`, `limit` |
+| GET | `/api/inventory-transactions/{transactionId}` | `transactionController.findOne` | `ADMIN`, `INVENTORY_MANAGER` | — |
+| POST | `/api/inventory-transactions/transfer` | `transactionController.createTransfer` | `ADMIN`, `INVENTORY_MANAGER` | — |
+| POST | `/api/inventory-transactions/allocation` | `transactionController.createAllocation` | `ADMIN`, `INVENTORY_MANAGER` | — |
+| POST | `/api/inventory-transactions/adjustment` | `transactionController.createAdjustment` | `ADMIN`, `INVENTORY_MANAGER` | — |
+| POST | `/api/inventory-transactions/packing` | `transactionController.createPacking` | `ADMIN`, `INVENTORY_MANAGER` | — |
 
----
+### `project/projects`
 
-## Module 14: Inventory Transactions
+Mount: `/api/projects` · 8 endpoints
 
-**Base URL:** `/api/v1/inventory-transactions`  
-**Endpoint Count:** 10
-
-| Action | Method | Path | Query Parameters | Allowed Users |
+| Method | Effective path | Handler | Access | Query parameters |
 |---|---|---|---|---|
-| Create Donation Transaction | POST | `/donation` | None | INV |
-| Create Transfer Transaction | POST | `/transfer` | None | INV |
-| Create Project Allocation Transaction | POST | `/project-allocation` | None | INV |
-| Create Distribution Transaction | POST | `/distribution` | None | INV |
-| Create Adjustment Transaction | POST | `/adjustment` | None | INV |
-| Get Transaction | GET | `/{transactionId}` | None | INV, ADM |
-| Get Transactions | GET | `/` | `page`, `pageSize`, `transactionType`, `sourceType`, `destinationType`, `donationId`, `projectId`, `dateFrom`, `dateTo`, `sortBy`, `sortDirection` | INV, ADM |
-| Get Transaction Items | GET | `/{transactionId}/items` | None | INV, ADM |
-| Get Transaction Summary | GET | `/{transactionId}/summary` | None | INV, ADM |
-| Get Transaction Statistics | GET | `/statistics` | `transactionType`, `dateFrom`, `dateTo`, `branchId` | INV, ADM |
+| GET | `/api/projects` | `projectController.findAll` | Public | `search`, `status`, `page`, `limit` |
+| GET | `/api/projects/{projectId}` | `projectController.findOne` | Public | — |
+| POST | `/api/projects` | `projectController.create` | `ADMIN`, `BRANCH_MANAGER` | — |
+| PATCH | `/api/projects/{projectId}` | `projectController.update` | `ADMIN`, `BRANCH_MANAGER` | — |
+| PATCH | `/api/projects/{projectId}/cancel` | `projectController.cancel` | `ADMIN` | — |
+| GET | `/api/projects/{projectId}/project-parcels` | `parcelAidController.findAll` | `ADMIN`, `BRANCH_MANAGER`, `DISTRIBUTOR`, `INVENTORY_MANAGER`, `PROJECT_MANAGER` | — |
+| GET | `/api/projects/{projectId}/parcels/{parcelTemplateId}` | `parcelAidController.findOne` | `ADMIN`, `BRANCH_MANAGER`, `DISTRIBUTOR`, `INVENTORY_MANAGER`, `PROJECT_MANAGER` | — |
+| PATCH | `/api/projects/{projectId}/parcels/{parcelTemplateId}/cancel` | `parcelAidController.cancel` | `ADMIN`, `INVENTORY_MANAGER` | — |
 
----
+The two project read routes are public. The three parcel routes are protected by authentication and their listed role checks.
 
-## Module 15: Distributions
+### `project/monetary-aids`
 
-**Base URL:** `/api/v1/distributions`  
-**Endpoint Count:** 7
+Nested mount: `/api/projects/{projectId}/monetary-aids` · 5 endpoints
 
-| Action | Method | Path | Query Parameters | Allowed Users |
+| Method | Effective path | Handler | Access | Query parameters |
 |---|---|---|---|---|
-| Create Distribution | POST | `/` | None | ADM, MGR |
-| Get Distributions | GET | `/` | `page`, `pageSize`, `familyId`, `projectId`, `branchId`, `dateFrom`, `dateTo`, `sortBy`, `sortDirection` | ADM, MGR |
-| Get Distribution | GET | `/{distributionId}` | None | ADM, MGR |
-| Update Distribution Notes | PATCH | `/{distributionId}/notes` | None | ADM, MGR |
-| Get Distribution Statistics | GET | `/statistics` | `branchId`, `projectId`, `dateFrom`, `dateTo` | ADM, MGR |
-| Get Distribution Receipt | GET | `/{distributionId}/receipt` | None | ADM, MGR, MBR |
-| Export Distributions | GET | `/export` | `format`, `projectId`, `branchId`, `dateFrom`, `dateTo` | ADM, MGR |
+| POST | `/api/projects/{projectId}/monetary-aids` | `monetaryAidController.create` | `ADMIN`, `FINANCE_MANAGER` | — |
+| PATCH | `/api/projects/{projectId}/monetary-aids/{aidId}/cancel` | `monetaryAidController.cancel` | `ADMIN`, `FINANCE_MANAGER` | — |
+| PATCH | `/api/projects/{projectId}/monetary-aids/{aidId}` | `monetaryAidController.update` | `ADMIN`, `FINANCE_MANAGER` | — |
+| GET | `/api/projects/{projectId}/monetary-aids/{aidId}` | `monetaryAidController.findOne` | `ADMIN`, `FINANCE_MANAGER`, `BRANCH_MANAGER`, `DISTRIBUTOR`, `PROJECT_MANAGER` | — |
+| GET | `/api/projects/{projectId}/monetary-aids` | `monetaryAidController.listByProject` | `ADMIN`, `FINANCE_MANAGER`, `BRANCH_MANAGER`, `DISTRIBUTOR`, `PROJECT_MANAGER` | — |
 
----
+These routes inherit authentication from the parent project router.
 
-## Module 16: Donors
+### `project/parcel-aids`
 
-**Base URL:** `/api/v1/donors`  
-**Endpoint Count:** 7
+Nested mount: `/api/projects/{projectId}/parcel-aids` · 5 endpoints
 
-| Action | Method | Path | Query Parameters | Allowed Users |
+| Method | Effective path | Handler | Access | Query parameters |
 |---|---|---|---|---|
-| Create Donor | POST | `/` | None | FIN, INV, ADM |
-| Get Donors | GET | `/` | `page`, `pageSize`, `search`, `donorType`, `sortBy`, `sortDirection` | FIN, INV, ADM |
-| Get Donor Details | GET | `/{donorId}` | None | FIN, INV, ADM |
-| Update Donor | PUT | `/{donorId}` | None | FIN, INV |
-| Get Donor Donation History | GET | `/{donorId}/donations` | `page`, `pageSize`, `status`, `donationType` | FIN, INV, ADM |
-| Get Donor Statistics | GET | `/{donorId}/statistics` | None | FIN, INV, ADM |
-| Get Top Donors | GET | `/top` | `limit`, `dateFrom`, `dateTo` | FIN, ADM |
+| POST | `/api/projects/{projectId}/parcel-aids` | `parcelAidController.create` | `ADMIN`, `INVENTORY_MANAGER` | — |
+| PATCH | `/api/projects/{projectId}/parcel-aids/{aidId}/cancel` | `parcelAidController.cancelAid` | `ADMIN`, `INVENTORY_MANAGER` | — |
+| PATCH | `/api/projects/{projectId}/parcel-aids/{aidId}` | `parcelAidController.update` | `ADMIN`, `INVENTORY_MANAGER` | — |
+| GET | `/api/projects/{projectId}/parcel-aids/{aidId}` | `parcelAidController.findAid` | `ADMIN`, `INVENTORY_MANAGER`, `BRANCH_MANAGER`, `DISTRIBUTOR`, `PROJECT_MANAGER` | — |
+| GET | `/api/projects/{projectId}/parcel-aids` | `parcelAidController.listByProject` | `ADMIN`, `INVENTORY_MANAGER`, `BRANCH_MANAGER`, `DISTRIBUTOR`, `PROJECT_MANAGER` | — |
 
----
+These routes inherit authentication from the parent project router.
 
-## Module 17: Donation Requests
+### `project/project-funds`
 
-**Base URL:** `/api/v1/donation-requests`  
-**Endpoint Count:** 9
+Mount: `/api/project-funds` · 2 endpoints
 
-| Action | Method | Path | Query Parameters | Allowed Users |
+| Method | Effective path | Handler | Access | Query parameters |
 |---|---|---|---|---|
-| Create Donation Request | POST | `/` | None | DNR |
-| Get My Requests | GET | `/my` | `page`, `pageSize`, `status`, `donationType`, `sortBy`, `sortDirection` | DNR |
-| Get Request Details | GET | `/{requestId}` | None | DNR, FIN, ADM, INV |
-| Cancel Request | PATCH | `/{requestId}/cancel` | None | DNR |
-| Approve Request | PATCH | `/{requestId}/approve` | None | FIN, INV, ADM |
-| Reject Request | PATCH | `/{requestId}/reject` | None | FIN, INV, ADM |
-| Get Pending Requests | GET | `/pending` | `page`, `pageSize`, `status`, `donationType`, `projectId`, `sortBy`, `sortDirection` | FIN, INV, ADM |
-| Get Request Statistics | GET | `/statistics` | `status`, `donationType`, `dateFrom`, `dateTo` | FIN, ADM |
-| Fulfill Request | POST | `/{requestId}/fulfill` | None | FIN, INV |
+| GET | `/api/project-funds` | `fundController.findAll` | `ADMIN`, `FINANCE_MANAGER`, `PROJECT_MANAGER` | `projectId`, `financialAccountId`, `page`, `limit` |
+| GET | `/api/project-funds/{fundId}` | `fundController.findOne` | `ADMIN`, `FINANCE_MANAGER`, `PROJECT_MANAGER` | — |
 
----
+Project managers are restricted to funds associated with their assigned projects.
 
-## Module 18: Donations
+### `project/expenses`
 
-**Base URL:** `/api/v1/donations`  
-**Endpoint Count:** 9
+Mount: `/api/project-expenses` · 3 endpoints
 
-| Action | Method | Path | Query Parameters | Allowed Users |
+| Method | Effective path | Handler | Access | Query parameters |
 |---|---|---|---|---|
-| Create Walk-In Donation | POST | `/` | None | FIN, INV |
-| Get Donations | GET | `/` | `page`, `pageSize`, `status`, `donorId`, `projectId`, `donationType`, `dateFrom`, `dateTo`, `sortBy`, `sortDirection` | FIN, INV, ADM |
-| Get Donation Details | GET | `/{donationId}` | None | FIN, INV, ADM, DNR |
-| Mark Donation Received | PATCH | `/{donationId}/received` | None | FIN, INV |
-| Cancel Donation | PATCH | `/{donationId}/cancel` | None | FIN, INV, ADM |
-| Get Donation Summary | GET | `/{donationId}/summary` | None | FIN, INV, ADM, DNR |
-| Get Donation Traceability | GET | `/{donationId}/traceability` | None | FIN, INV, ADM |
-| Get Donation Statistics | GET | `/statistics` | `donorId`, `projectId`, `donationType`, `dateFrom`, `dateTo` | FIN, ADM |
-| Export Donations | GET | `/export` | `format`, `donorId`, `projectId`, `status`, `dateFrom`, `dateTo` | FIN, ADM |
+| GET | `/api/project-expenses` | `expenseController.findAll` | `ADMIN`, `FINANCE_MANAGER`, `PROJECT_MANAGER` | `projectFundId`, `category`, `volunteerId`, `page`, `limit` |
+| GET | `/api/project-expenses/{expenseId}` | `expenseController.findOne` | `ADMIN`, `FINANCE_MANAGER`, `PROJECT_MANAGER` | — |
+| POST | `/api/project-expenses` | `expenseController.create` | `ADMIN`, `FINANCE_MANAGER`, `PROJECT_MANAGER` | — |
 
----
+Project managers are limited by service logic to expenses and funds for their assigned projects.
 
-## Module 19: Financial Accounts
+### `distribution/distributions`
 
-**Base URL:** `/api/v1/accounts`  
-**Endpoint Count:** 8
+Mount: `/api/distributions` · 2 endpoints
 
-| Action | Method | Path | Query Parameters | Allowed Users |
+| Method | Effective path | Handler | Access | Query parameters |
 |---|---|---|---|---|
-| Create Account | POST | `/` | None | FIN |
-| Get Accounts | GET | `/` | `page`, `pageSize`, `search`, `sortBy`, `sortDirection` | FIN, ADM |
-| Get Account Details | GET | `/{accountId}` | None | FIN, ADM |
-| Update Account | PUT | `/{accountId}` | None | FIN |
-| View Balance | GET | `/{accountId}/balance` | None | FIN, ADM |
-| View Transactions | GET | `/{accountId}/transactions` | `page`, `pageSize`, `transactionType`, `dateFrom`, `dateTo`, `sortBy`, `sortDirection` | FIN, ADM |
-| Get Account Summary | GET | `/{accountId}/summary` | None | FIN, ADM |
-| Get Account Balance History | GET | `/{accountId}/balance-history` | `dateFrom`, `dateTo`, `granularity` | FIN, ADM |
+| GET | `/api/distributions` | `distributionController.findAll` | Family principal or `ADMIN`, `FINANCE_MANAGER`, `INVENTORY_MANAGER`, `BRANCH_MANAGER`, `DISTRIBUTOR`, `PROJECT_MANAGER` | `type`, `projectId`, `distributorId`, `branchId`, `familyId`, `startDate`, `endDate`, `page`, `limit` |
+| GET | `/api/distributions/{distributionId}` | `distributionController.findOne` | Family principal or `ADMIN`, `FINANCE_MANAGER`, `INVENTORY_MANAGER`, `BRANCH_MANAGER`, `DISTRIBUTOR`, `PROJECT_MANAGER` | — |
 
----
+Family-principal access is handled by the family authorization middleware.
 
-## Module 20: Financial Transactions
+### `distribution/monetary-distributions`
 
-**Base URL:** `/api/v1/financial-transactions`  
-**Endpoint Count:** 9
+Mount: `/api/distributions/monetary` · 1 endpoint
 
-| Action | Method | Path | Query Parameters | Allowed Users |
+| Method | Effective path | Handler | Access | Query parameters |
 |---|---|---|---|---|
-| Create Donation Transaction | POST | `/donation` | None | FIN |
-| Create Account Transfer | POST | `/transfer` | None | FIN |
-| Create Project Allocation | POST | `/project-allocation` | None | FIN |
-| Create Expense Transaction | POST | `/expense` | None | FIN |
-| Get Transactions | GET | `/` | `page`, `pageSize`, `transactionType`, `sourceType`, `destinationType`, `donationId`, `projectId`, `dateFrom`, `dateTo`, `sortBy`, `sortDirection` | FIN, ADM |
-| Get Transaction | GET | `/{transactionId}` | None | FIN, ADM |
-| Get Transaction Summary | GET | `/{transactionId}/summary` | None | FIN, ADM |
-| Get Transaction Statistics | GET | `/statistics` | `transactionType`, `dateFrom`, `dateTo` | FIN, ADM |
-| Export Transactions | GET | `/export` | `format`, `transactionType`, `dateFrom`, `dateTo` | FIN, ADM |
+| POST | `/api/distributions/monetary` | `monetaryDistributionController.create` | `ADMIN`, `FINANCE_MANAGER`, `BRANCH_MANAGER`, `DISTRIBUTOR` | — |
 
----
+### `distribution/parcel-distributions`
 
-## Module 21: Expense Categories
+Mount: `/api/distributions/parcels` · 1 endpoint
 
-**Base URL:** `/api/v1/expense-categories`  
-**Endpoint Count:** 6
-
-| Action | Method | Path | Query Parameters | Allowed Users |
+| Method | Effective path | Handler | Access | Query parameters |
 |---|---|---|---|---|
-| Create Expense Category | POST | `/` | None | FIN |
-| Get Expense Categories | GET | `/` | `page`, `pageSize`, `search`, `sortBy`, `sortDirection` | FIN, ADM |
-| Get Expense Category | GET | `/{expenseCategoryId}` | None | FIN, ADM |
-| Update Expense Category | PUT | `/{expenseCategoryId}` | None | FIN |
-| Delete Expense Category | DELETE | `/{expenseCategoryId}` | None | FIN |
-| Get Expense Category Summary | GET | `/{expenseCategoryId}/summary` | `dateFrom`, `dateTo` | FIN, ADM |
+| POST | `/api/distributions/parcels` | `parcelDistributionController.create` | `ADMIN`, `BRANCH_MANAGER`, `DISTRIBUTOR` | — |
 
----
+### `donation/donor-auth`
 
-## Module 22: Reports
+Nested mount: `/api/donors` · 5 endpoints
 
-**Base URL:** `/api/v1/reports`  
-**Endpoint Count:** 13
-
-| Action | Method | Path | Query Parameters | Allowed Users |
+| Method | Effective path | Handler | Access | Query parameters |
 |---|---|---|---|---|
-| Dashboard Report | GET | `/dashboard` | `dateFrom`, `dateTo`, `branchId` | ADM |
-| Beneficiary Report | GET | `/beneficiaries` | `branchId`, `status`, `dateFrom`, `dateTo` | ADM, MGR |
-| Project Report | GET | `/projects/{projectId}` | `dateFrom`, `dateTo` | ADM, MGR |
-| Inventory Report | GET | `/inventory` | `branchId`, `inventoryId`, `dateFrom`, `dateTo` | ADM, INV |
-| Donation Report | GET | `/donations` | `donorId`, `projectId`, `dateFrom`, `dateTo` | ADM, FIN |
-| Financial Report | GET | `/financial` | `accountId`, `dateFrom`, `dateTo` | ADM, FIN |
-| Distribution Report | GET | `/distributions` | `branchId`, `projectId`, `dateFrom`, `dateTo` | ADM, MGR |
-| Family Report | GET | `/families` | `branchId`, `governorate`, `dateFrom`, `dateTo` | ADM, MGR |
-| Inventory Transaction Report | GET | `/inventory-transactions` | `branchId`, `transactionType`, `dateFrom`, `dateTo` | ADM, INV |
-| Donor Impact Report | GET | `/donor-impact` | `donorId`, `projectId` | ADM, FIN, DNR |
-| Project Funding Report | GET | `/project-funding` | `projectId`, `dateFrom`, `dateTo` | ADM, FIN |
-| Audit Summary Report | GET | `/audit-summary` | `userId`, `dateFrom`, `dateTo` | ADM |
-| Export Report | GET | `/export` | `reportType`, `format`, `dateFrom`, `dateTo` | ADM |
+| POST | `/api/donors/register` | `donorAuthController.register` | Public | — |
+| POST | `/api/donors/login` | `donorAuthController.login` | Public | — |
+| POST | `/api/donors/refresh` | `donorAuthController.refresh` | Public | — |
+| POST | `/api/donors/logout` | `donorAuthController.logout` | Donor principal | — |
+| PATCH | `/api/donors/change-password` | `donorAuthController.changePassword` | Donor principal | — |
 
----
+### `donation/donors`
 
-## Module 23: Audit Logs
+Mount: `/api/donors` · 6 endpoints
 
-**Base URL:** `/api/v1/audit-logs`  
-**Endpoint Count:** 5
-
-| Action | Method | Path | Query Parameters | Allowed Users |
+| Method | Effective path | Handler | Access | Query parameters |
 |---|---|---|---|---|
-| Get Audit Logs | GET | `/` | `page`, `pageSize`, `entity`, `action`, `userId`, `dateFrom`, `dateTo`, `sortBy`, `sortDirection` | ADM, MGR, INV, FIN |
-| Get Audit Log Details | GET | `/{auditLogId}` | None | ADM, MGR, INV, FIN |
-| Get Entity Audit History | GET | `/entity/{entityName}/{entityId}` | `page`, `pageSize` | ADM, MGR, INV, FIN |
-| Get User Activity Log | GET | `/user/{userId}` | `page`, `pageSize`, `action`, `dateFrom`, `dateTo` | ADM |
-| Export Audit Logs | GET | `/export` | `format`, `entity`, `action`, `userId`, `dateFrom`, `dateTo` | ADM |
+| GET | `/api/donors/me` | `donorController.getMyProfile` | Donor principal | — |
+| PATCH | `/api/donors/me` | `donorController.updateMyProfile` | Donor principal | — |
+| POST | `/api/donors` | `donorController.adminCreateDonor` | `ADMIN`, `FINANCE_MANAGER` | — |
+| GET | `/api/donors` | `donorController.listAllDonors` | `ADMIN`, `FINANCE_MANAGER` | `search`, `page`, `limit` |
+| GET | `/api/donors/{donorId}` | `donorController.getDonorById` | `ADMIN`, `FINANCE_MANAGER` | — |
+| PATCH | `/api/donors/{donorId}` | `donorController.adminUpdateDonor` | `ADMIN`, `FINANCE_MANAGER` | — |
 
----
+### `donation/donor-accounts`
 
-## Module 24: Notifications
+Nested mount: `/api/donors` · 7 endpoints
 
-**Base URL:** `/api/v1/notifications`  
-**Endpoint Count:** 6
-
-| Action | Method | Path | Query Parameters | Allowed Users |
+| Method | Effective path | Handler | Access | Query parameters |
 |---|---|---|---|---|
-| Get My Notifications | GET | `/my` | `page`, `pageSize`, `isRead`, `sortBy`, `sortDirection` | Authenticated Users |
-| Mark Notification as Read | PATCH | `/{notificationId}/read` | None | Authenticated Users |
-| Mark All as Read | PATCH | `/read-all` | None | Authenticated Users |
-| Get Unread Count | GET | `/unread-count` | None | Authenticated Users |
-| Delete Notification | DELETE | `/{notificationId}` | None | Authenticated Users |
-| Get Notification Preferences | GET | `/preferences` | None | Authenticated Users |
+| GET | `/api/donors/me/accounts` | `donorAccountController.listMyAccounts` | Donor principal | `status`, `page`, `limit` |
+| GET | `/api/donors/me/accounts/{accountId}` | `donorAccountController.getMyAccount` | Donor principal | — |
+| POST | `/api/donors/me/accounts` | `donorAccountController.createMyAccount` | Donor principal | — |
+| PATCH | `/api/donors/me/accounts/{accountId}` | `donorAccountController.closeMyAccount` | Donor principal | — |
+| GET | `/api/donors/{donorId}/accounts` | `donorAccountController.listAccountsForDonor` | `ADMIN`, `FINANCE_MANAGER` | `status`, `page`, `limit` |
+| GET | `/api/donors/{donorId}/accounts/{accountId}` | `donorAccountController.getAccountForDonor` | `ADMIN`, `FINANCE_MANAGER` | — |
+| PATCH | `/api/donors/{donorId}/accounts/{accountId}` | `donorAccountController.updateDonorAccount` | `ADMIN`, `FINANCE_MANAGER` | — |
 
----
+### `donation/donations`
 
-## Module 25: Dashboard & Analytics
+Mount: `/api/donations` · 10 endpoints
 
-**Base URL:** `/api/v1/analytics`  
-**Endpoint Count:** 8
-
-| Action | Method | Path | Query Parameters | Allowed Users |
+| Method | Effective path | Handler | Access | Query parameters |
 |---|---|---|---|---|
-| Get Overall Dashboard | GET | `/dashboard` | `dateFrom`, `dateTo` | ADM |
-| Get Beneficiary Analytics | GET | `/beneficiaries` | `branchId`, `governorate`, `dateFrom`, `dateTo` | ADM, MGR |
-| Get Donation Analytics | GET | `/donations` | `dateFrom`, `dateTo`, `donationType` | ADM, FIN |
-| Get Inventory Analytics | GET | `/inventory` | `branchId`, `dateFrom`, `dateTo` | ADM, INV |
-| Get Financial Analytics | GET | `/financial` | `accountId`, `dateFrom`, `dateTo` | ADM, FIN |
-| Get Project Analytics | GET | `/projects` | `branchId`, `status`, `dateFrom`, `dateTo` | ADM, MGR |
-| Get Distribution Analytics | GET | `/distributions` | `branchId`, `projectId`, `dateFrom`, `dateTo` | ADM, MGR |
-| Get Geo Analytics | GET | `/geo` | `dateFrom`, `dateTo` | ADM |
-
----
-
-## Summary of Endpoints
-
-### Per Module
-
-| # | Module | Endpoints |
-|---|---|---|
-| 01 | Authentication | 13 |
-| 02 | Branches | 7 |
-| 03 | Users | 10 |
-| 04 | Families | 14 |
-| 05 | Family Members | 9 |
-| 06 | Family Assessments | 5 |
-| 07 | Family Requests | 9 |
-| 08 | Projects | 12 |
-| 09 | Project Beneficiaries | 7 |
-| 10 | Categories | 6 |
-| 11 | Items | 7 |
-| 12 | Parcel Templates | 9 |
-| 13 | Inventories | 9 |
-| 14 | Inventory Transactions | 10 |
-| 15 | Distributions | 7 |
-| 16 | Donors | 7 |
-| 17 | Donation Requests | 9 |
-| 18 | Donations | 9 |
-| 19 | Financial Accounts | 8 |
-| 20 | Financial Transactions | 9 |
-| 21 | Expense Categories | 6 |
-| 22 | Reports | 13 |
-| 23 | Audit Logs | 5 |
-| 24 | Notifications | 6 |
-| 25 | Dashboard & Analytics | 8 |
-
-**Total: 215 Endpoints**
-
-### Public vs Authenticated
-
-| Category | Count |
-|---|---|
-| **Public Endpoints** | 8 |
-| **Authenticated Endpoints** | 207 |
-| **Total** | **215** |
-
-### Public Endpoints
-
-| # | Method | Path | Purpose |
-|---|---|---|---|
-| 1 | POST | `/auth/register/beneficiary` | Register beneficiary |
-| 2 | POST | `/auth/register/donor` | Register donor |
-| 3 | POST | `/auth/login` | Login |
-| 4 | POST | `/auth/forgot-password` | Request password reset |
-| 5 | POST | `/auth/reset-password` | Reset password |
-| 6 | POST | `/auth/verify-email` | Verify email address |
-| 7 | POST | `/auth/resend-verification` | Resend verification email |
-| 8 | GET | `/health` | Health check (system) |
-
----
-
-## New APIs Added (Beyond Original Suggestions)
-
-The following endpoints were not in the original specification but have been added to provide production-grade functionality. They are explained below.
-
-### 1. Authentication Enhancements
-
-| Endpoint | Purpose |
-|---|---|
-| `POST /auth/verify-email` | Email verification for new registrations. Prevents fake accounts. |
-| `POST /auth/resend-verification` | Resend verification email if the first one was lost. |
-| `GET /auth/session` | Returns current session details (token expiry, IP, device). Useful for security dashboards. |
-
-### 2. Branch Enhancements
-
-| Endpoint | Purpose |
-|---|---|
-| `PATCH /branches/{branchId}/activate` | Counterpart to deactivate. Allows reversing an accidental deactivation. |
-| `GET /branches/{branchId}/statistics` | Branch-level KPIs (families, distributions, projects) for the Branch Manager dashboard. |
-
-### 3. User Enhancements
-
-| Endpoint | Purpose |
-|---|---|
-| `GET /users/{userId}/activity` | Paginated activity log for a specific user. Complements audit logs. |
-| `GET /users/branch/{branchId}` | Branch Manager needs to see their team, not just Admin. |
-| `GET /users/statistics` | User counts by role and status for Admin dashboards. |
-
-### 4. Family Enhancements
-
-| Endpoint | Purpose |
-|---|---|
-| `GET /families/statistics` | Aggregated family counts by status for dashboards. |
-| `GET /families/{familyId}/timeline` | Unified timeline of assessments, requests, distributions, and verifications. |
-| `GET /families/{familyId}/assessments` | Assessment version history (important when reassessments are requested). |
-| `GET /families/{familyId}/members-summary` | Quick summary for beneficiary portal (names, ages, head-of-family). |
-| `PATCH /families/bulk/verify` | Verify multiple families in one action. Essential for Branch Managers handling large batches. |
-| `GET /families/export` | Export family data (CSV/Excel) for offline reporting and donor reports. |
-
-### 5. Family Member Enhancements
-
-| Endpoint | Purpose |
-|---|---|
-| `GET /families/{familyId}/members/statistics` | Member counts by gender, age group, disability, chronic disease. |
-| `GET /families/{familyId}/members/search/national-id` | Fast lookup by national ID — critical for duplicate detection. |
-| `GET /families/{familyId}/members/export` | Export member data for reporting. |
-
-### 6. Assessment Enhancements
-
-| Endpoint | Purpose |
-|---|---|
-| `GET /families/{familyId}/assessment/history` | Full assessment history. |
-| `GET /families/{familyId}/assessment/compare` | Compare two assessments to see what changed. Useful for audit and reassessment decisions. |
-
-### 7. Family Request Enhancements
-
-| Endpoint | Purpose |
-|---|---|
-| `GET /family-requests/statistics` | Request approval/rejection rates for Branch Manager dashboards. |
-| `GET /family-requests/{requestId}/history` | Full audit trail of a request's status transitions. |
-
-### 8. Project Enhancements
-
-| Endpoint | Purpose |
-|---|---|
-| `GET /projects/{projectId}/summary` | One-stop summary: beneficiaries, distributions, parcels, inventory, funding. |
-| `GET /projects/statistics` | Aggregated project counts for dashboards. |
-| `GET /projects/{projectId}/timeline` | Project lifecycle timeline (created, activated, distributions, completed). |
-| `GET /projects/{projectId}/export` | Export project report for donors or internal review. |
-
-### 9. Beneficiary List Enhancements
-
-| Endpoint | Purpose |
-|---|---|
-| `GET /projects/{projectId}/beneficiaries/statistics` | Summary of generated beneficiary list (counts, demographics). |
-| `GET /projects/{projectId}/beneficiaries/export` | Export the beneficiary list. |
-| `GET /projects/{projectId}/beneficiaries/check/{familyId}` | Check if a specific family is eligible before regenerating. |
-
-### 10. Category & Item Enhancements
-
-| Endpoint | Purpose |
-|---|---|
-| `DELETE /categories/{categoryId}` | Delete an empty category. |
-| `GET /categories/{categoryId}/items` | List items in a category. |
-| `DELETE /items/{itemId}` | Delete an item (only if not in use). |
-| `GET /items/{itemId}/stock` | Cross-warehouse stock for an item. |
-| `GET /items/{itemId}/movements` | Full movement history of an item. Critical for audit and traceability. |
-
-### 11. Parcel Enhancements
-
-| Endpoint | Purpose |
-|---|---|
-| `PATCH /parcels/{parcelId}/items/{itemId}` | Update quantity of an item already in the parcel. |
-| `GET /parcels/{parcelId}/items` | List items in a parcel template. |
-| `GET /parcels/{parcelId}/usage` | Which projects use this parcel. Prevents unsafe deletion. |
-
-### 12. Inventory Enhancements
-
-| Endpoint | Purpose |
-|---|---|
-| `GET /inventories/{inventoryId}/summary` | Inventory valuation, total items, low-stock count. |
-| `GET /inventories/low-stock` | System-wide low stock report. |
-| `GET /inventories/{inventoryId}/movements` | Full movement history of a warehouse. |
-| `GET /inventories/{inventoryId}/export` | Export warehouse report. |
-
-### 13. Inventory Transaction Enhancements
-
-| Endpoint | Purpose |
-|---|---|
-| `GET /inventory-transactions/{transactionId}/items` | Line items of a transaction. |
-| `GET /inventory-transactions/{transactionId}/summary` | Transaction summary (source, destination, items, totals). |
-| `GET /inventory-transactions/statistics` | Aggregated transaction counts for dashboards. |
-
-### 14. Distribution Enhancements
-
-| Endpoint | Purpose |
-|---|---|
-| `GET /distributions/statistics` | Distribution KPIs. |
-| `GET /distributions/{distributionId}/receipt` | Printable receipt for beneficiary. Important for dignity and transparency. |
-| `GET /distributions/export` | Export distribution data. |
-
-### 15. Donor Enhancements
-
-| Endpoint | Purpose |
-|---|---|
-| `GET /donors/{donorId}/donations` | Full donation history of a donor. |
-| `GET /donors/{donorId}/statistics` | Total donated, project count, impact. |
-| `GET /donors/top` | Top donors leaderboard for recognition. |
-
-### 16. Donation Request Enhancements
-
-| Endpoint | Purpose |
-|---|---|
-| `GET /donation-requests/statistics` | Approval/rejection rates. |
-| `POST /donation-requests/{requestId}/fulfill` | Directly create a donation from an approved request (shortcut). |
-
-### 17. Donation Enhancements
-
-| Endpoint | Purpose |
-|---|---|
-| `GET /donations/{donationId}/summary` | Full traceability: donor → donation → settlement → project → beneficiary. |
-| `GET /donations/{donationId}/traceability` | Detailed chain of custody of a donation. |
-| `GET /donations/statistics` | Donation KPIs. |
-| `GET /donations/export` | Export donation data. |
-
-### 18. Financial Account Enhancements
-
-| Endpoint | Purpose |
-|---|---|
-| `GET /accounts/{accountId}/summary` | Account summary: balance, inflow, outflow, transaction count. |
-| `GET /accounts/{accountId}/balance-history` | Balance over time (daily/weekly/monthly). Essential for financial dashboards. |
-
-### 19. Financial Transaction Enhancements
-
-| Endpoint | Purpose |
-|---|---|
-| `GET /financial-transactions/{transactionId}/summary` | Transaction summary with linked entities. |
-| `GET /financial-transactions/statistics` | Financial KPIs. |
-| `GET /financial-transactions/export` | Export ledger. |
-
-### 20. Expense Category Enhancements
-
-| Endpoint | Purpose |
-|---|---|
-| `DELETE /expense-categories/{expenseCategoryId}` | Delete unused category. |
-| `GET /expense-categories/{expenseCategoryId}/summary` | Total spent per category over a period. |
-
-### 21. Report Enhancements
-
-| Endpoint | Purpose |
-|---|---|
-| `GET /reports/families` | Family-level report. |
-| `GET /reports/inventory-transactions` | Inventory movement report. |
-| `GET /reports/donor-impact` | Donor-facing impact report. |
-| `GET /reports/project-funding` | Funding per project. |
-| `GET /reports/audit-summary` | Audit summary report. |
-| `GET /reports/export` | Unified report export endpoint. |
-
-### 22. Audit Log Enhancements
-
-| Endpoint | Purpose |
-|---|---|
-| `GET /audit-logs/entity/{entityName}/{entityId}` | Audit history of any single record. |
-| `GET /audit-logs/user/{userId}` | All actions by a specific user. |
-| `GET /audit-logs/export` | Export audit data for compliance. |
-
-### 23. Notifications (New Module)
-
-| Endpoint | Purpose |
-|---|---|
-| `GET /notifications/my` | All notifications for the current user. |
-| `PATCH /notifications/{id}/read` | Mark one as read. |
-| `PATCH /notifications/read-all` | Mark all as read. |
-| `GET /notifications/unread-count` | Badge count. |
-| `DELETE /notifications/{id}` | Delete a notification. |
-| `GET /notifications/preferences` | User's notification preferences. |
-
-**Why added:** The SRS mentions "Notifications: View verification result, distribution appointment, approval/rejection messages" for the Beneficiary role. This module fulfills that requirement.
-
-### 24. Dashboard & Analytics (New Module)
-
-| Endpoint | Purpose |
-|---|---|
-| `GET /analytics/dashboard` | Global dashboard (ADM). |
-| `GET /analytics/beneficiaries` | Beneficiary analytics (growth, status distribution, geography). |
-| `GET /analytics/donations` | Donation trends. |
-| `GET /analytics/inventory` | Inventory turnover, stock levels. |
-| `GET /analytics/financial` | Financial health. |
-| `GET /analytics/projects` | Project performance. |
-| `GET /analytics/distributions` | Distribution efficiency. |
-| `GET /analytics/geo` | Geographic heatmap of need. |
-
-**Why added:** Dashboards are essential for NGO decision-making. Field staff need KPIs; donors need impact metrics; managers need operational visibility.
-
----
-
-## Final Summary
-
-| Metric | Count |
-|---|---|
-| **Total Modules** | 25 |
-| **Total Endpoints** | 215 |
-| **Public Endpoints** | 8 |
-| **Authenticated Endpoints** | 207 |
-| **Average Endpoints per Module** | 8.6 |
-
-### Module Distribution
-
-- **Core Business Modules:** 1–18 (108 endpoints)
-- **Financial Modules:** 19–21 (23 endpoints)
-- **Reporting & Audit:** 22–23 (18 endpoints)
-- **Cross-Cutting:** 24–25 (14 endpoints)
-
-### Access Distribution
-
-| Role | Accessible Endpoints (approx.) |
-|---|---|
-| ADM | ~210 (all except a few MBR/DNR-only) |
-| MGR | ~95 |
-| RES | ~50 |
-| INV | ~85 |
-| FIN | ~85 |
-| DNR | ~20 |
-| MBR | ~18 |
-| Public | 8 |
-
-### Design Principles Applied
-
-1. **Consistent verb-to-action mapping:** `POST` = create/trigger, `GET` = read, `PUT` = full update, `PATCH` = partial action, `DELETE` = remove.
-2. **Plural nouns for resources:** `/families`, `/donors`, `/inventories`.
-3. **Nested resources for hierarchy:** `/families/{id}/members`, `/projects/{id}/beneficiaries`.
-4. **State transitions as sub-resources:** `/verify`, `/reject`, `/activate`, `/cancel` — never buried in query params.
-5. **Summary and statistics endpoints** for dashboard and reporting needs.
-6. **Export endpoints** for offline reporting.
-7. **Paginated listings** with standard `page`, `pageSize`, `sortBy`, `sortDirection`.
-8. **Traceability endpoints** for audit-critical entities (donations, distributions, inventory items).
-9. **Notification module** to satisfy beneficiary/donor communication requirements in the SRS.
-10. **Analytics module** to satisfy Branch Manager and Admin reporting requirements.
-
----
-
-*End of API Specification v1.0*# API Specification
-
-## Gaza Aid Distribution & NGO Management System
-
-**Version:** 1.0  
-**Document Type:** REST API Specification  
-**Base URL:** `/api/v1`  
-**Authentication:** JWT Bearer Token  
-**Total Endpoints:** 157
-
----
-
-## Standard Query Parameters
-
-The following query parameters are standardized across all listing endpoints:
-
-| Parameter | Purpose | Default |
-|---|---|---|
-| `page` | Current page number | 1 |
-| `pageSize` | Items per page | 25 |
-| `search` | Free-text search | None |
-| `sortBy` | Sort field | `createdAt` |
-| `sortDirection` | `asc` or `desc` | `desc` |
-
-Example: `GET /api/v1/families?page=1&pageSize=25&sortBy=createdAt&sortDirection=desc`
-
----
-
-## Module 01: Authentication
-
-**Base URL:** `/api/v1/auth`  
-**Endpoint Count:** 13
-
-| Action | Method | Path | Query Parameters | Allowed Users |
+| POST | `/api/donations` | `donationController.create` | Donor principal | — |
+| GET | `/api/donations/my-donations` | `donationController.findMyDonations` | Donor principal | `status`, `search`, `page`, `limit` |
+| PATCH | `/api/donations/{donationId}/cancel` | `donationController.cancel` | Donor principal | — |
+| GET | `/api/donations` | `donationController.findAll` | `ADMIN` | `status`, `search`, `page`, `limit` |
+| GET | `/api/donations/donor/{donorId}` | `donationController.findDonorDonationsByAdmin` | `ADMIN` | `status`, `search`, `page`, `limit` |
+| GET | `/api/donations/{donationId}` | `donationController.findOne` | Donor principal or `ADMIN` | — |
+| GET | `/api/donations/inventory/donations` | `donationController.findInventoryDonations` | `INVENTORY_MANAGER`, `ADMIN` | `status`, `search`, `page`, `limit` |
+| GET | `/api/donations/financial/donations` | `donationController.findFinancialDonations` | `FINANCE_MANAGER`, `ADMIN` | `status`, `search`, `page`, `limit` |
+| PATCH | `/api/donations/{donationId}/receive/financial` | `donationController.receiveFinancial` | `FINANCE_MANAGER`, `ADMIN` | — |
+| PATCH | `/api/donations/{donationId}/receive/inventory` | `donationController.receiveInventory` | `INVENTORY_MANAGER`, `ADMIN` | — |
+
+### `financial/accounts`
+
+Mount: `/api/financial/accounts` · 5 endpoints
+
+| Method | Effective path | Handler | Access | Query parameters |
 |---|---|---|---|---|
-| Register Beneficiary Account | POST | `/register/beneficiary` | None | Public |
-| Register Donor Account | POST | `/register/donor` | None | Public |
-| Login | POST | `/login` | None | Public |
-| Logout | POST | `/logout` | None | Authenticated Users |
-| Refresh Token | POST | `/refresh` | None | Authenticated Users |
-| Forgot Password | POST | `/forgot-password` | None | Public |
-| Reset Password | POST | `/reset-password` | None | Public |
-| Change Password | PUT | `/change-password` | None | Authenticated Users |
-| Get My Profile | GET | `/me` | None | Authenticated Users |
-| Update My Profile | PUT | `/me` | None | Authenticated Users |
-| Verify Email | POST | `/verify-email` | None | Public |
-| Resend Verification Email | POST | `/resend-verification` | None | Public |
-| Get Session Info | GET | `/session` | None | Authenticated Users |
+| GET | `/api/financial/accounts` | `accountController.findAll` | `ADMIN`, `FINANCE_MANAGER` | `search`, `page`, `limit` |
+| GET | `/api/financial/accounts/{accountId}` | `accountController.findOne` | `ADMIN`, `FINANCE_MANAGER` | — |
+| POST | `/api/financial/accounts` | `accountController.create` | `ADMIN`, `FINANCE_MANAGER` | — |
+| PATCH | `/api/financial/accounts/{accountId}` | `accountController.update` | `ADMIN`, `FINANCE_MANAGER` | — |
+| DELETE | `/api/financial/accounts/{accountId}` | `accountController.deactivate` | `ADMIN`, `FINANCE_MANAGER` | — |
 
----
+### `financial/expenses`
 
-## Module 02: Branches
+Mount: `/api/financial/expenses` · 3 endpoints
 
-**Base URL:** `/api/v1/branches`  
-**Endpoint Count:** 7
-
-| Action | Method | Path | Query Parameters | Allowed Users |
+| Method | Effective path | Handler | Access | Query parameters |
 |---|---|---|---|---|
-| Create Branch | POST | `/` | None | ADM |
-| Get Branches | GET | `/` | `page`, `pageSize`, `search`, `governorate`, `sortBy`, `sortDirection` | ADM |
-| Get Branch Details | GET | `/{branchId}` | None | ADM |
-| Update Branch | PUT | `/{branchId}` | None | ADM |
-| Deactivate Branch | PATCH | `/{branchId}/deactivate` | None | ADM |
-| Activate Branch | PATCH | `/{branchId}/activate` | None | ADM |
-| Get Branch Statistics | GET | `/{branchId}/statistics` | None | ADM, MGR |
+| GET | `/api/financial/expenses` | `expenseController.findAll` | `ADMIN`, `FINANCE_MANAGER` | `category`, `financialAccountId`, `createdById`, `currency`, `after`, `before`, `sortBy`, `sortOrder`, `page`, `limit` |
+| GET | `/api/financial/expenses/{expenseId}` | `expenseController.findOne` | `ADMIN`, `FINANCE_MANAGER` | — |
+| POST | `/api/financial/expenses` | `expenseController.create` | `ADMIN`, `FINANCE_MANAGER` | — |
 
----
+`sortBy` is `createdAt` or `amount`; `sortOrder` is `asc` or `desc`. The defaults are `createdAt` and `desc`.
 
-## Module 03: Users
+### `financial/transactions`
 
-**Base URL:** `/api/v1/users`  
-**Endpoint Count:** 10
+Mount: `/api/financial/transactions` · 5 endpoints
 
-| Action | Method | Path | Query Parameters | Allowed Users |
+| Method | Effective path | Handler | Access | Query parameters |
 |---|---|---|---|---|
-| Create User | POST | `/` | None | ADM |
-| Get Users | GET | `/` | `page`, `pageSize`, `search`, `role`, `branchId`, `isActive`, `sortBy`, `sortDirection` | ADM |
-| Get User | GET | `/{userId}` | None | ADM |
-| Update User | PUT | `/{userId}` | None | ADM |
-| Activate User | PATCH | `/{userId}/activate` | None | ADM |
-| Deactivate User | PATCH | `/{userId}/deactivate` | None | ADM |
-| Reset Password | POST | `/{userId}/reset-password` | None | ADM |
-| Get User Activity | GET | `/{userId}/activity` | `page`, `pageSize`, `action`, `dateFrom`, `dateTo` | ADM |
-| Get Users by Branch | GET | `/branch/{branchId}` | `page`, `pageSize`, `role` | ADM, MGR |
-| Get User Statistics | GET | `/statistics` | None | ADM |
+| GET | `/api/financial/transactions` | `transactionController.findAll` | `ADMIN`, `FINANCE_MANAGER`, `PROJECT_MANAGER` | `transactionType`, `projectFundId`, `search`, `page`, `limit` |
+| GET | `/api/financial/transactions/{transactionId}` | `transactionController.findOne` | `ADMIN`, `FINANCE_MANAGER`, `PROJECT_MANAGER` | — |
+| POST | `/api/financial/transactions/transfer` | `transactionController.createTransfer` | `ADMIN`, `FINANCE_MANAGER`, `BRANCH_MANAGER` | — |
+| POST | `/api/financial/transactions/allocation` | `transactionController.createAllocation` | `ADMIN`, `FINANCE_MANAGER` | — |
+| POST | `/api/financial/transactions/adjustment` | `transactionController.createAdjustment` | `ADMIN`, `FINANCE_MANAGER` | — |
 
----
+Project managers are restricted by service logic to transactions associated with their assigned projects.
 
-## Module 04: Families
+### `salaries/contracts`
 
-**Base URL:** `/api/v1/families`  
-**Endpoint Count:** 14
+Nested mount: `/api/salaries/contracts` · 3 endpoints
 
-| Action | Method | Path | Query Parameters | Allowed Users |
+| Method | Effective path | Handler | Access | Query parameters |
 |---|---|---|---|---|
-| Create Family | POST | `/` | None | ADM, MGR, RES |
-| Get Families | GET | `/` | `page`, `pageSize`, `search`, `status`, `governorate`, `publicId`, `phone`, `createdBy`, `verifiedBy`, `createdFrom`, `createdTo`, `sortBy`, `sortDirection` | ADM, MGR, RES |
-| Get Family Details | GET | `/{familyId}` | None | ADM, MGR, RES, MBR |
-| Update Family | PUT | `/{familyId}` | None | ADM, MGR, RES |
-| Verify Family | PATCH | `/{familyId}/verify` | None | ADM, MGR |
-| Reject Family | PATCH | `/{familyId}/reject` | None | ADM, MGR |
-| Request Reassessment | POST | `/{familyId}/reassessment` | None | ADM, MGR |
-| Get Family Distribution History | GET | `/{familyId}/distributions` | `page`, `pageSize`, `projectId`, `dateFrom`, `dateTo` | ADM, MGR, RES, MBR |
-| Get Family Statistics | GET | `/statistics` | `branchId`, `governorate` | ADM, MGR |
-| Get Family Timeline | GET | `/{familyId}/timeline` | None | ADM, MGR, RES |
-| Get Family Assessment History | GET | `/{familyId}/assessments` | `page`, `pageSize` | ADM, MGR, RES |
-| Get Family Members Summary | GET | `/{familyId}/members-summary` | None | ADM, MGR, RES, MBR |
-| Bulk Verify Families | PATCH | `/bulk/verify` | None | ADM, MGR |
-| Export Families | GET | `/export` | `format`, `status`, `governorate`, `createdFrom`, `createdTo` | ADM, MGR |
+| POST | `/api/salaries/contracts` | `contractController.create` | `ADMIN`, `HR`, `FINANCE_MANAGER` | — |
+| GET | `/api/salaries/contracts` | `contractController.findAll` | `ADMIN`, `HR`, `FINANCE_MANAGER` | `userId`, `page`, `limit` |
+| GET | `/api/salaries/contracts/{userId}` | `contractController.findActive` | `ADMIN`, `HR`, `FINANCE_MANAGER` | — |
 
----
+### `salaries/payments`
 
-## Module 05: Family Members
+Nested mount: `/api/salaries/payments` · 5 endpoints
 
-**Base URL:** `/api/v1/families/{familyId}/members`  
-**Endpoint Count:** 9
-
-| Action | Method | Path | Query Parameters | Allowed Users |
+| Method | Effective path | Handler | Access | Query parameters |
 |---|---|---|---|---|
-| Create Family Member | POST | `/` | None | ADM, MGR, RES |
-| Get Family Members | GET | `/` | `page`, `pageSize`, `search`, `nationalId`, `isHeadOfFamily`, `gender`, `educationLevel`, `employmentStatus`, `hasDisability`, `hasChronicDisease`, `isOrphan`, `sortBy`, `sortDirection` | ADM, MGR, RES, MBR |
-| Get Family Member | GET | `/{memberId}` | None | ADM, MGR, RES, MBR |
-| Update Family Member | PUT | `/{memberId}` | None | ADM, MGR, RES |
-| Delete Family Member | DELETE | `/{memberId}` | None | ADM, MGR |
-| Set Head Of Family | PATCH | `/{memberId}/head` | None | ADM, MGR |
-| Get Member Statistics | GET | `/statistics` | None | ADM, MGR, RES |
-| Search Member by National ID | GET | `/search/national-id` | `nationalId` | ADM, MGR, RES |
-| Export Family Members | GET | `/export` | `format` | ADM, MGR |
+| POST | `/api/salaries/payments/generate` | `paymentController.generatePayroll` | `ADMIN`, `HR`, `FINANCE_MANAGER` | — |
+| GET | `/api/salaries/payments` | `paymentController.findAll` | `ADMIN`, `HR`, `FINANCE_MANAGER` | `status`, `month`, `year`, `userId`, `page`, `limit` |
+| GET | `/api/salaries/payments/{paymentId}` | `paymentController.findOne` | `ADMIN`, `HR`, `FINANCE_MANAGER` | — |
+| PATCH | `/api/salaries/payments/{paymentId}` | `paymentController.updatePending` | `ADMIN`, `FINANCE_MANAGER` | — |
+| PATCH | `/api/salaries/payments/{paymentId}/pay` | `paymentController.pay` | `ADMIN`, `FINANCE_MANAGER` | — |
 
----
+### `volunteers`
 
-## Module 06: Family Assessments
+Mount: `/api/volunteers` · 7 endpoints
 
-**Base URL:** `/api/v1/families/{familyId}/assessment`  
-**Endpoint Count:** 5
-
-| Action | Method | Path | Query Parameters | Allowed Users |
+| Method | Effective path | Handler | Access | Query parameters |
 |---|---|---|---|---|
-| Create Assessment | POST | `/` | None | ADM, MGR, RES |
-| Get Assessment | GET | `/` | None | ADM, MGR, RES, MBR |
-| Update Assessment | PUT | `/` | None | ADM, MGR, RES |
-| Get Assessment History | GET | `/history` | `page`, `pageSize` | ADM, MGR, RES |
-| Compare Assessments | GET | `/compare` | `assessmentId1`, `assessmentId2` | ADM, MGR, RES |
+| POST | `/api/volunteers/apply` | `volunteerController.apply` | Public | — |
+| PATCH | `/api/volunteers/{volunteerId}/cancel` | `volunteerController.cancel` | Public | — |
+| PATCH | `/api/volunteers/{volunteerId}/review` | `volunteerController.review` | `ADMIN`, `HR` | — |
+| POST | `/api/volunteers/{volunteerId}/assign` | `volunteerController.assign` | `ADMIN`, `HR`, `PROJECT_MANAGER` | — |
+| POST | `/api/volunteers/{volunteerId}/pay-stipend` | `volunteerController.payStipend` | `ADMIN`, `FINANCE_MANAGER` | — |
+| GET | `/api/volunteers` | `volunteerController.list` | `ADMIN`, `HR`, `PROJECT_MANAGER` | `status`, `projectId`, `page`, `limit` |
+| GET | `/api/volunteers/{volunteerId}` | `volunteerController.getById` | `ADMIN`, `HR`, `PROJECT_MANAGER` | — |
 
----
+### `audit`
 
-## Module 07: Family Requests
+Mount: `/api/audits` · 1 endpoint
 
-**Base URL:** `/api/v1/family-requests`  
-**Endpoint Count:** 9
-
-| Action | Method | Path | Query Parameters | Allowed Users |
+| Method | Effective path | Handler | Access | Query parameters |
 |---|---|---|---|---|
-| Create Family Request | POST | `/` | None | MBR |
-| Get My Requests | GET | `/my` | `page`, `pageSize`, `status`, `sortBy`, `sortDirection` | MBR |
-| Get Request Details | GET | `/{requestId}` | None | MBR, MGR, ADM |
-| Cancel Request | PATCH | `/{requestId}/cancel` | None | MBR |
-| Approve Request | PATCH | `/{requestId}/approve` | None | MGR, ADM |
-| Reject Request | PATCH | `/{requestId}/reject` | None | MGR, ADM |
-| Get Pending Requests | GET | `/pending` | `page`, `pageSize`, `status`, `familyId`, `requestedBy`, `sortBy`, `sortDirection` | MGR, ADM |
-| Get Request Statistics | GET | `/statistics` | `branchId`, `dateFrom`, `dateTo` | ADM, MGR |
-| Get Request History | GET | `/{requestId}/history` | None | ADM, MGR |
+| GET | `/api/audits` | `auditController.findAll` | `ADMIN`, `FINANCE_MANAGER`, `INVENTORY_MANAGER`, `BRANCH_MANAGER`, `PROJECT_MANAGER` | `action`, `entityType`, `userId`, `startDate`, `endDate`, `branchId`, `projectId`, `page`, `limit` |
 
----
+### Application health
 
-## Module 08: Projects
+Registered directly in `src/app.ts` · 1 endpoint
 
-**Base URL:** `/api/v1/projects`  
-**Endpoint Count:** 12
-
-| Action | Method | Path | Query Parameters | Allowed Users |
+| Method | Effective path | Handler | Access | Query parameters |
 |---|---|---|---|---|
-| Create Project | POST | `/` | None | ADM, MGR |
-| Get Projects | GET | `/` | `page`, `pageSize`, `search`, `status`, `createdBy`, `startDate`, `endDate`, `sortBy`, `sortDirection` | ADM, MGR, RES, DNR |
-| Get Project Details | GET | `/{projectId}` | None | ADM, MGR, RES, DNR |
-| Update Project | PUT | `/{projectId}` | None | ADM, MGR |
-| Activate Project | PATCH | `/{projectId}/activate` | None | ADM, MGR |
-| Complete Project | PATCH | `/{projectId}/complete` | None | ADM, MGR |
-| Cancel Project | PATCH | `/{projectId}/cancel` | None | ADM, MGR |
-| Delete Draft Project | DELETE | `/{projectId}` | None | ADM, MGR |
-| Get Project Summary | GET | `/{projectId}/summary` | None | ADM, MGR, DNR |
-| Get Project Statistics | GET | `/statistics` | `branchId`, `status`, `dateFrom`, `dateTo` | ADM, MGR |
-| Get Project Timeline | GET | `/{projectId}/timeline` | None | ADM, MGR |
-| Export Project Report | GET | `/{projectId}/export` | `format` | ADM, MGR |
-
----
-
-## Module 09: Project Beneficiaries
-
-**Base URL:** `/api/v1/projects/{projectId}/beneficiaries`  
-**Endpoint Count:** 7
-
-| Action | Method | Path | Query Parameters | Allowed Users |
-|---|---|---|---|---|
-| Generate Beneficiary List | POST | `/generate` | `housingType`, `incomeLessThan`, `isDisplaced`, `isRegisteredInCamp`, `hasElectricity`, `hasInternet`, `hasDisability`, `hasChronicDisease`, `isOrphan`, `educationLevel`, `ageMin`, `ageMax` | ADM, MGR |
-| View Beneficiary List | GET | `/` | `page`, `pageSize`, `search`, `sortBy`, `sortDirection` | ADM, MGR |
-| Remove Family From List | DELETE | `/{familyId}` | None | ADM, MGR |
-| Regenerate List | POST | `/regenerate` | None | ADM, MGR |
-| Get Beneficiary Statistics | GET | `/statistics` | None | ADM, MGR |
-| Export Beneficiary List | GET | `/export` | `format` | ADM, MGR |
-| Check Family Eligibility | GET | `/check/{familyId}` | None | ADM, MGR |
-
----
-
-## Module 10: Categories
-
-**Base URL:** `/api/v1/categories`  
-**Endpoint Count:** 6
-
-| Action | Method | Path | Query Parameters | Allowed Users |
-|---|---|---|---|---|
-| Create Category | POST | `/` | None | INV |
-| Get Categories | GET | `/` | `page`, `pageSize`, `search`, `sortBy`, `sortDirection` | INV, ADM |
-| Update Category | PUT | `/{categoryId}` | None | INV |
-| View Category Details | GET | `/{categoryId}` | None | INV, ADM |
-| Delete Category | DELETE | `/{categoryId}` | None | INV |
-| Get Category Items | GET | `/{categoryId}/items` | `page`, `pageSize` | INV, ADM |
-
----
-
-## Module 11: Items
-
-**Base URL:** `/api/v1/items`  
-**Endpoint Count:** 7
-
-| Action | Method | Path | Query Parameters | Allowed Users |
-|---|---|---|---|---|
-| Create Item | POST | `/` | None | INV |
-| Get Items | GET | `/` | `page`, `pageSize`, `search`, `categoryId`, `sortBy`, `sortDirection` | INV, ADM, MGR |
-| Get Item Details | GET | `/{itemId}` | None | INV, ADM, MGR |
-| Update Item | PUT | `/{itemId}` | None | INV |
-| Delete Item | DELETE | `/{itemId}` | None | INV |
-| Get Item Stock Across Inventories | GET | `/{itemId}/stock` | None | INV, ADM |
-| Get Item Movement History | GET | `/{itemId}/movements` | `page`, `pageSize`, `dateFrom`, `dateTo` | INV, ADM |
-
----
-
-## Module 12: Parcel Templates
-
-**Base URL:** `/api/v1/parcels`  
-**Endpoint Count:** 9
-
-| Action | Method | Path | Query Parameters | Allowed Users |
-|---|---|---|---|---|
-| Create Parcel Template | POST | `/` | None | INV |
-| Get Parcels | GET | `/` | `page`, `pageSize`, `search`, `sortBy`, `sortDirection` | INV, ADM, MGR |
-| Get Parcel Details | GET | `/{parcelId}` | None | INV, ADM, MGR |
-| Update Parcel Template | PUT | `/{parcelId}` | None | INV |
-| Add Parcel Item | POST | `/{parcelId}/items` | None | INV |
-| Remove Parcel Item | DELETE | `/{parcelId}/items/{itemId}` | None | INV |
-| Update Parcel Item Quantity | PATCH | `/{parcelId}/items/{itemId}` | None | INV |
-| Get Parcel Items | GET | `/{parcelId}/items` | None | INV, ADM, MGR |
-| Get Parcel Usage | GET | `/{parcelId}/usage` | `page`, `pageSize` | INV, ADM, MGR |
-
----
-
-## Module 13: Inventories
-
-**Base URL:** `/api/v1/inventories`  
-**Endpoint Count:** 9
-
-| Action | Method | Path | Query Parameters | Allowed Users |
-|---|---|---|---|---|
-| Create Inventory | POST | `/` | None | INV |
-| List Inventories | GET | `/` | `page`, `pageSize`, `search`, `inventoryType`, `branchId`, `sortBy`, `sortDirection` | INV, ADM, MGR |
-| Get Inventory Details | GET | `/{inventoryId}` | None | INV, ADM, MGR |
-| Update Inventory | PUT | `/{inventoryId}` | None | INV |
-| View Inventory Stock | GET | `/{inventoryId}/stock` | `page`, `pageSize`, `search`, `categoryId`, `sortBy`, `sortDirection` | INV, ADM, MGR |
-| Get Inventory Summary | GET | `/{inventoryId}/summary` | None | INV, ADM |
-| Get Low Stock Items | GET | `/low-stock` | `branchId`, `threshold` | INV, ADM |
-| Get Inventory Movement History | GET | `/{inventoryId}/movements` | `page`, `pageSize`, `dateFrom`, `dateTo`, `transactionType` | INV, ADM |
-| Export Inventory Report | GET | `/{inventoryId}/export` | `format` | INV, ADM |
-
----
-
-## Module 14: Inventory Transactions
-
-**Base URL:** `/api/v1/inventory-transactions`  
-**Endpoint Count:** 10
-
-| Action | Method | Path | Query Parameters | Allowed Users |
-|---|---|---|---|---|
-| Create Donation Transaction | POST | `/donation` | None | INV |
-| Create Transfer Transaction | POST | `/transfer` | None | INV |
-| Create Project Allocation Transaction | POST | `/project-allocation` | None | INV |
-| Create Distribution Transaction | POST | `/distribution` | None | INV |
-| Create Adjustment Transaction | POST | `/adjustment` | None | INV |
-| Get Transaction | GET | `/{transactionId}` | None | INV, ADM |
-| Get Transactions | GET | `/` | `page`, `pageSize`, `transactionType`, `sourceType`, `destinationType`, `donationId`, `projectId`, `dateFrom`, `dateTo`, `sortBy`, `sortDirection` | INV, ADM |
-| Get Transaction Items | GET | `/{transactionId}/items` | None | INV, ADM |
-| Get Transaction Summary | GET | `/{transactionId}/summary` | None | INV, ADM |
-| Get Transaction Statistics | GET | `/statistics` | `transactionType`, `dateFrom`, `dateTo`, `branchId` | INV, ADM |
-
----
-
-## Module 15: Distributions
-
-**Base URL:** `/api/v1/distributions`  
-**Endpoint Count:** 7
-
-| Action | Method | Path | Query Parameters | Allowed Users |
-|---|---|---|---|---|
-| Create Distribution | POST | `/` | None | ADM, MGR |
-| Get Distributions | GET | `/` | `page`, `pageSize`, `familyId`, `projectId`, `branchId`, `dateFrom`, `dateTo`, `sortBy`, `sortDirection` | ADM, MGR |
-| Get Distribution | GET | `/{distributionId}` | None | ADM, MGR |
-| Update Distribution Notes | PATCH | `/{distributionId}/notes` | None | ADM, MGR |
-| Get Distribution Statistics | GET | `/statistics` | `branchId`, `projectId`, `dateFrom`, `dateTo` | ADM, MGR |
-| Get Distribution Receipt | GET | `/{distributionId}/receipt` | None | ADM, MGR, MBR |
-| Export Distributions | GET | `/export` | `format`, `projectId`, `branchId`, `dateFrom`, `dateTo` | ADM, MGR |
-
----
-
-## Module 16: Donors
-
-**Base URL:** `/api/v1/donors`  
-**Endpoint Count:** 7
-
-| Action | Method | Path | Query Parameters | Allowed Users |
-|---|---|---|---|---|
-| Create Donor | POST | `/` | None | FIN, INV, ADM |
-| Get Donors | GET | `/` | `page`, `pageSize`, `search`, `donorType`, `sortBy`, `sortDirection` | FIN, INV, ADM |
-| Get Donor Details | GET | `/{donorId}` | None | FIN, INV, ADM |
-| Update Donor | PUT | `/{donorId}` | None | FIN, INV |
-| Get Donor Donation History | GET | `/{donorId}/donations` | `page`, `pageSize`, `status`, `donationType` | FIN, INV, ADM |
-| Get Donor Statistics | GET | `/{donorId}/statistics` | None | FIN, INV, ADM |
-| Get Top Donors | GET | `/top` | `limit`, `dateFrom`, `dateTo` | FIN, ADM |
-
----
-
-## Module 17: Donation Requests
-
-**Base URL:** `/api/v1/donation-requests`  
-**Endpoint Count:** 9
-
-| Action | Method | Path | Query Parameters | Allowed Users |
-|---|---|---|---|---|
-| Create Donation Request | POST | `/` | None | DNR |
-| Get My Requests | GET | `/my` | `page`, `pageSize`, `status`, `donationType`, `sortBy`, `sortDirection` | DNR |
-| Get Request Details | GET | `/{requestId}` | None | DNR, FIN, ADM, INV |
-| Cancel Request | PATCH | `/{requestId}/cancel` | None | DNR |
-| Approve Request | PATCH | `/{requestId}/approve` | None | FIN, INV, ADM |
-| Reject Request | PATCH | `/{requestId}/reject` | None | FIN, INV, ADM |
-| Get Pending Requests | GET | `/pending` | `page`, `pageSize`, `status`, `donationType`, `projectId`, `sortBy`, `sortDirection` | FIN, INV, ADM |
-| Get Request Statistics | GET | `/statistics` | `status`, `donationType`, `dateFrom`, `dateTo` | FIN, ADM |
-| Fulfill Request | POST | `/{requestId}/fulfill` | None | FIN, INV |
-
----
-
-## Module 18: Donations
-
-**Base URL:** `/api/v1/donations`  
-**Endpoint Count:** 9
-
-| Action | Method | Path | Query Parameters | Allowed Users |
-|---|---|---|---|---|
-| Create Walk-In Donation | POST | `/` | None | FIN, INV |
-| Get Donations | GET | `/` | `page`, `pageSize`, `status`, `donorId`, `projectId`, `donationType`, `dateFrom`, `dateTo`, `sortBy`, `sortDirection` | FIN, INV, ADM |
-| Get Donation Details | GET | `/{donationId}` | None | FIN, INV, ADM, DNR |
-| Mark Donation Received | PATCH | `/{donationId}/received` | None | FIN, INV |
-| Cancel Donation | PATCH | `/{donationId}/cancel` | None | FIN, INV, ADM |
-| Get Donation Summary | GET | `/{donationId}/summary` | None | FIN, INV, ADM, DNR |
-| Get Donation Traceability | GET | `/{donationId}/traceability` | None | FIN, INV, ADM |
-| Get Donation Statistics | GET | `/statistics` | `donorId`, `projectId`, `donationType`, `dateFrom`, `dateTo` | FIN, ADM |
-| Export Donations | GET | `/export` | `format`, `donorId`, `projectId`, `status`, `dateFrom`, `dateTo` | FIN, ADM |
-
----
-
-## Module 19: Financial Accounts
-
-**Base URL:** `/api/v1/accounts`  
-**Endpoint Count:** 8
-
-| Action | Method | Path | Query Parameters | Allowed Users |
-|---|---|---|---|---|
-| Create Account | POST | `/` | None | FIN |
-| Get Accounts | GET | `/` | `page`, `pageSize`, `search`, `sortBy`, `sortDirection` | FIN, ADM |
-| Get Account Details | GET | `/{accountId}` | None | FIN, ADM |
-| Update Account | PUT | `/{accountId}` | None | FIN |
-| View Balance | GET | `/{accountId}/balance` | None | FIN, ADM |
-| View Transactions | GET | `/{accountId}/transactions` | `page`, `pageSize`, `transactionType`, `dateFrom`, `dateTo`, `sortBy`, `sortDirection` | FIN, ADM |
-| Get Account Summary | GET | `/{accountId}/summary` | None | FIN, ADM |
-| Get Account Balance History | GET | `/{accountId}/balance-history` | `dateFrom`, `dateTo`, `granularity` | FIN, ADM |
-
----
-
-## Module 20: Financial Transactions
-
-**Base URL:** `/api/v1/financial-transactions`  
-**Endpoint Count:** 9
-
-| Action | Method | Path | Query Parameters | Allowed Users |
-|---|---|---|---|---|
-| Create Donation Transaction | POST | `/donation` | None | FIN |
-| Create Account Transfer | POST | `/transfer` | None | FIN |
-| Create Project Allocation | POST | `/project-allocation` | None | FIN |
-| Create Expense Transaction | POST | `/expense` | None | FIN |
-| Get Transactions | GET | `/` | `page`, `pageSize`, `transactionType`, `sourceType`, `destinationType`, `donationId`, `projectId`, `dateFrom`, `dateTo`, `sortBy`, `sortDirection` | FIN, ADM |
-| Get Transaction | GET | `/{transactionId}` | None | FIN, ADM |
-| Get Transaction Summary | GET | `/{transactionId}/summary` | None | FIN, ADM |
-| Get Transaction Statistics | GET | `/statistics` | `transactionType`, `dateFrom`, `dateTo` | FIN, ADM |
-| Export Transactions | GET | `/export` | `format`, `transactionType`, `dateFrom`, `dateTo` | FIN, ADM |
-
----
-
-## Module 21: Expense Categories
-
-**Base URL:** `/api/v1/expense-categories`  
-**Endpoint Count:** 6
-
-| Action | Method | Path | Query Parameters | Allowed Users |
-|---|---|---|---|---|
-| Create Expense Category | POST | `/` | None | FIN |
-| Get Expense Categories | GET | `/` | `page`, `pageSize`, `search`, `sortBy`, `sortDirection` | FIN, ADM |
-| Get Expense Category | GET | `/{expenseCategoryId}` | None | FIN, ADM |
-| Update Expense Category | PUT | `/{expenseCategoryId}` | None | FIN |
-| Delete Expense Category | DELETE | `/{expenseCategoryId}` | None | FIN |
-| Get Expense Category Summary | GET | `/{expenseCategoryId}/summary` | `dateFrom`, `dateTo` | FIN, ADM |
-
----
-
-## Module 22: Reports
-
-**Base URL:** `/api/v1/reports`  
-**Endpoint Count:** 13
-
-| Action | Method | Path | Query Parameters | Allowed Users |
-|---|---|---|---|---|
-| Dashboard Report | GET | `/dashboard` | `dateFrom`, `dateTo`, `branchId` | ADM |
-| Beneficiary Report | GET | `/beneficiaries` | `branchId`, `status`, `dateFrom`, `dateTo` | ADM, MGR |
-| Project Report | GET | `/projects/{projectId}` | `dateFrom`, `dateTo` | ADM, MGR |
-| Inventory Report | GET | `/inventory` | `branchId`, `inventoryId`, `dateFrom`, `dateTo` | ADM, INV |
-| Donation Report | GET | `/donations` | `donorId`, `projectId`, `dateFrom`, `dateTo` | ADM, FIN |
-| Financial Report | GET | `/financial` | `accountId`, `dateFrom`, `dateTo` | ADM, FIN |
-| Distribution Report | GET | `/distributions` | `branchId`, `projectId`, `dateFrom`, `dateTo` | ADM, MGR |
-| Family Report | GET | `/families` | `branchId`, `governorate`, `dateFrom`, `dateTo` | ADM, MGR |
-| Inventory Transaction Report | GET | `/inventory-transactions` | `branchId`, `transactionType`, `dateFrom`, `dateTo` | ADM, INV |
-| Donor Impact Report | GET | `/donor-impact` | `donorId`, `projectId` | ADM, FIN, DNR |
-| Project Funding Report | GET | `/project-funding` | `projectId`, `dateFrom`, `dateTo` | ADM, FIN |
-| Audit Summary Report | GET | `/audit-summary` | `userId`, `dateFrom`, `dateTo` | ADM |
-| Export Report | GET | `/export` | `reportType`, `format`, `dateFrom`, `dateTo` | ADM |
-
----
-
-## Module 23: Audit Logs
-
-**Base URL:** `/api/v1/audit-logs`  
-**Endpoint Count:** 5
-
-| Action | Method | Path | Query Parameters | Allowed Users |
-|---|---|---|---|---|
-| Get Audit Logs | GET | `/` | `page`, `pageSize`, `entity`, `action`, `userId`, `dateFrom`, `dateTo`, `sortBy`, `sortDirection` | ADM, MGR, INV, FIN |
-| Get Audit Log Details | GET | `/{auditLogId}` | None | ADM, MGR, INV, FIN |
-| Get Entity Audit History | GET | `/entity/{entityName}/{entityId}` | `page`, `pageSize` | ADM, MGR, INV, FIN |
-| Get User Activity Log | GET | `/user/{userId}` | `page`, `pageSize`, `action`, `dateFrom`, `dateTo` | ADM |
-| Export Audit Logs | GET | `/export` | `format`, `entity`, `action`, `userId`, `dateFrom`, `dateTo` | ADM |
-
----
-
-## Module 24: Notifications
-
-**Base URL:** `/api/v1/notifications`  
-**Endpoint Count:** 6
-
-| Action | Method | Path | Query Parameters | Allowed Users |
-|---|---|---|---|---|
-| Get My Notifications | GET | `/my` | `page`, `pageSize`, `isRead`, `sortBy`, `sortDirection` | Authenticated Users |
-| Mark Notification as Read | PATCH | `/{notificationId}/read` | None | Authenticated Users |
-| Mark All as Read | PATCH | `/read-all` | None | Authenticated Users |
-| Get Unread Count | GET | `/unread-count` | None | Authenticated Users |
-| Delete Notification | DELETE | `/{notificationId}` | None | Authenticated Users |
-| Get Notification Preferences | GET | `/preferences` | None | Authenticated Users |
-
----
-
-## Module 25: Dashboard & Analytics
-
-**Base URL:** `/api/v1/analytics`  
-**Endpoint Count:** 8
-
-| Action | Method | Path | Query Parameters | Allowed Users |
-|---|---|---|---|---|
-| Get Overall Dashboard | GET | `/dashboard` | `dateFrom`, `dateTo` | ADM |
-| Get Beneficiary Analytics | GET | `/beneficiaries` | `branchId`, `governorate`, `dateFrom`, `dateTo` | ADM, MGR |
-| Get Donation Analytics | GET | `/donations` | `dateFrom`, `dateTo`, `donationType` | ADM, FIN |
-| Get Inventory Analytics | GET | `/inventory` | `branchId`, `dateFrom`, `dateTo` | ADM, INV |
-| Get Financial Analytics | GET | `/financial` | `accountId`, `dateFrom`, `dateTo` | ADM, FIN |
-| Get Project Analytics | GET | `/projects` | `branchId`, `status`, `dateFrom`, `dateTo` | ADM, MGR |
-| Get Distribution Analytics | GET | `/distributions` | `branchId`, `projectId`, `dateFrom`, `dateTo` | ADM, MGR |
-| Get Geo Analytics | GET | `/geo` | `dateFrom`, `dateTo` | ADM |
-
----
-
-## Summary of Endpoints
-
-### Per Module
-
-| # | Module | Endpoints |
-|---|---|---|
-| 01 | Authentication | 13 |
-| 02 | Branches | 7 |
-| 03 | Users | 10 |
-| 04 | Families | 14 |
-| 05 | Family Members | 9 |
-| 06 | Family Assessments | 5 |
-| 07 | Family Requests | 9 |
-| 08 | Projects | 12 |
-| 09 | Project Beneficiaries | 7 |
-| 10 | Categories | 6 |
-| 11 | Items | 7 |
-| 12 | Parcel Templates | 9 |
-| 13 | Inventories | 9 |
-| 14 | Inventory Transactions | 10 |
-| 15 | Distributions | 7 |
-| 16 | Donors | 7 |
-| 17 | Donation Requests | 9 |
-| 18 | Donations | 9 |
-| 19 | Financial Accounts | 8 |
-| 20 | Financial Transactions | 9 |
-| 21 | Expense Categories | 6 |
-| 22 | Reports | 13 |
-| 23 | Audit Logs | 5 |
-| 24 | Notifications | 6 |
-| 25 | Dashboard & Analytics | 8 |
-
-**Total: 215 Endpoints**
-
-### Public vs Authenticated
-
-| Category | Count |
-|---|---|
-| **Public Endpoints** | 8 |
-| **Authenticated Endpoints** | 207 |
-| **Total** | **215** |
-
-### Public Endpoints
-
-| # | Method | Path | Purpose |
-|---|---|---|---|
-| 1 | POST | `/auth/register/beneficiary` | Register beneficiary |
-| 2 | POST | `/auth/register/donor` | Register donor |
-| 3 | POST | `/auth/login` | Login |
-| 4 | POST | `/auth/forgot-password` | Request password reset |
-| 5 | POST | `/auth/reset-password` | Reset password |
-| 6 | POST | `/auth/verify-email` | Verify email address |
-| 7 | POST | `/auth/resend-verification` | Resend verification email |
-| 8 | GET | `/health` | Health check (system) |
-
----
-
-## New APIs Added (Beyond Original Suggestions)
-
-The following endpoints were not in the original specification but have been added to provide production-grade functionality. They are explained below.
-
-### 1. Authentication Enhancements
-
-| Endpoint | Purpose |
-|---|---|
-| `POST /auth/verify-email` | Email verification for new registrations. Prevents fake accounts. |
-| `POST /auth/resend-verification` | Resend verification email if the first one was lost. |
-| `GET /auth/session` | Returns current session details (token expiry, IP, device). Useful for security dashboards. |
-
-### 2. Branch Enhancements
-
-| Endpoint | Purpose |
-|---|---|
-| `PATCH /branches/{branchId}/activate` | Counterpart to deactivate. Allows reversing an accidental deactivation. |
-| `GET /branches/{branchId}/statistics` | Branch-level KPIs (families, distributions, projects) for the Branch Manager dashboard. |
-
-### 3. User Enhancements
-
-| Endpoint | Purpose |
-|---|---|
-| `GET /users/{userId}/activity` | Paginated activity log for a specific user. Complements audit logs. |
-| `GET /users/branch/{branchId}` | Branch Manager needs to see their team, not just Admin. |
-| `GET /users/statistics` | User counts by role and status for Admin dashboards. |
-
-### 4. Family Enhancements
-
-| Endpoint | Purpose |
-|---|---|
-| `GET /families/statistics` | Aggregated family counts by status for dashboards. |
-| `GET /families/{familyId}/timeline` | Unified timeline of assessments, requests, distributions, and verifications. |
-| `GET /families/{familyId}/assessments` | Assessment version history (important when reassessments are requested). |
-| `GET /families/{familyId}/members-summary` | Quick summary for beneficiary portal (names, ages, head-of-family). |
-| `PATCH /families/bulk/verify` | Verify multiple families in one action. Essential for Branch Managers handling large batches. |
-| `GET /families/export` | Export family data (CSV/Excel) for offline reporting and donor reports. |
-
-### 5. Family Member Enhancements
-
-| Endpoint | Purpose |
-|---|---|
-| `GET /families/{familyId}/members/statistics` | Member counts by gender, age group, disability, chronic disease. |
-| `GET /families/{familyId}/members/search/national-id` | Fast lookup by national ID — critical for duplicate detection. |
-| `GET /families/{familyId}/members/export` | Export member data for reporting. |
-
-### 6. Assessment Enhancements
-
-| Endpoint | Purpose |
-|---|---|
-| `GET /families/{familyId}/assessment/history` | Full assessment history. |
-| `GET /families/{familyId}/assessment/compare` | Compare two assessments to see what changed. Useful for audit and reassessment decisions. |
-
-### 7. Family Request Enhancements
-
-| Endpoint | Purpose |
-|---|---|
-| `GET /family-requests/statistics` | Request approval/rejection rates for Branch Manager dashboards. |
-| `GET /family-requests/{requestId}/history` | Full audit trail of a request's status transitions. |
-
-### 8. Project Enhancements
-
-| Endpoint | Purpose |
-|---|---|
-| `GET /projects/{projectId}/summary` | One-stop summary: beneficiaries, distributions, parcels, inventory, funding. |
-| `GET /projects/statistics` | Aggregated project counts for dashboards. |
-| `GET /projects/{projectId}/timeline` | Project lifecycle timeline (created, activated, distributions, completed). |
-| `GET /projects/{projectId}/export` | Export project report for donors or internal review. |
-
-### 9. Beneficiary List Enhancements
-
-| Endpoint | Purpose |
-|---|---|
-| `GET /projects/{projectId}/beneficiaries/statistics` | Summary of generated beneficiary list (counts, demographics). |
-| `GET /projects/{projectId}/beneficiaries/export` | Export the beneficiary list. |
-| `GET /projects/{projectId}/beneficiaries/check/{familyId}` | Check if a specific family is eligible before regenerating. |
-
-### 10. Category & Item Enhancements
-
-| Endpoint | Purpose |
-|---|---|
-| `DELETE /categories/{categoryId}` | Delete an empty category. |
-| `GET /categories/{categoryId}/items` | List items in a category. |
-| `DELETE /items/{itemId}` | Delete an item (only if not in use). |
-| `GET /items/{itemId}/stock` | Cross-warehouse stock for an item. |
-| `GET /items/{itemId}/movements` | Full movement history of an item. Critical for audit and traceability. |
-
-### 11. Parcel Enhancements
-
-| Endpoint | Purpose |
-|---|---|
-| `PATCH /parcels/{parcelId}/items/{itemId}` | Update quantity of an item already in the parcel. |
-| `GET /parcels/{parcelId}/items` | List items in a parcel template. |
-| `GET /parcels/{parcelId}/usage` | Which projects use this parcel. Prevents unsafe deletion. |
-
-### 12. Inventory Enhancements
-
-| Endpoint | Purpose |
-|---|---|
-| `GET /inventories/{inventoryId}/summary` | Inventory valuation, total items, low-stock count. |
-| `GET /inventories/low-stock` | System-wide low stock report. |
-| `GET /inventories/{inventoryId}/movements` | Full movement history of a warehouse. |
-| `GET /inventories/{inventoryId}/export` | Export warehouse report. |
-
-### 13. Inventory Transaction Enhancements
-
-| Endpoint | Purpose |
-|---|---|
-| `GET /inventory-transactions/{transactionId}/items` | Line items of a transaction. |
-| `GET /inventory-transactions/{transactionId}/summary` | Transaction summary (source, destination, items, totals). |
-| `GET /inventory-transactions/statistics` | Aggregated transaction counts for dashboards. |
-
-### 14. Distribution Enhancements
-
-| Endpoint | Purpose |
-|---|---|
-| `GET /distributions/statistics` | Distribution KPIs. |
-| `GET /distributions/{distributionId}/receipt` | Printable receipt for beneficiary. Important for dignity and transparency. |
-| `GET /distributions/export` | Export distribution data. |
-
-### 15. Donor Enhancements
-
-| Endpoint | Purpose |
-|---|---|
-| `GET /donors/{donorId}/donations` | Full donation history of a donor. |
-| `GET /donors/{donorId}/statistics` | Total donated, project count, impact. |
-| `GET /donors/top` | Top donors leaderboard for recognition. |
-
-### 16. Donation Request Enhancements
-
-| Endpoint | Purpose |
-|---|---|
-| `GET /donation-requests/statistics` | Approval/rejection rates. |
-| `POST /donation-requests/{requestId}/fulfill` | Directly create a donation from an approved request (shortcut). |
-
-### 17. Donation Enhancements
-
-| Endpoint | Purpose |
-|---|---|
-| `GET /donations/{donationId}/summary` | Full traceability: donor → donation → settlement → project → beneficiary. |
-| `GET /donations/{donationId}/traceability` | Detailed chain of custody of a donation. |
-| `GET /donations/statistics` | Donation KPIs. |
-| `GET /donations/export` | Export donation data. |
-
-### 18. Financial Account Enhancements
-
-| Endpoint | Purpose |
-|---|---|
-| `GET /accounts/{accountId}/summary` | Account summary: balance, inflow, outflow, transaction count. |
-| `GET /accounts/{accountId}/balance-history` | Balance over time (daily/weekly/monthly). Essential for financial dashboards. |
-
-### 19. Financial Transaction Enhancements
-
-| Endpoint | Purpose |
-|---|---|
-| `GET /financial-transactions/{transactionId}/summary` | Transaction summary with linked entities. |
-| `GET /financial-transactions/statistics` | Financial KPIs. |
-| `GET /financial-transactions/export` | Export ledger. |
-
-### 20. Expense Category Enhancements
-
-| Endpoint | Purpose |
-|---|---|
-| `DELETE /expense-categories/{expenseCategoryId}` | Delete unused category. |
-| `GET /expense-categories/{expenseCategoryId}/summary` | Total spent per category over a period. |
-
-### 21. Report Enhancements
-
-| Endpoint | Purpose |
-|---|---|
-| `GET /reports/families` | Family-level report. |
-| `GET /reports/inventory-transactions` | Inventory movement report. |
-| `GET /reports/donor-impact` | Donor-facing impact report. |
-| `GET /reports/project-funding` | Funding per project. |
-| `GET /reports/audit-summary` | Audit summary report. |
-| `GET /reports/export` | Unified report export endpoint. |
-
-### 22. Audit Log Enhancements
-
-| Endpoint | Purpose |
-|---|---|
-| `GET /audit-logs/entity/{entityName}/{entityId}` | Audit history of any single record. |
-| `GET /audit-logs/user/{userId}` | All actions by a specific user. |
-| `GET /audit-logs/export` | Export audit data for compliance. |
-
-### 23. Notifications (New Module)
-
-| Endpoint | Purpose |
-|---|---|
-| `GET /notifications/my` | All notifications for the current user. |
-| `PATCH /notifications/{id}/read` | Mark one as read. |
-| `PATCH /notifications/read-all` | Mark all as read. |
-| `GET /notifications/unread-count` | Badge count. |
-| `DELETE /notifications/{id}` | Delete a notification. |
-| `GET /notifications/preferences` | User's notification preferences. |
-
-**Why added:** The SRS mentions "Notifications: View verification result, distribution appointment, approval/rejection messages" for the Beneficiary role. This module fulfills that requirement.
-
-### 24. Dashboard & Analytics (New Module)
-
-| Endpoint | Purpose |
-|---|---|
-| `GET /analytics/dashboard` | Global dashboard (ADM). |
-| `GET /analytics/beneficiaries` | Beneficiary analytics (growth, status distribution, geography). |
-| `GET /analytics/donations` | Donation trends. |
-| `GET /analytics/inventory` | Inventory turnover, stock levels. |
-| `GET /analytics/financial` | Financial health. |
-| `GET /analytics/projects` | Project performance. |
-| `GET /analytics/distributions` | Distribution efficiency. |
-| `GET /analytics/geo` | Geographic heatmap of need. |
-
-**Why added:** Dashboards are essential for NGO decision-making. Field staff need KPIs; donors need impact metrics; managers need operational visibility.
-
----
-
-## Final Summary
-
-| Metric | Count |
-|---|---|
-| **Total Modules** | 25 |
-| **Total Endpoints** | 215 |
-| **Public Endpoints** | 8 |
-| **Authenticated Endpoints** | 207 |
-| **Average Endpoints per Module** | 8.6 |
-
-### Module Distribution
-
-- **Core Business Modules:** 1–18 (108 endpoints)
-- **Financial Modules:** 19–21 (23 endpoints)
-- **Reporting & Audit:** 22–23 (18 endpoints)
-- **Cross-Cutting:** 24–25 (14 endpoints)
-
-### Access Distribution
-
-| Role | Accessible Endpoints (approx.) |
-|---|---|
-| ADM | ~210 (all except a few MBR/DNR-only) |
-| MGR | ~95 |
-| RES | ~50 |
-| INV | ~85 |
-| FIN | ~85 |
-| DNR | ~20 |
-| MBR | ~18 |
-| Public | 8 |
-
-### Design Principles Applied
-
-1. **Consistent verb-to-action mapping:** `POST` = create/trigger, `GET` = read, `PUT` = full update, `PATCH` = partial action, `DELETE` = remove.
-2. **Plural nouns for resources:** `/families`, `/donors`, `/inventories`.
-3. **Nested resources for hierarchy:** `/families/{id}/members`, `/projects/{id}/beneficiaries`.
-4. **State transitions as sub-resources:** `/verify`, `/reject`, `/activate`, `/cancel` — never buried in query params.
-5. **Summary and statistics endpoints** for dashboard and reporting needs.
-6. **Export endpoints** for offline reporting.
-7. **Paginated listings** with standard `page`, `pageSize`, `sortBy`, `sortDirection`.
-8. **Traceability endpoints** for audit-critical entities (donations, distributions, inventory items).
-9. **Notification module** to satisfy beneficiary/donor communication requirements in the SRS.
-10. **Analytics module** to satisfy Branch Manager and Admin reporting requirements.
-
----
-
-End of API Specification v1.0
+| GET | `/api/health` | Inline Express handler | Public | — |
+
+## Endpoint Counts by Module
+
+Counts below are based on the endpoint tables in this specification. Module totals are broken down by the same module and submodule structure used above.
+
+| Module | Scope / submodule | Endpoints |
+|---|---|---:|
+| **auth (12)** | `user-auth` | 5 |
+|  | `users` | 7 |
+| **family (27)** | `family-auth` | 5 |
+|  | `families` | 7 |
+|  | `family-members` | 5 |
+|  | `family-assessments` | 3 |
+|  | `family-requests` | 7 |
+| **branches (6)** | `branches` | 6 |
+| **catalog (11)** | `categories` | 5 |
+|  | `items` | 6 |
+| **parcels (5)** | `parcels` | 5 |
+| **inventory (12)** | `inventories` | 6 |
+|  | `transactions` | 6 |
+| **project (23)** | `projects` | 8 |
+|  | `monetary-aids` | 5 |
+|  | `parcel-aids` | 5 |
+|  | `project-funds` | 2 |
+|  | `expenses` | 3 |
+| **distribution (4)** | `distributions` | 2 |
+|  | `monetary-distributions` | 1 |
+|  | `parcel-distributions` | 1 |
+| **donation (28)** | `donor-auth` | 5 |
+|  | `donors` | 6 |
+|  | `donor-accounts` | 7 |
+|  | `donations` | 10 |
+| **financial (13)** | `accounts` | 5 |
+|  | `expenses` | 3 |
+|  | `transactions` | 5 |
+| **salaries (8)** | `contracts` | 3 |
+|  | `payments` | 5 |
+| **volunteers (7)** | `volunteers` | 7 |
+| **audit (1)** | `audit` | 1 |
+
+The mounted module routers provide **157 endpoints**. The application also registers one direct route outside those modules:
+
+| Scope | Endpoints |
+|---|---:|
+| Application health (`GET /api/health`) | 1 |
+| **Total documented endpoints** | **158** |

@@ -9,6 +9,9 @@
     // See also https://aka.ms/tsconfig/module
     "module": "nodenext",
     "target": "esnext",
+    "paths": {
+      "@generated/*": ["./src/generated/prisma/*"]
+    },
     "types": [],
     // For nodejs:
     // "lib": ["esnext"],

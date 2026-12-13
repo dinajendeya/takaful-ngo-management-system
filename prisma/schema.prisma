@@ -22,13 +22,6 @@ enum GazaGovernorate {
   RAFAH
 }
 
-enum PrincipalType {
-  USER
-  FAMILY
-  DONOR
-  VOLUNTEER
-}
-
 enum UserRole {
   ADMIN
   HR
@@ -40,17 +33,75 @@ enum UserRole {
   DISTRIBUTOR
 }
 
+enum PrincipalType {
+  USER
+  FAMILY
+  DONOR
+  VOLUNTEER
+}
+
+enum AuditAction {
+  LOGIN
+  LOGIN_FAILED
+  LOGOUT
+  CHANGE_PASSWORD
+  CREATE
+  UPDATE
+  DELETE
+  VERIFY
+  REJECT
+  APPROVE
+  CANCEL
+  ARCHIVE
+  SUSPEND
+  ACTIVATE
+  DEACTIVATE
+  DISTRIBUTE
+  RECEIVE
+  TRANSFER
+  ADJUSTMENT
+  PROCESS
+  PAY_SALARY
+  EXPENSE
+  ASSIGN
+}
+
+enum AuditEntityType {
+  USER
+  BRANCH
+  FAMILY
+  FAMILY_MEMBER
+  FAMILY_REQUEST
+  CATEGORY
+  ITEM
+  INVENTORY
+  INVENTORY_TRANSACTION
+  PARCEL
+  PROJECT
+  PROJECT_PARCEL_AID
+  PROJECT_MONETARY_AID
+  MONETARY_DONATION
+  PARCEL_DONATION
+  ITEM_DONATION
+  MONETARY_DISTRIBUTION
+  PARCEL_DISTRIBUTION
+  DONOR
+  DONOR_ACCOUNT
+  DONATION
+  FINANCIAL_ACCOUNT
+  EXPENSE_CATEGORY
+  FINANCIAL_TRANSACTION
+  SALARY
+  EXPENSE
+  PROJECT_EXPENSE
+  VOLUNTEER
+  VOLUNTEER_ASSIGNMENT
+}
+
 enum FamilyStatus {
   PENDING
   VERIFIED
   REJECTED
-}
-
-enum VolunteerStatus {
-  PENDING
-  APPROVED
-  REJECTED
-  CANCELLED
 }
 
 enum Gender {
@@ -118,6 +169,13 @@ enum FamilyRequestStatus {
   CANCELLED
 }
 
+enum VolunteerStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  CANCELLED
+}
+
 enum CategoryType {
   FOOD
   CLOTHING
@@ -156,6 +214,15 @@ enum ParcelTemplateStatus {
   ARCHIVED
 
   @@map("parcel_template_status")
+}
+
+enum InventoryTransactionType {
+  DONATION
+  TRANSFER
+  PROJECT_ALLOCATION
+  ADJUSTMENT
+  DISTRIBUTION
+  PACKING
 }
 
 enum ProjectStatus {
@@ -245,73 +312,6 @@ enum SalaryStatus {
   CANCELLED
 }
 
-enum InventoryTransactionType {
-  DONATION
-  TRANSFER
-  PROJECT_ALLOCATION
-  ADJUSTMENT
-  DISTRIBUTION
-  PACKING
-}
-
-enum AuditAction {
-  LOGIN
-  LOGIN_FAILED
-  LOGOUT
-  CHANGE_PASSWORD
-  CREATE
-  UPDATE
-  DELETE
-  VERIFY
-  REJECT
-  APPROVE
-  CANCEL
-  ARCHIVE
-  SUSPEND
-  ACTIVATE
-  DEACTIVATE
-  DISTRIBUTE
-  RECEIVE
-  TRANSFER
-  ADJUSTMENT
-  PROCESS
-  PAY_SALARY
-  EXPENSE
-  ASSIGN
-}
-
-enum AuditEntityType {
-  USER
-  BRANCH
-  FAMILY
-  FAMILY_MEMBER
-  FAMILY_REQUEST
-  CATEGORY
-  ITEM
-  INVENTORY
-  INVENTORY_TRANSACTION
-  PARCEL
-  PROJECT
-  PROJECT_PARCEL_AID
-  PROJECT_MONETARY_AID
-  MONETARY_DONATION
-  PARCEL_DONATION
-  ITEM_DONATION
-  MONETARY_DISTRIBUTION
-  PARCEL_DISTRIBUTION
-  DONOR
-  DONOR_ACCOUNT
-  DONATION
-  FINANCIAL_ACCOUNT
-  EXPENSE_CATEGORY
-  FINANCIAL_TRANSACTION
-  SALARY
-  EXPENSE
-  PROJECT_EXPENSE
-  VOLUNTEER
-  VOLUNTEER_ASSIGNMENT
-}
-
 // ─────────────────────────────────────────────
 // Models
 // ─────────────────────────────────────────────
@@ -377,6 +377,29 @@ model User {
   @@index([role])
   @@index([branchId])
   @@map("users")
+}
+
+model AuditLog {
+  id            BigInt          @id @default(autoincrement())
+  userId        BigInt?         @map("user_id")
+  principalType PrincipalType?  @map("principal_type")
+  action        AuditAction
+  entityType    AuditEntityType @map("entity_type")
+  entityId      BigInt?         @map("entity_id")
+  branchId      BigInt?         @map("branch_id")
+  projectId     BigInt?         @map("project_id")
+  oldValues     Json?           @map("old_values")
+  newValues     Json?           @map("new_values")
+  createdAt     DateTime        @default(now()) @map("created_at")
+
+  @@index([userId])
+  @@index([principalType, userId])
+  @@index([entityType, entityId])
+  @@index([branchId])
+  @@index([projectId])
+  @@index([action])
+  @@index([createdAt])
+  @@map("audit_logs")
 }
 
 model Address {
@@ -463,27 +486,6 @@ model FamilyMember {
   @@map("family_members")
 }
 
-model Volunteer {
-  id              BigInt          @id @default(autoincrement())
-  fullName        String          @map("full_name") @db.VarChar(150)
-  email           String          @unique @db.VarChar(255)
-  phone           String          @db.VarChar(30)
-  skills          String?         @db.Text
-  status          VolunteerStatus @default(PENDING)
-  createdAt       DateTime        @default(now()) @map("created_at")
-  reviewedById    BigInt?         @map("reviewed_by")
-  reviewedAt      DateTime?       @map("reviewed_at")
-  rejectionReason String?         @map("rejection_reason") @db.Text
-
-  reviewedBy      User?                 @relation("VolunteerReviewedBy", fields: [reviewedById], references: [id])
-  assignments     VolunteerAssignment[]
-  projectExpenses ProjectExpense[]
-
-  @@index([status, createdAt])
-  @@index([reviewedById])
-  @@map("volunteers")
-}
-
 model FamilyAssessment {
   id                  BigInt      @id @default(autoincrement())
   familyId            BigInt      @unique @map("family_id")
@@ -527,6 +529,45 @@ model FamilyRequest {
   @@map("family_requests")
 }
 
+model Volunteer {
+  id              BigInt          @id @default(autoincrement())
+  fullName        String          @map("full_name") @db.VarChar(150)
+  email           String          @unique @db.VarChar(255)
+  phone           String          @db.VarChar(30)
+  skills          String?         @db.Text
+  status          VolunteerStatus @default(PENDING)
+  createdAt       DateTime        @default(now()) @map("created_at")
+  reviewedById    BigInt?         @map("reviewed_by")
+  reviewedAt      DateTime?       @map("reviewed_at")
+  rejectionReason String?         @map("rejection_reason") @db.Text
+
+  reviewedBy      User?                 @relation("VolunteerReviewedBy", fields: [reviewedById], references: [id])
+  assignments     VolunteerAssignment[]
+  projectExpenses ProjectExpense[]
+
+  @@index([status, createdAt])
+  @@index([reviewedById])
+  @@map("volunteers")
+}
+
+model VolunteerAssignment {
+  id           BigInt   @id @default(autoincrement())
+  volunteerId  BigInt   @map("volunteer_id")
+  projectId    BigInt   @map("project_id")
+  assignedById BigInt   @map("assigned_by_id")
+  assignedAt   DateTime @default(now()) @map("assigned_at")
+  notes        String?  @db.Text
+
+  volunteer  Volunteer @relation(fields: [volunteerId], references: [id], onDelete: Cascade)
+  project    Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  assignedBy User      @relation("VolunteerAssignedBy", fields: [assignedById], references: [id])
+
+  @@unique([volunteerId, projectId])
+  @@index([projectId])
+  @@index([assignedById])
+  @@map("volunteer_assignments")
+}
+
 model Category {
   id          BigInt       @id @default(autoincrement())
   name        CategoryType @unique
@@ -556,58 +597,6 @@ model Item {
 
   @@index([categoryId])
   @@map("items")
-}
-
-model Inventory {
-  id          BigInt   @id @default(autoincrement())
-  name        String   @db.VarChar(150)
-  branchId    BigInt   @map("branch_id")
-  location    String?  @db.Text
-  isActive    Boolean  @default(true) @map("is_active")
-  createdAt   DateTime @default(now()) @map("created_at")
-  updatedAt   DateTime @updatedAt @map("updated_at")
-  createdById BigInt   @map("created_by_id")
-
-  branch                   Branch                    @relation(fields: [branchId], references: [id])
-  createdBy                User                      @relation(fields: [createdById], references: [id])
-  inventoryItems           InventoryItem[]
-  inventoryParcels         InventoryParcel[]
-  projectParcelAllocations ProjectParcelAllocation[]
-  sourceTransactions       InventoryTransaction[]    @relation("SourceInventory")
-  destinationTransactions  InventoryTransaction[]    @relation("DestinationInventory")
-
-  @@unique([branchId, name])
-  @@index([createdById])
-  @@map("inventories")
-}
-
-model InventoryParcel {
-  inventoryId      BigInt   @map("inventory_id")
-  parcelTemplateId BigInt   @map("parcel_template_id")
-  quantity         Int      @default(0)
-  updatedAt        DateTime @default(now()) @updatedAt @map("updated_at")
-
-  inventory      Inventory      @relation(fields: [inventoryId], references: [id], onDelete: Restrict)
-  parcelTemplate ParcelTemplate @relation(fields: [parcelTemplateId], references: [id], onDelete: Restrict)
-
-  @@id([inventoryId, parcelTemplateId])
-  @@index([parcelTemplateId])
-  @@map("inventory_parcels")
-}
-
-model InventoryItem {
-  inventoryId       BigInt   @map("inventory_id")
-  itemId            BigInt   @map("item_id")
-  quantity          Decimal  @db.Decimal(12, 3)
-  lowStockThreshold Decimal? @map("low_stock_threshold") @db.Decimal(12, 3)
-  updatedAt         DateTime @default(now()) @updatedAt @map("updated_at")
-  notes             String?  @db.Text
-
-  inventory Inventory @relation(fields: [inventoryId], references: [id], onDelete: Restrict)
-  item      Item      @relation(fields: [itemId], references: [id], onDelete: Restrict)
-
-  @@id([inventoryId, itemId])
-  @@map("inventory_items")
 }
 
 model ParcelTemplate {
@@ -641,6 +630,114 @@ model ParcelItem {
   @@map("parcel_items")
 }
 
+model Inventory {
+  id          BigInt   @id @default(autoincrement())
+  name        String   @db.VarChar(150)
+  branchId    BigInt   @map("branch_id")
+  location    String?  @db.Text
+  isActive    Boolean  @default(true) @map("is_active")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+  createdById BigInt   @map("created_by_id")
+
+  branch                   Branch                    @relation(fields: [branchId], references: [id])
+  createdBy                User                      @relation(fields: [createdById], references: [id])
+  inventoryItems           InventoryItem[]
+  inventoryParcels         InventoryParcel[]
+  projectParcelAllocations ProjectParcelAllocation[]
+  sourceTransactions       InventoryTransaction[]    @relation("SourceInventory")
+  destinationTransactions  InventoryTransaction[]    @relation("DestinationInventory")
+
+  @@unique([branchId, name])
+  @@index([createdById])
+  @@map("inventories")
+}
+
+model InventoryItem {
+  inventoryId       BigInt   @map("inventory_id")
+  itemId            BigInt   @map("item_id")
+  quantity          Decimal  @db.Decimal(12, 3)
+  lowStockThreshold Decimal? @map("low_stock_threshold") @db.Decimal(12, 3)
+  updatedAt         DateTime @default(now()) @updatedAt @map("updated_at")
+  notes             String?  @db.Text
+
+  inventory Inventory @relation(fields: [inventoryId], references: [id], onDelete: Restrict)
+  item      Item      @relation(fields: [itemId], references: [id], onDelete: Restrict)
+
+  @@id([inventoryId, itemId])
+  @@map("inventory_items")
+}
+
+model InventoryParcel {
+  inventoryId      BigInt   @map("inventory_id")
+  parcelTemplateId BigInt   @map("parcel_template_id")
+  quantity         Int      @default(0)
+  updatedAt        DateTime @default(now()) @updatedAt @map("updated_at")
+
+  inventory      Inventory      @relation(fields: [inventoryId], references: [id], onDelete: Restrict)
+  parcelTemplate ParcelTemplate @relation(fields: [parcelTemplateId], references: [id], onDelete: Restrict)
+
+  @@id([inventoryId, parcelTemplateId])
+  @@index([parcelTemplateId])
+  @@map("inventory_parcels")
+}
+
+model InventoryTransaction {
+  id                     BigInt                   @id @default(autoincrement())
+  transactionType        InventoryTransactionType @map("transaction_type")
+  donationId             BigInt?                  @map("donation_id")
+  distributionId         BigInt?                  @map("distribution_id")
+  sourceInventoryId      BigInt?                  @map("source_inventory_id")
+  destinationInventoryId BigInt?                  @map("destination_inventory_id")
+  projectId              BigInt?                  @map("project_id")
+  notes                  String?                  @db.Text
+  createdAt              DateTime                 @default(now()) @map("created_at")
+  createdById            BigInt                   @map("created_by")
+
+  donation             Donation?     @relation(fields: [donationId], references: [id], onDelete: SetNull)
+  distribution         Distribution? @relation(fields: [distributionId], references: [id], onDelete: SetNull)
+  project              Project?      @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  sourceInventory      Inventory?    @relation("SourceInventory", fields: [sourceInventoryId], references: [id], onDelete: SetNull)
+  destinationInventory Inventory?    @relation("DestinationInventory", fields: [destinationInventoryId], references: [id], onDelete: SetNull)
+  createdBy            User          @relation(fields: [createdById], references: [id], onDelete: Restrict)
+
+  items   InventoryTransactionItem[]
+  parcels InventoryTransactionParcel[]
+
+  @@index([donationId])
+  @@index([distributionId])
+  @@index([projectId])
+  @@index([sourceInventoryId])
+  @@index([destinationInventoryId])
+  @@map("inventory_transactions")
+}
+
+model InventoryTransactionItem {
+  transactionId BigInt  @map("transaction_id")
+  itemId        BigInt  @map("item_id")
+  quantity      Decimal @db.Decimal(12, 3)
+
+  transaction InventoryTransaction @relation(fields: [transactionId], references: [id], onDelete: Cascade)
+  item        Item                 @relation(fields: [itemId], references: [id], onDelete: Restrict)
+
+  @@id([transactionId, itemId])
+  @@index([itemId])
+  @@map("inventory_transaction_items")
+}
+
+model InventoryTransactionParcel {
+  transactionId    BigInt @map("transaction_id")
+  parcelTemplateId BigInt @map("parcel_template_id")
+  quantity         Int
+
+  transaction    InventoryTransaction @relation(fields: [transactionId], references: [id], onDelete: Cascade)
+  parcelTemplate ParcelTemplate       @relation(fields: [parcelTemplateId], references: [id], onDelete: Restrict)
+
+  @@id([transactionId, parcelTemplateId])
+  @@index([parcelTemplateId])
+  @@map("inventory_transaction_parcels")
+}
+
 model Project {
   id               BigInt        @id @default(autoincrement())
   name             String        @unique @db.VarChar(200)
@@ -665,24 +762,6 @@ model Project {
   @@index([createdById])
   @@index([projectManagerId])
   @@map("projects")
-}
-
-model VolunteerAssignment {
-  id           BigInt   @id @default(autoincrement())
-  volunteerId  BigInt   @map("volunteer_id")
-  projectId    BigInt   @map("project_id")
-  assignedById BigInt   @map("assigned_by_id")
-  assignedAt   DateTime @default(now()) @map("assigned_at")
-  notes        String?  @db.Text
-
-  volunteer  Volunteer @relation(fields: [volunteerId], references: [id], onDelete: Cascade)
-  project    Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
-  assignedBy User      @relation("VolunteerAssignedBy", fields: [assignedById], references: [id])
-
-  @@unique([volunteerId, projectId])
-  @@index([projectId])
-  @@index([assignedById])
-  @@map("volunteer_assignments")
 }
 
 model ProjectParcelAid {
@@ -715,6 +794,65 @@ model ProjectParcelAllocation {
   @@unique([projectParcelId, inventoryId])
   @@index([inventoryId])
   @@map("project_parcel_allocations")
+}
+
+model ProjectMonetaryAid {
+  id             BigInt                   @id @default(autoincrement())
+  projectId      BigInt                   @map("project_id")
+  projectFundId  BigInt?                  @map("project_fund_id")
+  targetQuantity Int                      @default(1) @map("target_quantity")
+  amount         Decimal                  @db.Decimal(15, 2)
+  currency       String?                  @db.VarChar(3)
+  description    String?                  @db.VarChar(255)
+  status         ProjectMonetaryAidStatus @default(ACTIVE)
+
+  project      Project                  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  projectFund  ProjectFund?             @relation(fields: [projectFundId], references: [id], onDelete: Restrict)
+  receivedAids FamilyReceivedMonetary[]
+
+  @@index([projectId])
+  @@index([projectFundId])
+  @@map("project_monetary_aids")
+}
+
+model ProjectFund {
+  id                 BigInt   @id @default(autoincrement())
+  projectId          BigInt   @map("project_id")
+  financialAccountId BigInt   @map("financial_account_id")
+  createdAt          DateTime @default(now()) @map("created_at")
+  updatedAt          DateTime @updatedAt @map("updated_at")
+
+  project               Project                @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  financialAccount      FinancialAccount       @relation(fields: [financialAccountId], references: [id], onDelete: Restrict)
+  financialTransactions FinancialTransaction[]
+  expenses              ProjectExpense[]
+  monetaryAids          ProjectMonetaryAid[]
+
+  @@unique([projectId, financialAccountId])
+  @@index([financialAccountId])
+  @@map("project_funds")
+}
+
+model ProjectExpense {
+  id                       BigInt                 @id @default(autoincrement())
+  projectFundId            BigInt                 @map("project_fund_id")
+  familyReceivedMonetaryId BigInt?                @unique @map("family_received_monetary_id")
+  volunteerId              BigInt?                @map("volunteer_id")
+  category                 ProjectExpenseCategory
+  amount                   Decimal                @db.Decimal(15, 2)
+  description              String?                @db.Text
+
+  createdAt   DateTime @default(now()) @map("created_at")
+  createdById BigInt   @map("created_by")
+
+  financialTransaction   FinancialTransaction?
+  familyReceivedMonetary FamilyReceivedMonetary? @relation(fields: [familyReceivedMonetaryId], references: [id], onDelete: Restrict)
+  volunteer              Volunteer?              @relation(fields: [volunteerId], references: [id])
+  projectFund            ProjectFund             @relation(fields: [projectFundId], references: [id], onDelete: Restrict)
+  createdBy              User                    @relation(fields: [createdById], references: [id])
+
+  @@index([projectFundId])
+  @@map("project_expenses")
 }
 
 model Distribution {
@@ -753,25 +891,6 @@ model FamilyReceivedParcel {
   @@index([familyId])
   @@index([projectParcelAllocationId])
   @@map("family_received_parcels")
-}
-
-model ProjectMonetaryAid {
-  id             BigInt                   @id @default(autoincrement())
-  projectId      BigInt                   @map("project_id")
-  projectFundId  BigInt?                  @map("project_fund_id")
-  targetQuantity Int                      @default(1) @map("target_quantity")
-  amount         Decimal                  @db.Decimal(15, 2)
-  currency       String?                  @db.VarChar(3)
-  description    String?                  @db.VarChar(255)
-  status         ProjectMonetaryAidStatus @default(ACTIVE)
-
-  project      Project                  @relation(fields: [projectId], references: [id], onDelete: Cascade)
-  projectFund  ProjectFund?             @relation(fields: [projectFundId], references: [id], onDelete: Restrict)
-  receivedAids FamilyReceivedMonetary[]
-
-  @@index([projectId])
-  @@index([projectFundId])
-  @@map("project_monetary_aids")
 }
 
 model FamilyReceivedMonetary {
@@ -893,62 +1012,6 @@ model DonationParcel {
   @@map("donation_parcels")
 }
 
-model InventoryTransaction {
-  id                     BigInt                   @id @default(autoincrement())
-  transactionType        InventoryTransactionType @map("transaction_type")
-  donationId             BigInt?                  @map("donation_id")
-  distributionId         BigInt?                  @map("distribution_id")
-  sourceInventoryId      BigInt?                  @map("source_inventory_id")
-  destinationInventoryId BigInt?                  @map("destination_inventory_id")
-  projectId              BigInt?                  @map("project_id")
-  notes                  String?                  @db.Text
-  createdAt              DateTime                 @default(now()) @map("created_at")
-  createdById            BigInt                   @map("created_by")
-
-  donation             Donation?     @relation(fields: [donationId], references: [id], onDelete: SetNull)
-  distribution         Distribution? @relation(fields: [distributionId], references: [id], onDelete: SetNull)
-  project              Project?      @relation(fields: [projectId], references: [id], onDelete: SetNull)
-  sourceInventory      Inventory?    @relation("SourceInventory", fields: [sourceInventoryId], references: [id], onDelete: SetNull)
-  destinationInventory Inventory?    @relation("DestinationInventory", fields: [destinationInventoryId], references: [id], onDelete: SetNull)
-  createdBy            User          @relation(fields: [createdById], references: [id], onDelete: Restrict)
-
-  items   InventoryTransactionItem[]
-  parcels InventoryTransactionParcel[]
-
-  @@index([donationId])
-  @@index([distributionId])
-  @@index([projectId])
-  @@index([sourceInventoryId])
-  @@index([destinationInventoryId])
-  @@map("inventory_transactions")
-}
-
-model InventoryTransactionItem {
-  transactionId BigInt  @map("transaction_id")
-  itemId        BigInt  @map("item_id")
-  quantity      Decimal @db.Decimal(12, 3)
-
-  transaction InventoryTransaction @relation(fields: [transactionId], references: [id], onDelete: Cascade)
-  item        Item                 @relation(fields: [itemId], references: [id], onDelete: Restrict)
-
-  @@id([transactionId, itemId])
-  @@index([itemId])
-  @@map("inventory_transaction_items")
-}
-
-model InventoryTransactionParcel {
-  transactionId    BigInt @map("transaction_id")
-  parcelTemplateId BigInt @map("parcel_template_id")
-  quantity         Int
-
-  transaction    InventoryTransaction @relation(fields: [transactionId], references: [id], onDelete: Cascade)
-  parcelTemplate ParcelTemplate       @relation(fields: [parcelTemplateId], references: [id], onDelete: Restrict)
-
-  @@id([transactionId, parcelTemplateId])
-  @@index([parcelTemplateId])
-  @@map("inventory_transaction_parcels")
-}
-
 model FinancialAccount {
   id          BigInt   @id @default(autoincrement())
   name        String   @db.VarChar(255)
@@ -965,26 +1028,6 @@ model FinancialAccount {
 
   @@unique([name, currency])
   @@map("financial_accounts")
-}
-
-model Expense {
-  id                 BigInt              @id @default(autoincrement())
-  category           ExpenseCategoryEnum
-  amount             Decimal             @db.Decimal(15, 2)
-  financialAccountId BigInt              @map("financial_account_id")
-  createdById        BigInt              @map("created_by")
-  createdAt          DateTime            @default(now()) @map("created_at")
-  description        String?             @db.Text
-
-  financialAccount     FinancialAccount      @relation(fields: [financialAccountId], references: [id], onDelete: Restrict)
-  createdBy            User                  @relation("ExpenseCreatedBy", fields: [createdById], references: [id], onDelete: Restrict)
-  financialTransaction FinancialTransaction?
-
-  @@index([category])
-  @@index([financialAccountId])
-  @@index([createdById])
-  @@index([createdAt])
-  @@map("expenses")
 }
 
 model FinancialTransaction {
@@ -1015,6 +1058,26 @@ model FinancialTransaction {
   @@index([donationId])
   @@index([projectFundId])
   @@map("financial_transactions")
+}
+
+model Expense {
+  id                 BigInt              @id @default(autoincrement())
+  category           ExpenseCategoryEnum
+  amount             Decimal             @db.Decimal(15, 2)
+  financialAccountId BigInt              @map("financial_account_id")
+  createdById        BigInt              @map("created_by")
+  createdAt          DateTime            @default(now()) @map("created_at")
+  description        String?             @db.Text
+
+  financialAccount     FinancialAccount      @relation(fields: [financialAccountId], references: [id], onDelete: Restrict)
+  createdBy            User                  @relation("ExpenseCreatedBy", fields: [createdById], references: [id], onDelete: Restrict)
+  financialTransaction FinancialTransaction?
+
+  @@index([category])
+  @@index([financialAccountId])
+  @@index([createdById])
+  @@index([createdAt])
+  @@map("expenses")
 }
 
 model UserSalary {
@@ -1056,67 +1119,4 @@ model SalaryPayment {
 
   @@unique([userSalaryId, month, year])
   @@map("salary_payments")
-}
-
-model ProjectFund {
-  id                 BigInt   @id @default(autoincrement())
-  projectId          BigInt   @map("project_id")
-  financialAccountId BigInt   @map("financial_account_id")
-  createdAt          DateTime @default(now()) @map("created_at")
-  updatedAt          DateTime @updatedAt @map("updated_at")
-
-  project               Project                @relation(fields: [projectId], references: [id], onDelete: Cascade)
-  financialAccount      FinancialAccount       @relation(fields: [financialAccountId], references: [id], onDelete: Restrict)
-  financialTransactions FinancialTransaction[]
-  expenses              ProjectExpense[]
-  monetaryAids          ProjectMonetaryAid[]
-
-  @@unique([projectId, financialAccountId])
-  @@index([financialAccountId])
-  @@map("project_funds")
-}
-
-model ProjectExpense {
-  id                       BigInt                 @id @default(autoincrement())
-  projectFundId            BigInt                 @map("project_fund_id")
-  familyReceivedMonetaryId BigInt?                @unique @map("family_received_monetary_id")
-  volunteerId              BigInt?                @map("volunteer_id")
-  category                 ProjectExpenseCategory
-  amount                   Decimal                @db.Decimal(15, 2)
-  description              String?                @db.Text
-
-  createdAt   DateTime @default(now()) @map("created_at")
-  createdById BigInt   @map("created_by")
-
-  financialTransaction   FinancialTransaction?
-  familyReceivedMonetary FamilyReceivedMonetary? @relation(fields: [familyReceivedMonetaryId], references: [id], onDelete: Restrict)
-  volunteer              Volunteer?              @relation(fields: [volunteerId], references: [id])
-  projectFund            ProjectFund             @relation(fields: [projectFundId], references: [id], onDelete: Restrict)
-  createdBy              User                    @relation(fields: [createdById], references: [id])
-
-  @@index([projectFundId])
-  @@map("project_expenses")
-}
-
-model AuditLog {
-  id            BigInt          @id @default(autoincrement())
-  userId        BigInt?         @map("user_id")
-  principalType PrincipalType?  @map("principal_type")
-  action        AuditAction
-  entityType    AuditEntityType @map("entity_type")
-  entityId      BigInt?         @map("entity_id")
-  branchId      BigInt?         @map("branch_id")
-  projectId     BigInt?         @map("project_id")
-  oldValues     Json?           @map("old_values")
-  newValues     Json?           @map("new_values")
-  createdAt     DateTime        @default(now()) @map("created_at")
-
-  @@index([userId])
-  @@index([principalType, userId])
-  @@index([entityType, entityId])
-  @@index([branchId])
-  @@index([projectId])
-  @@index([action])
-  @@index([createdAt])
-  @@map("audit_logs")
 }
