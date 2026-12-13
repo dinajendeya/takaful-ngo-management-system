@@ -19,17 +19,13 @@ services:
       interval: 5s
       timeout: 5s
       retries: 10
+
   redis:
     image: redis:7-alpine
     restart: unless-stopped
-    command:
-      - redis-server
-      - --maxmemory
-      - 128mb
-      - --maxmemory-policy
-      - noeviction
-    networks:
-      - takaful-network
+    command: ["redis-server", "--maxmemory", "128mb", "--maxmemory-policy", "allkeys-lru"]
+    ports:
+      - "127.0.0.1:6379:6379"
   app:
     build:
       context: .
