@@ -128,6 +128,19 @@ export const restore = async (id: string, requestUser: AuthUser) => {
   return prisma.$transaction(async (tx) => {
     const existing = await itemRepository.findById(itemId, tx);
     if (!existing) throw new AppError("Item not found", 404);
+    if (existing.deletedAt !== null) {
+      const conflictingItem = await itemRepository.findByNameAndCategory(
+        existing.categoryId,
+        existing.name,
+        tx,
+      );
+      if (conflictingItem && conflictingItem.id !== existing.id) {
+        throw new AppError(
+          "An active item with this name already exists in this category",
+          409,
+        );
+      }
+    }
     const item = await itemRepository.restore(itemId, tx);
     await recordAudit({
       userId,

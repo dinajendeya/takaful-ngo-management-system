@@ -8,7 +8,7 @@ export const idParamsSchema = z.object({ id: idSchema });
 
 export const createItemSchema = z.object({
   categoryId: idString,
-  name: z.string().min(1).max(150),
+  name: z.string().trim().min(1).max(150),
   unit: z.enum(Unit),
   description: z.string().max(5000).optional(),
 });
@@ -20,5 +20,8 @@ export const listItemsQuerySchema = z.object({
   limit: z.coerce.number().int().positive().max(100).default(20),
   categoryId: idString.optional(),
   search: z.string().trim().min(1).max(150).optional(),
-  includeDeleted: z.coerce.boolean().optional().default(false),
+  includeDeleted: z.enum(["true", "false"])
+    .transform((value) => value === "true")
+    .optional()
+    .default(false),
 });

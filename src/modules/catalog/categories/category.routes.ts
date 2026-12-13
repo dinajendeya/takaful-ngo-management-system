@@ -10,8 +10,18 @@ const router = Router();
 
 router.use(authenticate);
 
-router.get("/", validate(listCategoriesQuerySchema, "query"), categoryController.findAll);
-router.get("/:id", validate(idParamsSchema, "params"), categoryController.findOne);
+router.get(
+  "/",
+  authorize(UserRole.ADMIN, UserRole.INVENTORY_MANAGER),
+  validate(listCategoriesQuerySchema, "query"),
+  categoryController.findAll,
+);
+router.get(
+  "/:id",
+  authorize(UserRole.ADMIN, UserRole.INVENTORY_MANAGER),
+  validate(idParamsSchema, "params"),
+  categoryController.findOne,
+);
 
 // Mutations restricted to Admins/Managers
 router.post("/", authorize(UserRole.ADMIN, UserRole.BRANCH_MANAGER, UserRole.INVENTORY_MANAGER), validate(createCategorySchema), categoryController.create);

@@ -39,8 +39,12 @@ export const findById = async (id: bigint, tx: DbClient = prisma) =>
 export const findByIds = async (ids: bigint[]) =>
   prisma.item.findMany({ where: { id: { in: ids } } });
 
-export const findByNameAndCategory = async (categoryId: bigint, name: string) =>
-  prisma.item.findFirst({
+export const findByNameAndCategory = async (
+  categoryId: bigint,
+  name: string,
+  tx: DbClient = prisma,
+) =>
+  tx.item.findFirst({
     where: { categoryId, name: { equals: name, mode: "insensitive" }, deletedAt: null },
   });
 
