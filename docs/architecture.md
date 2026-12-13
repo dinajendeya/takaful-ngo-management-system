@@ -896,15 +896,6 @@ Readiness, version, and metrics endpoints are deferred to post-hackathon.
 - Uploads validated for MIME type and size (≤5 MB).
 - Direct browser uploads via signed upload preset — no proxying through backend.
 
-### 13.3 Hackathon Scope
-
-Cloudinary is included from day one because:
-- File uploads are otherwise painful to self-host.
-- Free tier covers the hackathon demo comfortably.
-- Removing it later (if never used) is trivial.
-
-If the team is **not** planning to store any photos or documents in v1, Cloudinary can be omitted entirely and the corresponding endpoints removed.
-
 ---
 
 ## 14. File Generation

@@ -1,25 +1,27 @@
 # Database Naming Conventions
 
-These conventions describe the naming patterns used by the database design.
+These conventions describe the names currently declared in [`schema.prisma`](../../prisma/schema.prisma). The Prisma schema is authoritative where an individual declaration differs from a general pattern.
 
-## Tables and columns
+## Models, tables, and columns
 
-- Use lowercase `snake_case` for table and column names.
-- Use plural nouns for table names (for example, `families`, `donations`, and `inventory_transactions`).
-- Use descriptive names for columns; use `id` for a table's primary key.
-- Name foreign-key columns after the referenced entity with an `_id` suffix (for example, `family_id` and `created_by`).
-- Name boolean columns with an `is_`, `has_`, or similarly clear state prefix where appropriate.
-- Use `created_at` for record creation timestamps and descriptive event timestamps such as `received_at` or `distributed_at` for lifecycle events.
+- Prisma models use singular `PascalCase` names, such as `FamilyAssessment` and `InventoryTransaction`.
+- PostgreSQL table names are explicitly declared with `@@map` and use plural `snake_case`, such as `family_assessments` and `inventory_transactions`.
+- Prisma field names generally use `camelCase`. A field maps to a `snake_case` column only when its declaration has `@map`; unmapped fields retain their Prisma spelling in the database.
+- Primary entity IDs use `BigInt` with auto-incrementing defaults. Junction models commonly use composite primary keys made from their parent IDs.
+- Foreign-key column names follow the exact mappings in the schema. They commonly end in `_id`, while role-specific references may use names such as `created_by`, `distributed_by`, or `created_by_id`.
+- Boolean fields use descriptive names such as `isActive`, `hasDisability`, and `mustChangePassword`; their database column names follow any declared `@map`.
+- Timestamp fields are named for their purpose, for example `createdAt`, `updatedAt`, `verifiedAt`, and `distributedAt`. Not every table has the same timestamp fields.
+- Soft-delete timestamps are declared on `Family`, `Category`, and `Item` as `deletedAt`, mapped to `deleted_at`.
 
 ## Keys and relationships
 
-- Use the internal numeric `id` as the primary key for entity tables.
-- Use a separate `public_id` for identifiers exposed outside the database; its prefix and zero-padded number are documented in the SRS.
-- Use a composite primary key for associative tables whose identity is the combination of their parent records (for example, `inventory_items` and `parcel_items`).
-- Use foreign keys to express ownership and relationships; name each foreign-key column for the referenced entity or role.
+- Single-column and composite primary keys are declared with `@id` and `@@id`.
+- Relations and foreign keys exist only where the Prisma model declares `@relation`. Scalar identifiers such as `AuditLog.userId`, `branchId`, and `projectId` are not foreign keys in the current schema.
+- Uniqueness is declared with `@unique` or `@@unique`; examples include `Family.publicId`, the `(projectId, parcelTemplateId)` pair, and the `(userSalaryId, month, year)` salary-payment key.
+- Referential actions such as `Cascade`, `Restrict`, and `SetNull` are specified on individual relations rather than assumed globally.
 
 ## Enums and public identifiers
 
-- Use uppercase `SNAKE_CASE` values for enumerations (for example, `BRANCH_MANAGER` and `ACCOUNT_TRANSFER`).
-- Format public identifiers as an uppercase entity prefix, a hyphen, and a zero-padded sequence (for example, `FAM-000001`).
-- Keep prefixes unique and consistent for each entity; see the public ID prefix table in [database-design.md](database-design.md#35-public-id-prefixes).
+- Prisma enum types use `PascalCase`; enum values use uppercase `SNAKE_CASE`.
+- `CategoryType`, `Unit`, and `ParcelTemplateStatus` map to database enum names with `@@map`. Other enums use their Prisma enum names in the database.
+- `Family.publicId` is the only `publicId` field declared in the Prisma schema. The schema does not define a universal public-ID field or a general prefix/sequence convention.

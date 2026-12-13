@@ -21,7 +21,8 @@
     "prisma:migrate": "prisma migrate dev",
     "test": "npm run test:typecheck && vitest run --config vitest.unit.config.ts",
     "test:typecheck": "tsc --noEmit -p tsconfig.tests.json",
-    "test:integration": "tsx tests/setup/run-integration.ts"
+    "test:integration": "tsx tests/setup/run-integration.ts",
+    "test:catalog:integration": "vitest run --config vitest.catalog.integration.config.ts"
   },
   "dependencies": {
     "@prisma/adapter-pg": "^7.10.1",
@@ -37,6 +38,7 @@
     "morgan": "^1.12.1",
     "multer": "^2.5.0",
     "multer-storage-cloudinary": "^4.0.0",
+    "redis": "^6.4.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {
