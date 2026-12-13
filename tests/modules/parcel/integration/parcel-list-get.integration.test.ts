@@ -108,12 +108,12 @@ describe("parcel template listing and retrieval", () => {
         parcelItems: expect.arrayContaining([
           expect.objectContaining({
             itemId: rice.id.toString(),
-            quantity: 2,
+            quantity: "2",
             item: expect.objectContaining({ name: "Rice" }),
           }),
           expect.objectContaining({
             itemId: beans.id.toString(),
-            quantity: 1,
+            quantity: "1",
             item: expect.objectContaining({ name: "Beans" }),
           }),
         ]),

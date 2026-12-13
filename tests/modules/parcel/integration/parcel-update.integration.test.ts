@@ -52,7 +52,7 @@ describe("parcel template updates", () => {
         parcelItems: [
           expect.objectContaining({
             itemId: newItem.id.toString(),
-            quantity: 3,
+            quantity: "3",
             item: expect.objectContaining({ name: "New Item" }),
           }),
         ],
@@ -69,11 +69,11 @@ describe("parcel template updates", () => {
     expect(audit).not.toBeNull();
     expect(audit?.oldValues).toMatchObject({
       name: "Original Kit",
-      parcelItems: [expect.objectContaining({ itemId: oldItem.id.toString(), quantity: 1 })],
+      parcelItems: [expect.objectContaining({ itemId: oldItem.id.toString(), quantity: "1" })],
     });
     expect(audit?.newValues).toMatchObject({
       name: "Updated Kit",
-      parcelItems: [expect.objectContaining({ itemId: newItem.id.toString(), quantity: 3 })],
+      parcelItems: [expect.objectContaining({ itemId: newItem.id.toString(), quantity: "3" })],
     });
 
     const oldItemIds = (audit?.oldValues as { parcelItems: Array<{ itemId: string }> }).parcelItems
@@ -139,9 +139,8 @@ describe("parcel template updates", () => {
       include: { parcelItems: true },
     });
     expect(unchanged?.name).toBe("Existing Kit");
-    expect(unchanged?.parcelItems).toMatchObject([
-      { itemId: item.id, quantity: 2 },
-    ]);
+    expect(unchanged?.parcelItems).toMatchObject([{ itemId: item.id }]);
+    expect(unchanged?.parcelItems[0]?.quantity.toString()).toBe("2");
     expect(await prisma.auditLog.count({
       where: {
         action: AuditAction.UPDATE,

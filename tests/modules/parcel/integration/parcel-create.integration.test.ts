@@ -54,7 +54,7 @@ describe("parcel template creation", () => {
         parcelItems: [
           expect.objectContaining({
             itemId: item.id.toString(),
-            quantity: 2,
+            quantity: "2",
             item: expect.objectContaining({ id: item.id.toString(), name: "Rice" }),
           }),
         ],
@@ -74,7 +74,7 @@ describe("parcel template creation", () => {
       parcelItems: [
         expect.objectContaining({
           itemId: item.id.toString(),
-          quantity: 2,
+          quantity: "2",
         }),
       ],
     });
