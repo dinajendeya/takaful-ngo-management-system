@@ -123,7 +123,7 @@ export const archive = async (id: string, requestUser: AuthUser) => {
     await recordAudit({
       userId,
       principalType: requestUser.principalType,
-      action: AuditAction.SUSPEND,
+      action: AuditAction.ARCHIVE,
       entityType: AuditEntityType.PARCEL,
       entityId: parseId(templateId.toString()),
       oldValues: { status: oldParcel.status },
