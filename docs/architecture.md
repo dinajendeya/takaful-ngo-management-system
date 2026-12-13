@@ -16,7 +16,7 @@
 2. [Design Principles](#2-design-principles)
 3. [Technology Stack](#3-technology-stack)
 4. [Backend Structure](#4-backend-structure)
-5. [Module Internal Structure](#5-module-internal-structure)
+5. [Family Module Architecture](#5-family-module-architecture)
 6. [Frontend Structure](#6-frontend-structure)
 7. [Validation Strategy](#7-validation-strategy)
 8. [Authorization Strategy](#8-authorization-strategy)
@@ -100,34 +100,18 @@ flowchart TB
 | 6 | **Policies for Authorization** | `canX()` functions keep permission logic out of services |
 | 7 | **RBAC** | Route-level `@Roles()` decorator + policy enforcement |
 | 8 | **JWT Authentication** | Access token (15 min) + refresh token (simple rotation) |
-| 9 | **Argon2id** | Modern password hashing |
+| 9 | **bcrypt** | Modern password hashing |
 | 10 | **Audit Logging** | Every sensitive mutation writes to `audit_logs` with before/after JSONB |
 | 11 | **Soft Delete** | Users, families, donors, projects deactivated, never physically deleted |
 | 12 | **PostgreSQL as Source of Truth** | Money, inventory, families all live in PostgreSQL |
 | 13 | **Transactions for Cross-Domain Writes** | Donation settlement, distribution, and inventory movements use Prisma `$transaction` |
-| 14 | **Bilingual UI** | Arabic primary, English secondary |
-| 15 | **Pragmatic Simplicity** | No abstractions that add files without immediate value |
+| 14 | **Pragmatic Simplicity** | No abstractions that add files without immediate value |
 
 ---
 
 ## 3. Technology Stack
 
-### 3.1 Frontend
-
-| Layer | Technology | Purpose |
-|---|---|---|
-| Framework | Next.js 15 | App Router, SSR, routing |
-| Language | TypeScript | Type safety |
-| Styling | Tailwind CSS | Utility-first styling |
-| UI Components | Shadcn/UI | Accessible primitives |
-| Forms | React Hook Form | Controlled forms |
-| Validation | Zod | Shared schemas with backend |
-| Server State | TanStack Query | Caching, mutations, invalidation |
-| Tables | TanStack Table | Sortable, filterable tables |
-| Charts | Recharts | Dashboard charts |
-| i18n | next-intl | Arabic/English support |
-
-### 3.2 Backend
+### 3.1 Backend
 
 | Layer | Technology | Purpose |
 |---|---|---|
@@ -137,9 +121,9 @@ flowchart TB
 | Database | PostgreSQL | Source of truth |
 | Cache | Redis | Dashboard/report caching, rate limiting |
 | Validation | Zod | Request schema validation |
-| Auth | JWT + Argon2id | Token authentication + password hashing |
-| Logging | Pino | Structured JSON logging |
-| API Docs | Swagger | OpenAPI generation |
+| Auth | JWT + Bcrypt | Token authentication + password hashing |
+| File Uploading | Cloudinary | Cloud-based file storage and management |
+| API Docs | Postman | OpenAPI generation |
 | Excel | ExcelJS | Excel report generation |
 | PDF | pdf-lib | PDF receipts and reports |
 
@@ -147,7 +131,6 @@ flowchart TB
 
 | Layer | Technology | Purpose |
 |---|---|---|
-| Frontend Hosting | Vercel | Edge CDN, preview deployments |
 | Backend Hosting | Railway | Container hosting |
 | Database | Neon PostgreSQL | Serverless Postgres |
 | Cache | Upstash Redis | Managed Redis |
@@ -161,73 +144,256 @@ flowchart TB
 ### 4.1 Directory Layout
 
 ```
-src/
-├── modules/
-│   ├── auth/
-│   ├── users/
-│   ├── branches/
-│   ├── families/
-│   ├── projects/
-│   ├── inventory/
-│   ├── distributions/
-│   ├── donors/
-│   ├── financial-accounts/
-│   ├── financial-transactions/
-│   ├── reporting
-│   └── audit/
-│
-├── common/
-│   ├── guards/
-│   ├── decorators/
-│   ├── interceptors/
-│   ├── filters/
-│   ├── pipes/
-│   └── utils/
-│
-├── database/
-│   ├── prisma/
-│   ├── migrations/
-│   └── seed/
-│
-├── config/
-│
-└── main.ts
-
-<module-name>/
-│
-├── controllers/
-│   └── <resource>.controller.ts        ← One controller per sub-resource
-│
-├── services/
-│   └── <resource>.service.ts           ← One service per sub-resource
-│
-├── schemas/
-│   ├── create-<resource>.schema.ts     ← Zod input schemas
-│   ├── update-<resource>.schema.ts
-│   └── query-<resource>.schema.ts
-│
-├── policies/
-│   └── <resource>.policy.ts            ← Permission and scope rules
-│
-├── types/
-│   ├── enums/
-│   │   └── <resource>.enum.ts          ← Module-specific enums
-│   ├── interfaces/
-│   │   └── <resource>.interface.ts     ← Internal interfaces
-│   └── types.ts                        ← Types inferred from Zod schemas
-│
-├── utils/
-│   └── <resource>.util.ts              ← Pure helpers (formatting, computation)
-│
+Repository root/
+├── .github/
+│   └── workflows/
+│       └── ci.yml                         # GitHub Actions CI workflow
+├── .postman/
+│   └── resources.yaml                     # Postman workspace resources
+├── docs/
+│   ├── API-specification.md               # Implemented HTTP API reference
+│   ├── architecture.md                    # Architecture and project structure
+│   ├── routes.new.md                      # Route notes
+│   ├── SRS.md                             # Software requirements specification
+│   ├── assets/                            # Documentation images and assets
+│   ├── database/                          # Database documentation
+│   └── learning-journey/                  # Development learning notes
+├── postman/
+│   ├── collections/                       # Saved API request collections
+│   ├── documents/                         # Postman documentation
+│   ├── environments/                     # Postman environment definitions
+│   ├── flows/                             # Postman flows
+│   ├── globals/                           # Postman global variables
+│   ├── mocks/                             # Postman mock-server data
+│   └── specs/                             # Postman API workspace data
+├── prisma/
+│   ├── schema.prisma                      # Database models and relations
+│   ├── migrations/                        # Timestamped SQL migration folders
+│   └── seeds/
+│       ├── branch.seed.ts                 # Branch seed data
+│       ├── catalog.seed.ts                # Category and item seed data
+│       ├── distribution.seed.ts            # Distribution seed data
+│       ├── donation.seed.ts               # Donation seed data
+│       ├── family.seed.ts                 # Family seed data
+│       ├── financial.seed.ts              # Financial seed data
+│       ├── index.seed.ts                  # Seed entry point
+│       ├── inventory.seed.ts              # Inventory seed data
+│       ├── parcel.seed.ts                 # Parcel-template seed data
+│       ├── project.seed.ts                # Project seed data
+│       ├── salary.seed.ts                 # Salary seed data
+│       └── user.seed.ts                   # User seed data
+├── src/
+│   ├── app.ts                             # Express app, middleware, and router mounts
+│   ├── server.ts                          # HTTP server startup
+│   ├── common/
+│   │   ├── middlewares/
+│   │   │   ├── authenticate.middleware.ts # JWT authentication
+│   │   │   ├── authorize.middleware.ts    # Role and principal authorization
+│   │   │   ├── error-handler.ts           # Central Express error handler
+│   │   │   ├── require-family-password-changed.middleware.ts # Family password gate
+│   │   │   ├── require-password-changed.middleware.ts # User password gate
+│   │   │   ├── upload.middleware.ts       # File upload configuration
+│   │   │   └── validate.middleware.ts    # Request schema validation
+│   │   ├── schemas/
+│   │   │   ├── common.schema.ts           # Shared request parameter schemas
+│   │   │   └── pagination.schema.ts       # Shared pagination schema
+│   │   ├── types/
+│   │   │   ├── auth-user.ts               # Authenticated principal type
+│   │   │   └── express.d.ts               # Express request type augmentation
+│   │   └── utils/
+│   │       ├── AppError.ts                # HTTP application error
+│   │       ├── audit.ts                   # Shared audit-log writer
+│   │       ├── jwt.ts                     # JWT helpers
+│   │       ├── pagination.ts              # Pagination helpers
+│   │       ├── parseId.ts                 # ID parsing helper
+│   │       ├── password.ts                # Password hashing and verification
+│   │       └── serializer.ts              # Response serialization helpers
+│   ├── config/
+│   │   ├── cloudinary.ts                  # Cloudinary client configuration
+│   │   └── cloudinaryStorage.ts           # Cloudinary upload storage
+│   ├── generated/
+│   │   └── prisma/                        # Generated Prisma TypeScript client
+│   │       ├── browser.ts                  # Generated browser client entry
+│   │       ├── client.ts                   # Generated main client entry
+│   │       ├── commonInputTypes.ts         # Generated shared input types
+│   │       ├── enums.ts                    # Generated Prisma enums
+│   │       ├── models.ts                   # Generated model exports
+│   │       ├── internal/
+│   │       │   ├── class.ts                # Generated Prisma runtime class
+│   │       │   ├── prismaNamespace.ts      # Generated server namespace
+│   │       │   └── prismaNamespaceBrowser.ts # Generated browser namespace
+│   │       └── models/                    # Generated model-specific clients
+│   │           ├── Address.ts              # Generated Address model client
+│   │           ├── AuditLog.ts             # Generated AuditLog model client
+│   │           ├── Branch.ts               # Generated Branch model client
+│   │           ├── Category.ts             # Generated Category model client
+│   │           ├── Distribution.ts         # Generated Distribution model client
+│   │           ├── Donation.ts             # Generated Donation model client
+│   │           ├── DonationItem.ts          # Generated DonationItem model client
+│   │           ├── DonationMonetary.ts      # Generated DonationMonetary model client
+│   │           ├── DonationParcel.ts        # Generated DonationParcel model client
+│   │           ├── Donor.ts                # Generated Donor model client
+│   │           ├── DonorAccount.ts          # Generated DonorAccount model client
+│   │           ├── Expense.ts              # Generated Expense model client
+│   │           ├── Family.ts               # Generated Family model client
+│   │           ├── FamilyAssessment.ts      # Generated FamilyAssessment model client
+│   │           ├── FamilyMember.ts          # Generated FamilyMember model client
+│   │           ├── FamilyReceivedMonetary.ts # Generated FamilyReceivedMonetary model client
+│   │           ├── FamilyReceivedParcel.ts  # Generated FamilyReceivedParcel model client
+│   │           ├── FamilyRequest.ts         # Generated FamilyRequest model client
+│   │           ├── FinancialAccount.ts      # Generated FinancialAccount model client
+│   │           ├── FinancialTransaction.ts  # Generated FinancialTransaction model client
+│   │           ├── Inventory.ts            # Generated Inventory model client
+│   │           ├── InventoryItem.ts         # Generated InventoryItem model client
+│   │           ├── InventoryParcel.ts       # Generated InventoryParcel model client
+│   │           ├── InventoryTransaction.ts  # Generated InventoryTransaction model client
+│   │           ├── InventoryTransactionItem.ts # Generated InventoryTransactionItem model client
+│   │           ├── InventoryTransactionParcel.ts # Generated InventoryTransactionParcel model client
+│   │           ├── Item.ts                 # Generated Item model client
+│   │           ├── ParcelItem.ts           # Generated ParcelItem model client
+│   │           ├── ParcelTemplate.ts        # Generated ParcelTemplate model client
+│   │           ├── Project.ts              # Generated Project model client
+│   │           ├── ProjectExpense.ts        # Generated ProjectExpense model client
+│   │           ├── ProjectFund.ts           # Generated ProjectFund model client
+│   │           ├── ProjectMonetaryAid.ts    # Generated ProjectMonetaryAid model client
+│   │           ├── ProjectParcelAid.ts      # Generated ProjectParcelAid model client
+│   │           ├── ProjectParcelAllocation.ts # Generated ProjectParcelAllocation model client
+│   │           ├── SalaryPayment.ts         # Generated SalaryPayment model client
+│   │           ├── User.ts                 # Generated User model client
+│   │           ├── UserSalary.ts            # Generated UserSalary model client
+│   │           ├── Volunteer.ts            # Generated Volunteer model client
+│   │           └── VolunteerAssignment.ts   # Generated VolunteerAssignment model client
+│   ├── lib/
+│   │   └── prisma.ts                      # Shared Prisma client instance
+│   └── modules/                           # Feature modules; file lists intentionally omitted
+│       ├── audit/                          # Audit-log queries
+│       ├── auth/
+│       │   ├── user-auth/                  # User authentication
+│       │   └── users/                      # User management
+│       ├── branches/                       # Branch management
+│       ├── catalog/
+│       │   ├── categories/                 # Catalog categories
+│       │   └── items/                      # Catalog items
+│       ├── distribution/
+│       │   ├── distributions/              # Distribution records and reads
+│       │   ├── monetary-distributions/     # Monetary distribution operations
+│       │   └── parcel-distributions/       # Parcel distribution operations
+│       ├── donation/
+│       │   ├── donations/                  # Donation records
+│       │   ├── donor-accounts/             # Donor accounts
+│       │   ├── donor-auth/                 # Donor authentication
+│       │   └── donors/                     # Donor profiles and administration
+│       ├── family/
+│       │   ├── families/                   # Family records
+│       │   ├── family-assessments/         # Family assessments
+│       │   ├── family-auth/                # Family authentication
+│       │   ├── family-members/             # Family members
+│       │   └── family-requests/            # Family request workflow
+│       ├── financial/
+│       │   ├── accounts/                   # Financial accounts
+│       │   ├── expenses/                   # Financial expenses
+│       │   └── transactions/               # Financial transactions
+│       ├── inventory/
+│       │   ├── inventories/                # Inventories and stock
+│       │   └── transactions/               # Inventory movements
+│       ├── parcels/                        # Parcel templates
+│       ├── project/
+│       │   ├── expenses/                   # Project expenses
+│       │   ├── monetary-aids/              # Project monetary aid
+│       │   ├── parcel-aids/                # Project parcel aid
+│       │   ├── project-funds/              # Project funds
+│       │   └── projects/                   # Project records
+│       ├── salaries/
+│       │   ├── contracts/                  # User salary contracts
+│       │   └── payments/                   # Salary payments
+│       └── volunteers/                     # Volunteer management
 ├── tests/
-│   ├── <resource>.service.spec.ts      ← Unit tests
-│   └── <resource>.controller.spec.ts   ← Controller tests
-├── repositories/
-├── <resource>.service.spec.ts      ← Unit tests
-│   └── <resource>.controller.spec.ts  
-│
-└── <module-name>.module.ts             ← NestJS module wiring
+│   ├── builders/                          # Reusable test-data builders
+│   │   ├── branch.builder.ts              # Example builder
+│   │   ├── donor.builder.ts               # Example builder
+│   │   ├── family.builder.ts              # Example builder
+│   │   └── ...                            # Additional builders
+│   ├── common/
+│   │   └── middlewares/
+│   ├── modules/                           # Test suites organized by module
+│   │   ├── audit/
+│   │   ├── auth/
+│   │   │   └── users/
+│   │   ├── branch/
+│   │   ├── branches/
+│   │   ├── catalog/
+│   │   │   ├── categories/
+│   │   │   └── items/
+│   │   ├── distribution/
+│   │   ├── donation/
+│   │   │   ├── donations/
+│   │   │   ├── donor-auth/
+│   │   │   └── donors/
+│   │   ├── financial/
+│   │   │   ├── expenses/
+│   │   │   ├── financial-accounts/
+│   │   │   └── transactions/
+│   │   ├── inventory/
+│   │   │   ├── inventories/
+│   │   │   └── transactions/
+│   │   ├── parcel/
+│   │   ├── project/
+│   │   │   ├── monetary-aids/
+│   │   │   ├── parcel-aids/
+│   │   │   ├── project-funds/
+│   │   │   ├── projectExpenses/
+│   │   │   └── projects/
+│   │   ├── salaries/
+│   │   │   ├── contracts/
+│   │   │   └── payments/
+│   │   └── volunteers/
+│   └── setup/                             # Shared test setup utilities
+├── .dockerignore                          # Docker build exclusions
+├── .env                                   # Local environment variables (not committed)
+├── .env.example                           # Environment-variable template
+├── .env.test                              # Test environment configuration
+├── .gitignore                             # Git exclusions
+├── docker-compose.yml                     # Local container services
+├── dockerfile                             # Application image build
+├── eslint.config.js                       # ESLint configuration
+├── package.json                           # Scripts and dependencies
+├── package-lock.json                      # Locked npm dependency graph
+├── prisma.config.ts                       # Prisma CLI configuration
+├── README.md                              # Project overview and usage
+├── skills-lock.json                       # Workspace skill lock data
+├── tsconfig.json                          # Application TypeScript configuration
+├── tsconfig.tests.json                    # Test TypeScript configuration
+├── vitest.catalog.integration.config.ts   # Catalog integration-test configuration
+├── vitest.integration.config.ts           # Integration-test configuration
+└── vitest.unit.config.ts                  # Unit-test configuration
 ```
+
+The repository also contains `.agents/`, `.claude/`, and `.windsurf/` workspace-assistant configuration directories. They are tooling metadata, not runtime application code.
+
+The `src/modules/` and `tests/` trees above intentionally show directories only. Module files are documented in the focused family example in Section 5; test type folders and test files are shown in the dedicated test-architecture section below.
+Local dependency and build-output directories such as `node_modules/` and `dist/` are omitted from this source-oriented layout.
+
+#### Test Architecture
+
+Tests mirror the application’s module and submodule boundaries under `tests/modules/`. Unit, integration, and concurrency suites are separated inside a submodule when that test type applies:
+
+```
+tests/modules/financial/
+├── expenses/
+│   ├── unit/                              # Isolated schema/service behavior
+│   ├── integration/                       # HTTP and real database behavior
+│   └── concurrency/                       # Concurrent-write and race behavior
+├── financial-accounts/
+│   ├── unit/
+│   ├── integration/
+│   └── concurrency/
+└── transactions/
+    ├── unit/
+    ├── integration/
+    └── concurrency/
+```
+
+This is the existing financial test layout. Other modules use the same module/submodule organization, with only the test-type folders needed for that submodule; not every submodule has concurrency tests. Builders in `tests/builders/` provide reusable setup data, while shared helpers and test setup live in `tests/common/` and `tests/setup/`.
 
 ### 4.2 Module Responsibility Map
 
@@ -285,167 +451,52 @@ audit             → (read-only) audit_logs
 
 ---
 
-## 5. Module Internal Structure
+## 5. Family Module Architecture
 
-Every feature module follows this pattern:
-
-```
-families/
-├── controllers/
-│   ├── families.controller.ts
-│   ├── family-members.controller.ts
-│   ├── family-assessments.controller.ts
-│   └── family-requests.controller.ts
-│
-├── services/
-│   ├── families.service.ts
-│   ├── family-members.service.ts
-│   ├── family-assessments.service.ts
-│   └── family-requests.service.ts
-│
-├── schemas/
-│   ├── create-family.schema.ts
-│   ├── update-family.schema.ts
-│   ├── create-member.schema.ts
-│   ├── create-assessment.schema.ts
-│   └── create-family-request.schema.ts
-│
-├── policies/
-│   └── family.policy.ts
-│
-├── types/
-│   ├── enums/
-│   ├── interfaces/
-│   └── types.ts
-│
-├── utils/
-│
-├── tests/
-│   ├── families.service.spec.ts
-│   └── families.controller.spec.ts
-│
-└── families.module.ts
-```
-
-### 5.1 File Responsibilities
-
-| File | Responsibility | Allowed Dependencies |
-|---|---|---|
-| `controllers/*.controller.ts` | Parse request, validate Zod schema, call service | Schemas, services, guards, decorators |
-| `services/*.service.ts` | Business logic, assertions, transactions, audit | Prisma, policies, schemas, other services |
-| `schemas/*.schema.ts` | Zod request/response schemas and inferred types | `zod` |
-| `policies/*.policy.ts` | Permission and scope rules (`canX()`) | Types |
-| `types/*` | Enums, interfaces, DTOs inferred from Zod | Nothing |
-| `*.module.ts` | NestJS module wiring | Controllers, services |
-
-### 5.2 Standard Controller Pattern
-
-```ts
-@Controller('families')
-@UseGuards(JwtAuthGuard, RolesGuard)
-export class FamiliesController {
-  constructor(private readonly families: FamiliesService) {}
-
-  @Post()
-  @Roles(UserRole.ADMIN, UserRole.BRANCH_MANAGER, UserRole.FIELD_RESEARCHER)
-  create(
-    @Body(new ZodPipe(CreateFamilySchema)) dto: CreateFamilyDto,
-    @CurrentUser() actor: AuthUser,
-  ) {
-    return this.families.create(dto, actor);
-  }
-
-  @Patch(':id/verify')
-  @Roles(UserRole.ADMIN, UserRole.BRANCH_MANAGER)
-  verify(@Param('id') id: string, @CurrentUser() actor: AuthUser) {
-    return this.families.verify(id, actor);
-  }
-}
-```
-
-### 5.3 Standard Service Pattern
-
-```ts
-@Injectable()
-export class FamiliesService {
-  constructor(
-    private readonly prisma: PrismaService,
-    private readonly policy: FamilyPolicy,
-    private readonly audit: AuditService,
-  ) {}
-
-  async verify(id: string, actor: AuthUser) {
-    const family = await this.prisma.family.findUniqueOrThrow({ where: { id } });
-
-    this.policy.assertCanVerify(actor, family);
-    this.assertStatusTransition(family.status, FamilyStatus.VERIFIED);
-
-    const updated = await this.prisma.family.update({
-      where: { id },
-      data: {
-        status: FamilyStatus.VERIFIED,
-        verifiedBy: actor.id,
-        verifiedAt: new Date(),
-      },
-    });
-
-    await this.audit.log({
-      userId: actor.id,
-      entityName: 'families',
-      entityId: family.id,
-      action: AuditAction.VERIFY,
-      oldValues: { status: family.status },
-      newValues: { status: updated.status },
-    });
-
-    return updated;
-  }
-
-  private assertStatusTransition(from: FamilyStatus, to: FamilyStatus) {
-    if (from !== FamilyStatus.PENDING) {
-      throw new BadRequestException('Only pending families can be verified');
-    }
-  }
-}
-```
-
-### 5.4 Standard Policy Pattern
-
-```ts
-@Injectable()
-export class FamilyPolicy {
-  assertCanVerify(actor: AuthUser, family: Family) {
-    if (actor.role === UserRole.ADMIN) return;
-    if (actor.role === UserRole.BRANCH_MANAGER && family.branchId === actor.branchId) return;
-    throw new ForbiddenException('Not allowed to verify this family');
-  }
-
-  assertCanEdit(actor: AuthUser, family: Family) { ... }
-  assertCanReject(actor: AuthUser, family: Family) { ... }
-}
-```
-
-### 5.5 Request Flow
+### Family Module Example
 
 ```
-Request
-  ↓
-Controller (RBAC route guard)
-  ↓
-Zod schema validation (ZodPipe)
-  ↓
-Service (business logic + assertions)
-  ↓
-Policy (permission + scope checks)
-  ↓
-Prisma (transactional write/read)
-  ↓
-PostgreSQL
-  ↓
-Audit log (for mutations)
-  ↓
-Response
+src/modules/family/
+├── family-authorization.middleware.ts     # Family-principal and staff access checks
+├── families/
+│   ├── family.controller.ts               # Family HTTP handlers
+│   ├── family.repository.ts               # Family persistence queries
+│   ├── family.routes.ts                   # Family routes and middleware
+│   ├── family.schema.ts                   # Family request validation schemas
+│   ├── family.service.ts                   # Family business rules
+│   └── family.types.ts                     # Family DTO and service types
+├── family-assessments/
+│   ├── family-assessment.controller.ts    # Assessment HTTP handlers
+│   ├── family-assessment.repository.ts    # Assessment persistence queries
+│   ├── family-assessment.routes.ts        # Assessment routes and middleware
+│   ├── family-assessment.schema.ts        # Assessment request validation schemas
+│   ├── family-assessment.service.ts       # Assessment business rules
+│   └── family-assessment.types.ts         # Assessment DTO and service types
+├── family-auth/
+│   ├── family-auth.controller.ts          # Family login and session handlers
+│   ├── family-auth.repository.ts          # Family authentication queries
+│   ├── family-auth.routes.ts              # Family authentication routes
+│   ├── family-auth.schema.ts              # Login, refresh, and password schemas
+│   ├── family-auth.service.ts             # Family authentication logic
+│   └── family-auth.types.ts               # Authentication DTO and service types
+├── family-members/
+│   ├── family-member.controller.ts        # Member HTTP handlers
+│   ├── family-member.repository.ts        # Member persistence queries
+│   ├── family-member.routes.ts            # Member routes and middleware
+│   ├── family-member.schema.ts            # Member request validation schemas
+│   ├── family-member.service.ts            # Member business rules
+│   └── family-member.types.ts              # Member DTO and service types
+└── family-requests/
+    ├── family-request.controller.ts        # Request workflow HTTP handlers
+    ├── family-request.mapper.ts            # Request response mapping
+    ├── family-request.repository.ts        # Request persistence queries
+    ├── family-request.routes.ts            # Request routes and middleware
+    ├── family-request.schema.ts            # Request validation schemas
+    ├── family-request.service.ts            # Request workflow rules
+    └── family-request.types.ts              # Request DTO and service types
 ```
+
+The family module shows the feature/submodule organization used across the application: routes and controllers define the HTTP boundary, schemas validate requests, services own business logic, and repositories handle persistence. A mapper is included where the submodule needs explicit response mapping. Other modules follow this same structure with only the files and submodules they need; for example, not every submodule has a mapper or its own authorization middleware.
 
 ---
 
