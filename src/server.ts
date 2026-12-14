@@ -1,5 +1,5 @@
 import "dotenv/config";
-import { connectRedis } from "../src/config/redis.js";
+import { connectRedis } from "./config/redis.js";
 import app from "./app.js";
 
 const PORT = 3000;
