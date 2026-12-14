@@ -1,7 +1,6 @@
 import { z } from "zod";
-import { passwordSchema } from "../../../common/schemas/common.schema.js";
+import { emailSchema, passwordSchema } from "../../../common/schemas/common.schema.js";
 
-const emailSchema = z.email({ message: "Please provide a valid email address" }).trim().toLowerCase();
 
 export const loginSchema = z.object({
   email: emailSchema,

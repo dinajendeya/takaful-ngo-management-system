@@ -40,7 +40,7 @@ vi.mock("../../../../../src/common/utils/audit.js", () => ({
   recordAudit: mocks.recordAudit,
 }));
 
-import * as paymentService from "../../../../../src/modules/salaries/payments/payment.service.js";
+import * as paymentService from "../../../../../src/modules/salary/payments/payment.service.js";
 import { Prisma } from "../../../../../src/generated/prisma/client.js";
 import { AuditAction, SalaryStatus } from "../../../../../src/generated/prisma/enums.js";
 import { PrincipalType } from "../../../../../src/common/types/auth-user.js";
