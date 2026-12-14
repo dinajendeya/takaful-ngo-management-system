@@ -26,7 +26,8 @@ import donationRoutes from "./modules/donation/donations/donation.routes.js";
 import accountRoutes from "./modules/financial/accounts/account.route.js";
 import expenseRoutes from "./modules/financial/expenses/expense.route.js";
 import transactionRoutes from "./modules/financial/transactions/transaction.route.js";
-import salariesRoutes from "./modules/salaries/salaries.route.js";
+import contractRoutes from "./modules/salary/contracts/contract.route.js";
+import paymentRoutes from "./modules/salary/payments/payment.route.js";
 import volunteerRoutes from "./modules/volunteers/volunteer.routes.js";
 import auditRoutes from "./modules/audit/audit.route.js";
 
@@ -39,8 +40,8 @@ app.use(morgan("dev"));
 
 app.use("/api/auth", authRoutes);
 app.use("/api/users", userRoutes);
-app.use("/families", familyRoutes);
-app.use("/family-requests", familyRequestRoutes);
+app.use("/api/families", familyRoutes);
+app.use("/api/family-requests", familyRequestRoutes);
 app.use("/api/branches", branchRoutes);
 app.use("/api/categories", categoryRoutes);
 app.use("/api/items", itemRoutes);
@@ -58,7 +59,8 @@ app.use("/api/donations", donationRoutes);
 app.use("/api/financial/accounts", accountRoutes);
 app.use("/api/financial/expenses", expenseRoutes);
 app.use("/api/financial/transactions", transactionRoutes);
-app.use("/api/salaries", salariesRoutes);
+app.use("/api/contracts", contractRoutes);
+app.use("/api/payments", paymentRoutes);
 app.use("/api/volunteers", volunteerRoutes);
 app.use("/api/audits", auditRoutes);
 
