@@ -1,4 +1,4 @@
-import { redis } from "../config/redis.js";
+import { redis } from "../../config/redis.js";
 
 export const cacheService = {
   async get<T>(key: string): Promise<T | null> {
