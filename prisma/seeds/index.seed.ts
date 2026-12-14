@@ -8,6 +8,7 @@ import { seedProjects } from "./project.seed.js";
 import { seedInventory } from "./inventory.seed.js";
 import { seedSalaries } from "./salary.seed.js";
 import { seedFinancial } from "./financial.seed.js";
+import { seedVolunteers } from "./volunteer.seed.js";
 import { seedDonations } from "./donation.seed.js";
 import { seedDistributions } from "./distribution.seed.js";
 
@@ -22,6 +23,7 @@ async function main() {
   await seedProjects(prisma);
   await seedInventory(prisma);
   await seedFinancial(prisma);
+  await seedVolunteers(prisma);
   await seedDonations(prisma);
   await seedDistributions(prisma);
   
