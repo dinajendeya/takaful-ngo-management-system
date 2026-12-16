@@ -17,10 +17,10 @@ const mocks = vi.hoisted(() => ({
   recordAudit: vi.fn(),
 }));
 
-vi.mock("../../../../../src/modules/salaries/contracts/contract.repository.js", () => ({
+vi.mock("../../../../../src/modules/salary/contracts/contract.repository.js", () => ({
   findActiveForPeriod: mocks.findActiveForPeriod,
 }));
-vi.mock("../../../../../src/modules/salaries/payments/payment.repository.js", () => ({
+vi.mock("../../../../../src/modules/salary/payments/payment.repository.js", () => ({
   withTransaction: mocks.withTransaction,
   createManyPending: mocks.createManyPending,
   lockPayment: mocks.lockPayment,
