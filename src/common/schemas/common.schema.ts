@@ -8,7 +8,11 @@ export const idParamsSchema = z.object({ id: idSchema });
 export const phoneSchema = z.string({ message: "Phone is required" })
   .regex(/^(\+970|0)?5\d{8}$/, { message: "Please provide a valid Palestinian mobile number" });
 
-export const passwordSchema = z
+export const emailSchema = z.email({ message: "Please provide a valid email address" })
+  .trim()
+  .toLowerCase();
+  
+  export const passwordSchema = z
   .string({ message: "Password is required" })
   .min(8, { message: "Password must be at least 8 characters" })
   .max(100, { message: "Password cannot exceed 100 characters" })

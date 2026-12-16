@@ -17,10 +17,10 @@ const mocks = vi.hoisted(() => ({
   recordAudit: vi.fn(),
 }));
 
-vi.mock("../../../../../src/modules/salaries/contracts/contract.repository.js", () => ({
+vi.mock("../../../../../src/modules/salary/contracts/contract.repository.js", () => ({
   findActiveForPeriod: mocks.findActiveForPeriod,
 }));
-vi.mock("../../../../../src/modules/salaries/payments/payment.repository.js", () => ({
+vi.mock("../../../../../src/modules/salary/payments/payment.repository.js", () => ({
   withTransaction: mocks.withTransaction,
   createManyPending: mocks.createManyPending,
   lockPayment: mocks.lockPayment,
@@ -40,7 +40,7 @@ vi.mock("../../../../../src/common/utils/audit.js", () => ({
   recordAudit: mocks.recordAudit,
 }));
 
-import * as paymentService from "../../../../../src/modules/salaries/payments/payment.service.js";
+import * as paymentService from "../../../../../src/modules/salary/payments/payment.service.js";
 import { Prisma } from "../../../../../src/generated/prisma/client.js";
 import { AuditAction, SalaryStatus } from "../../../../../src/generated/prisma/enums.js";
 import { PrincipalType } from "../../../../../src/common/types/auth-user.js";

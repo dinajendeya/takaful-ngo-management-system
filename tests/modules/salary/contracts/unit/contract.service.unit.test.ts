@@ -18,7 +18,7 @@ vi.mock("../../../../../src/modules/salaries/contracts/contract.repository.js", 
 
 import { PrincipalType } from "../../../../../src/common/types/auth-user.js";
 import { AppError } from "../../../../../src/common/utils/AppError.js";
-import * as contractService from "../../../../../src/modules/salaries/contracts/contract.service.js";
+import * as contractService from "../../../../../src/modules/salary/contracts/contract.service.js";
 
 const actor = {
   sub: "10",

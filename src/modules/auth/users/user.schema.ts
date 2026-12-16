@@ -1,8 +1,6 @@
 import { z } from "zod";
 import { UserRole } from "../../../generated/prisma/enums.js";
-import { phoneSchema } from "../../../common/schemas/common.schema.js";
-
-const emailSchema = z.email({ message: "Please provide a valid email address" }).trim().toLowerCase();
+import { emailSchema, phoneSchema } from "../../../common/schemas/common.schema.js";
 
 export const createUserSchema = z.object({
   fullName: z.string({ message: "Full name is required" })
