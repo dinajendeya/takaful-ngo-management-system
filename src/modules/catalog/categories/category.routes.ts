@@ -24,8 +24,8 @@ router.get(
 );
 
 // Mutations restricted to Admins/Managers
-router.post("/", authorize(UserRole.ADMIN, UserRole.BRANCH_MANAGER, UserRole.INVENTORY_MANAGER), validate(createCategorySchema), categoryController.create);
-router.patch("/:id", authorize(UserRole.ADMIN, UserRole.BRANCH_MANAGER, UserRole.INVENTORY_MANAGER), validate(idParamsSchema, "params"), validate(updateCategorySchema), categoryController.update);
-router.delete("/:id", authorize(UserRole.ADMIN), validate(idParamsSchema, "params"), categoryController.remove); // Stricter for delete
+router.post("/", authorize(UserRole.ADMIN, UserRole.INVENTORY_MANAGER), validate(createCategorySchema), categoryController.create);
+router.patch("/:id", authorize(UserRole.ADMIN, UserRole.INVENTORY_MANAGER), validate(idParamsSchema, "params"), validate(updateCategorySchema), categoryController.update);
+router.delete("/:id", authorize(UserRole.ADMIN, UserRole.INVENTORY_MANAGER), validate(idParamsSchema, "params"), categoryController.remove);
 
 export default router;
