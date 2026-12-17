@@ -15,7 +15,7 @@ const createTemporaryPassword = () => `${randomBytes(24).toString("base64url")}A
 const ensureHrCanManageRole = (requestUser: AuthUser, role: UserRole | undefined) => {
   if (
     requestUser.role === UserRole.HR
-    && (role === UserRole.ADMIN || role === UserRole.HR)
+    && (role === UserRole.ADMIN)
   ) {
     throw new AppError("HR cannot manage admin accounts", 403);
   }
@@ -51,8 +51,11 @@ export const createUser = async (data: CreateUserDto, actor: AuthUser) => {
   const temporaryPassword = createTemporaryPassword();
   const passwordHash = await hashPassword(temporaryPassword);
   const user = await prisma.$transaction(async (tx) => {
+    const { branchId, ...userData } = data;
+    const branchIdParsed = branchId ? parseId(branchId) : undefined;
     const newUser = await userRepository.create({
-      ...data,
+      ...userData,
+      ...(branchIdParsed !== undefined && { branchId: branchIdParsed }),
       passwordHash,
     }, tx);
     await recordAudit({

@@ -1,14 +1,14 @@
 import { z } from "zod";
 import { UserRole } from "../../../generated/prisma/enums.js";
-import { emailSchema, phoneSchema } from "../../../common/schemas/common.schema.js";
+import { idSchema, phoneSchema } from "../../../common/schemas/common.schema.js";
 
 export const createUserSchema = z.object({
   fullName: z.string({ message: "Full name is required" })
     .min(3, { message: "Full name must be at least 3 characters" })
     .max(150, { message: "Full name cannot exceed 150 characters" }),
-  email: emailSchema,
+  email: z.email(),
   role: z.enum(UserRole),
-  branchId: z.coerce.bigint().optional(),
+  branchId: idSchema,
   phone: phoneSchema.optional(),
 });
 
