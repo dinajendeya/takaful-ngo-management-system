@@ -7,12 +7,16 @@ import * as userController from "./user.controller.js";
 import { createUserSchema, updateUserSchema, listUsersQuerySchema } from "./user.schema.js";
 import { upload } from "../../../common/middlewares/upload.middleware.js";
 import { idParamsSchema } from "../../../common/schemas/common.schema.js";
+import authRoutes from "../user-auth/auth.routes.js";
 
 
 const router = Router();
+
+router.use("/", authRoutes);
+
 router.use(authenticate);
 
-router.get("/", authorize(UserRole.ADMIN), validate(listUsersQuerySchema), userController.list);
+router.get("/", authorize(UserRole.ADMIN), validate(listUsersQuerySchema, "query"), userController.list);
 router.get("/:id", authorize(UserRole.ADMIN), validate(idParamsSchema, "params"), userController.get);
 router.post("/", authorize(UserRole.ADMIN, UserRole.HR), validate(createUserSchema), userController.create);
 router.patch("/:id", authorize(UserRole.ADMIN, UserRole.HR), validate(idParamsSchema, "params"), validate(updateUserSchema), userController.update);
