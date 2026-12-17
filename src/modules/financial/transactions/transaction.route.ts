@@ -31,7 +31,7 @@ router.get(
 
 router.post(
   "/transfer",
-  authorize(UserRole.ADMIN, UserRole.FINANCE_MANAGER, UserRole.BRANCH_MANAGER),
+  authorize(UserRole.ADMIN, UserRole.FINANCE_MANAGER),
   validate(createTransferSchema),
   transactionController.createTransfer,
 );
