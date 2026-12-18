@@ -9,10 +9,14 @@ import { changePasswordSchema, loginSchema, logoutSchema, refreshSchema } from "
 const router = Router();
 const requireUserPrincipal = authorizePrincipal(PrincipalType.USER);
 
+// public routes
 router.post("/login", validate(loginSchema), authController.login);
 router.post("/refresh", validate(refreshSchema), authController.refresh);
-router.post("/logout", authenticate, requireUserPrincipal, validate(logoutSchema), authController.logout);
-router.get("/me", authenticate, requireUserPrincipal, authController.me);
-router.patch("/change-password", authenticate, requireUserPrincipal, validate(changePasswordSchema), authController.changePassword);
+
+// only allowed for authenticated users
+router.use(authenticate);
+router.post("/logout", requireUserPrincipal, validate(logoutSchema), authController.logout);
+router.get("/me", requireUserPrincipal, authController.me);
+router.patch("/change-password", requireUserPrincipal, validate(changePasswordSchema), authController.changePassword);
 
 export default router;

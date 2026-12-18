@@ -6,7 +6,6 @@ import { globalErrorHandler } from "./common/middlewares/error-handler.js";
 import { AppError } from "./common/utils/AppError.js";
 
 import branchRoutes from "./modules/branches/branch.routes.js";
-import authRoutes from "./modules/auth/user-auth/auth.routes.js";
 import userRoutes from "./modules/auth/users/user.routes.js";
 import familyRoutes from "./modules/family/families/family.routes.js";
 import familyRequestRoutes from "./modules/family/family-requests/family-request.routes.js";
@@ -38,7 +37,6 @@ app.use(cors());
 app.use(helmet());
 app.use(morgan("dev"));
 
-app.use("/api/auth", authRoutes);
 app.use("/api/users", userRoutes);
 app.use("/api/families", familyRoutes);
 app.use("/api/family-requests", familyRequestRoutes);

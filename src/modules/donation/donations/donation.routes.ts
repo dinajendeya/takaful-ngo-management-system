@@ -36,10 +36,10 @@ router.get("/donor/:donorId", authorize(UserRole.ADMIN), validate(donorIdParamsS
 router.get("/:id", authorizeDonationReader, validate(idParamsSchema, "params"), donationController.findOne);
 
 // Inventory Manager View
-router.get("/inventory/donations", authorize(UserRole.INVENTORY_MANAGER, UserRole.ADMIN), validate(listDonationsQuerySchema, "query"), donationController.findInventoryDonations);
+router.get("/inventory/", authorize(UserRole.INVENTORY_MANAGER, UserRole.ADMIN), validate(listDonationsQuerySchema, "query"), donationController.findInventoryDonations);
 
 // Finance Manager View
-router.get("/financial/donations", authorize(UserRole.FINANCE_MANAGER, UserRole.ADMIN), validate(listDonationsQuerySchema, "query"), donationController.findFinancialDonations);
+router.get("/financial/", authorize(UserRole.FINANCE_MANAGER, UserRole.ADMIN), validate(listDonationsQuerySchema, "query"), donationController.findFinancialDonations);
 
 router.patch(
   "/:id/receive/financial",

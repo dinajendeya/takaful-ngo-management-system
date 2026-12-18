@@ -11,11 +11,10 @@ const router = Router();
 
 router.use(authenticate);
 
-// Any authenticated user (Admin, Manager, Field Researcher) can call these.
 // The Service layer will enforce that Managers only see their own branch.
-router.get("/", validate(listInventoriesQuerySchema, "query"), inventoryController.findAll);
-router.get("/:id", validate(idParamsSchema, "params"), inventoryController.findOne);
-router.get("/:id/stock", validate(idParamsSchema, "params"), inventoryController.findStock);
+router.get("/", authorize(UserRole.ADMIN, UserRole.INVENTORY_MANAGER, UserRole.BRANCH_MANAGER), validate(listInventoriesQuerySchema, "query"), inventoryController.findAll);
+router.get("/:id", authorize(UserRole.ADMIN, UserRole.INVENTORY_MANAGER, UserRole.BRANCH_MANAGER), validate(idParamsSchema, "params"), inventoryController.findOne);
+router.get("/:id/stock", authorize(UserRole.ADMIN, UserRole.INVENTORY_MANAGER, UserRole.BRANCH_MANAGER), validate(idParamsSchema, "params"), inventoryController.findStock);
 
 // deactivating restricted to Admin and Managers
 router.post("/", authorize(UserRole.ADMIN, UserRole.BRANCH_MANAGER, UserRole.INVENTORY_MANAGER), validate(createInventorySchema), inventoryController.create);

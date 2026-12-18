@@ -7,11 +7,6 @@ import { UserRole } from "../../../generated/prisma/enums.js";
 import { createProjectSchema, listProjectsQuerySchema, updateProjectSchema } from "./project.schema.js";
 import monetaryAidRoutes from "../monetary-aids/monetary-aid.routes.js";
 import parcelAidRoutes from "../parcel-aids/parcel-aid.routes.js";
-import * as parcelAidController from "../parcel-aids/parcel-aid.controller.js";
-import {
-  projectParcelParamsSchema,
-  projectParcelsParamsSchema,
-} from "../parcel-aids/parcel-aid.schema.js";
 import { idParamsSchema } from "../../../common/schemas/common.schema.js";
 const router = Router();
 
@@ -43,35 +38,5 @@ router.patch(
 );
 router.use("/:projectId/monetary-aids", monetaryAidRoutes);
 router.use("/:projectId/parcel-aids", parcelAidRoutes);
-router.get(
-  "/:projectId/project-parcels",
-  authorize(
-    UserRole.ADMIN,
-    UserRole.BRANCH_MANAGER,
-    UserRole.DISTRIBUTOR,
-    UserRole.INVENTORY_MANAGER,
-    UserRole.PROJECT_MANAGER,
-  ),
-  validate(projectParcelsParamsSchema, "params"),
-  parcelAidController.findAll,
-);
-router.get(
-  "/:projectId/parcels/:parcelTemplateId",
-  authorize(
-    UserRole.ADMIN,
-    UserRole.BRANCH_MANAGER,
-    UserRole.DISTRIBUTOR,
-    UserRole.INVENTORY_MANAGER,
-    UserRole.PROJECT_MANAGER,
-  ),
-  validate(projectParcelParamsSchema, "params"),
-  parcelAidController.findOne,
-);
-router.patch(
-  "/:projectId/parcels/:parcelTemplateId/cancel",
-  authorize(UserRole.ADMIN, UserRole.INVENTORY_MANAGER),
-  validate(projectParcelParamsSchema, "params"),
-  parcelAidController.cancel,
-);
 
 export default router;

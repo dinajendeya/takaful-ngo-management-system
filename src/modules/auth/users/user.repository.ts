@@ -1,7 +1,7 @@
 import { prisma } from "../../../lib/prisma.js";
 import type { Prisma } from "../../../generated/prisma/client.js";
 import type { UserRole } from "../../../generated/prisma/enums.js";
-import type { UserFilters } from "./user.types.js";
+import type { UserFilters, CreateUserData } from "./user.types.js";
 
 const userSelect = {
   id: true,
@@ -19,15 +19,6 @@ const userSelect = {
 } as const;
 
 type DbClient = Prisma.TransactionClient | typeof prisma;
-
-type CreateUserData = {
-  fullName: string;
-  email: string;
-  passwordHash: string;
-  role: Prisma.UserCreateInput["role"];
-  branchId?: bigint;
-  phone?: string;
-};
 
 export const findById = async (
   id: bigint,

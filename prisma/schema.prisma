@@ -330,6 +330,7 @@ model Branch {
   families      Family[]
   inventories   Inventory[]
   distributions Distribution[]
+  auditLogs     AuditLog[]
 
   @@map("branches")
 }
@@ -343,7 +344,7 @@ model User {
   refreshToken       String?   @unique @map("refresh_token")
   role               UserRole
   phone              String?   @db.VarChar(30)
-  avatarUrl          String?
+  avatarUrl          String?   @map("avatar_url")
   isActive           Boolean   @default(true) @map("is_active")
   mustChangePassword Boolean   @default(false) @map("must_change_password")
   lastLoginAt        DateTime? @map("last_login_at")
@@ -391,6 +392,9 @@ model AuditLog {
   oldValues     Json?           @map("old_values")
   newValues     Json?           @map("new_values")
   createdAt     DateTime        @default(now()) @map("created_at")
+
+  branch  Branch?  @relation(fields: [branchId], references: [id])
+  project Project? @relation(fields: [projectId], references: [id])
 
   @@index([userId])
   @@index([principalType, userId])
@@ -758,6 +762,7 @@ model Project {
   inventoryTransactions InventoryTransaction[]
   donations             Donation[]
   volunteerAssignments  VolunteerAssignment[]
+  auditLogs             AuditLog[]
 
   @@index([createdById])
   @@index([projectManagerId])
