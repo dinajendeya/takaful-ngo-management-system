@@ -10,11 +10,12 @@ export const createUserSchema = z.object({
   role: z.enum(UserRole),
   branchId: idSchema,
   phone: phoneSchema.optional(),
-});
+}).strict();
 
 export const updateUserSchema = createUserSchema
   .partial()
   .extend({ branchId: z.coerce.bigint().nullable().optional() })
+  .strict()
   .refine((data) => Object.keys(data).length > 0, {
     message: "At least one field must be provided",
   });

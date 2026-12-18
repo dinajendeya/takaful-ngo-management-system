@@ -5,26 +5,26 @@ import { getPagination, buildPaginationMeta } from "../../../common/utils/pagina
 import { hashPassword } from "../../../common/utils/password.js";
 import { parseId } from "../../../common/utils/parseId.js";
 import { AppError } from "../../../common/utils/AppError.js";
-import { AuditAction, AuditEntityType, UserRole } from "../../../generated/prisma/enums.js";
+import { AuditAction, AuditEntityType } from "../../../generated/prisma/enums.js";
 import { prisma } from "../../../lib/prisma.js";
 import * as userRepository from "./user.repository.js";
 import type { CreateUserDto, ListUsersQuery, UpdateUserDto } from "./user.types.js";
+import {
+  assertCanChangeUserStatus,
+  assertCanCreateUser,
+  assertCanUpdateUser,
+  assertCanViewUser,
+  getVisibleUserRoles,
+} from "./user.policy.js";
 
 const createTemporaryPassword = () => `${randomBytes(24).toString("base64url")}Aa1!`;
 
-const ensureHrCanManageRole = (requestUser: AuthUser, role: UserRole | undefined) => {
-  if (
-    requestUser.role === UserRole.HR
-    && (role === UserRole.ADMIN)
-  ) {
-    throw new AppError("HR cannot manage admin accounts", 403);
-  }
-};
-
-export const getUsers = async (query: ListUsersQuery) => {
+export const getUsers = async (query: ListUsersQuery, actor: AuthUser) => {
   const { skip, take, page, limit } = getPagination(query.page, query.limit);
+  const visibleRoles = getVisibleUserRoles(actor);
   const filters = {
     ...(query.search && { search: query.search }),
+    ...(visibleRoles && { roles: visibleRoles }),
   };
   const [data, total] = await Promise.all([
     userRepository.findMany(filters, skip, take),
@@ -39,11 +39,18 @@ export const getUserById = async (id: string) => {
   return user;
 };
 
+export const getManagedUserById = async (id: string, actor: AuthUser) => {
+  const user = await userRepository.findById(parseId(id));
+  if (!user) throw new AppError("User not found", 404);
+  assertCanViewUser(actor, user.role);
+  return user;
+};
+
 export const findUserById = async (id: string) =>
   userRepository.findById(parseId(id));
 
 export const createUser = async (data: CreateUserDto, actor: AuthUser) => {
-  ensureHrCanManageRole(actor, data.role);
+  assertCanCreateUser(actor, data.role);
   if (await userRepository.findByEmail(data.email)) {
     throw new AppError("User with this email already exists", 409);
   }
@@ -74,20 +81,22 @@ export const createUser = async (data: CreateUserDto, actor: AuthUser) => {
 
 export const updateUser = async (id: string, data: UpdateUserDto, actor: AuthUser) => {
   const userId = parseId(id);
-  ensureHrCanManageRole(actor, data.role);
-  if (data.email) {
-    const existing = await userRepository.findByEmail(data.email);
-    if (existing && existing.id !== userId) {
-      throw new AppError("User with this email already exists", 409);
-    }
-  }
   return prisma.$transaction(async (tx) => {
     const oldUser = await tx.user.findUnique({
       where: { id: userId },
       select: { role: true, branchId: true },
     });
     if (!oldUser) throw new AppError("User not found", 404);
-    ensureHrCanManageRole(actor, oldUser.role);
+    assertCanUpdateUser(actor, oldUser.role, data);
+    if (data.email) {
+      const existing = await tx.user.findUnique({
+        where: { email: data.email },
+        select: { id: true },
+      });
+      if (existing && existing.id !== userId) {
+        throw new AppError("User with this email already exists", 409);
+      }
+    }
     const newUser = await userRepository.updateProfile(userId, data, tx);
     await recordAudit({
       userId: parseId(actor.sub),
@@ -106,8 +115,12 @@ export const updateUser = async (id: string, data: UpdateUserDto, actor: AuthUse
 export const activateUser = async (id: string, actor: AuthUser) => {
   const userId = parseId(id);
   return prisma.$transaction(async (tx) => {
-    const user = await tx.user.findUnique({ where: { id: userId }, select: { id: true, branchId: true } });
+    const user = await tx.user.findUnique({
+      where: { id: userId },
+      select: { id: true, branchId: true, role: true },
+    });
     if (!user) throw new AppError("User not found", 404);
+    assertCanChangeUserStatus(actor, user.role);
     const updatedUser = await userRepository.activate(userId, tx);
     await recordAudit({
       userId: parseId(actor.sub),
@@ -124,8 +137,12 @@ export const activateUser = async (id: string, actor: AuthUser) => {
 export const deactivateUser = async (id: string, actor: AuthUser) => {
   const userId = parseId(id);
   return prisma.$transaction(async (tx) => {
-    const user = await tx.user.findUnique({ where: { id: userId }, select: { id: true, branchId: true } });
+    const user = await tx.user.findUnique({
+      where: { id: userId },
+      select: { id: true, branchId: true, role: true },
+    });
     if (!user) throw new AppError("User not found", 404);
+    assertCanChangeUserStatus(actor, user.role);
     const updatedUser = await userRepository.deactivate(userId, tx);
     await recordAudit({
       userId: parseId(actor.sub),

@@ -34,6 +34,7 @@ export const findByEmail = async (email: string) =>
   prisma.user.findUnique({ where: { email }, select: { id: true } });
 
 const buildWhere = (filters: UserFilters): Prisma.UserWhereInput => ({
+  ...(filters.roles && { role: { in: filters.roles } }),
   ...(filters.search && {
     OR: [
       { fullName: { contains: filters.search } },
