@@ -3,16 +3,19 @@ import request from "supertest";
 import app from "../../../../src/app.js";
 import { UserRole } from "../../../../src/generated/prisma/enums.js";
 import { prisma } from "../../../../src/lib/prisma.js";
+import { createTestBranch } from "../../../builders/branch.builder.js";
 import { createTestAccessToken, createTestUser } from "../../../builders/user.builder.js";
 
-const createUserPayload = (email: string, role: UserRole) => ({
+const createUserPayload = (email: string, role: UserRole, branchId: string) => ({
   fullName: "HR Managed User",
   email,
   role,
+  branchId,
 });
 
 describe("HR user-management RBAC", () => {
-  it("allows HR to create non-admin employees and rejects admin or HR accounts", async () => {
+  it("allows HR to create any regular employee role and rejects ADMIN or HR roles", async () => {
+    const branch = await createTestBranch();
     const hr = await createTestUser({ role: UserRole.HR });
     const token = `Bearer ${createTestAccessToken(hr)}`;
 
@@ -23,7 +26,7 @@ describe("HR user-management RBAC", () => {
       const created = await request(app)
         .post("/api/users")
         .set("Authorization", token)
-        .send(createUserPayload(email, role))
+        .send(createUserPayload(email, role, branch.id.toString()))
         .expect(201);
       expect(created.body.success).toBe(true);
       expect(created.body.data).toMatchObject({ email, role });
@@ -36,56 +39,86 @@ describe("HR user-management RBAC", () => {
       const rejected = await request(app)
         .post("/api/users")
         .set("Authorization", token)
-        .send(createUserPayload(email, role))
+        .send(createUserPayload(email, role, branch.id.toString()))
         .expect(403);
       expect(rejected.body).toEqual({
         success: false,
-        message: "HR cannot manage admin accounts",
+        message: "Forbidden",
       });
     }
   });
 
-  it("allows HR to update non-admin employees but not admin or HR accounts", async () => {
+  it("limits HR user visibility to HR and regular employee accounts", async () => {
     const hr = await createTestUser({ role: UserRole.HR });
-    const financeManager = await createTestUser({ role: UserRole.FINANCE_MANAGER });
+    const employee = await createTestUser({ role: UserRole.FINANCE_MANAGER });
     const admin = await createTestUser({ role: UserRole.ADMIN });
-    const peerHr = await createTestUser({ role: UserRole.HR });
+    await createTestUser({ role: UserRole.HR });
     const token = `Bearer ${createTestAccessToken(hr)}`;
 
-    const updated = await request(app)
-      .patch(`/api/users/${financeManager.id}`)
+    const list = await request(app)
+      .get("/api/users")
       .set("Authorization", token)
-      .send({ fullName: "Updated Finance Manager" })
       .expect(200);
-    expect(updated.body.data).toMatchObject({ id: financeManager.id.toString() });
-    expect(updated.body.data.fullName).toBe("Updated Finance Manager");
+    expect(list.body.data.map((user: { role: UserRole }) => user.role)).not.toContain(UserRole.ADMIN);
+    expect(list.body.meta.total).toBeGreaterThanOrEqual(2);
 
-    for (const target of [admin, peerHr]) {
-      const response = await request(app)
-        .patch(`/api/users/${target.id}`)
-        .set("Authorization", token)
-        .send({ fullName: "Should Not Change" })
-        .expect(403);
-      expect(response.body).toEqual({
-        success: false,
-        message: "HR cannot manage admin accounts",
-      });
-    }
+    await request(app)
+      .get(`/api/users/${employee.id}`)
+      .set("Authorization", token)
+      .expect(200);
+    await request(app)
+      .get(`/api/users/${admin.id}`)
+      .set("Authorization", token)
+      .expect(403);
+  });
 
-    const updatedFinanceUser = await prisma.user.findUniqueOrThrow({
-      where: { id: financeManager.id },
-    });
-    expect(updatedFinanceUser.fullName).toBe("Updated Finance Manager");
-    expect(await prisma.user.findUniqueOrThrow({ where: { id: admin.id } }).then((user) => user.fullName))
+  it("allows only permitted profile fields based on the target's current role", async () => {
+    const hr = await createTestUser({ role: UserRole.HR });
+    const employee = await createTestUser({ role: UserRole.FINANCE_MANAGER });
+    const peerHr = await createTestUser({ role: UserRole.HR });
+    const admin = await createTestUser({ role: UserRole.ADMIN });
+    const token = `Bearer ${createTestAccessToken(hr)}`;
+
+    await request(app)
+      .patch(`/api/users/${employee.id}`)
+      .set("Authorization", token)
+      .send({ fullName: "Updated Employee", email: "updated-employee@example.com", phone: "0501234567" })
+      .expect(200);
+    await request(app)
+      .patch(`/api/users/${employee.id}`)
+      .set("Authorization", token)
+      .send({ role: UserRole.ADMIN })
+      .expect(403);
+    await request(app)
+      .patch(`/api/users/${peerHr.id}`)
+      .set("Authorization", token)
+      .send({ fullName: "Updated HR", phone: "0501234567" })
+      .expect(200);
+    await request(app)
+      .patch(`/api/users/${peerHr.id}`)
+      .set("Authorization", token)
+      .send({ email: "updated-hr@example.com" })
+      .expect(403);
+    await request(app)
+      .patch(`/api/users/${admin.id}`)
+      .set("Authorization", token)
+      .send({ fullName: "Should Not Change" })
+      .expect(403);
+
+    expect((await prisma.user.findUniqueOrThrow({ where: { id: employee.id } })).role)
+      .toBe(UserRole.FINANCE_MANAGER);
+    expect((await prisma.user.findUniqueOrThrow({ where: { id: admin.id } })).fullName)
       .toBe(admin.fullName);
   });
 
-  it("allows HR to activate and deactivate employee accounts", async () => {
+  it("allows HR to activate/deactivate regular employees but not HR or ADMIN accounts", async () => {
     const hr = await createTestUser({ role: UserRole.HR });
     const employee = await createTestUser({
       role: UserRole.DISTRIBUTOR,
       isActive: false,
     });
+    const peerHr = await createTestUser({ role: UserRole.HR, isActive: false });
+    const admin = await createTestUser({ role: UserRole.ADMIN, isActive: false });
     const token = `Bearer ${createTestAccessToken(hr)}`;
 
     const activated = await request(app)
@@ -99,5 +132,23 @@ describe("HR user-management RBAC", () => {
       .set("Authorization", token)
       .expect(200);
     expect(deactivated.body.data.isActive).toBe(false);
+
+    for (const target of [peerHr, admin]) {
+      await request(app)
+        .patch(`/api/users/${target.id}/activate`)
+        .set("Authorization", token)
+        .expect(403);
+      await request(app)
+        .patch(`/api/users/${target.id}/deactivate`)
+        .set("Authorization", token)
+        .expect(403);
+    }
+
+    const statusPayload = await request(app)
+      .patch(`/api/users/${employee.id}`)
+      .set("Authorization", token)
+      .send({ isActive: false })
+      .expect(400);
+    expect(statusPayload.body.success).toBe(false);
   });
 });
