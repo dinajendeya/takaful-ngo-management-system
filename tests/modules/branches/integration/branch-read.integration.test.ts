@@ -25,7 +25,7 @@ beforeEach(clearBranchTestData);
 afterAll(clearBranchTestData);
 
 describe("branch read visibility", () => {
-  it("returns all branches with full details to admins", async () => {
+  it("returns lightweight branch summaries to admins", async () => {
     const admin = await createTestUser({ role: UserRole.ADMIN });
     const branches = await Promise.all([
       createTestBranch({ name: "Admin Branch A" }),
@@ -52,9 +52,14 @@ describe("branch read visibility", () => {
         }),
       ]));
     }
+    for (const branch of response.body.data) {
+      expect(branch).not.toHaveProperty("users");
+      expect(branch).not.toHaveProperty("families");
+      expect(branch).not.toHaveProperty("inventories");
+    }
   });
 
-  it("returns a manager's own branch in full and other branches as summaries", async () => {
+  it("returns lightweight summaries with IDs for branch managers", async () => {
     const [branchA, branchB, branchC] = await Promise.all([
       createTestBranch({ name: "Manager Branch A" }),
       createTestBranch({ name: "Manager Branch B" }),
@@ -76,21 +81,19 @@ describe("branch read visibility", () => {
     });
     expect(response.body.data).toHaveLength(3);
 
-    const ownBranch = response.body.data.find((branch: { name: string }) =>
-      branch.name === branchA.name,
-    );
-    const otherBranches = response.body.data.filter((branch: { name: string }) =>
-      branch.name === branchB.name || branch.name === branchC.name,
-    );
-
-    expect(ownBranch).toMatchObject({ id: branchA.id.toString(), name: branchA.name });
-    expect(otherBranches).toHaveLength(2);
-    for (const branch of otherBranches) {
-      expect(branch).not.toHaveProperty("id");
+    expect(response.body.data).toEqual(expect.arrayContaining([
+      expect.objectContaining({ id: branchA.id.toString(), name: branchA.name }),
+      expect.objectContaining({ id: branchB.id.toString(), name: branchB.name }),
+      expect.objectContaining({ id: branchC.id.toString(), name: branchC.name }),
+    ]));
+    for (const branch of response.body.data) {
+      expect(branch).not.toHaveProperty("users");
+      expect(branch).not.toHaveProperty("families");
+      expect(branch).not.toHaveProperty("inventories");
     }
   });
 
-  it("returns full details when a branch manager fetches their own branch", async () => {
+  it("returns lightweight branch information when a manager fetches a branch", async () => {
     const branch = await createTestBranch({ name: "Own Branch Details" });
     const branchManager = await createTestUser({
       role: UserRole.BRANCH_MANAGER,
@@ -108,14 +111,14 @@ describe("branch read visibility", () => {
         id: branch.id.toString(),
         name: branch.name,
         governorate: branch.governorate,
-        users: expect.arrayContaining([
-          expect.objectContaining({ id: branchManager.id.toString() }),
-        ]),
       },
     });
+    expect(response.body.data).not.toHaveProperty("users");
+    expect(response.body.data).not.toHaveProperty("families");
+    expect(response.body.data).not.toHaveProperty("inventories");
   });
 
-  it("strips the id when a branch manager fetches another branch", async () => {
+  it("returns the branch ID when a manager fetches another branch", async () => {
     const [branchA, branchB] = await Promise.all([
       createTestBranch({ name: "Own Branch" }),
       createTestBranch({ name: "Other Branch" }),
@@ -133,12 +136,32 @@ describe("branch read visibility", () => {
     expect(response.body).toMatchObject({
       success: true,
       data: {
+        id: branchB.id.toString(),
         name: branchB.name,
         governorate: branchB.governorate,
       },
     });
-    expect(response.body.data.id).toBeUndefined();
-    expect(response.body.data).not.toHaveProperty("id");
+    expect(response.body.data).not.toHaveProperty("users");
+    expect(response.body.data).not.toHaveProperty("families");
+    expect(response.body.data).not.toHaveProperty("inventories");
+  });
+
+  it("denies branch requests when a branch manager has no assigned branch", async () => {
+    const branch = await createTestBranch();
+    const branchManager = await createTestUser({ role: UserRole.BRANCH_MANAGER });
+    const token = `Bearer ${createTestAccessToken(branchManager)}`;
+
+    const listResponse = await request(app)
+      .get("/api/branches")
+      .set("Authorization", token)
+      .expect(403);
+    expectApiError(listResponse, "Forbidden");
+
+    const branchResponse = await request(app)
+      .get(`/api/branches/${branch.id}`)
+      .set("Authorization", token)
+      .expect(403);
+    expectApiError(branchResponse, "Forbidden");
   });
 
   it("returns not found for a non-existent branch id", async () => {
