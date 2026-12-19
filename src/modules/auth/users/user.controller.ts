@@ -8,12 +8,15 @@ type UserParams = { id: string };
 
 export const list = async (req: Request, res: Response) => {
   const query = req.query as unknown as ListUsersQuery;
-  const result = await userService.getUsers(query);
+  const result = await userService.getUsers(query, req.user!);
   return res.status(200).json({ success: true, ...serialize(result) });
 };
 
 export const get = async (req: Request<UserParams>, res: Response) =>
-  res.status(200).json({ success: true, data: serialize(await userService.getUserById(req.params.id)) });
+  res.status(200).json({
+    success: true,
+    data: serialize(await userService.getManagedUserById(req.params.id, req.user!)),
+  });
 
 export const create = async (req: Request, res: Response) =>
   res.status(201).json({ success: true, data: serialize(await userService.createUser(req.body, req.user!)) });

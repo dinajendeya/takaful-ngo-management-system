@@ -21,6 +21,11 @@ export const findOne = async (req: Request<BranchParams>, res: Response) => {
   return res.status(200).json({ success: true, data: serialize(branch) });
 };
 
+export const statistics = async (req: Request<BranchParams>, res: Response) => {
+  const statistics = await branchService.getBranchStatistics(req.params.id, req.user!);
+  return res.status(200).json({ success: true, data: serialize(statistics) });
+};
+
 export const update = async (req: Request<BranchParams>, res: Response) => {
   const branch = await branchService.updateBranch(req.params.id, req.body, req.user!);
   return res.status(200).json({ success: true, data: serialize(branch) });

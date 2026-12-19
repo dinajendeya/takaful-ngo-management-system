@@ -16,8 +16,8 @@ router.use("/", authRoutes);
 
 router.use(authenticate);
 
-router.get("/", authorize(UserRole.ADMIN), validate(listUsersQuerySchema, "query"), userController.list);
-router.get("/:id", authorize(UserRole.ADMIN), validate(idParamsSchema, "params"), userController.get);
+router.get("/", authorize(UserRole.ADMIN, UserRole.HR), validate(listUsersQuerySchema, "query"), userController.list);
+router.get("/:id", authorize(UserRole.ADMIN, UserRole.HR), validate(idParamsSchema, "params"), userController.get);
 router.post("/", authorize(UserRole.ADMIN, UserRole.HR), validate(createUserSchema), userController.create);
 router.patch("/:id", authorize(UserRole.ADMIN, UserRole.HR), validate(idParamsSchema, "params"), validate(updateUserSchema), userController.update);
 router.patch("/:id/activate", authorize(UserRole.ADMIN, UserRole.HR), validate(idParamsSchema, "params"), userController.activate);

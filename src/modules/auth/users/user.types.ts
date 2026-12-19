@@ -8,6 +8,7 @@ export type ListUsersQuery = z.infer<typeof listUsersQuerySchema>;
 
 export type UserFilters = {
   search?: string;
+  roles?: UserRole[];
 };
 
 export type CreateUserData = {

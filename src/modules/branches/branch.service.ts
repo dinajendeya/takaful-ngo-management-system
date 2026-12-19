@@ -6,14 +6,10 @@ import { AppError } from "../../common/utils/AppError.js";
 import { AuditAction, AuditEntityType, UserRole } from "../../generated/prisma/enums.js";
 import { prisma } from "../../lib/prisma.js";
 import { buildPaginationMeta, getPagination } from "../../common/utils/pagination.js";
+import { branchScope, ensureBranchAccess } from "../../common/policies/branch.policy.js";
+import { cacheService } from "../../common/cache/cache.service.js";
+import { CACHE_KEYS, CACHE_TTL } from "../../common/cache/cache.keys.js";
 import type { CreateBranchDto, ListBranchesQuery, UpdateBranchDto } from "./branch.types.js";
-
-const getManagerBranchId = (requestUser: AuthUser) =>
-  requestUser.branchId ? parseId(requestUser.branchId) : null;
-
-// Strips sensitive details for branch managers viewing other branches.
-const toBranchSummary = ({ id: _id, ...branch }: NonNullable<Awaited<ReturnType<typeof branchRepository.findById>>>) =>
-  branch;
 
 export const createBranch = async (data: CreateBranchDto, requestUser: AuthUser) => {
   const existingBranch = await branchRepository.findByName(data.name);
@@ -37,50 +33,45 @@ export const createBranch = async (data: CreateBranchDto, requestUser: AuthUser)
 
 export const getBranches = async (requestUser: AuthUser, query: ListBranchesQuery) => {
   const { skip, take, page, limit } = getPagination(query.page, query.limit);
+  if (requestUser.role === UserRole.BRANCH_MANAGER) branchScope(requestUser);
   const filters = {
     ...(query.search !== undefined && { search: query.search }),
     ...(query.governorate !== undefined && { governorate: query.governorate }),
     ...(query.isActive !== undefined && { isActive: query.isActive }),
   };
   const [branches, total] = await Promise.all([
-    requestUser.role === UserRole.ADMIN
-      ? branchRepository.findManyWithDetails(filters, skip, take)
-      : branchRepository.findMany(filters, skip, take),
+    branchRepository.findMany(filters, skip, take),
     branchRepository.count(filters),
   ]);
 
-  // Admins see all branches with full details
-  if (requestUser.role === UserRole.ADMIN) {
-    return { data: branches, meta: buildPaginationMeta(total, page, limit) };
-  }
-
-  // Branch Managers see their own branch in full, and others as summaries
-  const managerBranchId = getManagerBranchId(requestUser);
-  const managerBranch = managerBranchId
-    ? await branchRepository.findByIdWithDetails(managerBranchId)
-    : null;
-
-  const data = branches.map((branch) =>
-    managerBranchId === branch.id && managerBranch ? managerBranch : toBranchSummary(branch),
-  );
-  return { data, meta: buildPaginationMeta(total, page, limit) };
+  return { data: branches, meta: buildPaginationMeta(total, page, limit) };
 };
 
 export const getBranchById = async (id: string, requestUser: AuthUser) => {
   const branchId = parseId(id);
-  const managerBranchId = requestUser.role === UserRole.BRANCH_MANAGER
-    ? getManagerBranchId(requestUser)
-    : null;
-  
-  const branch = requestUser.role === UserRole.ADMIN || managerBranchId === branchId
-    ? await branchRepository.findByIdWithDetails(branchId)
-    : await branchRepository.findById(branchId);
-    
+  if (requestUser.role === UserRole.BRANCH_MANAGER) branchScope(requestUser);
+  const branch = await branchRepository.findById(branchId);
   if (!branch) throw new AppError("Branch not found", 404);
+  return branch;
+};
 
-  return requestUser.role === UserRole.BRANCH_MANAGER && managerBranchId !== branchId
-    ? toBranchSummary(branch)
-    : branch;
+export const getBranchStatistics = async (id: string, requestUser: AuthUser) => {
+  const branchId = parseId(id);
+  ensureBranchAccess(requestUser, branchId);
+
+  if (!(await branchRepository.findById(branchId))) {
+    throw new AppError("Branch not found", 404);
+  }
+
+  const cacheKey = CACHE_KEYS.BRANCHES.STATISTICS(branchId.toString());
+  const cachedStatistics = await cacheService.get<
+    Awaited<ReturnType<typeof branchRepository.getStatistics>>
+  >(cacheKey);
+  if (cachedStatistics) return cachedStatistics;
+
+  const statistics = await branchRepository.getStatistics(branchId);
+  await cacheService.set(cacheKey, statistics, CACHE_TTL.SHORT);
+  return statistics;
 };
 
 export const findBranchById = async (id: string) =>
