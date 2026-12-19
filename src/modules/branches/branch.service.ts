@@ -6,10 +6,11 @@ import { AppError } from "../../common/utils/AppError.js";
 import { AuditAction, AuditEntityType, UserRole } from "../../generated/prisma/enums.js";
 import { prisma } from "../../lib/prisma.js";
 import { buildPaginationMeta, getPagination } from "../../common/utils/pagination.js";
+import { branchScope } from "../../common/policies/branch.policy.js";
 import type { CreateBranchDto, ListBranchesQuery, UpdateBranchDto } from "./branch.types.js";
 
 const getManagerBranchId = (requestUser: AuthUser) =>
-  requestUser.branchId ? parseId(requestUser.branchId) : null;
+  branchScope(requestUser);
 
 // Strips sensitive details for branch managers viewing other branches.
 const toBranchSummary = ({ id: _id, ...branch }: NonNullable<Awaited<ReturnType<typeof branchRepository.findById>>>) =>
@@ -37,6 +38,9 @@ export const createBranch = async (data: CreateBranchDto, requestUser: AuthUser)
 
 export const getBranches = async (requestUser: AuthUser, query: ListBranchesQuery) => {
   const { skip, take, page, limit } = getPagination(query.page, query.limit);
+  const managerBranchId = requestUser.role === UserRole.BRANCH_MANAGER
+    ? getManagerBranchId(requestUser)
+    : undefined;
   const filters = {
     ...(query.search !== undefined && { search: query.search }),
     ...(query.governorate !== undefined && { governorate: query.governorate }),
@@ -55,7 +59,6 @@ export const getBranches = async (requestUser: AuthUser, query: ListBranchesQuer
   }
 
   // Branch Managers see their own branch in full, and others as summaries
-  const managerBranchId = getManagerBranchId(requestUser);
   const managerBranch = managerBranchId
     ? await branchRepository.findByIdWithDetails(managerBranchId)
     : null;
@@ -70,7 +73,7 @@ export const getBranchById = async (id: string, requestUser: AuthUser) => {
   const branchId = parseId(id);
   const managerBranchId = requestUser.role === UserRole.BRANCH_MANAGER
     ? getManagerBranchId(requestUser)
-    : null;
+    : undefined;
   
   const branch = requestUser.role === UserRole.ADMIN || managerBranchId === branchId
     ? await branchRepository.findByIdWithDetails(branchId)

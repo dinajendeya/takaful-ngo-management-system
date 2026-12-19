@@ -5,7 +5,9 @@ import { UserRole } from "../../generated/prisma/enums.js";
 
 export const branchScope = (actor: AuthUser): bigint | undefined => {
   if (actor.role !== UserRole.BRANCH_MANAGER) return undefined;
-  if (!actor.branchId) throw new AppError("Forbidden", 403);
+  if (!actor.branchId || !/^[1-9]\d*$/.test(actor.branchId)) {
+    throw new AppError("Forbidden", 403);
+  }
   return parseId(actor.branchId);
 };
 

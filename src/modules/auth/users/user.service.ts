@@ -5,7 +5,9 @@ import { getPagination, buildPaginationMeta } from "../../../common/utils/pagina
 import { hashPassword } from "../../../common/utils/password.js";
 import { parseId } from "../../../common/utils/parseId.js";
 import { AppError } from "../../../common/utils/AppError.js";
-import { AuditAction, AuditEntityType } from "../../../generated/prisma/enums.js";
+import { AuditAction, AuditEntityType, UserRole } from "../../../generated/prisma/enums.js";
+import type { UserRole as UserRoleType } from "../../../generated/prisma/enums.js";
+import type { Prisma } from "../../../generated/prisma/client.js";
 import { prisma } from "../../../lib/prisma.js";
 import * as userRepository from "./user.repository.js";
 import type { CreateUserDto, ListUsersQuery, UpdateUserDto } from "./user.types.js";
@@ -18,6 +20,23 @@ import {
 } from "./user.policy.js";
 
 const createTemporaryPassword = () => `${randomBytes(24).toString("base64url")}Aa1!`;
+
+const validateBranchAssignment = async (
+  tx: Prisma.TransactionClient,
+  role: UserRoleType,
+  branchId: bigint | null | undefined,
+) => {
+  if (role === UserRole.BRANCH_MANAGER && branchId == null) {
+    throw new AppError("Branch is required for branch managers", 400);
+  }
+  if (branchId == null) return;
+
+  const branch = await tx.branch.findUnique({
+    where: { id: branchId },
+    select: { id: true },
+  });
+  if (!branch) throw new AppError("Branch not found", 404);
+};
 
 export const getUsers = async (query: ListUsersQuery, actor: AuthUser) => {
   const { skip, take, page, limit } = getPagination(query.page, query.limit);
@@ -59,7 +78,8 @@ export const createUser = async (data: CreateUserDto, actor: AuthUser) => {
   const passwordHash = await hashPassword(temporaryPassword);
   const user = await prisma.$transaction(async (tx) => {
     const { branchId, ...userData } = data;
-    const branchIdParsed = branchId ? parseId(branchId) : undefined;
+    const branchIdParsed = branchId === undefined ? undefined : parseId(branchId);
+    await validateBranchAssignment(tx, data.role, branchIdParsed);
     const newUser = await userRepository.create({
       ...userData,
       ...(branchIdParsed !== undefined && { branchId: branchIdParsed }),
@@ -88,6 +108,16 @@ export const updateUser = async (id: string, data: UpdateUserDto, actor: AuthUse
     });
     if (!oldUser) throw new AppError("User not found", 404);
     assertCanUpdateUser(actor, oldUser.role, data);
+    const requestedBranchId = data.branchId === undefined
+      ? undefined
+      : data.branchId === null
+        ? null
+        : parseId(data.branchId);
+    const updatedRole = data.role ?? oldUser.role;
+    const updatedBranchId = requestedBranchId === undefined
+      ? oldUser.branchId
+      : requestedBranchId;
+    await validateBranchAssignment(tx, updatedRole, updatedBranchId);
     if (data.email) {
       const existing = await tx.user.findUnique({
         where: { email: data.email },
@@ -97,7 +127,11 @@ export const updateUser = async (id: string, data: UpdateUserDto, actor: AuthUse
         throw new AppError("User with this email already exists", 409);
       }
     }
-    const newUser = await userRepository.updateProfile(userId, data, tx);
+    const { branchId: _branchId, ...userData } = data;
+    const newUser = await userRepository.updateProfile(userId, {
+      ...userData,
+      ...(requestedBranchId !== undefined && { branchId: requestedBranchId }),
+    }, tx);
     await recordAudit({
       userId: parseId(actor.sub),
       principalType: actor.principalType,
