@@ -12,8 +12,13 @@ export const branchScope = (actor: AuthUser): bigint | undefined => {
 };
 
 export const ensureBranchAccess = (actor: AuthUser, resourceBranchId: bigint) => {
+  if (actor.role === UserRole.ADMIN) return;
+  if (actor.role !== UserRole.BRANCH_MANAGER) {
+    throw new AppError("Forbidden", 403);
+  }
+
   const scopedBranchId = branchScope(actor);
-  if (scopedBranchId !== undefined && scopedBranchId !== resourceBranchId) {
+  if (scopedBranchId !== resourceBranchId) {
     throw new AppError("Forbidden", 403);
   }
 };

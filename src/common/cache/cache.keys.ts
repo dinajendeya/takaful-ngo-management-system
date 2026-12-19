@@ -7,6 +7,7 @@ export const CACHE_KEYS = {
   BRANCHES: {
     LIST: "branches:list",
     DETAIL: (id: number | string) => `branches:${id}`,
+    STATISTICS: (id: number | string) => `branches:${id}:statistics`,
   },
 
   DASHBOARD: {
