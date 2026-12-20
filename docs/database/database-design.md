@@ -436,6 +436,8 @@ enum CategoryType {
   ELECTRONICS
   MEDICAL
   HOUSING_APPLIANCE
+  WATER_SANITATION
+  BABY_SUPPLIES
 
   @@map("category")
 }
@@ -948,7 +950,8 @@ model Category {
   updatedAt   DateTime     @updatedAt @map("updated_at")
   deletedAt   DateTime?    @map("deleted_at")
 
-  items Item[]
+  items          Item[]
+  parcelTemplates ParcelTemplate[]
 
   @@map("categories")
 }
@@ -983,12 +986,14 @@ model Item {
 ```prisma
 model ParcelTemplate {
   id          BigInt               @id @default(autoincrement())
+  categoryId  BigInt               @map("category_id")
   name        String               @db.VarChar(150)
   description String?              @db.Text
   createdAt   DateTime             @default(now()) @map("created_at")
   status      ParcelTemplateStatus @default(DRAFT)
   createdById BigInt               @map("created_by_id")
 
+  category                    Category                     @relation(fields: [categoryId], references: [id], onDelete: Restrict)
   createdBy                   User                         @relation(fields: [createdById], references: [id])
   inventoryParcels            InventoryParcel[]
   parcelItems                 ParcelItem[]
@@ -996,10 +1001,13 @@ model ParcelTemplate {
   inventoryTransactionParcels InventoryTransactionParcel[]
   pledgedDonations            DonationParcel[]
 
+  @@index([categoryId])
   @@index([createdById])
   @@map("parcel_templates")
 }
 ```
+
+`categoryId` is required for every parcel template and uses a restrictive foreign key. The category migration maps the approved built-in templates by exact name and checks for unknown templates before changing the table. If an existing database contains custom or renamed templates, add explicit category mappings for them before applying the migration; do not reset production data.
 
 #### `parcel_items` - `ParcelItem`
 
@@ -1681,6 +1689,7 @@ The following list contains only explicit `@unique`, `@@unique`, and `@@index` d
 | `volunteer_assignments` | `@@index([assignedById])` |
 | `categories` | `name        CategoryType @unique` |
 | `items` | `@@index([categoryId])` |
+| `parcel_templates` | `@@index([categoryId])` |
 | `parcel_templates` | `@@index([createdById])` |
 | `inventories` | `@@unique([branchId, name])` |
 | `inventories` | `@@index([createdById])` |
