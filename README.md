@@ -107,6 +107,6 @@ Backend API in development. The requirements set covers 13 modules, 168 user sto
 
 ## Connect With Me
 
-[LinkedIn]([https://www.linkedin.com/in/dina-jundia-255207256](https://www.linkedin.com/in/dina-jendeya-255207256?utm_source=share&utm_campaign=share_via&utm_content=profile&utm_medium=android_app)) |
+[LinkedIn](https://www.linkedin.com/in/dina-jendeya-255207256?utm_source=share&utm_campaign=share_via&utm_content=profile&utm_medium=android_app) |
 [GitHub](https://github.com/dinajendeya) |
 [Email](dinajendeya@gmail.com)
