@@ -8,6 +8,7 @@ export type ListParcelTemplatesQuery = z.infer<typeof listParcelTemplatesQuerySc
 
 export type CreateTemplateData = {
   name: string;
+  categoryId: bigint;
   description?: string;
   status?: ParcelTemplateStatus;
   createdById: bigint;
@@ -16,6 +17,7 @@ export type CreateTemplateData = {
 
 export type UpdateTemplateData = {
   name?: string;
+  categoryId?: bigint;
   description?: string;
   status?: ParcelTemplateStatus;
   items?: { itemId: bigint; quantity: number }[];

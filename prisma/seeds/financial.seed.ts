@@ -516,7 +516,7 @@ export async function seedFinancial(prisma: PrismaClient) {
         const hasMonetaryAid = project.monetaryAids.length > 0;
         const allocationAmount = new Prisma.Decimal(hasMonetaryAid
           ? currency === "JOD" ? "4000.00" : currency === "ILS" ? "20000.00" : "30000.00"
-          : "10000.00");
+          : "5000.00");
         const fundKey = `${project.id}:${account.id}`;
         const existingFund = await projectFundRepository.findByProjectFinancialAccount(
           project.id,

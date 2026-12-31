@@ -33,7 +33,7 @@ router.patch(
   parcelAidController.update,
 );
 router.get(
-  "/:aidId",
+  "/:parcelAidId",
   authorize(
     UserRole.ADMIN,
     UserRole.INVENTORY_MANAGER,

@@ -15,7 +15,7 @@ export const projectParcelAidParamsSchema = z.object({
 
 export const createParcelAidSchema = z.object({
   parcelTemplateId: idSchema,
-  targetQuantity: z.number().int().min(0),
+  targetQuantity: z.number().int().min(1),
 });
 
 export const updateParcelAidSchema = z.object({

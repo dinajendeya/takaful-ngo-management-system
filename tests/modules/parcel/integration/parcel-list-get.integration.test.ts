@@ -29,6 +29,7 @@ describe("parcel template listing and retrieval", () => {
     const admin = await createTestUser({ role: UserRole.ADMIN });
     const token = `Bearer ${createTestAccessToken(admin)}`;
     const category = await createTestCategory({ name: CategoryType.FOOD });
+    const schoolCategory = await createTestCategory({ name: CategoryType.SCHOOL });
     const item = await createTestItem(category.id);
     await Promise.all([
       createTestParcelTemplate(admin.id, {
@@ -38,6 +39,7 @@ describe("parcel template listing and retrieval", () => {
       }),
       createTestParcelTemplate(admin.id, {
         name: "School Supplies Kit",
+        categoryId: schoolCategory.id,
         status: ParcelTemplateStatus.DRAFT,
         items: [{ itemId: item.id, quantity: 2 }],
       }),
@@ -80,6 +82,17 @@ describe("parcel template listing and retrieval", () => {
     expect(active.body.data).toHaveLength(2);
     expect(active.body.data.map((template: { status: string }) => template.status))
       .toEqual([ParcelTemplateStatus.ACTIVE, ParcelTemplateStatus.ACTIVE]);
+
+    const byCategory = await request(app)
+      .get("/api/templates")
+      .set("Authorization", token)
+      .query({ categoryId: schoolCategory.id.toString() })
+      .expect(200);
+    expect(byCategory.body.data).toHaveLength(1);
+    expect(byCategory.body.data[0]).toMatchObject({
+      name: "School Supplies Kit",
+      category: { id: schoolCategory.id.toString(), name: CategoryType.SCHOOL },
+    });
   });
 
   it("returns a template with its nested items by id", async () => {

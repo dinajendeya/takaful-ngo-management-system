@@ -11,6 +11,8 @@ import {
   buildUser,
   expectAuditLog,
 } from "../../catalog-test-helpers.js";
+import { createTestParcelTemplate } from "../../../../builders/parcel.builder.js";
+import { ParcelTemplateStatus } from "../../../../../src/generated/prisma/enums.js";
 
 describe("category deletion", () => {
   it("requires authentication", async () => {
@@ -21,7 +23,7 @@ describe("category deletion", () => {
     const category = await buildCategory();
     await request(app)
       .delete(`/api/categories/${category.id}`)
-      .set("Authorization", await authAs(UserRole.INVENTORY_MANAGER))
+      .set("Authorization", await authAs(UserRole.DISTRIBUTOR))
       .expect(403);
   });
 
@@ -33,7 +35,7 @@ describe("category deletion", () => {
     expect(response.body).toMatchObject({ success: false, message: "validation failed" });
   });
 
-  it("blocks deletion when the category has an active item and writes no delete audit", async () => {
+  it("blocks deletion when the category has an item and writes no delete audit", async () => {
     const admin = await buildUser(UserRole.ADMIN);
     const category = await buildCategory();
     await buildItem(category.id);
@@ -41,7 +43,7 @@ describe("category deletion", () => {
     const response = await request(app)
       .delete(`/api/categories/${category.id}`)
       .set("Authorization", authFor(admin))
-      .expect(400);
+      .expect(409);
 
     expect(response.body).toMatchObject({
       success: false,
@@ -57,7 +59,7 @@ describe("category deletion", () => {
     })).toBe(0);
   });
 
-  it("allows deletion when all category items are soft-deleted", async () => {
+  it("blocks deletion when a soft-deleted item remains associated", async () => {
     const admin = await buildUser(UserRole.ADMIN);
     const category = await buildCategory();
     const item = await buildItem(category.id);
@@ -65,6 +67,40 @@ describe("category deletion", () => {
       where: { id: item.id },
       data: { deletedAt: new Date("2026-01-01T00:00:00.000Z") },
     });
+
+    const response = await request(app)
+      .delete(`/api/categories/${category.id}`)
+      .set("Authorization", authFor(admin))
+      .expect(409);
+
+    expect(response.body.message).toBe(
+      "Cannot delete a category with associated items or parcel templates",
+    );
+    expect((await prisma.category.findUnique({ where: { id: category.id } }))?.deletedAt).toBeNull();
+  });
+
+  it("blocks deletion when a parcel template remains associated", async () => {
+    const admin = await buildUser(UserRole.ADMIN);
+    const category = await buildCategory();
+    await createTestParcelTemplate(admin.id, {
+      categoryId: category.id,
+      status: ParcelTemplateStatus.ARCHIVED,
+    });
+
+    const response = await request(app)
+      .delete(`/api/categories/${category.id}`)
+      .set("Authorization", authFor(admin))
+      .expect(409);
+
+    expect(response.body.message).toBe(
+      "Cannot delete a category with associated items or parcel templates",
+    );
+    expect((await prisma.category.findUnique({ where: { id: category.id } }))?.deletedAt).toBeNull();
+  });
+
+  it("allows deletion when no items or parcel templates are associated", async () => {
+    const admin = await buildUser(UserRole.ADMIN);
+    const category = await buildCategory();
 
     const response = await request(app)
       .delete(`/api/categories/${category.id}`)
@@ -82,6 +118,7 @@ describe("category deletion", () => {
     });
     const deletedAt = (audit.newValues as { deletedAt: string }).deletedAt;
     expect(Number.isNaN(new Date(deletedAt).getTime())).toBe(false);
+    expect(audit.oldValues).toMatchObject({ deletedAt: null });
   });
 
   it("returns 404 when deleting a missing category", async () => {

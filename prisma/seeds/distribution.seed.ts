@@ -93,12 +93,21 @@ const compareByIncomePerMember = (left: SeedFamily, right: SeedFamily) =>
 const parcelIsForAllFamilies = (project: SeedProject, aid: SeedParcelAid) => {
   const name = `${project.name} ${aid.parcelTemplate.name}`.toLowerCase();
   return !name.includes("orphan")
-    && (project.name.toLowerCase().includes("ramadan") || aid.parcelTemplate.name.toLowerCase().includes("food"));
+    && (
+      project.name.toLowerCase().includes("ramadan")
+      || aid.parcelTemplate.name.toLowerCase().includes("food")
+      || aid.parcelTemplate.name.toLowerCase().includes("baby supplies")
+      || aid.parcelTemplate.name.toLowerCase().includes("water-sanitation")
+    );
 };
 
 const isEligibleForParcel = (family: SeedFamily, project: SeedProject, aid: SeedParcelAid) => {
   const name = `${project.name} ${aid.parcelTemplate.name}`.toLowerCase();
   if (name.includes("orphan") && !isOrphanHousehold(family)) return false;
+  if (name.includes("baby supplies")
+    && !family.members.some((member) => ageOf(member.birthDate) < 2)) {
+    return false;
+  }
 
   if (name.includes("school")) {
     const upperAgeExclusive = name.includes("elementary") ? 11 : 15;

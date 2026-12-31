@@ -388,6 +388,11 @@ export type ExpenseOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
 }
 
+export type ExpenseNullableScalarRelationFilter = {
+  is?: Prisma.ExpenseWhereInput | null
+  isNot?: Prisma.ExpenseWhereInput | null
+}
+
 export type ExpenseCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   category?: Prisma.SortOrder
@@ -430,11 +435,6 @@ export type ExpenseSumOrderByAggregateInput = {
   amount?: Prisma.SortOrder
   financialAccountId?: Prisma.SortOrder
   createdById?: Prisma.SortOrder
-}
-
-export type ExpenseNullableScalarRelationFilter = {
-  is?: Prisma.ExpenseWhereInput | null
-  isNot?: Prisma.ExpenseWhereInput | null
 }
 
 export type ExpenseCreateNestedManyWithoutCreatedByInput = {
@@ -521,10 +521,6 @@ export type ExpenseUncheckedUpdateManyWithoutFinancialAccountNestedInput = {
   deleteMany?: Prisma.ExpenseScalarWhereInput | Prisma.ExpenseScalarWhereInput[]
 }
 
-export type EnumExpenseCategoryEnumFieldUpdateOperationsInput = {
-  set?: $Enums.ExpenseCategoryEnum
-}
-
 export type ExpenseCreateNestedOneWithoutFinancialTransactionInput = {
   create?: Prisma.XOR<Prisma.ExpenseCreateWithoutFinancialTransactionInput, Prisma.ExpenseUncheckedCreateWithoutFinancialTransactionInput>
   connectOrCreate?: Prisma.ExpenseCreateOrConnectWithoutFinancialTransactionInput
@@ -539,6 +535,10 @@ export type ExpenseUpdateOneWithoutFinancialTransactionNestedInput = {
   delete?: Prisma.ExpenseWhereInput | boolean
   connect?: Prisma.ExpenseWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.ExpenseUpdateToOneWithWhereWithoutFinancialTransactionInput, Prisma.ExpenseUpdateWithoutFinancialTransactionInput>, Prisma.ExpenseUncheckedUpdateWithoutFinancialTransactionInput>
+}
+
+export type EnumExpenseCategoryEnumFieldUpdateOperationsInput = {
+  set?: $Enums.ExpenseCategoryEnum
 }
 
 export type ExpenseCreateWithoutCreatedByInput = {

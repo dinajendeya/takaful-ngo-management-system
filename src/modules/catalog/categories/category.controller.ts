@@ -1,14 +1,9 @@
 import type { Request, Response } from "express";
 import * as categoryService from "./category.service.js";
 import { serialize } from "../../../common/utils/serializer.js";
-import type { CreateCategoryDto, ListCategoriesQuery, UpdateCategoryDto } from "./category.types.js";
+import type { ListCategoriesQuery, UpdateCategoryDto } from "./category.types.js";
 
 type CategoryParams = { id: string };
-
-export const create = async (req: Request, res: Response) => {
-  const category = await categoryService.create(req.body as CreateCategoryDto, req.user!);
-  return res.status(201).json({ success: true, data: serialize(category) });
-};
 
 export const findAll = async (req: Request, res: Response) => {
   const query = req.query as unknown as ListCategoriesQuery;

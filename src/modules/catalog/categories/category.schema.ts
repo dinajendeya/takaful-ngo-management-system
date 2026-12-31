@@ -1,15 +1,11 @@
 import { z } from "zod";
-import { CategoryType } from "../../../generated/prisma/enums.js";
 import { idSchema } from "../../../common/schemas/common.schema.js";
 
 export const idParamsSchema = z.object({ id: idSchema });
 
-export const createCategorySchema = z.object({
-  name: z.enum(CategoryType),
+export const updateCategorySchema = z.object({
   description: z.string().max(5000).optional(),
-});
-
-export const updateCategorySchema = createCategorySchema.partial();
+}).strict();
 
 export const listCategoriesQuerySchema = z.object({
   page: z.coerce.number().int().positive().default(1),

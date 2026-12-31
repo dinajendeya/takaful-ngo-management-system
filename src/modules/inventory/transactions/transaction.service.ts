@@ -48,7 +48,9 @@ const toTransactionData = (
   ...(data.sourceInventoryId && { sourceInventoryId: parseId(data.sourceInventoryId) }),
   ...(data.destinationInventoryId && { destinationInventoryId: parseId(data.destinationInventoryId) }),
   createdById: parseId(requestUser.sub),
-  items: data.items.map((item) => ({ itemId: parseId(item.itemId), quantity: item.quantity })),
+  items: data.items.map((item) => ({
+    itemId: parseId(item.itemId),
+    quantity: item.quantity })),
   parcels: data.parcels.map((parcel) => ({
     parcelTemplateId: parseId(parcel.parcelTemplateId),
     quantity: parcel.quantity,

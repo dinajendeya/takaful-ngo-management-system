@@ -17,12 +17,12 @@ describe("item delete and restore", () => {
     await request(app).delete("/api/items/1").expect(401);
   });
 
-  it("rejects non-admin users from deleting items", async () => {
+  it("rejects roles not authorized to delete items", async () => {
     const category = await buildCategory();
     const item = await buildItem(category.id);
     await request(app)
       .delete(`/api/items/${item.id}`)
-      .set("Authorization", await authAs(UserRole.INVENTORY_MANAGER))
+      .set("Authorization", await authAs(UserRole.DISTRIBUTOR))
       .expect(403);
   });
 
@@ -154,12 +154,12 @@ describe("item delete and restore", () => {
     await request(app).patch("/api/items/1/restore").expect(401);
   });
 
-  it("returns 403 when a non-admin tries to restore an item", async () => {
+  it("returns 403 when an unauthorized role tries to restore an item", async () => {
     const category = await buildCategory();
     const item = await buildItem(category.id);
     await request(app)
       .patch(`/api/items/${item.id}/restore`)
-      .set("Authorization", await authAs(UserRole.INVENTORY_MANAGER))
+      .set("Authorization", await authAs(UserRole.DISTRIBUTOR))
       .expect(403);
   });
 

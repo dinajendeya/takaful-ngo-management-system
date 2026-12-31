@@ -4,7 +4,7 @@ import { recordAudit } from "../../../common/utils/audit.js";
 import { parseId } from "../../../common/utils/parseId.js";
 import { AppError } from "../../../common/utils/AppError.js";
 import { AuditAction, AuditEntityType, FamilyStatus, UserRole } from "../../../generated/prisma/enums.js";
-import { PrincipalType, type AuthUser } from "../../../common/types/auth-user.js";
+import { type AuthUser } from "../../../common/types/auth-user.js";
 import { prisma } from "../../../lib/prisma.js";
 import * as branchService from "../../branches/branch.service.js";
 import * as familyRepository from "./family.repository.js";
@@ -14,10 +14,6 @@ import type { CreateEmployeeFamilyDto, ListFamiliesQuery, UpdateFamilyDto } from
 export const assertFamilyAccess = async (familyId: bigint, actor: AuthUser, edit = false) => {
   const family = await familyRepository.findFamilyById(familyId);
   if (!family) throw new AppError("Family not found", 404);
-  if (actor.principalType === PrincipalType.FAMILY) {
-    if (parseId(actor.sub) !== family.id || edit) throw new AppError("Forbidden", 403);
-    return family;
-  }
   if (
     actor.role === UserRole.BRANCH_MANAGER
     && (!actor.branchId || parseId(actor.branchId) !== family.branchId)
@@ -83,7 +79,7 @@ export const createFamily = async (data: CreateEmployeeFamilyDto, actor: AuthUse
       principalType: actor.principalType,
       action: AuditAction.CREATE,
       entityType: AuditEntityType.FAMILY,
-      entityId: parseId(createdFamily.id.toString()),
+      entityId: createdFamily.id,
       branchId: createdFamily.branchId,
       newValues: createdFamily,
     }, tx);

@@ -68,7 +68,7 @@ describe("financial account transfers", () => {
     });
   });
 
-  it("allows branch managers to transfer and rejects unrelated roles", async () => {
+  it("allows finance managers to transfer and rejects branch managers and unrelated roles", async () => {
     const admin = await createTestUser({ role: UserRole.ADMIN });
     const branchManager = await createTestUser({ role: UserRole.BRANCH_MANAGER });
     const financeManager = await createTestUser({ role: UserRole.FINANCE_MANAGER });
@@ -77,11 +77,12 @@ describe("financial account transfers", () => {
     const destination = await createTestFinancialAccount({ currency: "USD" });
     await fundAccount(admin.id, source.id, 100);
 
-    await postTransfer(createTestAccessToken(branchManager), {
+    const branchManagerResponse = await postTransfer(createTestAccessToken(branchManager), {
       amount: 10,
       sourceAccountId: source.id.toString(),
       destinationAccountId: destination.id.toString(),
-    }).expect(201);
+    }).expect(403);
+    expectApiError(branchManagerResponse);
 
     await postTransfer(createTestAccessToken(financeManager), {
       amount: 10,

@@ -244,6 +244,7 @@ export type BranchWhereInput = {
   families?: Prisma.FamilyListRelationFilter
   inventories?: Prisma.InventoryListRelationFilter
   distributions?: Prisma.DistributionListRelationFilter
+  auditLogs?: Prisma.AuditLogListRelationFilter
 }
 
 export type BranchOrderByWithRelationInput = {
@@ -259,6 +260,7 @@ export type BranchOrderByWithRelationInput = {
   families?: Prisma.FamilyOrderByRelationAggregateInput
   inventories?: Prisma.InventoryOrderByRelationAggregateInput
   distributions?: Prisma.DistributionOrderByRelationAggregateInput
+  auditLogs?: Prisma.AuditLogOrderByRelationAggregateInput
 }
 
 export type BranchWhereUniqueInput = Prisma.AtLeast<{
@@ -277,6 +279,7 @@ export type BranchWhereUniqueInput = Prisma.AtLeast<{
   families?: Prisma.FamilyListRelationFilter
   inventories?: Prisma.InventoryListRelationFilter
   distributions?: Prisma.DistributionListRelationFilter
+  auditLogs?: Prisma.AuditLogListRelationFilter
 }, "id" | "name">
 
 export type BranchOrderByWithAggregationInput = {
@@ -322,6 +325,7 @@ export type BranchCreateInput = {
   families?: Prisma.FamilyCreateNestedManyWithoutBranchInput
   inventories?: Prisma.InventoryCreateNestedManyWithoutBranchInput
   distributions?: Prisma.DistributionCreateNestedManyWithoutBranchInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutBranchInput
 }
 
 export type BranchUncheckedCreateInput = {
@@ -337,6 +341,7 @@ export type BranchUncheckedCreateInput = {
   families?: Prisma.FamilyUncheckedCreateNestedManyWithoutBranchInput
   inventories?: Prisma.InventoryUncheckedCreateNestedManyWithoutBranchInput
   distributions?: Prisma.DistributionUncheckedCreateNestedManyWithoutBranchInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutBranchInput
 }
 
 export type BranchUpdateInput = {
@@ -352,6 +357,7 @@ export type BranchUpdateInput = {
   families?: Prisma.FamilyUpdateManyWithoutBranchNestedInput
   inventories?: Prisma.InventoryUpdateManyWithoutBranchNestedInput
   distributions?: Prisma.DistributionUpdateManyWithoutBranchNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutBranchNestedInput
 }
 
 export type BranchUncheckedUpdateInput = {
@@ -367,6 +373,7 @@ export type BranchUncheckedUpdateInput = {
   families?: Prisma.FamilyUncheckedUpdateManyWithoutBranchNestedInput
   inventories?: Prisma.InventoryUncheckedUpdateManyWithoutBranchNestedInput
   distributions?: Prisma.DistributionUncheckedUpdateManyWithoutBranchNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutBranchNestedInput
 }
 
 export type BranchCreateManyInput = {
@@ -497,6 +504,22 @@ export type BranchUpdateOneWithoutUsersNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.BranchUpdateToOneWithWhereWithoutUsersInput, Prisma.BranchUpdateWithoutUsersInput>, Prisma.BranchUncheckedUpdateWithoutUsersInput>
 }
 
+export type BranchCreateNestedOneWithoutAuditLogsInput = {
+  create?: Prisma.XOR<Prisma.BranchCreateWithoutAuditLogsInput, Prisma.BranchUncheckedCreateWithoutAuditLogsInput>
+  connectOrCreate?: Prisma.BranchCreateOrConnectWithoutAuditLogsInput
+  connect?: Prisma.BranchWhereUniqueInput
+}
+
+export type BranchUpdateOneWithoutAuditLogsNestedInput = {
+  create?: Prisma.XOR<Prisma.BranchCreateWithoutAuditLogsInput, Prisma.BranchUncheckedCreateWithoutAuditLogsInput>
+  connectOrCreate?: Prisma.BranchCreateOrConnectWithoutAuditLogsInput
+  upsert?: Prisma.BranchUpsertWithoutAuditLogsInput
+  disconnect?: Prisma.BranchWhereInput | boolean
+  delete?: Prisma.BranchWhereInput | boolean
+  connect?: Prisma.BranchWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.BranchUpdateToOneWithWhereWithoutAuditLogsInput, Prisma.BranchUpdateWithoutAuditLogsInput>, Prisma.BranchUncheckedUpdateWithoutAuditLogsInput>
+}
+
 export type BranchCreateNestedOneWithoutFamiliesInput = {
   create?: Prisma.XOR<Prisma.BranchCreateWithoutFamiliesInput, Prisma.BranchUncheckedCreateWithoutFamiliesInput>
   connectOrCreate?: Prisma.BranchCreateOrConnectWithoutFamiliesInput
@@ -551,6 +574,7 @@ export type BranchCreateWithoutUsersInput = {
   families?: Prisma.FamilyCreateNestedManyWithoutBranchInput
   inventories?: Prisma.InventoryCreateNestedManyWithoutBranchInput
   distributions?: Prisma.DistributionCreateNestedManyWithoutBranchInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutBranchInput
 }
 
 export type BranchUncheckedCreateWithoutUsersInput = {
@@ -565,6 +589,7 @@ export type BranchUncheckedCreateWithoutUsersInput = {
   families?: Prisma.FamilyUncheckedCreateNestedManyWithoutBranchInput
   inventories?: Prisma.InventoryUncheckedCreateNestedManyWithoutBranchInput
   distributions?: Prisma.DistributionUncheckedCreateNestedManyWithoutBranchInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutBranchInput
 }
 
 export type BranchCreateOrConnectWithoutUsersInput = {
@@ -595,6 +620,7 @@ export type BranchUpdateWithoutUsersInput = {
   families?: Prisma.FamilyUpdateManyWithoutBranchNestedInput
   inventories?: Prisma.InventoryUpdateManyWithoutBranchNestedInput
   distributions?: Prisma.DistributionUpdateManyWithoutBranchNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutBranchNestedInput
 }
 
 export type BranchUncheckedUpdateWithoutUsersInput = {
@@ -606,6 +632,83 @@ export type BranchUncheckedUpdateWithoutUsersInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  families?: Prisma.FamilyUncheckedUpdateManyWithoutBranchNestedInput
+  inventories?: Prisma.InventoryUncheckedUpdateManyWithoutBranchNestedInput
+  distributions?: Prisma.DistributionUncheckedUpdateManyWithoutBranchNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutBranchNestedInput
+}
+
+export type BranchCreateWithoutAuditLogsInput = {
+  id?: bigint | number
+  name: string
+  governorate: $Enums.GazaGovernorate
+  address?: string | null
+  phone?: string | null
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  users?: Prisma.UserCreateNestedManyWithoutBranchInput
+  families?: Prisma.FamilyCreateNestedManyWithoutBranchInput
+  inventories?: Prisma.InventoryCreateNestedManyWithoutBranchInput
+  distributions?: Prisma.DistributionCreateNestedManyWithoutBranchInput
+}
+
+export type BranchUncheckedCreateWithoutAuditLogsInput = {
+  id?: bigint | number
+  name: string
+  governorate: $Enums.GazaGovernorate
+  address?: string | null
+  phone?: string | null
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  users?: Prisma.UserUncheckedCreateNestedManyWithoutBranchInput
+  families?: Prisma.FamilyUncheckedCreateNestedManyWithoutBranchInput
+  inventories?: Prisma.InventoryUncheckedCreateNestedManyWithoutBranchInput
+  distributions?: Prisma.DistributionUncheckedCreateNestedManyWithoutBranchInput
+}
+
+export type BranchCreateOrConnectWithoutAuditLogsInput = {
+  where: Prisma.BranchWhereUniqueInput
+  create: Prisma.XOR<Prisma.BranchCreateWithoutAuditLogsInput, Prisma.BranchUncheckedCreateWithoutAuditLogsInput>
+}
+
+export type BranchUpsertWithoutAuditLogsInput = {
+  update: Prisma.XOR<Prisma.BranchUpdateWithoutAuditLogsInput, Prisma.BranchUncheckedUpdateWithoutAuditLogsInput>
+  create: Prisma.XOR<Prisma.BranchCreateWithoutAuditLogsInput, Prisma.BranchUncheckedCreateWithoutAuditLogsInput>
+  where?: Prisma.BranchWhereInput
+}
+
+export type BranchUpdateToOneWithWhereWithoutAuditLogsInput = {
+  where?: Prisma.BranchWhereInput
+  data: Prisma.XOR<Prisma.BranchUpdateWithoutAuditLogsInput, Prisma.BranchUncheckedUpdateWithoutAuditLogsInput>
+}
+
+export type BranchUpdateWithoutAuditLogsInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  governorate?: Prisma.EnumGazaGovernorateFieldUpdateOperationsInput | $Enums.GazaGovernorate
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  users?: Prisma.UserUpdateManyWithoutBranchNestedInput
+  families?: Prisma.FamilyUpdateManyWithoutBranchNestedInput
+  inventories?: Prisma.InventoryUpdateManyWithoutBranchNestedInput
+  distributions?: Prisma.DistributionUpdateManyWithoutBranchNestedInput
+}
+
+export type BranchUncheckedUpdateWithoutAuditLogsInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  governorate?: Prisma.EnumGazaGovernorateFieldUpdateOperationsInput | $Enums.GazaGovernorate
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  users?: Prisma.UserUncheckedUpdateManyWithoutBranchNestedInput
   families?: Prisma.FamilyUncheckedUpdateManyWithoutBranchNestedInput
   inventories?: Prisma.InventoryUncheckedUpdateManyWithoutBranchNestedInput
   distributions?: Prisma.DistributionUncheckedUpdateManyWithoutBranchNestedInput
@@ -623,6 +726,7 @@ export type BranchCreateWithoutFamiliesInput = {
   users?: Prisma.UserCreateNestedManyWithoutBranchInput
   inventories?: Prisma.InventoryCreateNestedManyWithoutBranchInput
   distributions?: Prisma.DistributionCreateNestedManyWithoutBranchInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutBranchInput
 }
 
 export type BranchUncheckedCreateWithoutFamiliesInput = {
@@ -637,6 +741,7 @@ export type BranchUncheckedCreateWithoutFamiliesInput = {
   users?: Prisma.UserUncheckedCreateNestedManyWithoutBranchInput
   inventories?: Prisma.InventoryUncheckedCreateNestedManyWithoutBranchInput
   distributions?: Prisma.DistributionUncheckedCreateNestedManyWithoutBranchInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutBranchInput
 }
 
 export type BranchCreateOrConnectWithoutFamiliesInput = {
@@ -667,6 +772,7 @@ export type BranchUpdateWithoutFamiliesInput = {
   users?: Prisma.UserUpdateManyWithoutBranchNestedInput
   inventories?: Prisma.InventoryUpdateManyWithoutBranchNestedInput
   distributions?: Prisma.DistributionUpdateManyWithoutBranchNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutBranchNestedInput
 }
 
 export type BranchUncheckedUpdateWithoutFamiliesInput = {
@@ -681,6 +787,7 @@ export type BranchUncheckedUpdateWithoutFamiliesInput = {
   users?: Prisma.UserUncheckedUpdateManyWithoutBranchNestedInput
   inventories?: Prisma.InventoryUncheckedUpdateManyWithoutBranchNestedInput
   distributions?: Prisma.DistributionUncheckedUpdateManyWithoutBranchNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutBranchNestedInput
 }
 
 export type BranchCreateWithoutInventoriesInput = {
@@ -695,6 +802,7 @@ export type BranchCreateWithoutInventoriesInput = {
   users?: Prisma.UserCreateNestedManyWithoutBranchInput
   families?: Prisma.FamilyCreateNestedManyWithoutBranchInput
   distributions?: Prisma.DistributionCreateNestedManyWithoutBranchInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutBranchInput
 }
 
 export type BranchUncheckedCreateWithoutInventoriesInput = {
@@ -709,6 +817,7 @@ export type BranchUncheckedCreateWithoutInventoriesInput = {
   users?: Prisma.UserUncheckedCreateNestedManyWithoutBranchInput
   families?: Prisma.FamilyUncheckedCreateNestedManyWithoutBranchInput
   distributions?: Prisma.DistributionUncheckedCreateNestedManyWithoutBranchInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutBranchInput
 }
 
 export type BranchCreateOrConnectWithoutInventoriesInput = {
@@ -739,6 +848,7 @@ export type BranchUpdateWithoutInventoriesInput = {
   users?: Prisma.UserUpdateManyWithoutBranchNestedInput
   families?: Prisma.FamilyUpdateManyWithoutBranchNestedInput
   distributions?: Prisma.DistributionUpdateManyWithoutBranchNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutBranchNestedInput
 }
 
 export type BranchUncheckedUpdateWithoutInventoriesInput = {
@@ -753,6 +863,7 @@ export type BranchUncheckedUpdateWithoutInventoriesInput = {
   users?: Prisma.UserUncheckedUpdateManyWithoutBranchNestedInput
   families?: Prisma.FamilyUncheckedUpdateManyWithoutBranchNestedInput
   distributions?: Prisma.DistributionUncheckedUpdateManyWithoutBranchNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutBranchNestedInput
 }
 
 export type BranchCreateWithoutDistributionsInput = {
@@ -767,6 +878,7 @@ export type BranchCreateWithoutDistributionsInput = {
   users?: Prisma.UserCreateNestedManyWithoutBranchInput
   families?: Prisma.FamilyCreateNestedManyWithoutBranchInput
   inventories?: Prisma.InventoryCreateNestedManyWithoutBranchInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutBranchInput
 }
 
 export type BranchUncheckedCreateWithoutDistributionsInput = {
@@ -781,6 +893,7 @@ export type BranchUncheckedCreateWithoutDistributionsInput = {
   users?: Prisma.UserUncheckedCreateNestedManyWithoutBranchInput
   families?: Prisma.FamilyUncheckedCreateNestedManyWithoutBranchInput
   inventories?: Prisma.InventoryUncheckedCreateNestedManyWithoutBranchInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutBranchInput
 }
 
 export type BranchCreateOrConnectWithoutDistributionsInput = {
@@ -811,6 +924,7 @@ export type BranchUpdateWithoutDistributionsInput = {
   users?: Prisma.UserUpdateManyWithoutBranchNestedInput
   families?: Prisma.FamilyUpdateManyWithoutBranchNestedInput
   inventories?: Prisma.InventoryUpdateManyWithoutBranchNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutBranchNestedInput
 }
 
 export type BranchUncheckedUpdateWithoutDistributionsInput = {
@@ -825,6 +939,7 @@ export type BranchUncheckedUpdateWithoutDistributionsInput = {
   users?: Prisma.UserUncheckedUpdateManyWithoutBranchNestedInput
   families?: Prisma.FamilyUncheckedUpdateManyWithoutBranchNestedInput
   inventories?: Prisma.InventoryUncheckedUpdateManyWithoutBranchNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutBranchNestedInput
 }
 
 
@@ -837,6 +952,7 @@ export type BranchCountOutputType = {
   families: number
   inventories: number
   distributions: number
+  auditLogs: number
 }
 
 export type BranchCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -844,6 +960,7 @@ export type BranchCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions
   families?: boolean | BranchCountOutputTypeCountFamiliesArgs
   inventories?: boolean | BranchCountOutputTypeCountInventoriesArgs
   distributions?: boolean | BranchCountOutputTypeCountDistributionsArgs
+  auditLogs?: boolean | BranchCountOutputTypeCountAuditLogsArgs
 }
 
 /**
@@ -884,6 +1001,13 @@ export type BranchCountOutputTypeCountDistributionsArgs<ExtArgs extends runtime.
   where?: Prisma.DistributionWhereInput
 }
 
+/**
+ * BranchCountOutputType without action
+ */
+export type BranchCountOutputTypeCountAuditLogsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.AuditLogWhereInput
+}
+
 
 export type BranchSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -898,6 +1022,7 @@ export type BranchSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   families?: boolean | Prisma.Branch$familiesArgs<ExtArgs>
   inventories?: boolean | Prisma.Branch$inventoriesArgs<ExtArgs>
   distributions?: boolean | Prisma.Branch$distributionsArgs<ExtArgs>
+  auditLogs?: boolean | Prisma.Branch$auditLogsArgs<ExtArgs>
   _count?: boolean | Prisma.BranchCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["branch"]>
 
@@ -940,6 +1065,7 @@ export type BranchInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   families?: boolean | Prisma.Branch$familiesArgs<ExtArgs>
   inventories?: boolean | Prisma.Branch$inventoriesArgs<ExtArgs>
   distributions?: boolean | Prisma.Branch$distributionsArgs<ExtArgs>
+  auditLogs?: boolean | Prisma.Branch$auditLogsArgs<ExtArgs>
   _count?: boolean | Prisma.BranchCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type BranchIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -952,6 +1078,7 @@ export type $BranchPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
     families: Prisma.$FamilyPayload<ExtArgs>[]
     inventories: Prisma.$InventoryPayload<ExtArgs>[]
     distributions: Prisma.$DistributionPayload<ExtArgs>[]
+    auditLogs: Prisma.$AuditLogPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: bigint
@@ -1360,6 +1487,7 @@ export interface Prisma__BranchClient<T, Null = never, ExtArgs extends runtime.T
   families<T extends Prisma.Branch$familiesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Branch$familiesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$FamilyPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   inventories<T extends Prisma.Branch$inventoriesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Branch$inventoriesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InventoryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   distributions<T extends Prisma.Branch$distributionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Branch$distributionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DistributionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  auditLogs<T extends Prisma.Branch$auditLogsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Branch$auditLogsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AuditLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1883,6 +2011,30 @@ export type Branch$distributionsArgs<ExtArgs extends runtime.Types.Extensions.In
   take?: number
   skip?: number
   distinct?: Prisma.DistributionScalarFieldEnum | Prisma.DistributionScalarFieldEnum[]
+}
+
+/**
+ * Branch.auditLogs
+ */
+export type Branch$auditLogsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AuditLog
+   */
+  select?: Prisma.AuditLogSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the AuditLog
+   */
+  omit?: Prisma.AuditLogOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AuditLogInclude<ExtArgs> | null
+  where?: Prisma.AuditLogWhereInput
+  orderBy?: Prisma.AuditLogOrderByWithRelationInput | Prisma.AuditLogOrderByWithRelationInput[]
+  cursor?: Prisma.AuditLogWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.AuditLogScalarFieldEnum | Prisma.AuditLogScalarFieldEnum[]
 }
 
 /**

@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { DonorType } from "../../../generated/prisma/enums.js";
 import { donorRegisterSchema } from "../donor-auth/donor-auth.schema.js";
+import { phoneSchema } from "../../../common/schemas/common.schema.js";
 
 export const adminCreateDonorSchema = donorRegisterSchema;
 
@@ -8,7 +9,7 @@ export const adminCreateDonorSchema = donorRegisterSchema;
 export const updateDonorProfileSchema = z.object({
   name: z.string().min(1).max(255).optional(),
   contactPerson: z.string().min(1).max(255).optional(),
-  phone: z.string().min(5).max(30).optional(),
+  phone: phoneSchema.optional(),
 });
 
 // Admin updating a donor's profile

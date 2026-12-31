@@ -25,9 +25,28 @@ type ProjectSeed = {
   projectManagerEmail: string;
   parcels: { name: string; targetQuantity: number }[];
   monetaryAids: MonetaryAidSeed[];
+  recipientGroup?: "all-families" | "families-with-babies";
 };
 
 const projectsToSeed: ProjectSeed[] = [
+  {
+    name: "Baby Supplies Assistance",
+    description: "Hygiene and feeding supplies for every non-deleted household with a child under two.",
+    startDate: "2026-01-01",
+    projectManagerEmail: "pm1@takaful.org",
+    parcels: [{ name: "Baby Supplies Parcel", targetQuantity: 0 }],
+    monetaryAids: [],
+    recipientGroup: "families-with-babies",
+  },
+  {
+    name: "Water and Sanitation Access",
+    description: "Household water storage and treatment supplies for every non-deleted family.",
+    startDate: "2026-01-01",
+    projectManagerEmail: "pm2@takaful.org",
+    parcels: [{ name: "Water-Sanitation Supplies Parcel", targetQuantity: 0 }],
+    monetaryAids: [],
+    recipientGroup: "all-families",
+  },
   {
     name: "Medical Aid for Elderly",
     description: "Chronic-condition monitoring and medicine-organization support for older people; prescription treatment is handled by qualified health providers.",
@@ -173,10 +192,18 @@ const includedRelations = {
   monetaryAids: true,
 } satisfies Prisma.ProjectInclude;
 
+const ageOf = (birthDate: Date, now: Date) => {
+  let age = now.getFullYear() - birthDate.getFullYear();
+  const beforeBirthday = now.getMonth() < birthDate.getMonth()
+    || (now.getMonth() === birthDate.getMonth() && now.getDate() < birthDate.getDate());
+  if (beforeBirthday) age--;
+  return age;
+};
+
 export async function seedProjects(prisma: PrismaClient) {
   console.log("  -> Seeding Projects and Project Aids...");
 
-  const [admin, projectManagers, parcelTemplates] = await Promise.all([
+  const [admin, projectManagers, parcelTemplates, familyCohort] = await Promise.all([
     prisma.user.findUnique({ where: { email: "admin@takaful.org" } }),
     prisma.user.findMany({
       where: {
@@ -188,6 +215,12 @@ export async function seedProjects(prisma: PrismaClient) {
         name: {
           in: [...new Set(projectsToSeed.flatMap((project) => project.parcels.map((parcel) => parcel.name)))],
         },
+      },
+    }),
+    prisma.family.findMany({
+      where: { deletedAt: null },
+      select: {
+        members: { select: { birthDate: true } },
       },
     }),
   ]);
@@ -205,6 +238,9 @@ export async function seedProjects(prisma: PrismaClient) {
   }
 
   const parcelTemplateMap = new Map(parcelTemplates.map((parcel) => [parcel.name, parcel]));
+  const babyFamilyCount = familyCohort.filter((family) =>
+    family.members.some((member) => ageOf(member.birthDate, new Date()) < 2),
+  ).length;
   for (const project of projectsToSeed) {
     for (const parcelAid of project.parcels) {
       const parcel = parcelTemplateMap.get(parcelAid.name);
@@ -243,7 +279,11 @@ export async function seedProjects(prisma: PrismaClient) {
               }
               return {
                 parcelTemplateId: parcelTemplate.id,
-                targetQuantity: parcelSeed.targetQuantity,
+                targetQuantity: projectSeed.recipientGroup === "all-families"
+                  ? familyCohort.length
+                  : projectSeed.recipientGroup === "families-with-babies"
+                    ? babyFamilyCount
+                    : parcelSeed.targetQuantity,
                 status: ProjectParcelStatus.ACTIVE,
               };
             }),

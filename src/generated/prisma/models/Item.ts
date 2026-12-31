@@ -468,20 +468,6 @@ export type EnumUnitFieldUpdateOperationsInput = {
   set?: $Enums.Unit
 }
 
-export type ItemCreateNestedOneWithoutInventoryItemsInput = {
-  create?: Prisma.XOR<Prisma.ItemCreateWithoutInventoryItemsInput, Prisma.ItemUncheckedCreateWithoutInventoryItemsInput>
-  connectOrCreate?: Prisma.ItemCreateOrConnectWithoutInventoryItemsInput
-  connect?: Prisma.ItemWhereUniqueInput
-}
-
-export type ItemUpdateOneRequiredWithoutInventoryItemsNestedInput = {
-  create?: Prisma.XOR<Prisma.ItemCreateWithoutInventoryItemsInput, Prisma.ItemUncheckedCreateWithoutInventoryItemsInput>
-  connectOrCreate?: Prisma.ItemCreateOrConnectWithoutInventoryItemsInput
-  upsert?: Prisma.ItemUpsertWithoutInventoryItemsInput
-  connect?: Prisma.ItemWhereUniqueInput
-  update?: Prisma.XOR<Prisma.XOR<Prisma.ItemUpdateToOneWithWhereWithoutInventoryItemsInput, Prisma.ItemUpdateWithoutInventoryItemsInput>, Prisma.ItemUncheckedUpdateWithoutInventoryItemsInput>
-}
-
 export type ItemCreateNestedOneWithoutParcelItemsInput = {
   create?: Prisma.XOR<Prisma.ItemCreateWithoutParcelItemsInput, Prisma.ItemUncheckedCreateWithoutParcelItemsInput>
   connectOrCreate?: Prisma.ItemCreateOrConnectWithoutParcelItemsInput
@@ -496,18 +482,18 @@ export type ItemUpdateOneRequiredWithoutParcelItemsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.ItemUpdateToOneWithWhereWithoutParcelItemsInput, Prisma.ItemUpdateWithoutParcelItemsInput>, Prisma.ItemUncheckedUpdateWithoutParcelItemsInput>
 }
 
-export type ItemCreateNestedOneWithoutPledgedDonationsInput = {
-  create?: Prisma.XOR<Prisma.ItemCreateWithoutPledgedDonationsInput, Prisma.ItemUncheckedCreateWithoutPledgedDonationsInput>
-  connectOrCreate?: Prisma.ItemCreateOrConnectWithoutPledgedDonationsInput
+export type ItemCreateNestedOneWithoutInventoryItemsInput = {
+  create?: Prisma.XOR<Prisma.ItemCreateWithoutInventoryItemsInput, Prisma.ItemUncheckedCreateWithoutInventoryItemsInput>
+  connectOrCreate?: Prisma.ItemCreateOrConnectWithoutInventoryItemsInput
   connect?: Prisma.ItemWhereUniqueInput
 }
 
-export type ItemUpdateOneRequiredWithoutPledgedDonationsNestedInput = {
-  create?: Prisma.XOR<Prisma.ItemCreateWithoutPledgedDonationsInput, Prisma.ItemUncheckedCreateWithoutPledgedDonationsInput>
-  connectOrCreate?: Prisma.ItemCreateOrConnectWithoutPledgedDonationsInput
-  upsert?: Prisma.ItemUpsertWithoutPledgedDonationsInput
+export type ItemUpdateOneRequiredWithoutInventoryItemsNestedInput = {
+  create?: Prisma.XOR<Prisma.ItemCreateWithoutInventoryItemsInput, Prisma.ItemUncheckedCreateWithoutInventoryItemsInput>
+  connectOrCreate?: Prisma.ItemCreateOrConnectWithoutInventoryItemsInput
+  upsert?: Prisma.ItemUpsertWithoutInventoryItemsInput
   connect?: Prisma.ItemWhereUniqueInput
-  update?: Prisma.XOR<Prisma.XOR<Prisma.ItemUpdateToOneWithWhereWithoutPledgedDonationsInput, Prisma.ItemUpdateWithoutPledgedDonationsInput>, Prisma.ItemUncheckedUpdateWithoutPledgedDonationsInput>
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ItemUpdateToOneWithWhereWithoutInventoryItemsInput, Prisma.ItemUpdateWithoutInventoryItemsInput>, Prisma.ItemUncheckedUpdateWithoutInventoryItemsInput>
 }
 
 export type ItemCreateNestedOneWithoutInventoryTransactionItemsInput = {
@@ -522,6 +508,20 @@ export type ItemUpdateOneRequiredWithoutInventoryTransactionItemsNestedInput = {
   upsert?: Prisma.ItemUpsertWithoutInventoryTransactionItemsInput
   connect?: Prisma.ItemWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.ItemUpdateToOneWithWhereWithoutInventoryTransactionItemsInput, Prisma.ItemUpdateWithoutInventoryTransactionItemsInput>, Prisma.ItemUncheckedUpdateWithoutInventoryTransactionItemsInput>
+}
+
+export type ItemCreateNestedOneWithoutPledgedDonationsInput = {
+  create?: Prisma.XOR<Prisma.ItemCreateWithoutPledgedDonationsInput, Prisma.ItemUncheckedCreateWithoutPledgedDonationsInput>
+  connectOrCreate?: Prisma.ItemCreateOrConnectWithoutPledgedDonationsInput
+  connect?: Prisma.ItemWhereUniqueInput
+}
+
+export type ItemUpdateOneRequiredWithoutPledgedDonationsNestedInput = {
+  create?: Prisma.XOR<Prisma.ItemCreateWithoutPledgedDonationsInput, Prisma.ItemUncheckedCreateWithoutPledgedDonationsInput>
+  connectOrCreate?: Prisma.ItemCreateOrConnectWithoutPledgedDonationsInput
+  upsert?: Prisma.ItemUpsertWithoutPledgedDonationsInput
+  connect?: Prisma.ItemWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ItemUpdateToOneWithWhereWithoutPledgedDonationsInput, Prisma.ItemUpdateWithoutPledgedDonationsInput>, Prisma.ItemUncheckedUpdateWithoutPledgedDonationsInput>
 }
 
 export type ItemCreateWithoutCategoryInput = {
@@ -584,70 +584,6 @@ export type ItemScalarWhereInput = {
   unit?: Prisma.EnumUnitFilter<"Item"> | $Enums.Unit
   description?: Prisma.StringNullableFilter<"Item"> | string | null
   deletedAt?: Prisma.DateTimeNullableFilter<"Item"> | Date | string | null
-}
-
-export type ItemCreateWithoutInventoryItemsInput = {
-  id?: bigint | number
-  name: string
-  unit: $Enums.Unit
-  description?: string | null
-  deletedAt?: Date | string | null
-  category: Prisma.CategoryCreateNestedOneWithoutItemsInput
-  parcelItems?: Prisma.ParcelItemCreateNestedManyWithoutItemInput
-  inventoryTransactionItems?: Prisma.InventoryTransactionItemCreateNestedManyWithoutItemInput
-  pledgedDonations?: Prisma.DonationItemCreateNestedManyWithoutItemInput
-}
-
-export type ItemUncheckedCreateWithoutInventoryItemsInput = {
-  id?: bigint | number
-  categoryId: bigint | number
-  name: string
-  unit: $Enums.Unit
-  description?: string | null
-  deletedAt?: Date | string | null
-  parcelItems?: Prisma.ParcelItemUncheckedCreateNestedManyWithoutItemInput
-  inventoryTransactionItems?: Prisma.InventoryTransactionItemUncheckedCreateNestedManyWithoutItemInput
-  pledgedDonations?: Prisma.DonationItemUncheckedCreateNestedManyWithoutItemInput
-}
-
-export type ItemCreateOrConnectWithoutInventoryItemsInput = {
-  where: Prisma.ItemWhereUniqueInput
-  create: Prisma.XOR<Prisma.ItemCreateWithoutInventoryItemsInput, Prisma.ItemUncheckedCreateWithoutInventoryItemsInput>
-}
-
-export type ItemUpsertWithoutInventoryItemsInput = {
-  update: Prisma.XOR<Prisma.ItemUpdateWithoutInventoryItemsInput, Prisma.ItemUncheckedUpdateWithoutInventoryItemsInput>
-  create: Prisma.XOR<Prisma.ItemCreateWithoutInventoryItemsInput, Prisma.ItemUncheckedCreateWithoutInventoryItemsInput>
-  where?: Prisma.ItemWhereInput
-}
-
-export type ItemUpdateToOneWithWhereWithoutInventoryItemsInput = {
-  where?: Prisma.ItemWhereInput
-  data: Prisma.XOR<Prisma.ItemUpdateWithoutInventoryItemsInput, Prisma.ItemUncheckedUpdateWithoutInventoryItemsInput>
-}
-
-export type ItemUpdateWithoutInventoryItemsInput = {
-  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  name?: Prisma.StringFieldUpdateOperationsInput | string
-  unit?: Prisma.EnumUnitFieldUpdateOperationsInput | $Enums.Unit
-  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  category?: Prisma.CategoryUpdateOneRequiredWithoutItemsNestedInput
-  parcelItems?: Prisma.ParcelItemUpdateManyWithoutItemNestedInput
-  inventoryTransactionItems?: Prisma.InventoryTransactionItemUpdateManyWithoutItemNestedInput
-  pledgedDonations?: Prisma.DonationItemUpdateManyWithoutItemNestedInput
-}
-
-export type ItemUncheckedUpdateWithoutInventoryItemsInput = {
-  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  categoryId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  name?: Prisma.StringFieldUpdateOperationsInput | string
-  unit?: Prisma.EnumUnitFieldUpdateOperationsInput | $Enums.Unit
-  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  parcelItems?: Prisma.ParcelItemUncheckedUpdateManyWithoutItemNestedInput
-  inventoryTransactionItems?: Prisma.InventoryTransactionItemUncheckedUpdateManyWithoutItemNestedInput
-  pledgedDonations?: Prisma.DonationItemUncheckedUpdateManyWithoutItemNestedInput
 }
 
 export type ItemCreateWithoutParcelItemsInput = {
@@ -714,68 +650,68 @@ export type ItemUncheckedUpdateWithoutParcelItemsInput = {
   pledgedDonations?: Prisma.DonationItemUncheckedUpdateManyWithoutItemNestedInput
 }
 
-export type ItemCreateWithoutPledgedDonationsInput = {
+export type ItemCreateWithoutInventoryItemsInput = {
   id?: bigint | number
   name: string
   unit: $Enums.Unit
   description?: string | null
   deletedAt?: Date | string | null
   category: Prisma.CategoryCreateNestedOneWithoutItemsInput
-  inventoryItems?: Prisma.InventoryItemCreateNestedManyWithoutItemInput
   parcelItems?: Prisma.ParcelItemCreateNestedManyWithoutItemInput
   inventoryTransactionItems?: Prisma.InventoryTransactionItemCreateNestedManyWithoutItemInput
+  pledgedDonations?: Prisma.DonationItemCreateNestedManyWithoutItemInput
 }
 
-export type ItemUncheckedCreateWithoutPledgedDonationsInput = {
+export type ItemUncheckedCreateWithoutInventoryItemsInput = {
   id?: bigint | number
   categoryId: bigint | number
   name: string
   unit: $Enums.Unit
   description?: string | null
   deletedAt?: Date | string | null
-  inventoryItems?: Prisma.InventoryItemUncheckedCreateNestedManyWithoutItemInput
   parcelItems?: Prisma.ParcelItemUncheckedCreateNestedManyWithoutItemInput
   inventoryTransactionItems?: Prisma.InventoryTransactionItemUncheckedCreateNestedManyWithoutItemInput
+  pledgedDonations?: Prisma.DonationItemUncheckedCreateNestedManyWithoutItemInput
 }
 
-export type ItemCreateOrConnectWithoutPledgedDonationsInput = {
+export type ItemCreateOrConnectWithoutInventoryItemsInput = {
   where: Prisma.ItemWhereUniqueInput
-  create: Prisma.XOR<Prisma.ItemCreateWithoutPledgedDonationsInput, Prisma.ItemUncheckedCreateWithoutPledgedDonationsInput>
+  create: Prisma.XOR<Prisma.ItemCreateWithoutInventoryItemsInput, Prisma.ItemUncheckedCreateWithoutInventoryItemsInput>
 }
 
-export type ItemUpsertWithoutPledgedDonationsInput = {
-  update: Prisma.XOR<Prisma.ItemUpdateWithoutPledgedDonationsInput, Prisma.ItemUncheckedUpdateWithoutPledgedDonationsInput>
-  create: Prisma.XOR<Prisma.ItemCreateWithoutPledgedDonationsInput, Prisma.ItemUncheckedCreateWithoutPledgedDonationsInput>
+export type ItemUpsertWithoutInventoryItemsInput = {
+  update: Prisma.XOR<Prisma.ItemUpdateWithoutInventoryItemsInput, Prisma.ItemUncheckedUpdateWithoutInventoryItemsInput>
+  create: Prisma.XOR<Prisma.ItemCreateWithoutInventoryItemsInput, Prisma.ItemUncheckedCreateWithoutInventoryItemsInput>
   where?: Prisma.ItemWhereInput
 }
 
-export type ItemUpdateToOneWithWhereWithoutPledgedDonationsInput = {
+export type ItemUpdateToOneWithWhereWithoutInventoryItemsInput = {
   where?: Prisma.ItemWhereInput
-  data: Prisma.XOR<Prisma.ItemUpdateWithoutPledgedDonationsInput, Prisma.ItemUncheckedUpdateWithoutPledgedDonationsInput>
+  data: Prisma.XOR<Prisma.ItemUpdateWithoutInventoryItemsInput, Prisma.ItemUncheckedUpdateWithoutInventoryItemsInput>
 }
 
-export type ItemUpdateWithoutPledgedDonationsInput = {
+export type ItemUpdateWithoutInventoryItemsInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   name?: Prisma.StringFieldUpdateOperationsInput | string
   unit?: Prisma.EnumUnitFieldUpdateOperationsInput | $Enums.Unit
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   category?: Prisma.CategoryUpdateOneRequiredWithoutItemsNestedInput
-  inventoryItems?: Prisma.InventoryItemUpdateManyWithoutItemNestedInput
   parcelItems?: Prisma.ParcelItemUpdateManyWithoutItemNestedInput
   inventoryTransactionItems?: Prisma.InventoryTransactionItemUpdateManyWithoutItemNestedInput
+  pledgedDonations?: Prisma.DonationItemUpdateManyWithoutItemNestedInput
 }
 
-export type ItemUncheckedUpdateWithoutPledgedDonationsInput = {
+export type ItemUncheckedUpdateWithoutInventoryItemsInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   categoryId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   name?: Prisma.StringFieldUpdateOperationsInput | string
   unit?: Prisma.EnumUnitFieldUpdateOperationsInput | $Enums.Unit
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  inventoryItems?: Prisma.InventoryItemUncheckedUpdateManyWithoutItemNestedInput
   parcelItems?: Prisma.ParcelItemUncheckedUpdateManyWithoutItemNestedInput
   inventoryTransactionItems?: Prisma.InventoryTransactionItemUncheckedUpdateManyWithoutItemNestedInput
+  pledgedDonations?: Prisma.DonationItemUncheckedUpdateManyWithoutItemNestedInput
 }
 
 export type ItemCreateWithoutInventoryTransactionItemsInput = {
@@ -840,6 +776,70 @@ export type ItemUncheckedUpdateWithoutInventoryTransactionItemsInput = {
   inventoryItems?: Prisma.InventoryItemUncheckedUpdateManyWithoutItemNestedInput
   parcelItems?: Prisma.ParcelItemUncheckedUpdateManyWithoutItemNestedInput
   pledgedDonations?: Prisma.DonationItemUncheckedUpdateManyWithoutItemNestedInput
+}
+
+export type ItemCreateWithoutPledgedDonationsInput = {
+  id?: bigint | number
+  name: string
+  unit: $Enums.Unit
+  description?: string | null
+  deletedAt?: Date | string | null
+  category: Prisma.CategoryCreateNestedOneWithoutItemsInput
+  inventoryItems?: Prisma.InventoryItemCreateNestedManyWithoutItemInput
+  parcelItems?: Prisma.ParcelItemCreateNestedManyWithoutItemInput
+  inventoryTransactionItems?: Prisma.InventoryTransactionItemCreateNestedManyWithoutItemInput
+}
+
+export type ItemUncheckedCreateWithoutPledgedDonationsInput = {
+  id?: bigint | number
+  categoryId: bigint | number
+  name: string
+  unit: $Enums.Unit
+  description?: string | null
+  deletedAt?: Date | string | null
+  inventoryItems?: Prisma.InventoryItemUncheckedCreateNestedManyWithoutItemInput
+  parcelItems?: Prisma.ParcelItemUncheckedCreateNestedManyWithoutItemInput
+  inventoryTransactionItems?: Prisma.InventoryTransactionItemUncheckedCreateNestedManyWithoutItemInput
+}
+
+export type ItemCreateOrConnectWithoutPledgedDonationsInput = {
+  where: Prisma.ItemWhereUniqueInput
+  create: Prisma.XOR<Prisma.ItemCreateWithoutPledgedDonationsInput, Prisma.ItemUncheckedCreateWithoutPledgedDonationsInput>
+}
+
+export type ItemUpsertWithoutPledgedDonationsInput = {
+  update: Prisma.XOR<Prisma.ItemUpdateWithoutPledgedDonationsInput, Prisma.ItemUncheckedUpdateWithoutPledgedDonationsInput>
+  create: Prisma.XOR<Prisma.ItemCreateWithoutPledgedDonationsInput, Prisma.ItemUncheckedCreateWithoutPledgedDonationsInput>
+  where?: Prisma.ItemWhereInput
+}
+
+export type ItemUpdateToOneWithWhereWithoutPledgedDonationsInput = {
+  where?: Prisma.ItemWhereInput
+  data: Prisma.XOR<Prisma.ItemUpdateWithoutPledgedDonationsInput, Prisma.ItemUncheckedUpdateWithoutPledgedDonationsInput>
+}
+
+export type ItemUpdateWithoutPledgedDonationsInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  unit?: Prisma.EnumUnitFieldUpdateOperationsInput | $Enums.Unit
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  category?: Prisma.CategoryUpdateOneRequiredWithoutItemsNestedInput
+  inventoryItems?: Prisma.InventoryItemUpdateManyWithoutItemNestedInput
+  parcelItems?: Prisma.ParcelItemUpdateManyWithoutItemNestedInput
+  inventoryTransactionItems?: Prisma.InventoryTransactionItemUpdateManyWithoutItemNestedInput
+}
+
+export type ItemUncheckedUpdateWithoutPledgedDonationsInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  categoryId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  unit?: Prisma.EnumUnitFieldUpdateOperationsInput | $Enums.Unit
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  inventoryItems?: Prisma.InventoryItemUncheckedUpdateManyWithoutItemNestedInput
+  parcelItems?: Prisma.ParcelItemUncheckedUpdateManyWithoutItemNestedInput
+  inventoryTransactionItems?: Prisma.InventoryTransactionItemUncheckedUpdateManyWithoutItemNestedInput
 }
 
 export type ItemCreateManyCategoryInput = {

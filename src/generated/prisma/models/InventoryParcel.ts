@@ -359,6 +359,48 @@ export type InventoryParcelSumOrderByAggregateInput = {
   quantity?: Prisma.SortOrder
 }
 
+export type InventoryParcelCreateNestedManyWithoutParcelTemplateInput = {
+  create?: Prisma.XOR<Prisma.InventoryParcelCreateWithoutParcelTemplateInput, Prisma.InventoryParcelUncheckedCreateWithoutParcelTemplateInput> | Prisma.InventoryParcelCreateWithoutParcelTemplateInput[] | Prisma.InventoryParcelUncheckedCreateWithoutParcelTemplateInput[]
+  connectOrCreate?: Prisma.InventoryParcelCreateOrConnectWithoutParcelTemplateInput | Prisma.InventoryParcelCreateOrConnectWithoutParcelTemplateInput[]
+  createMany?: Prisma.InventoryParcelCreateManyParcelTemplateInputEnvelope
+  connect?: Prisma.InventoryParcelWhereUniqueInput | Prisma.InventoryParcelWhereUniqueInput[]
+}
+
+export type InventoryParcelUncheckedCreateNestedManyWithoutParcelTemplateInput = {
+  create?: Prisma.XOR<Prisma.InventoryParcelCreateWithoutParcelTemplateInput, Prisma.InventoryParcelUncheckedCreateWithoutParcelTemplateInput> | Prisma.InventoryParcelCreateWithoutParcelTemplateInput[] | Prisma.InventoryParcelUncheckedCreateWithoutParcelTemplateInput[]
+  connectOrCreate?: Prisma.InventoryParcelCreateOrConnectWithoutParcelTemplateInput | Prisma.InventoryParcelCreateOrConnectWithoutParcelTemplateInput[]
+  createMany?: Prisma.InventoryParcelCreateManyParcelTemplateInputEnvelope
+  connect?: Prisma.InventoryParcelWhereUniqueInput | Prisma.InventoryParcelWhereUniqueInput[]
+}
+
+export type InventoryParcelUpdateManyWithoutParcelTemplateNestedInput = {
+  create?: Prisma.XOR<Prisma.InventoryParcelCreateWithoutParcelTemplateInput, Prisma.InventoryParcelUncheckedCreateWithoutParcelTemplateInput> | Prisma.InventoryParcelCreateWithoutParcelTemplateInput[] | Prisma.InventoryParcelUncheckedCreateWithoutParcelTemplateInput[]
+  connectOrCreate?: Prisma.InventoryParcelCreateOrConnectWithoutParcelTemplateInput | Prisma.InventoryParcelCreateOrConnectWithoutParcelTemplateInput[]
+  upsert?: Prisma.InventoryParcelUpsertWithWhereUniqueWithoutParcelTemplateInput | Prisma.InventoryParcelUpsertWithWhereUniqueWithoutParcelTemplateInput[]
+  createMany?: Prisma.InventoryParcelCreateManyParcelTemplateInputEnvelope
+  set?: Prisma.InventoryParcelWhereUniqueInput | Prisma.InventoryParcelWhereUniqueInput[]
+  disconnect?: Prisma.InventoryParcelWhereUniqueInput | Prisma.InventoryParcelWhereUniqueInput[]
+  delete?: Prisma.InventoryParcelWhereUniqueInput | Prisma.InventoryParcelWhereUniqueInput[]
+  connect?: Prisma.InventoryParcelWhereUniqueInput | Prisma.InventoryParcelWhereUniqueInput[]
+  update?: Prisma.InventoryParcelUpdateWithWhereUniqueWithoutParcelTemplateInput | Prisma.InventoryParcelUpdateWithWhereUniqueWithoutParcelTemplateInput[]
+  updateMany?: Prisma.InventoryParcelUpdateManyWithWhereWithoutParcelTemplateInput | Prisma.InventoryParcelUpdateManyWithWhereWithoutParcelTemplateInput[]
+  deleteMany?: Prisma.InventoryParcelScalarWhereInput | Prisma.InventoryParcelScalarWhereInput[]
+}
+
+export type InventoryParcelUncheckedUpdateManyWithoutParcelTemplateNestedInput = {
+  create?: Prisma.XOR<Prisma.InventoryParcelCreateWithoutParcelTemplateInput, Prisma.InventoryParcelUncheckedCreateWithoutParcelTemplateInput> | Prisma.InventoryParcelCreateWithoutParcelTemplateInput[] | Prisma.InventoryParcelUncheckedCreateWithoutParcelTemplateInput[]
+  connectOrCreate?: Prisma.InventoryParcelCreateOrConnectWithoutParcelTemplateInput | Prisma.InventoryParcelCreateOrConnectWithoutParcelTemplateInput[]
+  upsert?: Prisma.InventoryParcelUpsertWithWhereUniqueWithoutParcelTemplateInput | Prisma.InventoryParcelUpsertWithWhereUniqueWithoutParcelTemplateInput[]
+  createMany?: Prisma.InventoryParcelCreateManyParcelTemplateInputEnvelope
+  set?: Prisma.InventoryParcelWhereUniqueInput | Prisma.InventoryParcelWhereUniqueInput[]
+  disconnect?: Prisma.InventoryParcelWhereUniqueInput | Prisma.InventoryParcelWhereUniqueInput[]
+  delete?: Prisma.InventoryParcelWhereUniqueInput | Prisma.InventoryParcelWhereUniqueInput[]
+  connect?: Prisma.InventoryParcelWhereUniqueInput | Prisma.InventoryParcelWhereUniqueInput[]
+  update?: Prisma.InventoryParcelUpdateWithWhereUniqueWithoutParcelTemplateInput | Prisma.InventoryParcelUpdateWithWhereUniqueWithoutParcelTemplateInput[]
+  updateMany?: Prisma.InventoryParcelUpdateManyWithWhereWithoutParcelTemplateInput | Prisma.InventoryParcelUpdateManyWithWhereWithoutParcelTemplateInput[]
+  deleteMany?: Prisma.InventoryParcelScalarWhereInput | Prisma.InventoryParcelScalarWhereInput[]
+}
+
 export type InventoryParcelCreateNestedManyWithoutInventoryInput = {
   create?: Prisma.XOR<Prisma.InventoryParcelCreateWithoutInventoryInput, Prisma.InventoryParcelUncheckedCreateWithoutInventoryInput> | Prisma.InventoryParcelCreateWithoutInventoryInput[] | Prisma.InventoryParcelUncheckedCreateWithoutInventoryInput[]
   connectOrCreate?: Prisma.InventoryParcelCreateOrConnectWithoutInventoryInput | Prisma.InventoryParcelCreateOrConnectWithoutInventoryInput[]
@@ -409,46 +451,52 @@ export type IntFieldUpdateOperationsInput = {
   divide?: number
 }
 
-export type InventoryParcelCreateNestedManyWithoutParcelTemplateInput = {
-  create?: Prisma.XOR<Prisma.InventoryParcelCreateWithoutParcelTemplateInput, Prisma.InventoryParcelUncheckedCreateWithoutParcelTemplateInput> | Prisma.InventoryParcelCreateWithoutParcelTemplateInput[] | Prisma.InventoryParcelUncheckedCreateWithoutParcelTemplateInput[]
-  connectOrCreate?: Prisma.InventoryParcelCreateOrConnectWithoutParcelTemplateInput | Prisma.InventoryParcelCreateOrConnectWithoutParcelTemplateInput[]
-  createMany?: Prisma.InventoryParcelCreateManyParcelTemplateInputEnvelope
-  connect?: Prisma.InventoryParcelWhereUniqueInput | Prisma.InventoryParcelWhereUniqueInput[]
+export type InventoryParcelCreateWithoutParcelTemplateInput = {
+  quantity?: number
+  updatedAt?: Date | string
+  inventory: Prisma.InventoryCreateNestedOneWithoutInventoryParcelsInput
 }
 
-export type InventoryParcelUncheckedCreateNestedManyWithoutParcelTemplateInput = {
-  create?: Prisma.XOR<Prisma.InventoryParcelCreateWithoutParcelTemplateInput, Prisma.InventoryParcelUncheckedCreateWithoutParcelTemplateInput> | Prisma.InventoryParcelCreateWithoutParcelTemplateInput[] | Prisma.InventoryParcelUncheckedCreateWithoutParcelTemplateInput[]
-  connectOrCreate?: Prisma.InventoryParcelCreateOrConnectWithoutParcelTemplateInput | Prisma.InventoryParcelCreateOrConnectWithoutParcelTemplateInput[]
-  createMany?: Prisma.InventoryParcelCreateManyParcelTemplateInputEnvelope
-  connect?: Prisma.InventoryParcelWhereUniqueInput | Prisma.InventoryParcelWhereUniqueInput[]
+export type InventoryParcelUncheckedCreateWithoutParcelTemplateInput = {
+  inventoryId: bigint | number
+  quantity?: number
+  updatedAt?: Date | string
 }
 
-export type InventoryParcelUpdateManyWithoutParcelTemplateNestedInput = {
-  create?: Prisma.XOR<Prisma.InventoryParcelCreateWithoutParcelTemplateInput, Prisma.InventoryParcelUncheckedCreateWithoutParcelTemplateInput> | Prisma.InventoryParcelCreateWithoutParcelTemplateInput[] | Prisma.InventoryParcelUncheckedCreateWithoutParcelTemplateInput[]
-  connectOrCreate?: Prisma.InventoryParcelCreateOrConnectWithoutParcelTemplateInput | Prisma.InventoryParcelCreateOrConnectWithoutParcelTemplateInput[]
-  upsert?: Prisma.InventoryParcelUpsertWithWhereUniqueWithoutParcelTemplateInput | Prisma.InventoryParcelUpsertWithWhereUniqueWithoutParcelTemplateInput[]
-  createMany?: Prisma.InventoryParcelCreateManyParcelTemplateInputEnvelope
-  set?: Prisma.InventoryParcelWhereUniqueInput | Prisma.InventoryParcelWhereUniqueInput[]
-  disconnect?: Prisma.InventoryParcelWhereUniqueInput | Prisma.InventoryParcelWhereUniqueInput[]
-  delete?: Prisma.InventoryParcelWhereUniqueInput | Prisma.InventoryParcelWhereUniqueInput[]
-  connect?: Prisma.InventoryParcelWhereUniqueInput | Prisma.InventoryParcelWhereUniqueInput[]
-  update?: Prisma.InventoryParcelUpdateWithWhereUniqueWithoutParcelTemplateInput | Prisma.InventoryParcelUpdateWithWhereUniqueWithoutParcelTemplateInput[]
-  updateMany?: Prisma.InventoryParcelUpdateManyWithWhereWithoutParcelTemplateInput | Prisma.InventoryParcelUpdateManyWithWhereWithoutParcelTemplateInput[]
-  deleteMany?: Prisma.InventoryParcelScalarWhereInput | Prisma.InventoryParcelScalarWhereInput[]
+export type InventoryParcelCreateOrConnectWithoutParcelTemplateInput = {
+  where: Prisma.InventoryParcelWhereUniqueInput
+  create: Prisma.XOR<Prisma.InventoryParcelCreateWithoutParcelTemplateInput, Prisma.InventoryParcelUncheckedCreateWithoutParcelTemplateInput>
 }
 
-export type InventoryParcelUncheckedUpdateManyWithoutParcelTemplateNestedInput = {
-  create?: Prisma.XOR<Prisma.InventoryParcelCreateWithoutParcelTemplateInput, Prisma.InventoryParcelUncheckedCreateWithoutParcelTemplateInput> | Prisma.InventoryParcelCreateWithoutParcelTemplateInput[] | Prisma.InventoryParcelUncheckedCreateWithoutParcelTemplateInput[]
-  connectOrCreate?: Prisma.InventoryParcelCreateOrConnectWithoutParcelTemplateInput | Prisma.InventoryParcelCreateOrConnectWithoutParcelTemplateInput[]
-  upsert?: Prisma.InventoryParcelUpsertWithWhereUniqueWithoutParcelTemplateInput | Prisma.InventoryParcelUpsertWithWhereUniqueWithoutParcelTemplateInput[]
-  createMany?: Prisma.InventoryParcelCreateManyParcelTemplateInputEnvelope
-  set?: Prisma.InventoryParcelWhereUniqueInput | Prisma.InventoryParcelWhereUniqueInput[]
-  disconnect?: Prisma.InventoryParcelWhereUniqueInput | Prisma.InventoryParcelWhereUniqueInput[]
-  delete?: Prisma.InventoryParcelWhereUniqueInput | Prisma.InventoryParcelWhereUniqueInput[]
-  connect?: Prisma.InventoryParcelWhereUniqueInput | Prisma.InventoryParcelWhereUniqueInput[]
-  update?: Prisma.InventoryParcelUpdateWithWhereUniqueWithoutParcelTemplateInput | Prisma.InventoryParcelUpdateWithWhereUniqueWithoutParcelTemplateInput[]
-  updateMany?: Prisma.InventoryParcelUpdateManyWithWhereWithoutParcelTemplateInput | Prisma.InventoryParcelUpdateManyWithWhereWithoutParcelTemplateInput[]
-  deleteMany?: Prisma.InventoryParcelScalarWhereInput | Prisma.InventoryParcelScalarWhereInput[]
+export type InventoryParcelCreateManyParcelTemplateInputEnvelope = {
+  data: Prisma.InventoryParcelCreateManyParcelTemplateInput | Prisma.InventoryParcelCreateManyParcelTemplateInput[]
+  skipDuplicates?: boolean
+}
+
+export type InventoryParcelUpsertWithWhereUniqueWithoutParcelTemplateInput = {
+  where: Prisma.InventoryParcelWhereUniqueInput
+  update: Prisma.XOR<Prisma.InventoryParcelUpdateWithoutParcelTemplateInput, Prisma.InventoryParcelUncheckedUpdateWithoutParcelTemplateInput>
+  create: Prisma.XOR<Prisma.InventoryParcelCreateWithoutParcelTemplateInput, Prisma.InventoryParcelUncheckedCreateWithoutParcelTemplateInput>
+}
+
+export type InventoryParcelUpdateWithWhereUniqueWithoutParcelTemplateInput = {
+  where: Prisma.InventoryParcelWhereUniqueInput
+  data: Prisma.XOR<Prisma.InventoryParcelUpdateWithoutParcelTemplateInput, Prisma.InventoryParcelUncheckedUpdateWithoutParcelTemplateInput>
+}
+
+export type InventoryParcelUpdateManyWithWhereWithoutParcelTemplateInput = {
+  where: Prisma.InventoryParcelScalarWhereInput
+  data: Prisma.XOR<Prisma.InventoryParcelUpdateManyMutationInput, Prisma.InventoryParcelUncheckedUpdateManyWithoutParcelTemplateInput>
+}
+
+export type InventoryParcelScalarWhereInput = {
+  AND?: Prisma.InventoryParcelScalarWhereInput | Prisma.InventoryParcelScalarWhereInput[]
+  OR?: Prisma.InventoryParcelScalarWhereInput[]
+  NOT?: Prisma.InventoryParcelScalarWhereInput | Prisma.InventoryParcelScalarWhereInput[]
+  inventoryId?: Prisma.BigIntFilter<"InventoryParcel"> | bigint | number
+  parcelTemplateId?: Prisma.BigIntFilter<"InventoryParcel"> | bigint | number
+  quantity?: Prisma.IntFilter<"InventoryParcel"> | number
+  updatedAt?: Prisma.DateTimeFilter<"InventoryParcel"> | Date | string
 }
 
 export type InventoryParcelCreateWithoutInventoryInput = {
@@ -489,52 +537,28 @@ export type InventoryParcelUpdateManyWithWhereWithoutInventoryInput = {
   data: Prisma.XOR<Prisma.InventoryParcelUpdateManyMutationInput, Prisma.InventoryParcelUncheckedUpdateManyWithoutInventoryInput>
 }
 
-export type InventoryParcelScalarWhereInput = {
-  AND?: Prisma.InventoryParcelScalarWhereInput | Prisma.InventoryParcelScalarWhereInput[]
-  OR?: Prisma.InventoryParcelScalarWhereInput[]
-  NOT?: Prisma.InventoryParcelScalarWhereInput | Prisma.InventoryParcelScalarWhereInput[]
-  inventoryId?: Prisma.BigIntFilter<"InventoryParcel"> | bigint | number
-  parcelTemplateId?: Prisma.BigIntFilter<"InventoryParcel"> | bigint | number
-  quantity?: Prisma.IntFilter<"InventoryParcel"> | number
-  updatedAt?: Prisma.DateTimeFilter<"InventoryParcel"> | Date | string
-}
-
-export type InventoryParcelCreateWithoutParcelTemplateInput = {
-  quantity?: number
-  updatedAt?: Date | string
-  inventory: Prisma.InventoryCreateNestedOneWithoutInventoryParcelsInput
-}
-
-export type InventoryParcelUncheckedCreateWithoutParcelTemplateInput = {
+export type InventoryParcelCreateManyParcelTemplateInput = {
   inventoryId: bigint | number
   quantity?: number
   updatedAt?: Date | string
 }
 
-export type InventoryParcelCreateOrConnectWithoutParcelTemplateInput = {
-  where: Prisma.InventoryParcelWhereUniqueInput
-  create: Prisma.XOR<Prisma.InventoryParcelCreateWithoutParcelTemplateInput, Prisma.InventoryParcelUncheckedCreateWithoutParcelTemplateInput>
+export type InventoryParcelUpdateWithoutParcelTemplateInput = {
+  quantity?: Prisma.IntFieldUpdateOperationsInput | number
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  inventory?: Prisma.InventoryUpdateOneRequiredWithoutInventoryParcelsNestedInput
 }
 
-export type InventoryParcelCreateManyParcelTemplateInputEnvelope = {
-  data: Prisma.InventoryParcelCreateManyParcelTemplateInput | Prisma.InventoryParcelCreateManyParcelTemplateInput[]
-  skipDuplicates?: boolean
+export type InventoryParcelUncheckedUpdateWithoutParcelTemplateInput = {
+  inventoryId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  quantity?: Prisma.IntFieldUpdateOperationsInput | number
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
-export type InventoryParcelUpsertWithWhereUniqueWithoutParcelTemplateInput = {
-  where: Prisma.InventoryParcelWhereUniqueInput
-  update: Prisma.XOR<Prisma.InventoryParcelUpdateWithoutParcelTemplateInput, Prisma.InventoryParcelUncheckedUpdateWithoutParcelTemplateInput>
-  create: Prisma.XOR<Prisma.InventoryParcelCreateWithoutParcelTemplateInput, Prisma.InventoryParcelUncheckedCreateWithoutParcelTemplateInput>
-}
-
-export type InventoryParcelUpdateWithWhereUniqueWithoutParcelTemplateInput = {
-  where: Prisma.InventoryParcelWhereUniqueInput
-  data: Prisma.XOR<Prisma.InventoryParcelUpdateWithoutParcelTemplateInput, Prisma.InventoryParcelUncheckedUpdateWithoutParcelTemplateInput>
-}
-
-export type InventoryParcelUpdateManyWithWhereWithoutParcelTemplateInput = {
-  where: Prisma.InventoryParcelScalarWhereInput
-  data: Prisma.XOR<Prisma.InventoryParcelUpdateManyMutationInput, Prisma.InventoryParcelUncheckedUpdateManyWithoutParcelTemplateInput>
+export type InventoryParcelUncheckedUpdateManyWithoutParcelTemplateInput = {
+  inventoryId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  quantity?: Prisma.IntFieldUpdateOperationsInput | number
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type InventoryParcelCreateManyInventoryInput = {
@@ -557,30 +581,6 @@ export type InventoryParcelUncheckedUpdateWithoutInventoryInput = {
 
 export type InventoryParcelUncheckedUpdateManyWithoutInventoryInput = {
   parcelTemplateId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  quantity?: Prisma.IntFieldUpdateOperationsInput | number
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-}
-
-export type InventoryParcelCreateManyParcelTemplateInput = {
-  inventoryId: bigint | number
-  quantity?: number
-  updatedAt?: Date | string
-}
-
-export type InventoryParcelUpdateWithoutParcelTemplateInput = {
-  quantity?: Prisma.IntFieldUpdateOperationsInput | number
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  inventory?: Prisma.InventoryUpdateOneRequiredWithoutInventoryParcelsNestedInput
-}
-
-export type InventoryParcelUncheckedUpdateWithoutParcelTemplateInput = {
-  inventoryId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  quantity?: Prisma.IntFieldUpdateOperationsInput | number
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-}
-
-export type InventoryParcelUncheckedUpdateManyWithoutParcelTemplateInput = {
-  inventoryId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }

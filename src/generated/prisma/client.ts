@@ -52,6 +52,11 @@ export type Branch = Prisma.BranchModel
  */
 export type User = Prisma.UserModel
 /**
+ * Model AuditLog
+ * 
+ */
+export type AuditLog = Prisma.AuditLogModel
+/**
  * Model Address
  * 
  */
@@ -67,11 +72,6 @@ export type Family = Prisma.FamilyModel
  */
 export type FamilyMember = Prisma.FamilyMemberModel
 /**
- * Model Volunteer
- * 
- */
-export type Volunteer = Prisma.VolunteerModel
-/**
  * Model FamilyAssessment
  * 
  */
@@ -81,6 +81,16 @@ export type FamilyAssessment = Prisma.FamilyAssessmentModel
  * 
  */
 export type FamilyRequest = Prisma.FamilyRequestModel
+/**
+ * Model Volunteer
+ * 
+ */
+export type Volunteer = Prisma.VolunteerModel
+/**
+ * Model VolunteerAssignment
+ * 
+ */
+export type VolunteerAssignment = Prisma.VolunteerAssignmentModel
 /**
  * Model Category
  * 
@@ -92,21 +102,6 @@ export type Category = Prisma.CategoryModel
  */
 export type Item = Prisma.ItemModel
 /**
- * Model Inventory
- * 
- */
-export type Inventory = Prisma.InventoryModel
-/**
- * Model InventoryParcel
- * 
- */
-export type InventoryParcel = Prisma.InventoryParcelModel
-/**
- * Model InventoryItem
- * 
- */
-export type InventoryItem = Prisma.InventoryItemModel
-/**
  * Model ParcelTemplate
  * 
  */
@@ -117,15 +112,40 @@ export type ParcelTemplate = Prisma.ParcelTemplateModel
  */
 export type ParcelItem = Prisma.ParcelItemModel
 /**
+ * Model Inventory
+ * 
+ */
+export type Inventory = Prisma.InventoryModel
+/**
+ * Model InventoryItem
+ * 
+ */
+export type InventoryItem = Prisma.InventoryItemModel
+/**
+ * Model InventoryParcel
+ * 
+ */
+export type InventoryParcel = Prisma.InventoryParcelModel
+/**
+ * Model InventoryTransaction
+ * 
+ */
+export type InventoryTransaction = Prisma.InventoryTransactionModel
+/**
+ * Model InventoryTransactionItem
+ * 
+ */
+export type InventoryTransactionItem = Prisma.InventoryTransactionItemModel
+/**
+ * Model InventoryTransactionParcel
+ * 
+ */
+export type InventoryTransactionParcel = Prisma.InventoryTransactionParcelModel
+/**
  * Model Project
  * 
  */
 export type Project = Prisma.ProjectModel
-/**
- * Model VolunteerAssignment
- * 
- */
-export type VolunteerAssignment = Prisma.VolunteerAssignmentModel
 /**
  * Model ProjectParcelAid
  * 
@@ -137,6 +157,21 @@ export type ProjectParcelAid = Prisma.ProjectParcelAidModel
  */
 export type ProjectParcelAllocation = Prisma.ProjectParcelAllocationModel
 /**
+ * Model ProjectMonetaryAid
+ * 
+ */
+export type ProjectMonetaryAid = Prisma.ProjectMonetaryAidModel
+/**
+ * Model ProjectFund
+ * 
+ */
+export type ProjectFund = Prisma.ProjectFundModel
+/**
+ * Model ProjectExpense
+ * 
+ */
+export type ProjectExpense = Prisma.ProjectExpenseModel
+/**
  * Model Distribution
  * 
  */
@@ -146,11 +181,6 @@ export type Distribution = Prisma.DistributionModel
  * 
  */
 export type FamilyReceivedParcel = Prisma.FamilyReceivedParcelModel
-/**
- * Model ProjectMonetaryAid
- * 
- */
-export type ProjectMonetaryAid = Prisma.ProjectMonetaryAidModel
 /**
  * Model FamilyReceivedMonetary
  * 
@@ -187,35 +217,20 @@ export type DonationItem = Prisma.DonationItemModel
  */
 export type DonationParcel = Prisma.DonationParcelModel
 /**
- * Model InventoryTransaction
- * 
- */
-export type InventoryTransaction = Prisma.InventoryTransactionModel
-/**
- * Model InventoryTransactionItem
- * 
- */
-export type InventoryTransactionItem = Prisma.InventoryTransactionItemModel
-/**
- * Model InventoryTransactionParcel
- * 
- */
-export type InventoryTransactionParcel = Prisma.InventoryTransactionParcelModel
-/**
  * Model FinancialAccount
  * 
  */
 export type FinancialAccount = Prisma.FinancialAccountModel
 /**
- * Model Expense
- * 
- */
-export type Expense = Prisma.ExpenseModel
-/**
  * Model FinancialTransaction
  * 
  */
 export type FinancialTransaction = Prisma.FinancialTransactionModel
+/**
+ * Model Expense
+ * 
+ */
+export type Expense = Prisma.ExpenseModel
 /**
  * Model UserSalary
  * 
@@ -226,18 +241,3 @@ export type UserSalary = Prisma.UserSalaryModel
  * 
  */
 export type SalaryPayment = Prisma.SalaryPaymentModel
-/**
- * Model ProjectFund
- * 
- */
-export type ProjectFund = Prisma.ProjectFundModel
-/**
- * Model ProjectExpense
- * 
- */
-export type ProjectExpense = Prisma.ProjectExpenseModel
-/**
- * Model AuditLog
- * 
- */
-export type AuditLog = Prisma.AuditLogModel

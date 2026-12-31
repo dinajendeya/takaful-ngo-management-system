@@ -16,6 +16,9 @@ const categoriesToSeed = [
   { name: CategoryType.SCHOOL, description: "Educational supplies for students." },
   { name: CategoryType.MEDICAL, description: "First aid, medicines, and medical supplies." },
   { name: CategoryType.ELECTRONICS, description: "Essential electronics and off-grid power supplies." },
+  { name: CategoryType.BLANKETS, description: "Blankets and bedding for cold-weather relief." },
+  { name: CategoryType.BABY_SUPPLIES, description: "Essential hygiene and feeding supplies for babies under two." },
+  { name: CategoryType.WATER_SANITATION, description: "Safe water storage, treatment, and household sanitation supplies." },
 ];
 
 const itemsToSeed = [
@@ -88,6 +91,14 @@ const itemsToSeed = [
   { name: "Portable Solar Panel", category: CategoryType.ELECTRONICS, unit: Unit.PIECE, description: "Portable solar panel for basic off-grid charging." },
   { name: "Rechargeable LED Lamp", category: CategoryType.ELECTRONICS, unit: Unit.PIECE, description: "Rechargeable LED lamp for lighting during power interruptions." },
   { name: "Power Bank 20000mAh", category: CategoryType.ELECTRONICS, unit: Unit.PIECE, description: "Rechargeable 20,000 mAh power bank for student device charging." },
+  { name: "Baby Diapers", category: CategoryType.BABY_SUPPLIES, unit: Unit.PACKAGE, description: "Pack of disposable diapers for babies under two." },
+  { name: "Baby Wipes", category: CategoryType.BABY_SUPPLIES, unit: Unit.PACKAGE, description: "Pack of gentle hygiene wipes for babies." },
+  { name: "Baby Shampoo", category: CategoryType.BABY_SUPPLIES, unit: Unit.PIECE, description: "Gentle shampoo suitable for babies." },
+  { name: "Baby Feeding Bottle", category: CategoryType.BABY_SUPPLIES, unit: Unit.PIECE, description: "Reusable feeding bottle for babies." },
+  { name: "Reusable 20L Water Container", category: CategoryType.WATER_SANITATION, unit: Unit.PIECE, description: "Reusable food-grade 20-liter container for household water storage." },
+  { name: "Water Purification Tablets", category: CategoryType.WATER_SANITATION, unit: Unit.BOX, description: "Box of water purification tablets; follow product safety instructions." },
+  { name: "Household Water Filter", category: CategoryType.WATER_SANITATION, unit: Unit.PIECE, description: "Household water filter for point-of-use treatment." },
+  { name: "Portable Handwashing Station", category: CategoryType.WATER_SANITATION, unit: Unit.PIECE, description: "Portable handwashing station for household sanitation." },
 ] satisfies Array<{
   name: string;
   category: CategoryType;
@@ -102,12 +113,15 @@ export async function seedCatalog(prisma: PrismaClient) {
     const categoryMap = new Map<CategoryType, bigint>();
 
     for (const categorySeed of categoriesToSeed) {
-      const existing = await tx.category.findUnique({ where: { name: categorySeed.name } });
-      const category = await tx.category.upsert({
-        where: { name: categorySeed.name },
-        update: { description: categorySeed.description },
-        create: categorySeed,
+      const existing = await tx.category.findFirst({
+        where: { name: categorySeed.name, deletedAt: null },
       });
+      const category = existing
+        ? await tx.category.update({
+          where: { id: existing.id },
+          data: { description: categorySeed.description },
+        })
+        : await tx.category.create({ data: categorySeed });
       categoryMap.set(category.name, category.id);
 
       const existingAudit = await tx.auditLog.findFirst({

@@ -5,15 +5,20 @@ import type { ParcelTemplateStatus } from "../../generated/prisma/enums.js";
 
 type DbClient = Prisma.TransactionClient | typeof prisma;
 
-const includeItems = { parcelItems: { include: { item: true } } };
+const includeItems = {
+  category: { select: { id: true, name: true, description: true } },
+  parcelItems: { include: { item: true } },
+};
 export type ParcelTemplateFilters = {
   search?: string;
   status?: ParcelTemplateStatus;
+  categoryId?: bigint;
 };
 
 const buildWhere = (filters: ParcelTemplateFilters): Prisma.ParcelTemplateWhereInput => ({
   ...(filters.search !== undefined && { name: { contains: filters.search, mode: "insensitive" } }),
   ...(filters.status !== undefined && { status: filters.status }),
+  ...(filters.categoryId !== undefined && { categoryId: filters.categoryId }),
 });
 
 export const create = async (data: CreateTemplateData, tx: DbClient = prisma) =>
@@ -22,6 +27,7 @@ export const create = async (data: CreateTemplateData, tx: DbClient = prisma) =>
       name: data.name,
       ...(data.description !== undefined && { description: data.description }),
       ...(data.status !== undefined && { status: data.status }),
+      categoryId: data.categoryId,
       createdById: data.createdById,
       parcelItems: {
         create: data.items.map((i) => ({
@@ -61,6 +67,7 @@ export const update = async (id: bigint, data: UpdateTemplateData, tx: DbClient 
       ...(data.name !== undefined && { name: data.name }),
       ...(data.description !== undefined && { description: data.description }),
       ...(data.status !== undefined && { status: data.status }),
+      ...(data.categoryId !== undefined && { categoryId: data.categoryId }),
     },
   });
 

@@ -16,8 +16,6 @@ import inventoryRoutes from "./modules/inventory/inventories/inventory.routes.js
 import inventoryTransactionRoutes from "./modules/inventory/transactions/transaction.routes.js"
 import projectRoutes from "./modules/project/projects/project.routes.js";
 import distributionRoutes from "./modules/distribution/distributions/distribution.route.js";
-import monetaryDistributionRoutes from "./modules/distribution/monetary-distributions/monetary-distribution.routes.js";
-import parcelDistributionRoutes from "./modules/distribution/parcel-distributions/parcel-distribution.routes.js";
 import projectFundRoutes from "./modules/project/project-funds/fund.routes.js";
 import projectExpenseRoutes from "./modules/project/expenses/expense.routes.js";
 import donorRoutes from "./modules/donation/donors/donor.routes.js";
@@ -48,8 +46,6 @@ app.use("/api/inventories", inventoryRoutes);
 app.use("/api/inventory-transactions", inventoryTransactionRoutes);
 app.use("/api/projects", projectRoutes);
 app.use("/api/distributions", distributionRoutes);
-app.use("/api/distributions/monetary", monetaryDistributionRoutes);
-app.use("/api/distributions/parcels", parcelDistributionRoutes);
 app.use("/api/project-funds", projectFundRoutes);
 app.use("/api/project-expenses", projectExpenseRoutes);
 app.use("/api/donors", donorRoutes);
@@ -57,7 +53,9 @@ app.use("/api/donations", donationRoutes);
 app.use("/api/financial/accounts", accountRoutes);
 app.use("/api/financial/expenses", expenseRoutes);
 app.use("/api/financial/transactions", transactionRoutes);
+app.use("/api/salaries/contracts", contractRoutes);
 app.use("/api/contracts", contractRoutes);
+app.use("/api/salaries/payments", paymentRoutes);
 app.use("/api/payments", paymentRoutes);
 app.use("/api/volunteers", volunteerRoutes);
 app.use("/api/audits", auditRoutes);
