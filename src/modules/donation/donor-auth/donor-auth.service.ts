@@ -24,10 +24,10 @@ import type {
   DonorVerifyEmailDto,
 } from "./donor-auth.type.js";
 
-const authUser = (id: bigint, passwordChangedAt?: Date | null): AuthUser => ({
+const authUser = (id: bigint, sessionVersion: number): AuthUser => ({
   sub: id.toString(),
   principalType: PrincipalType.DONOR,
-  sessionVersion: passwordChangedAt?.toISOString() ?? "initial",
+  sessionVersion,
 });
 
 export const register = async (data: DonorRegisterDto) => {
@@ -44,7 +44,7 @@ export const register = async (data: DonorRegisterDto) => {
       ? await donorAccountRepository.createAccount(donor.id, currency, tx)
       : undefined;
 
-    const user = authUser(donor.id, donor.passwordChangedAt);
+    const user = authUser(donor.id, donor.sessionVersion);
     const accessToken = signAccessToken(user);
     const refreshToken = signRefreshToken(user);
     await donorAuthRepository.updateAuth(donor.id, { refreshToken: hashRefreshToken(refreshToken) }, tx);
@@ -97,7 +97,7 @@ export const login = async (data: DonorLoginDto) => {
     throw new AppError("Invalid email or password", 401);
   }
 
-  const user = authUser(donor.id, donor.passwordChangedAt);
+  const user = authUser(donor.id, donor.sessionVersion);
   const accessToken = signAccessToken(user);
   const refreshToken = signRefreshToken(user);
   await donorAuthRepository.updateAuth(donor.id, { refreshToken: hashRefreshToken(refreshToken) });
@@ -124,19 +124,23 @@ export const refresh = async (token: string) => {
   const donor = await donorAuthRepository.findByRefreshToken(currentHash);
   if (!donor || donor.id !== parseId(tokenUser.sub)) throw new AppError("Invalid refresh token", 401);
 
-  const nextToken = signRefreshToken(authUser(donor.id, donor.passwordChangedAt));
+  if (donor.sessionVersion !== tokenUser.sessionVersion) throw new AppError("Invalid refresh token", 401);
+  const nextToken = signRefreshToken(authUser(donor.id, donor.sessionVersion));
   const rotated = await donorAuthRepository.rotateRefreshToken(donor.id, currentHash, hashRefreshToken(nextToken));
   if (rotated.count !== 1) throw new AppError("Invalid refresh token", 401);
 
   return {
-    accessToken: signAccessToken(authUser(donor.id, donor.passwordChangedAt)),
+    accessToken: signAccessToken(authUser(donor.id, donor.sessionVersion)),
     refreshToken: nextToken,
   };
 };
 
 export const logout = async (id: string) => {
   const donorId = parseId(id);
-  await donorAuthRepository.updateAuth(donorId, { refreshToken: null });
+  await donorAuthRepository.updateAuth(donorId, {
+    refreshToken: null,
+    sessionVersion: { increment: 1 },
+  });
   const loggedOut = { message: "Logged out successfully" };
   await recordAudit({
     userId: donorId,
@@ -163,7 +167,7 @@ export const changePassword = async (id: string, currentPassword: string, newPas
       {
         passwordHash: await hashPassword(newPassword),
         refreshToken: null,
-        passwordChangedAt: new Date(),
+        sessionVersion: { increment: 1 },
       },
       tx,
     );
@@ -234,7 +238,7 @@ export const resetPassword = async (data: DonorResetPasswordDto) => {
     await donorAuthRepository.updateAuth(donor.id, {
       passwordHash,
       refreshToken: null,
-      passwordChangedAt: new Date(),
+      sessionVersion: { increment: 1 },
     }, tx);
     await verificationTokenRepository.invalidateUnused(
       VerificationPrincipalType.DONOR,

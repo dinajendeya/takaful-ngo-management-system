@@ -13,19 +13,31 @@ const createMocks = (user?: AuthUser) => {
 
 describe("authorizePrincipal middleware", () => {
   it("allows a matching principal type", () => {
-    const { req, res, next } = createMocks({ sub: "1", principalType: PrincipalType.USER });
+    const { req, res, next } = createMocks({
+      sub: "1",
+      principalType: PrincipalType.USER,
+      sessionVersion: 0,
+    });
     authorizePrincipal(PrincipalType.USER)(req, res, next);
     expect(next).toHaveBeenCalledOnce();
   });
 
   it("allows one matching type from a multiple-principal list", () => {
-    const { req, res, next } = createMocks({ sub: "2", principalType: PrincipalType.DONOR });
+    const { req, res, next } = createMocks({
+      sub: "2",
+      principalType: PrincipalType.DONOR,
+      sessionVersion: 0,
+    });
     authorizePrincipal(PrincipalType.USER, PrincipalType.DONOR)(req, res, next);
     expect(next).toHaveBeenCalledOnce();
   });
 
   it("forbids a wrong principal type", () => {
-    const { req, res, next, json } = createMocks({ sub: "3", principalType: PrincipalType.DONOR });
+    const { req, res, next, json } = createMocks({
+      sub: "3",
+      principalType: PrincipalType.DONOR,
+      sessionVersion: 0,
+    });
     authorizePrincipal(PrincipalType.USER)(req, res, next);
     expect(res.status).toHaveBeenCalledWith(403);
     expect(json).toHaveBeenCalledWith({ success: false, message: "Forbidden" });

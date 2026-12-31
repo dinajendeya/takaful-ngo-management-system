@@ -26,7 +26,7 @@ export const updateAuth = async (
   data: {
     refreshToken?: string | null;
     passwordHash?: string;
-    passwordChangedAt?: Date;
+    sessionVersion?: Prisma.DonorUpdateInput["sessionVersion"];
     emailVerifiedAt?: Date | null;
   },
   db: DbClient = prisma,

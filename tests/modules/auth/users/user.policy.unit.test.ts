@@ -13,11 +13,13 @@ describe("user management policy", () => {
   const admin: AuthUser = {
     sub: "1",
     principalType: PrincipalType.USER,
+    sessionVersion: 0,
     role: UserRole.ADMIN,
   };
   const hr: AuthUser = {
     sub: "2",
     principalType: PrincipalType.USER,
+    sessionVersion: 0,
     role: UserRole.HR,
   };
   const employeeRoles = [

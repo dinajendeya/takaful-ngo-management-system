@@ -20,6 +20,7 @@ describe("authorize middleware", () => {
     const { req, res, next } = createMocks({
       sub: "1",
       principalType: PrincipalType.USER,
+      sessionVersion: 0,
       role: UserRole.ADMIN,
     });
 
@@ -31,6 +32,7 @@ describe("authorize middleware", () => {
     const { req, res, next } = createMocks({
       sub: "1",
       principalType: PrincipalType.USER,
+      sessionVersion: 0,
       role: UserRole.FINANCE_MANAGER,
     });
 
@@ -42,6 +44,7 @@ describe("authorize middleware", () => {
     const { req, res, next, json } = createMocks({
       sub: "1",
       principalType: PrincipalType.USER,
+      sessionVersion: 0,
       role: UserRole.BRANCH_MANAGER,
     });
 
@@ -55,6 +58,7 @@ describe("authorize middleware", () => {
     const { req, res, next } = createMocks({
       sub: "1",
       principalType: PrincipalType.USER,
+      sessionVersion: 0,
       role: UserRole.DISTRIBUTOR,
     });
 

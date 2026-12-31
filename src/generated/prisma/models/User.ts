@@ -29,11 +29,13 @@ export type AggregateUser = {
 export type UserAvgAggregateOutputType = {
   id: number | null
   branchId: number | null
+  sessionVersion: number | null
 }
 
 export type UserSumAggregateOutputType = {
   id: bigint | null
   branchId: bigint | null
+  sessionVersion: number | null
 }
 
 export type UserMinAggregateOutputType = {
@@ -44,7 +46,7 @@ export type UserMinAggregateOutputType = {
   emailVerifiedAt: Date | null
   passwordHash: string | null
   refreshToken: string | null
-  passwordChangedAt: Date | null
+  sessionVersion: number | null
   role: $Enums.UserRole | null
   phone: string | null
   avatarUrl: string | null
@@ -63,7 +65,7 @@ export type UserMaxAggregateOutputType = {
   emailVerifiedAt: Date | null
   passwordHash: string | null
   refreshToken: string | null
-  passwordChangedAt: Date | null
+  sessionVersion: number | null
   role: $Enums.UserRole | null
   phone: string | null
   avatarUrl: string | null
@@ -82,7 +84,7 @@ export type UserCountAggregateOutputType = {
   emailVerifiedAt: number
   passwordHash: number
   refreshToken: number
-  passwordChangedAt: number
+  sessionVersion: number
   role: number
   phone: number
   avatarUrl: number
@@ -98,11 +100,13 @@ export type UserCountAggregateOutputType = {
 export type UserAvgAggregateInputType = {
   id?: true
   branchId?: true
+  sessionVersion?: true
 }
 
 export type UserSumAggregateInputType = {
   id?: true
   branchId?: true
+  sessionVersion?: true
 }
 
 export type UserMinAggregateInputType = {
@@ -113,7 +117,7 @@ export type UserMinAggregateInputType = {
   emailVerifiedAt?: true
   passwordHash?: true
   refreshToken?: true
-  passwordChangedAt?: true
+  sessionVersion?: true
   role?: true
   phone?: true
   avatarUrl?: true
@@ -132,7 +136,7 @@ export type UserMaxAggregateInputType = {
   emailVerifiedAt?: true
   passwordHash?: true
   refreshToken?: true
-  passwordChangedAt?: true
+  sessionVersion?: true
   role?: true
   phone?: true
   avatarUrl?: true
@@ -151,7 +155,7 @@ export type UserCountAggregateInputType = {
   emailVerifiedAt?: true
   passwordHash?: true
   refreshToken?: true
-  passwordChangedAt?: true
+  sessionVersion?: true
   role?: true
   phone?: true
   avatarUrl?: true
@@ -257,7 +261,7 @@ export type UserGroupByOutputType = {
   emailVerifiedAt: Date | null
   passwordHash: string
   refreshToken: string | null
-  passwordChangedAt: Date | null
+  sessionVersion: number
   role: $Enums.UserRole
   phone: string | null
   avatarUrl: string | null
@@ -299,7 +303,7 @@ export type UserWhereInput = {
   emailVerifiedAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
   passwordHash?: Prisma.StringFilter<"User"> | string
   refreshToken?: Prisma.StringNullableFilter<"User"> | string | null
-  passwordChangedAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
+  sessionVersion?: Prisma.IntFilter<"User"> | number
   role?: Prisma.EnumUserRoleFilter<"User"> | $Enums.UserRole
   phone?: Prisma.StringNullableFilter<"User"> | string | null
   avatarUrl?: Prisma.StringNullableFilter<"User"> | string | null
@@ -339,7 +343,7 @@ export type UserOrderByWithRelationInput = {
   emailVerifiedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   passwordHash?: Prisma.SortOrder
   refreshToken?: Prisma.SortOrderInput | Prisma.SortOrder
-  passwordChangedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  sessionVersion?: Prisma.SortOrder
   role?: Prisma.SortOrder
   phone?: Prisma.SortOrderInput | Prisma.SortOrder
   avatarUrl?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -382,7 +386,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   fullName?: Prisma.StringFilter<"User"> | string
   emailVerifiedAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
   passwordHash?: Prisma.StringFilter<"User"> | string
-  passwordChangedAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
+  sessionVersion?: Prisma.IntFilter<"User"> | number
   role?: Prisma.EnumUserRoleFilter<"User"> | $Enums.UserRole
   phone?: Prisma.StringNullableFilter<"User"> | string | null
   avatarUrl?: Prisma.StringNullableFilter<"User"> | string | null
@@ -422,7 +426,7 @@ export type UserOrderByWithAggregationInput = {
   emailVerifiedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   passwordHash?: Prisma.SortOrder
   refreshToken?: Prisma.SortOrderInput | Prisma.SortOrder
-  passwordChangedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  sessionVersion?: Prisma.SortOrder
   role?: Prisma.SortOrder
   phone?: Prisma.SortOrderInput | Prisma.SortOrder
   avatarUrl?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -449,7 +453,7 @@ export type UserScalarWhereWithAggregatesInput = {
   emailVerifiedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"User"> | Date | string | null
   passwordHash?: Prisma.StringWithAggregatesFilter<"User"> | string
   refreshToken?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
-  passwordChangedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"User"> | Date | string | null
+  sessionVersion?: Prisma.IntWithAggregatesFilter<"User"> | number
   role?: Prisma.EnumUserRoleWithAggregatesFilter<"User"> | $Enums.UserRole
   phone?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
   avatarUrl?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
@@ -467,7 +471,7 @@ export type UserCreateInput = {
   emailVerifiedAt?: Date | string | null
   passwordHash: string
   refreshToken?: string | null
-  passwordChangedAt?: Date | string | null
+  sessionVersion?: number
   role: $Enums.UserRole
   phone?: string | null
   avatarUrl?: string | null
@@ -507,7 +511,7 @@ export type UserUncheckedCreateInput = {
   emailVerifiedAt?: Date | string | null
   passwordHash: string
   refreshToken?: string | null
-  passwordChangedAt?: Date | string | null
+  sessionVersion?: number
   role: $Enums.UserRole
   phone?: string | null
   avatarUrl?: string | null
@@ -545,7 +549,7 @@ export type UserUpdateInput = {
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -585,7 +589,7 @@ export type UserUncheckedUpdateInput = {
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -624,7 +628,7 @@ export type UserCreateManyInput = {
   emailVerifiedAt?: Date | string | null
   passwordHash: string
   refreshToken?: string | null
-  passwordChangedAt?: Date | string | null
+  sessionVersion?: number
   role: $Enums.UserRole
   phone?: string | null
   avatarUrl?: string | null
@@ -642,7 +646,7 @@ export type UserUpdateManyMutationInput = {
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -661,7 +665,7 @@ export type UserUncheckedUpdateManyInput = {
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -690,7 +694,7 @@ export type UserCountOrderByAggregateInput = {
   emailVerifiedAt?: Prisma.SortOrder
   passwordHash?: Prisma.SortOrder
   refreshToken?: Prisma.SortOrder
-  passwordChangedAt?: Prisma.SortOrder
+  sessionVersion?: Prisma.SortOrder
   role?: Prisma.SortOrder
   phone?: Prisma.SortOrder
   avatarUrl?: Prisma.SortOrder
@@ -704,6 +708,7 @@ export type UserCountOrderByAggregateInput = {
 export type UserAvgOrderByAggregateInput = {
   id?: Prisma.SortOrder
   branchId?: Prisma.SortOrder
+  sessionVersion?: Prisma.SortOrder
 }
 
 export type UserMaxOrderByAggregateInput = {
@@ -714,7 +719,7 @@ export type UserMaxOrderByAggregateInput = {
   emailVerifiedAt?: Prisma.SortOrder
   passwordHash?: Prisma.SortOrder
   refreshToken?: Prisma.SortOrder
-  passwordChangedAt?: Prisma.SortOrder
+  sessionVersion?: Prisma.SortOrder
   role?: Prisma.SortOrder
   phone?: Prisma.SortOrder
   avatarUrl?: Prisma.SortOrder
@@ -733,7 +738,7 @@ export type UserMinOrderByAggregateInput = {
   emailVerifiedAt?: Prisma.SortOrder
   passwordHash?: Prisma.SortOrder
   refreshToken?: Prisma.SortOrder
-  passwordChangedAt?: Prisma.SortOrder
+  sessionVersion?: Prisma.SortOrder
   role?: Prisma.SortOrder
   phone?: Prisma.SortOrder
   avatarUrl?: Prisma.SortOrder
@@ -747,6 +752,7 @@ export type UserMinOrderByAggregateInput = {
 export type UserSumOrderByAggregateInput = {
   id?: Prisma.SortOrder
   branchId?: Prisma.SortOrder
+  sessionVersion?: Prisma.SortOrder
 }
 
 export type UserNullableScalarRelationFilter = {
@@ -803,6 +809,14 @@ export type UserUncheckedUpdateManyWithoutBranchNestedInput = {
 
 export type NullableDateTimeFieldUpdateOperationsInput = {
   set?: Date | string | null
+}
+
+export type IntFieldUpdateOperationsInput = {
+  set?: number
+  increment?: number
+  decrement?: number
+  multiply?: number
+  divide?: number
 }
 
 export type EnumUserRoleFieldUpdateOperationsInput = {
@@ -1114,7 +1128,7 @@ export type UserCreateWithoutBranchInput = {
   emailVerifiedAt?: Date | string | null
   passwordHash: string
   refreshToken?: string | null
-  passwordChangedAt?: Date | string | null
+  sessionVersion?: number
   role: $Enums.UserRole
   phone?: string | null
   avatarUrl?: string | null
@@ -1152,7 +1166,7 @@ export type UserUncheckedCreateWithoutBranchInput = {
   emailVerifiedAt?: Date | string | null
   passwordHash: string
   refreshToken?: string | null
-  passwordChangedAt?: Date | string | null
+  sessionVersion?: number
   role: $Enums.UserRole
   phone?: string | null
   avatarUrl?: string | null
@@ -1220,7 +1234,7 @@ export type UserScalarWhereInput = {
   emailVerifiedAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
   passwordHash?: Prisma.StringFilter<"User"> | string
   refreshToken?: Prisma.StringNullableFilter<"User"> | string | null
-  passwordChangedAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
+  sessionVersion?: Prisma.IntFilter<"User"> | number
   role?: Prisma.EnumUserRoleFilter<"User"> | $Enums.UserRole
   phone?: Prisma.StringNullableFilter<"User"> | string | null
   avatarUrl?: Prisma.StringNullableFilter<"User"> | string | null
@@ -1238,7 +1252,7 @@ export type UserCreateWithoutVerificationTokensInput = {
   emailVerifiedAt?: Date | string | null
   passwordHash: string
   refreshToken?: string | null
-  passwordChangedAt?: Date | string | null
+  sessionVersion?: number
   role: $Enums.UserRole
   phone?: string | null
   avatarUrl?: string | null
@@ -1277,7 +1291,7 @@ export type UserUncheckedCreateWithoutVerificationTokensInput = {
   emailVerifiedAt?: Date | string | null
   passwordHash: string
   refreshToken?: string | null
-  passwordChangedAt?: Date | string | null
+  sessionVersion?: number
   role: $Enums.UserRole
   phone?: string | null
   avatarUrl?: string | null
@@ -1330,7 +1344,7 @@ export type UserUpdateWithoutVerificationTokensInput = {
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1369,7 +1383,7 @@ export type UserUncheckedUpdateWithoutVerificationTokensInput = {
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1406,7 +1420,7 @@ export type UserCreateWithoutCreatedFamiliesInput = {
   emailVerifiedAt?: Date | string | null
   passwordHash: string
   refreshToken?: string | null
-  passwordChangedAt?: Date | string | null
+  sessionVersion?: number
   role: $Enums.UserRole
   phone?: string | null
   avatarUrl?: string | null
@@ -1445,7 +1459,7 @@ export type UserUncheckedCreateWithoutCreatedFamiliesInput = {
   emailVerifiedAt?: Date | string | null
   passwordHash: string
   refreshToken?: string | null
-  passwordChangedAt?: Date | string | null
+  sessionVersion?: number
   role: $Enums.UserRole
   phone?: string | null
   avatarUrl?: string | null
@@ -1487,7 +1501,7 @@ export type UserCreateWithoutVerifiedFamiliesInput = {
   emailVerifiedAt?: Date | string | null
   passwordHash: string
   refreshToken?: string | null
-  passwordChangedAt?: Date | string | null
+  sessionVersion?: number
   role: $Enums.UserRole
   phone?: string | null
   avatarUrl?: string | null
@@ -1526,7 +1540,7 @@ export type UserUncheckedCreateWithoutVerifiedFamiliesInput = {
   emailVerifiedAt?: Date | string | null
   passwordHash: string
   refreshToken?: string | null
-  passwordChangedAt?: Date | string | null
+  sessionVersion?: number
   role: $Enums.UserRole
   phone?: string | null
   avatarUrl?: string | null
@@ -1579,7 +1593,7 @@ export type UserUpdateWithoutCreatedFamiliesInput = {
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1618,7 +1632,7 @@ export type UserUncheckedUpdateWithoutCreatedFamiliesInput = {
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1666,7 +1680,7 @@ export type UserUpdateWithoutVerifiedFamiliesInput = {
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1705,7 +1719,7 @@ export type UserUncheckedUpdateWithoutVerifiedFamiliesInput = {
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1742,7 +1756,7 @@ export type UserCreateWithoutCreatedFamilyMembersInput = {
   emailVerifiedAt?: Date | string | null
   passwordHash: string
   refreshToken?: string | null
-  passwordChangedAt?: Date | string | null
+  sessionVersion?: number
   role: $Enums.UserRole
   phone?: string | null
   avatarUrl?: string | null
@@ -1781,7 +1795,7 @@ export type UserUncheckedCreateWithoutCreatedFamilyMembersInput = {
   emailVerifiedAt?: Date | string | null
   passwordHash: string
   refreshToken?: string | null
-  passwordChangedAt?: Date | string | null
+  sessionVersion?: number
   role: $Enums.UserRole
   phone?: string | null
   avatarUrl?: string | null
@@ -1834,7 +1848,7 @@ export type UserUpdateWithoutCreatedFamilyMembersInput = {
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1873,7 +1887,7 @@ export type UserUncheckedUpdateWithoutCreatedFamilyMembersInput = {
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1910,7 +1924,7 @@ export type UserCreateWithoutAssessmentsInput = {
   emailVerifiedAt?: Date | string | null
   passwordHash: string
   refreshToken?: string | null
-  passwordChangedAt?: Date | string | null
+  sessionVersion?: number
   role: $Enums.UserRole
   phone?: string | null
   avatarUrl?: string | null
@@ -1949,7 +1963,7 @@ export type UserUncheckedCreateWithoutAssessmentsInput = {
   emailVerifiedAt?: Date | string | null
   passwordHash: string
   refreshToken?: string | null
-  passwordChangedAt?: Date | string | null
+  sessionVersion?: number
   role: $Enums.UserRole
   phone?: string | null
   avatarUrl?: string | null
@@ -2002,7 +2016,7 @@ export type UserUpdateWithoutAssessmentsInput = {
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2041,7 +2055,7 @@ export type UserUncheckedUpdateWithoutAssessmentsInput = {
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2078,7 +2092,7 @@ export type UserCreateWithoutReviewedFamilyRequestsInput = {
   emailVerifiedAt?: Date | string | null
   passwordHash: string
   refreshToken?: string | null
-  passwordChangedAt?: Date | string | null
+  sessionVersion?: number
   role: $Enums.UserRole
   phone?: string | null
   avatarUrl?: string | null
@@ -2117,7 +2131,7 @@ export type UserUncheckedCreateWithoutReviewedFamilyRequestsInput = {
   emailVerifiedAt?: Date | string | null
   passwordHash: string
   refreshToken?: string | null
-  passwordChangedAt?: Date | string | null
+  sessionVersion?: number
   role: $Enums.UserRole
   phone?: string | null
   avatarUrl?: string | null
@@ -2170,7 +2184,7 @@ export type UserUpdateWithoutReviewedFamilyRequestsInput = {
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2209,7 +2223,7 @@ export type UserUncheckedUpdateWithoutReviewedFamilyRequestsInput = {
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2246,7 +2260,7 @@ export type UserCreateWithoutReviewedVolunteersInput = {
   emailVerifiedAt?: Date | string | null
   passwordHash: string
   refreshToken?: string | null
-  passwordChangedAt?: Date | string | null
+  sessionVersion?: number
   role: $Enums.UserRole
   phone?: string | null
   avatarUrl?: string | null
@@ -2285,7 +2299,7 @@ export type UserUncheckedCreateWithoutReviewedVolunteersInput = {
   emailVerifiedAt?: Date | string | null
   passwordHash: string
   refreshToken?: string | null
-  passwordChangedAt?: Date | string | null
+  sessionVersion?: number
   role: $Enums.UserRole
   phone?: string | null
   avatarUrl?: string | null
@@ -2338,7 +2352,7 @@ export type UserUpdateWithoutReviewedVolunteersInput = {
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2377,7 +2391,7 @@ export type UserUncheckedUpdateWithoutReviewedVolunteersInput = {
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2414,7 +2428,7 @@ export type UserCreateWithoutAssignedVolunteerAssignmentsInput = {
   emailVerifiedAt?: Date | string | null
   passwordHash: string
   refreshToken?: string | null
-  passwordChangedAt?: Date | string | null
+  sessionVersion?: number
   role: $Enums.UserRole
   phone?: string | null
   avatarUrl?: string | null
@@ -2453,7 +2467,7 @@ export type UserUncheckedCreateWithoutAssignedVolunteerAssignmentsInput = {
   emailVerifiedAt?: Date | string | null
   passwordHash: string
   refreshToken?: string | null
-  passwordChangedAt?: Date | string | null
+  sessionVersion?: number
   role: $Enums.UserRole
   phone?: string | null
   avatarUrl?: string | null
@@ -2506,7 +2520,7 @@ export type UserUpdateWithoutAssignedVolunteerAssignmentsInput = {
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2545,7 +2559,7 @@ export type UserUncheckedUpdateWithoutAssignedVolunteerAssignmentsInput = {
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2582,7 +2596,7 @@ export type UserCreateWithoutCreatedParcelTemplatesInput = {
   emailVerifiedAt?: Date | string | null
   passwordHash: string
   refreshToken?: string | null
-  passwordChangedAt?: Date | string | null
+  sessionVersion?: number
   role: $Enums.UserRole
   phone?: string | null
   avatarUrl?: string | null
@@ -2621,7 +2635,7 @@ export type UserUncheckedCreateWithoutCreatedParcelTemplatesInput = {
   emailVerifiedAt?: Date | string | null
   passwordHash: string
   refreshToken?: string | null
-  passwordChangedAt?: Date | string | null
+  sessionVersion?: number
   role: $Enums.UserRole
   phone?: string | null
   avatarUrl?: string | null
@@ -2674,7 +2688,7 @@ export type UserUpdateWithoutCreatedParcelTemplatesInput = {
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2713,7 +2727,7 @@ export type UserUncheckedUpdateWithoutCreatedParcelTemplatesInput = {
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2750,7 +2764,7 @@ export type UserCreateWithoutCreatedInventoriesInput = {
   emailVerifiedAt?: Date | string | null
   passwordHash: string
   refreshToken?: string | null
-  passwordChangedAt?: Date | string | null
+  sessionVersion?: number
   role: $Enums.UserRole
   phone?: string | null
   avatarUrl?: string | null
@@ -2789,7 +2803,7 @@ export type UserUncheckedCreateWithoutCreatedInventoriesInput = {
   emailVerifiedAt?: Date | string | null
   passwordHash: string
   refreshToken?: string | null
-  passwordChangedAt?: Date | string | null
+  sessionVersion?: number
   role: $Enums.UserRole
   phone?: string | null
   avatarUrl?: string | null
@@ -2842,7 +2856,7 @@ export type UserUpdateWithoutCreatedInventoriesInput = {
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2881,7 +2895,7 @@ export type UserUncheckedUpdateWithoutCreatedInventoriesInput = {
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2918,7 +2932,7 @@ export type UserCreateWithoutInventoryTransactionsInput = {
   emailVerifiedAt?: Date | string | null
   passwordHash: string
   refreshToken?: string | null
-  passwordChangedAt?: Date | string | null
+  sessionVersion?: number
   role: $Enums.UserRole
   phone?: string | null
   avatarUrl?: string | null
@@ -2957,7 +2971,7 @@ export type UserUncheckedCreateWithoutInventoryTransactionsInput = {
   emailVerifiedAt?: Date | string | null
   passwordHash: string
   refreshToken?: string | null
-  passwordChangedAt?: Date | string | null
+  sessionVersion?: number
   role: $Enums.UserRole
   phone?: string | null
   avatarUrl?: string | null
@@ -3010,7 +3024,7 @@ export type UserUpdateWithoutInventoryTransactionsInput = {
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3049,7 +3063,7 @@ export type UserUncheckedUpdateWithoutInventoryTransactionsInput = {
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3086,7 +3100,7 @@ export type UserCreateWithoutCreatedProjectsInput = {
   emailVerifiedAt?: Date | string | null
   passwordHash: string
   refreshToken?: string | null
-  passwordChangedAt?: Date | string | null
+  sessionVersion?: number
   role: $Enums.UserRole
   phone?: string | null
   avatarUrl?: string | null
@@ -3125,7 +3139,7 @@ export type UserUncheckedCreateWithoutCreatedProjectsInput = {
   emailVerifiedAt?: Date | string | null
   passwordHash: string
   refreshToken?: string | null
-  passwordChangedAt?: Date | string | null
+  sessionVersion?: number
   role: $Enums.UserRole
   phone?: string | null
   avatarUrl?: string | null
@@ -3167,7 +3181,7 @@ export type UserCreateWithoutManagedProjectsInput = {
   emailVerifiedAt?: Date | string | null
   passwordHash: string
   refreshToken?: string | null
-  passwordChangedAt?: Date | string | null
+  sessionVersion?: number
   role: $Enums.UserRole
   phone?: string | null
   avatarUrl?: string | null
@@ -3206,7 +3220,7 @@ export type UserUncheckedCreateWithoutManagedProjectsInput = {
   emailVerifiedAt?: Date | string | null
   passwordHash: string
   refreshToken?: string | null
-  passwordChangedAt?: Date | string | null
+  sessionVersion?: number
   role: $Enums.UserRole
   phone?: string | null
   avatarUrl?: string | null
@@ -3259,7 +3273,7 @@ export type UserUpdateWithoutCreatedProjectsInput = {
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3298,7 +3312,7 @@ export type UserUncheckedUpdateWithoutCreatedProjectsInput = {
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3346,7 +3360,7 @@ export type UserUpdateWithoutManagedProjectsInput = {
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3385,7 +3399,7 @@ export type UserUncheckedUpdateWithoutManagedProjectsInput = {
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3422,7 +3436,7 @@ export type UserCreateWithoutCreatedProjectExpensesInput = {
   emailVerifiedAt?: Date | string | null
   passwordHash: string
   refreshToken?: string | null
-  passwordChangedAt?: Date | string | null
+  sessionVersion?: number
   role: $Enums.UserRole
   phone?: string | null
   avatarUrl?: string | null
@@ -3461,7 +3475,7 @@ export type UserUncheckedCreateWithoutCreatedProjectExpensesInput = {
   emailVerifiedAt?: Date | string | null
   passwordHash: string
   refreshToken?: string | null
-  passwordChangedAt?: Date | string | null
+  sessionVersion?: number
   role: $Enums.UserRole
   phone?: string | null
   avatarUrl?: string | null
@@ -3514,7 +3528,7 @@ export type UserUpdateWithoutCreatedProjectExpensesInput = {
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3553,7 +3567,7 @@ export type UserUncheckedUpdateWithoutCreatedProjectExpensesInput = {
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3590,7 +3604,7 @@ export type UserCreateWithoutDistributionsInput = {
   emailVerifiedAt?: Date | string | null
   passwordHash: string
   refreshToken?: string | null
-  passwordChangedAt?: Date | string | null
+  sessionVersion?: number
   role: $Enums.UserRole
   phone?: string | null
   avatarUrl?: string | null
@@ -3629,7 +3643,7 @@ export type UserUncheckedCreateWithoutDistributionsInput = {
   emailVerifiedAt?: Date | string | null
   passwordHash: string
   refreshToken?: string | null
-  passwordChangedAt?: Date | string | null
+  sessionVersion?: number
   role: $Enums.UserRole
   phone?: string | null
   avatarUrl?: string | null
@@ -3682,7 +3696,7 @@ export type UserUpdateWithoutDistributionsInput = {
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3721,7 +3735,7 @@ export type UserUncheckedUpdateWithoutDistributionsInput = {
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3758,7 +3772,7 @@ export type UserCreateWithoutFinancialTransactionsInput = {
   emailVerifiedAt?: Date | string | null
   passwordHash: string
   refreshToken?: string | null
-  passwordChangedAt?: Date | string | null
+  sessionVersion?: number
   role: $Enums.UserRole
   phone?: string | null
   avatarUrl?: string | null
@@ -3797,7 +3811,7 @@ export type UserUncheckedCreateWithoutFinancialTransactionsInput = {
   emailVerifiedAt?: Date | string | null
   passwordHash: string
   refreshToken?: string | null
-  passwordChangedAt?: Date | string | null
+  sessionVersion?: number
   role: $Enums.UserRole
   phone?: string | null
   avatarUrl?: string | null
@@ -3850,7 +3864,7 @@ export type UserUpdateWithoutFinancialTransactionsInput = {
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3889,7 +3903,7 @@ export type UserUncheckedUpdateWithoutFinancialTransactionsInput = {
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3926,7 +3940,7 @@ export type UserCreateWithoutCreatedExpensesInput = {
   emailVerifiedAt?: Date | string | null
   passwordHash: string
   refreshToken?: string | null
-  passwordChangedAt?: Date | string | null
+  sessionVersion?: number
   role: $Enums.UserRole
   phone?: string | null
   avatarUrl?: string | null
@@ -3965,7 +3979,7 @@ export type UserUncheckedCreateWithoutCreatedExpensesInput = {
   emailVerifiedAt?: Date | string | null
   passwordHash: string
   refreshToken?: string | null
-  passwordChangedAt?: Date | string | null
+  sessionVersion?: number
   role: $Enums.UserRole
   phone?: string | null
   avatarUrl?: string | null
@@ -4018,7 +4032,7 @@ export type UserUpdateWithoutCreatedExpensesInput = {
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4057,7 +4071,7 @@ export type UserUncheckedUpdateWithoutCreatedExpensesInput = {
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4094,7 +4108,7 @@ export type UserCreateWithoutSalaryRecordsInput = {
   emailVerifiedAt?: Date | string | null
   passwordHash: string
   refreshToken?: string | null
-  passwordChangedAt?: Date | string | null
+  sessionVersion?: number
   role: $Enums.UserRole
   phone?: string | null
   avatarUrl?: string | null
@@ -4133,7 +4147,7 @@ export type UserUncheckedCreateWithoutSalaryRecordsInput = {
   emailVerifiedAt?: Date | string | null
   passwordHash: string
   refreshToken?: string | null
-  passwordChangedAt?: Date | string | null
+  sessionVersion?: number
   role: $Enums.UserRole
   phone?: string | null
   avatarUrl?: string | null
@@ -4175,7 +4189,7 @@ export type UserCreateWithoutCreatedSalariesInput = {
   emailVerifiedAt?: Date | string | null
   passwordHash: string
   refreshToken?: string | null
-  passwordChangedAt?: Date | string | null
+  sessionVersion?: number
   role: $Enums.UserRole
   phone?: string | null
   avatarUrl?: string | null
@@ -4214,7 +4228,7 @@ export type UserUncheckedCreateWithoutCreatedSalariesInput = {
   emailVerifiedAt?: Date | string | null
   passwordHash: string
   refreshToken?: string | null
-  passwordChangedAt?: Date | string | null
+  sessionVersion?: number
   role: $Enums.UserRole
   phone?: string | null
   avatarUrl?: string | null
@@ -4267,7 +4281,7 @@ export type UserUpdateWithoutSalaryRecordsInput = {
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4306,7 +4320,7 @@ export type UserUncheckedUpdateWithoutSalaryRecordsInput = {
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4354,7 +4368,7 @@ export type UserUpdateWithoutCreatedSalariesInput = {
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4393,7 +4407,7 @@ export type UserUncheckedUpdateWithoutCreatedSalariesInput = {
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4430,7 +4444,7 @@ export type UserCreateWithoutSalaryPaymentsCreatedInput = {
   emailVerifiedAt?: Date | string | null
   passwordHash: string
   refreshToken?: string | null
-  passwordChangedAt?: Date | string | null
+  sessionVersion?: number
   role: $Enums.UserRole
   phone?: string | null
   avatarUrl?: string | null
@@ -4469,7 +4483,7 @@ export type UserUncheckedCreateWithoutSalaryPaymentsCreatedInput = {
   emailVerifiedAt?: Date | string | null
   passwordHash: string
   refreshToken?: string | null
-  passwordChangedAt?: Date | string | null
+  sessionVersion?: number
   role: $Enums.UserRole
   phone?: string | null
   avatarUrl?: string | null
@@ -4522,7 +4536,7 @@ export type UserUpdateWithoutSalaryPaymentsCreatedInput = {
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4561,7 +4575,7 @@ export type UserUncheckedUpdateWithoutSalaryPaymentsCreatedInput = {
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4598,7 +4612,7 @@ export type UserCreateManyBranchInput = {
   emailVerifiedAt?: Date | string | null
   passwordHash: string
   refreshToken?: string | null
-  passwordChangedAt?: Date | string | null
+  sessionVersion?: number
   role: $Enums.UserRole
   phone?: string | null
   avatarUrl?: string | null
@@ -4616,7 +4630,7 @@ export type UserUpdateWithoutBranchInput = {
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4654,7 +4668,7 @@ export type UserUncheckedUpdateWithoutBranchInput = {
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4692,7 +4706,7 @@ export type UserUncheckedUpdateManyWithoutBranchInput = {
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4913,7 +4927,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   emailVerifiedAt?: boolean
   passwordHash?: boolean
   refreshToken?: boolean
-  passwordChangedAt?: boolean
+  sessionVersion?: boolean
   role?: boolean
   phone?: boolean
   avatarUrl?: boolean
@@ -4954,7 +4968,7 @@ export type UserSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   emailVerifiedAt?: boolean
   passwordHash?: boolean
   refreshToken?: boolean
-  passwordChangedAt?: boolean
+  sessionVersion?: boolean
   role?: boolean
   phone?: boolean
   avatarUrl?: boolean
@@ -4974,7 +4988,7 @@ export type UserSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   emailVerifiedAt?: boolean
   passwordHash?: boolean
   refreshToken?: boolean
-  passwordChangedAt?: boolean
+  sessionVersion?: boolean
   role?: boolean
   phone?: boolean
   avatarUrl?: boolean
@@ -4994,7 +5008,7 @@ export type UserSelectScalar = {
   emailVerifiedAt?: boolean
   passwordHash?: boolean
   refreshToken?: boolean
-  passwordChangedAt?: boolean
+  sessionVersion?: boolean
   role?: boolean
   phone?: boolean
   avatarUrl?: boolean
@@ -5005,7 +5019,7 @@ export type UserSelectScalar = {
   updatedAt?: boolean
 }
 
-export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "branchId" | "fullName" | "email" | "emailVerifiedAt" | "passwordHash" | "refreshToken" | "passwordChangedAt" | "role" | "phone" | "avatarUrl" | "isActive" | "mustChangePassword" | "lastLoginAt" | "createdAt" | "updatedAt", ExtArgs["result"]["user"]>
+export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "branchId" | "fullName" | "email" | "emailVerifiedAt" | "passwordHash" | "refreshToken" | "sessionVersion" | "role" | "phone" | "avatarUrl" | "isActive" | "mustChangePassword" | "lastLoginAt" | "createdAt" | "updatedAt", ExtArgs["result"]["user"]>
 export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   branch?: boolean | Prisma.User$branchArgs<ExtArgs>
   createdFamilies?: boolean | Prisma.User$createdFamiliesArgs<ExtArgs>
@@ -5070,7 +5084,7 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     emailVerifiedAt: Date | null
     passwordHash: string
     refreshToken: string | null
-    passwordChangedAt: Date | null
+    sessionVersion: number
     role: $Enums.UserRole
     phone: string | null
     avatarUrl: string | null
@@ -5530,7 +5544,7 @@ export interface UserFieldRefs {
   readonly emailVerifiedAt: Prisma.FieldRef<"User", 'DateTime'>
   readonly passwordHash: Prisma.FieldRef<"User", 'String'>
   readonly refreshToken: Prisma.FieldRef<"User", 'String'>
-  readonly passwordChangedAt: Prisma.FieldRef<"User", 'DateTime'>
+  readonly sessionVersion: Prisma.FieldRef<"User", 'Int'>
   readonly role: Prisma.FieldRef<"User", 'UserRole'>
   readonly phone: Prisma.FieldRef<"User", 'String'>
   readonly avatarUrl: Prisma.FieldRef<"User", 'String'>

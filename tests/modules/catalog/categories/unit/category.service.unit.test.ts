@@ -34,6 +34,7 @@ import * as categoryService from "../../../../../src/modules/catalog/categories/
 const actor = {
   sub: "10",
   principalType: PrincipalType.USER,
+  sessionVersion: 0,
   role: UserRole.ADMIN,
 };
 const tx = {};

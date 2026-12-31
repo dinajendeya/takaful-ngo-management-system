@@ -47,6 +47,7 @@ const applicant = {
 const admin = {
   sub: "10",
   principalType: PrincipalType.USER,
+  sessionVersion: 0,
   role: UserRole.ADMIN,
 };
 

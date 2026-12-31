@@ -38,6 +38,7 @@ describe("donor account creation", () => {
     await expect(donorAccountService.createMyAccount("8", "USD", {
       sub: "8",
       principalType: PrincipalType.DONOR,
+      sessionVersion: 0,
     })).rejects.toThrow("An account for USD already exists");
 
     expect(mocks.createAccount).not.toHaveBeenCalled();

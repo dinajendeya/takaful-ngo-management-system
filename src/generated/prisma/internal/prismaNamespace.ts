@@ -3552,7 +3552,7 @@ export const UserScalarFieldEnum = {
   emailVerifiedAt: 'emailVerifiedAt',
   passwordHash: 'passwordHash',
   refreshToken: 'refreshToken',
-  passwordChangedAt: 'passwordChangedAt',
+  sessionVersion: 'sessionVersion',
   role: 'role',
   phone: 'phone',
   avatarUrl: 'avatarUrl',
@@ -3959,7 +3959,7 @@ export const DonorScalarFieldEnum = {
   emailVerifiedAt: 'emailVerifiedAt',
   passwordHash: 'passwordHash',
   refreshToken: 'refreshToken',
-  passwordChangedAt: 'passwordChangedAt',
+  sessionVersion: 'sessionVersion',
   donorType: 'donorType',
   notes: 'notes',
   createdAt: 'createdAt'
@@ -4221,6 +4221,18 @@ export type DateTimeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel
  */
 export type ListDateTimeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DateTime[]'>
     
+
+
+/**
+ * Reference to a field of type 'Int'
+ */
+export type IntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Int'>
+
+
+/**
+ * Reference to a field of type 'Int[]'
+ */
+export type ListIntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Int[]'>
 
 
 /**
@@ -4500,20 +4512,6 @@ export type EnumParcelTemplateStatusFieldRefInput<$PrismaModel> = FieldRefInputT
  * Reference to a field of type 'ParcelTemplateStatus[]'
  */
 export type ListEnumParcelTemplateStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ParcelTemplateStatus[]'>
-    
-
-
-/**
- * Reference to a field of type 'Int'
- */
-export type IntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Int'>
-    
-
-
-/**
- * Reference to a field of type 'Int[]'
- */
-export type ListIntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Int[]'>
     
 
 

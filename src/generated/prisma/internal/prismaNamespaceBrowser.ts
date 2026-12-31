@@ -132,7 +132,7 @@ export const UserScalarFieldEnum = {
   emailVerifiedAt: 'emailVerifiedAt',
   passwordHash: 'passwordHash',
   refreshToken: 'refreshToken',
-  passwordChangedAt: 'passwordChangedAt',
+  sessionVersion: 'sessionVersion',
   role: 'role',
   phone: 'phone',
   avatarUrl: 'avatarUrl',
@@ -539,7 +539,7 @@ export const DonorScalarFieldEnum = {
   emailVerifiedAt: 'emailVerifiedAt',
   passwordHash: 'passwordHash',
   refreshToken: 'refreshToken',
-  passwordChangedAt: 'passwordChangedAt',
+  sessionVersion: 'sessionVersion',
   donorType: 'donorType',
   notes: 'notes',
   createdAt: 'createdAt'

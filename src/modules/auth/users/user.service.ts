@@ -143,6 +143,11 @@ export const updateUser = async (id: string, data: UpdateUserDto, actor: AuthUse
     const updatedBranchId = requestedBranchId === undefined
       ? oldUser.branchId
       : requestedBranchId;
+    const emailChanged = normalizedData.email !== undefined && normalizedData.email !== oldUser.email;
+    const sessionChanged =
+      updatedRole !== oldUser.role
+      || updatedBranchId !== oldUser.branchId
+      || emailChanged;
     await validateBranchAssignment(tx, updatedRole, updatedBranchId);
     if (normalizedData.email) {
       const existing = await tx.user.findUnique({
@@ -154,11 +159,14 @@ export const updateUser = async (id: string, data: UpdateUserDto, actor: AuthUse
       }
     }
     const { branchId: _branchId, ...userData } = normalizedData;
-    const emailChanged = normalizedData.email !== undefined && normalizedData.email !== oldUser.email;
     const updatedUser = await userRepository.updateProfile(userId, {
       ...userData,
       ...(requestedBranchId !== undefined && { branchId: requestedBranchId }),
       ...(emailChanged && { emailVerifiedAt: null }),
+      ...(sessionChanged && {
+        refreshToken: null,
+        sessionVersion: { increment: 1 },
+      }),
     }, tx);
     if (emailChanged) {
       await verificationTokenRepository.invalidateUnused(

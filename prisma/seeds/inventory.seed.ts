@@ -397,6 +397,7 @@ const actorFromUser = (user: {
   principalType: PrincipalType.USER,
   role: user.role,
   branchId: user.branchId?.toString() ?? null,
+  sessionVersion: 0,
 });
 
 export async function seedInventory(prisma: PrismaClient) {

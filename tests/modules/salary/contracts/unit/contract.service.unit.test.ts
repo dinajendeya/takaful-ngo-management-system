@@ -23,6 +23,7 @@ import * as contractService from "../../../../../src/modules/salary/contracts/co
 const actor = {
   sub: "10",
   principalType: PrincipalType.USER,
+  sessionVersion: 0,
 };
 
 const contractData = {

@@ -1160,7 +1160,7 @@
 - `POST /api/donors/reset-password` accepts a 64-character token and password-policy-compliant password. Reset links expire after 15 minutes and are single-use.
 - `POST /api/donors/verify-email` consumes an email-verification token and verifies the exact registered donor email.
 - `POST /api/donors/resend-verification` is public and generic, with IP/email rate limiting and token rotation.
-- Password reset and password change clear `donors.refresh_token`, set `passwordChangedAt`, and invalidate access JWT session versions.
+- Password reset and password change clear `donors.refresh_token` and increment `donors.session_version` atomically, invalidating previously issued DONOR access and refresh tokens.
 - Invalid, expired, reused, cross-purpose, and cross-principal tokens return `400`.
 - Raw tokens and token hashes are never included in API responses or audit records.
 

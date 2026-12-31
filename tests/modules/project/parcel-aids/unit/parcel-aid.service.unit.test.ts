@@ -28,6 +28,7 @@ import * as parcelAidService from "../../../../../src/modules/project/parcel-aid
 const actor = {
   sub: "10",
   principalType: PrincipalType.USER,
+  sessionVersion: 0,
   role: UserRole.ADMIN,
   branchId: null,
 };

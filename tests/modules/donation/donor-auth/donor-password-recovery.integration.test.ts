@@ -58,7 +58,7 @@ describe("DONOR password recovery and email verification", () => {
 
     const updated = await prisma.donor.findUniqueOrThrow({ where: { id: donor.id } });
     expect(updated.refreshToken).toBeNull();
-    expect(updated.passwordChangedAt).toBeInstanceOf(Date);
+    expect(updated.sessionVersion).toBe(donor.sessionVersion + 1);
     expect(await verifyPassword("Newpass2!", updated.passwordHash)).toBe(true);
 
     await request(app)

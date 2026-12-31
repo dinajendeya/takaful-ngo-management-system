@@ -7,6 +7,7 @@ describe("branch policy", () => {
   const branchManager: AuthUser = {
     sub: "12",
     principalType: PrincipalType.USER,
+    sessionVersion: 0,
     role: UserRole.BRANCH_MANAGER,
     branchId: "34",
   };

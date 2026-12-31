@@ -25,13 +25,13 @@ import { emailService } from "../../../common/email/email.service.js";
 
 type UserAuthRecord = NonNullable<Awaited<ReturnType<typeof authRepository.findByEmail>>>;
 
-const toAuthUser = (user: Pick<UserAuthRecord, "id" | "role" | "branchId" | "mustChangePassword" | "passwordChangedAt">): AuthUser => ({
+const toAuthUser = (user: Pick<UserAuthRecord, "id" | "role" | "branchId" | "mustChangePassword" | "sessionVersion">): AuthUser => ({
   sub: user.id.toString(),
   role: user.role,
   principalType: PrincipalType.USER,
   branchId: user.branchId?.toString() ?? null,
   mustChangePassword: user.mustChangePassword,
-  sessionVersion: user.passwordChangedAt?.toISOString() ?? "initial",
+  sessionVersion: user.sessionVersion,
 });
 
 export const login = async (data: LoginDto) => {
@@ -88,7 +88,8 @@ export const refresh = async (data: RefreshDto) => {
   const tokenHash = hashRefreshToken(data.refreshToken);
   const user = await authRepository.findByRefreshToken(tokenHash);
   
-  if (!user || !user.isActive || user.id.toString() !== tokenUser.sub || tokenUser.principalType !== PrincipalType.USER) {
+  if (!user || !user.isActive || user.id.toString() !== tokenUser.sub || tokenUser.principalType !== PrincipalType.USER
+    || user.sessionVersion !== tokenUser.sessionVersion) {
     throw new AppError("Invalid refresh token", 401);
   }
 

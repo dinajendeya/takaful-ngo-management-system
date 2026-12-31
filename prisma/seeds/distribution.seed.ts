@@ -165,6 +165,7 @@ const getDistributorActor = (
     principalType: PrincipalType.USER,
     role: UserRole.DISTRIBUTOR,
     branchId: key,
+    sessionVersion: 0,
   };
 };
 

@@ -55,6 +55,7 @@ import * as parcelDistributionService from "../../../../src/modules/distribution
 const actor = {
   sub: "10",
   principalType: PrincipalType.USER,
+  sessionVersion: 0,
   role: UserRole.DISTRIBUTOR,
   branchId: "4",
 };

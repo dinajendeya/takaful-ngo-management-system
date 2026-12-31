@@ -35,6 +35,7 @@ const tx = {
 const requestUser = {
   sub: "7",
   principalType: PrincipalType.USER,
+  sessionVersion: 0,
 };
 
 const packingRequest = {

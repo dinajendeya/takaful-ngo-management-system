@@ -28,10 +28,12 @@ export type AggregateDonor = {
 
 export type DonorAvgAggregateOutputType = {
   id: number | null
+  sessionVersion: number | null
 }
 
 export type DonorSumAggregateOutputType = {
   id: bigint | null
+  sessionVersion: number | null
 }
 
 export type DonorMinAggregateOutputType = {
@@ -43,7 +45,7 @@ export type DonorMinAggregateOutputType = {
   emailVerifiedAt: Date | null
   passwordHash: string | null
   refreshToken: string | null
-  passwordChangedAt: Date | null
+  sessionVersion: number | null
   donorType: $Enums.DonorType | null
   notes: string | null
   createdAt: Date | null
@@ -58,7 +60,7 @@ export type DonorMaxAggregateOutputType = {
   emailVerifiedAt: Date | null
   passwordHash: string | null
   refreshToken: string | null
-  passwordChangedAt: Date | null
+  sessionVersion: number | null
   donorType: $Enums.DonorType | null
   notes: string | null
   createdAt: Date | null
@@ -73,7 +75,7 @@ export type DonorCountAggregateOutputType = {
   emailVerifiedAt: number
   passwordHash: number
   refreshToken: number
-  passwordChangedAt: number
+  sessionVersion: number
   donorType: number
   notes: number
   createdAt: number
@@ -83,10 +85,12 @@ export type DonorCountAggregateOutputType = {
 
 export type DonorAvgAggregateInputType = {
   id?: true
+  sessionVersion?: true
 }
 
 export type DonorSumAggregateInputType = {
   id?: true
+  sessionVersion?: true
 }
 
 export type DonorMinAggregateInputType = {
@@ -98,7 +102,7 @@ export type DonorMinAggregateInputType = {
   emailVerifiedAt?: true
   passwordHash?: true
   refreshToken?: true
-  passwordChangedAt?: true
+  sessionVersion?: true
   donorType?: true
   notes?: true
   createdAt?: true
@@ -113,7 +117,7 @@ export type DonorMaxAggregateInputType = {
   emailVerifiedAt?: true
   passwordHash?: true
   refreshToken?: true
-  passwordChangedAt?: true
+  sessionVersion?: true
   donorType?: true
   notes?: true
   createdAt?: true
@@ -128,7 +132,7 @@ export type DonorCountAggregateInputType = {
   emailVerifiedAt?: true
   passwordHash?: true
   refreshToken?: true
-  passwordChangedAt?: true
+  sessionVersion?: true
   donorType?: true
   notes?: true
   createdAt?: true
@@ -230,7 +234,7 @@ export type DonorGroupByOutputType = {
   emailVerifiedAt: Date | null
   passwordHash: string
   refreshToken: string | null
-  passwordChangedAt: Date | null
+  sessionVersion: number
   donorType: $Enums.DonorType
   notes: string | null
   createdAt: Date
@@ -268,7 +272,7 @@ export type DonorWhereInput = {
   emailVerifiedAt?: Prisma.DateTimeNullableFilter<"Donor"> | Date | string | null
   passwordHash?: Prisma.StringFilter<"Donor"> | string
   refreshToken?: Prisma.StringNullableFilter<"Donor"> | string | null
-  passwordChangedAt?: Prisma.DateTimeNullableFilter<"Donor"> | Date | string | null
+  sessionVersion?: Prisma.IntFilter<"Donor"> | number
   donorType?: Prisma.EnumDonorTypeFilter<"Donor"> | $Enums.DonorType
   notes?: Prisma.StringNullableFilter<"Donor"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Donor"> | Date | string
@@ -286,7 +290,7 @@ export type DonorOrderByWithRelationInput = {
   emailVerifiedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   passwordHash?: Prisma.SortOrder
   refreshToken?: Prisma.SortOrderInput | Prisma.SortOrder
-  passwordChangedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  sessionVersion?: Prisma.SortOrder
   donorType?: Prisma.SortOrder
   notes?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -307,7 +311,7 @@ export type DonorWhereUniqueInput = Prisma.AtLeast<{
   phone?: Prisma.StringFilter<"Donor"> | string
   emailVerifiedAt?: Prisma.DateTimeNullableFilter<"Donor"> | Date | string | null
   passwordHash?: Prisma.StringFilter<"Donor"> | string
-  passwordChangedAt?: Prisma.DateTimeNullableFilter<"Donor"> | Date | string | null
+  sessionVersion?: Prisma.IntFilter<"Donor"> | number
   donorType?: Prisma.EnumDonorTypeFilter<"Donor"> | $Enums.DonorType
   notes?: Prisma.StringNullableFilter<"Donor"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Donor"> | Date | string
@@ -325,7 +329,7 @@ export type DonorOrderByWithAggregationInput = {
   emailVerifiedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   passwordHash?: Prisma.SortOrder
   refreshToken?: Prisma.SortOrderInput | Prisma.SortOrder
-  passwordChangedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  sessionVersion?: Prisma.SortOrder
   donorType?: Prisma.SortOrder
   notes?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -348,7 +352,7 @@ export type DonorScalarWhereWithAggregatesInput = {
   emailVerifiedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Donor"> | Date | string | null
   passwordHash?: Prisma.StringWithAggregatesFilter<"Donor"> | string
   refreshToken?: Prisma.StringNullableWithAggregatesFilter<"Donor"> | string | null
-  passwordChangedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Donor"> | Date | string | null
+  sessionVersion?: Prisma.IntWithAggregatesFilter<"Donor"> | number
   donorType?: Prisma.EnumDonorTypeWithAggregatesFilter<"Donor"> | $Enums.DonorType
   notes?: Prisma.StringNullableWithAggregatesFilter<"Donor"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Donor"> | Date | string
@@ -363,7 +367,7 @@ export type DonorCreateInput = {
   emailVerifiedAt?: Date | string | null
   passwordHash: string
   refreshToken?: string | null
-  passwordChangedAt?: Date | string | null
+  sessionVersion?: number
   donorType: $Enums.DonorType
   notes?: string | null
   createdAt?: Date | string
@@ -381,7 +385,7 @@ export type DonorUncheckedCreateInput = {
   emailVerifiedAt?: Date | string | null
   passwordHash: string
   refreshToken?: string | null
-  passwordChangedAt?: Date | string | null
+  sessionVersion?: number
   donorType: $Enums.DonorType
   notes?: string | null
   createdAt?: Date | string
@@ -399,7 +403,7 @@ export type DonorUpdateInput = {
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   donorType?: Prisma.EnumDonorTypeFieldUpdateOperationsInput | $Enums.DonorType
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -417,7 +421,7 @@ export type DonorUncheckedUpdateInput = {
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   donorType?: Prisma.EnumDonorTypeFieldUpdateOperationsInput | $Enums.DonorType
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -435,7 +439,7 @@ export type DonorCreateManyInput = {
   emailVerifiedAt?: Date | string | null
   passwordHash: string
   refreshToken?: string | null
-  passwordChangedAt?: Date | string | null
+  sessionVersion?: number
   donorType: $Enums.DonorType
   notes?: string | null
   createdAt?: Date | string
@@ -450,7 +454,7 @@ export type DonorUpdateManyMutationInput = {
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   donorType?: Prisma.EnumDonorTypeFieldUpdateOperationsInput | $Enums.DonorType
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -465,7 +469,7 @@ export type DonorUncheckedUpdateManyInput = {
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   donorType?: Prisma.EnumDonorTypeFieldUpdateOperationsInput | $Enums.DonorType
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -485,7 +489,7 @@ export type DonorCountOrderByAggregateInput = {
   emailVerifiedAt?: Prisma.SortOrder
   passwordHash?: Prisma.SortOrder
   refreshToken?: Prisma.SortOrder
-  passwordChangedAt?: Prisma.SortOrder
+  sessionVersion?: Prisma.SortOrder
   donorType?: Prisma.SortOrder
   notes?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -493,6 +497,7 @@ export type DonorCountOrderByAggregateInput = {
 
 export type DonorAvgOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  sessionVersion?: Prisma.SortOrder
 }
 
 export type DonorMaxOrderByAggregateInput = {
@@ -504,7 +509,7 @@ export type DonorMaxOrderByAggregateInput = {
   emailVerifiedAt?: Prisma.SortOrder
   passwordHash?: Prisma.SortOrder
   refreshToken?: Prisma.SortOrder
-  passwordChangedAt?: Prisma.SortOrder
+  sessionVersion?: Prisma.SortOrder
   donorType?: Prisma.SortOrder
   notes?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -519,7 +524,7 @@ export type DonorMinOrderByAggregateInput = {
   emailVerifiedAt?: Prisma.SortOrder
   passwordHash?: Prisma.SortOrder
   refreshToken?: Prisma.SortOrder
-  passwordChangedAt?: Prisma.SortOrder
+  sessionVersion?: Prisma.SortOrder
   donorType?: Prisma.SortOrder
   notes?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -527,6 +532,7 @@ export type DonorMinOrderByAggregateInput = {
 
 export type DonorSumOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  sessionVersion?: Prisma.SortOrder
 }
 
 export type DonorScalarRelationFilter = {
@@ -591,7 +597,7 @@ export type DonorCreateWithoutVerificationTokensInput = {
   emailVerifiedAt?: Date | string | null
   passwordHash: string
   refreshToken?: string | null
-  passwordChangedAt?: Date | string | null
+  sessionVersion?: number
   donorType: $Enums.DonorType
   notes?: string | null
   createdAt?: Date | string
@@ -608,7 +614,7 @@ export type DonorUncheckedCreateWithoutVerificationTokensInput = {
   emailVerifiedAt?: Date | string | null
   passwordHash: string
   refreshToken?: string | null
-  passwordChangedAt?: Date | string | null
+  sessionVersion?: number
   donorType: $Enums.DonorType
   notes?: string | null
   createdAt?: Date | string
@@ -641,7 +647,7 @@ export type DonorUpdateWithoutVerificationTokensInput = {
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   donorType?: Prisma.EnumDonorTypeFieldUpdateOperationsInput | $Enums.DonorType
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -658,7 +664,7 @@ export type DonorUncheckedUpdateWithoutVerificationTokensInput = {
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   donorType?: Prisma.EnumDonorTypeFieldUpdateOperationsInput | $Enums.DonorType
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -675,7 +681,7 @@ export type DonorCreateWithoutAccountsInput = {
   emailVerifiedAt?: Date | string | null
   passwordHash: string
   refreshToken?: string | null
-  passwordChangedAt?: Date | string | null
+  sessionVersion?: number
   donorType: $Enums.DonorType
   notes?: string | null
   createdAt?: Date | string
@@ -692,7 +698,7 @@ export type DonorUncheckedCreateWithoutAccountsInput = {
   emailVerifiedAt?: Date | string | null
   passwordHash: string
   refreshToken?: string | null
-  passwordChangedAt?: Date | string | null
+  sessionVersion?: number
   donorType: $Enums.DonorType
   notes?: string | null
   createdAt?: Date | string
@@ -725,7 +731,7 @@ export type DonorUpdateWithoutAccountsInput = {
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   donorType?: Prisma.EnumDonorTypeFieldUpdateOperationsInput | $Enums.DonorType
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -742,7 +748,7 @@ export type DonorUncheckedUpdateWithoutAccountsInput = {
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   donorType?: Prisma.EnumDonorTypeFieldUpdateOperationsInput | $Enums.DonorType
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -759,7 +765,7 @@ export type DonorCreateWithoutDonationsInput = {
   emailVerifiedAt?: Date | string | null
   passwordHash: string
   refreshToken?: string | null
-  passwordChangedAt?: Date | string | null
+  sessionVersion?: number
   donorType: $Enums.DonorType
   notes?: string | null
   createdAt?: Date | string
@@ -776,7 +782,7 @@ export type DonorUncheckedCreateWithoutDonationsInput = {
   emailVerifiedAt?: Date | string | null
   passwordHash: string
   refreshToken?: string | null
-  passwordChangedAt?: Date | string | null
+  sessionVersion?: number
   donorType: $Enums.DonorType
   notes?: string | null
   createdAt?: Date | string
@@ -809,7 +815,7 @@ export type DonorUpdateWithoutDonationsInput = {
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   donorType?: Prisma.EnumDonorTypeFieldUpdateOperationsInput | $Enums.DonorType
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -826,7 +832,7 @@ export type DonorUncheckedUpdateWithoutDonationsInput = {
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   donorType?: Prisma.EnumDonorTypeFieldUpdateOperationsInput | $Enums.DonorType
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -892,7 +898,7 @@ export type DonorSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   emailVerifiedAt?: boolean
   passwordHash?: boolean
   refreshToken?: boolean
-  passwordChangedAt?: boolean
+  sessionVersion?: boolean
   donorType?: boolean
   notes?: boolean
   createdAt?: boolean
@@ -911,7 +917,7 @@ export type DonorSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   emailVerifiedAt?: boolean
   passwordHash?: boolean
   refreshToken?: boolean
-  passwordChangedAt?: boolean
+  sessionVersion?: boolean
   donorType?: boolean
   notes?: boolean
   createdAt?: boolean
@@ -926,7 +932,7 @@ export type DonorSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   emailVerifiedAt?: boolean
   passwordHash?: boolean
   refreshToken?: boolean
-  passwordChangedAt?: boolean
+  sessionVersion?: boolean
   donorType?: boolean
   notes?: boolean
   createdAt?: boolean
@@ -941,13 +947,13 @@ export type DonorSelectScalar = {
   emailVerifiedAt?: boolean
   passwordHash?: boolean
   refreshToken?: boolean
-  passwordChangedAt?: boolean
+  sessionVersion?: boolean
   donorType?: boolean
   notes?: boolean
   createdAt?: boolean
 }
 
-export type DonorOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "contactPerson" | "phone" | "email" | "emailVerifiedAt" | "passwordHash" | "refreshToken" | "passwordChangedAt" | "donorType" | "notes" | "createdAt", ExtArgs["result"]["donor"]>
+export type DonorOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "contactPerson" | "phone" | "email" | "emailVerifiedAt" | "passwordHash" | "refreshToken" | "sessionVersion" | "donorType" | "notes" | "createdAt", ExtArgs["result"]["donor"]>
 export type DonorInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   donations?: boolean | Prisma.Donor$donationsArgs<ExtArgs>
   accounts?: boolean | Prisma.Donor$accountsArgs<ExtArgs>
@@ -973,7 +979,7 @@ export type $DonorPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
     emailVerifiedAt: Date | null
     passwordHash: string
     refreshToken: string | null
-    passwordChangedAt: Date | null
+    sessionVersion: number
     donorType: $Enums.DonorType
     notes: string | null
     createdAt: Date
@@ -1411,7 +1417,7 @@ export interface DonorFieldRefs {
   readonly emailVerifiedAt: Prisma.FieldRef<"Donor", 'DateTime'>
   readonly passwordHash: Prisma.FieldRef<"Donor", 'String'>
   readonly refreshToken: Prisma.FieldRef<"Donor", 'String'>
-  readonly passwordChangedAt: Prisma.FieldRef<"Donor", 'DateTime'>
+  readonly sessionVersion: Prisma.FieldRef<"Donor", 'Int'>
   readonly donorType: Prisma.FieldRef<"Donor", 'DonorType'>
   readonly notes: Prisma.FieldRef<"Donor", 'String'>
   readonly createdAt: Prisma.FieldRef<"Donor", 'DateTime'>

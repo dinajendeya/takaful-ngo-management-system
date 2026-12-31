@@ -34,6 +34,7 @@ import { PrincipalType } from "../../../../../src/common/types/auth-user.js";
 const financeManager = {
   sub: "10",
   principalType: PrincipalType.USER,
+  sessionVersion: 0,
 };
 
 describe("financial account service", () => {

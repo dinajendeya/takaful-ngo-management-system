@@ -355,7 +355,7 @@ model User {
   emailVerifiedAt    DateTime? @map("email_verified_at")
   passwordHash       String    @map("password_hash")
   refreshToken       String?   @unique @map("refresh_token")
-  passwordChangedAt  DateTime? @map("password_changed_at")
+  sessionVersion     Int       @default(0) @map("session_version")
   role               UserRole
   phone              String?   @db.VarChar(30)
   avatarUrl          String?   @map("avatar_url")
@@ -965,7 +965,7 @@ model Donor {
   emailVerifiedAt  DateTime? @map("email_verified_at")
   passwordHash     String    @map("password_hash")
   refreshToken     String?   @unique @map("refresh_token")
-  passwordChangedAt DateTime? @map("password_changed_at")
+  sessionVersion    Int       @default(0) @map("session_version")
   donorType        DonorType @map("donor_type")
   notes            String?   @db.Text
   createdAt        DateTime  @default(now()) @map("created_at")

@@ -77,12 +77,24 @@ export const updateProfile = async (
 ) => tx.user.update({ where: { id }, data, select: userSelect });
 
 export const activate = async (id: bigint, tx: DbClient = prisma) =>
-  tx.user.update({ where: { id }, data: { isActive: true }, select: userSelect });
+  tx.user.update({
+    where: { id },
+    data: {
+      isActive: true,
+      refreshToken: null,
+      sessionVersion: { increment: 1 },
+    },
+    select: userSelect,
+  });
 
 export const deactivate = async (id: bigint, tx: DbClient = prisma) =>
   tx.user.update({
     where: { id },
-    data: { isActive: false, refreshToken: null },
+    data: {
+      isActive: false,
+      refreshToken: null,
+      sessionVersion: { increment: 1 },
+    },
     select: userSelect,
   });
 

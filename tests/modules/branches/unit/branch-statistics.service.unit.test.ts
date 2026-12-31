@@ -34,6 +34,7 @@ describe("branch statistics service", () => {
   const admin: AuthUser = {
     sub: "1",
     principalType: PrincipalType.USER,
+    sessionVersion: 0,
     role: UserRole.ADMIN,
     branchId: null,
   };

@@ -68,7 +68,7 @@ describe("USER password recovery and email verification", () => {
 
     const updated = await prisma.user.findUniqueOrThrow({ where: { id: user.id } });
     expect(updated.refreshToken).toBeNull();
-    expect(updated.passwordChangedAt).toBeInstanceOf(Date);
+    expect(updated.sessionVersion).toBe(user.sessionVersion + 1);
     expect(updated.mustChangePassword).toBe(false);
     expect(await verifyPassword("Newpass2!", updated.passwordHash)).toBe(true);
 

@@ -37,6 +37,7 @@ describe("donor profile updates", () => {
     await expect(donorService.updateMyProfile("8", { name: "New name" }, {
       sub: "8",
       principalType: PrincipalType.DONOR,
+      sessionVersion: 0,
     })).resolves.toEqual(updatedDonor);
 
     expect(mocks.recordAudit).toHaveBeenCalledWith(expect.objectContaining({

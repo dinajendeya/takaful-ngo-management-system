@@ -11,7 +11,7 @@ const authUserSelect = {
   mustChangePassword: true,
   email: true,
   emailVerifiedAt: true,
-  passwordChangedAt: true,
+  sessionVersion: true,
 };
 
 export const findByEmail = async (email: string) =>
@@ -45,7 +45,7 @@ export const rotateRefreshToken = async (id: bigint, currentToken: string, nextT
 export const removeRefreshToken = async (id: bigint) =>
   prisma.user.update({
     where: { id },
-    data: { refreshToken: null },
+    data: { refreshToken: null, sessionVersion: { increment: 1 } },
     select: { id: true, branchId: true },
   });
 
@@ -63,9 +63,9 @@ export const updatePassword = async (
       passwordHash,
       mustChangePassword: false,
       refreshToken: null,
-      passwordChangedAt: new Date(),
+      sessionVersion: { increment: 1 },
     },
-    select: { id: true, branchId: true, email: true, passwordChangedAt: true },
+    select: { id: true, branchId: true, email: true, sessionVersion: true },
   });
 
 export const getPasswordChangeStatus = async (id: bigint) =>
