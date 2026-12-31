@@ -310,6 +310,7 @@ const receiveActor = (id: bigint, role: UserRole): AuthUser => ({
   role,
   branchId: null,
   mustChangePassword: false,
+  sessionVersion: 0,
 });
 
 const ensureProjectParcelCapacity = async (

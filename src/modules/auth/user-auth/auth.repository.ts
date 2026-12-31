@@ -1,7 +1,5 @@
 import { prisma } from "../../../lib/prisma.js";
-import type { Prisma } from "../../../generated/prisma/client.js";
-
-type DbClient = Prisma.TransactionClient | typeof prisma;
+import type { DbClient } from "../../../common/types/db-client.type.js";
 
 const authUserSelect = {
   id: true,
@@ -9,6 +7,9 @@ const authUserSelect = {
   role: true,
   isActive: true,
   mustChangePassword: true,
+  email: true,
+  emailVerifiedAt: true,
+  sessionVersion: true,
 };
 
 export const findByEmail = async (email: string) =>
@@ -42,12 +43,12 @@ export const rotateRefreshToken = async (id: bigint, currentToken: string, nextT
 export const removeRefreshToken = async (id: bigint) =>
   prisma.user.update({
     where: { id },
-    data: { refreshToken: null },
+    data: { refreshToken: null, sessionVersion: { increment: 1 } },
     select: { id: true, branchId: true },
   });
 
 export const findByIdWithPassword = async (id: bigint) =>
-  prisma.user.findUnique({ where: { id }, select: { id: true, passwordHash: true, branchId: true } });
+  prisma.user.findUnique({ where: { id }, select: { id: true, passwordHash: true, branchId: true, email: true } });
 
 export const updatePassword = async (
   id: bigint,
@@ -56,8 +57,13 @@ export const updatePassword = async (
 ) =>
   tx.user.update({
     where: { id },
-    data: { passwordHash, mustChangePassword: false, refreshToken: null },
-    select: { id: true, branchId: true },
+    data: {
+      passwordHash,
+      mustChangePassword: false,
+      refreshToken: null,
+      sessionVersion: { increment: 1 },
+    },
+    select: { id: true, branchId: true, email: true, sessionVersion: true },
   });
 
 export const getPasswordChangeStatus = async (id: bigint) =>

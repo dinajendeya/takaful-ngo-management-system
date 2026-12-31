@@ -38,6 +38,7 @@ import * as itemService from "../../../../../src/modules/catalog/items/item.serv
 const actor = {
   sub: "10",
   principalType: PrincipalType.USER,
+  sessionVersion: 0,
   role: UserRole.ADMIN,
 };
 const tx = {};

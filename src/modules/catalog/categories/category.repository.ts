@@ -1,8 +1,7 @@
 import { prisma } from "../../../lib/prisma.js";
 import type { Prisma } from "../../../generated/prisma/client.js";
 import type { UpdateCategoryDto } from "./category.types.js";
-
-type DbClient = Prisma.TransactionClient | typeof prisma;
+import type { DbClient } from "../../../common/types/db-client.type.js";
 
 const categoryStatistics = {
   _count: {

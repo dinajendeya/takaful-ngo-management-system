@@ -100,6 +100,7 @@
 
 - AC1: Given an authenticated staff user with a stored refresh token, when the user submits `POST /api/users/logout`, then the response is `200` with `{ message: "Logged out successfully" }`.
 - AC2: Given a successful logout, when the response is returned, then `users.refresh_token` is set to `NULL` for that user and any subsequent `POST /api/auth/refresh` with the previously issued token returns `401`.
+- AC2a: Given a successful logout, when the response is returned, then `users.session_version` is incremented so all previously issued USER access tokens are rejected.
 - AC3: Given a successful logout, when the response is returned, then an audit row with `action = LOGOUT` and `entityType = USER` is written, with `oldValues` containing `{ sessionActive: true }` and `newValues` containing `{ sessionActive: false }`.
 - AC4: Given a request to `POST /api/auth/logout` without a valid access token, when the request is processed, then the response is `401`.
 
@@ -142,6 +143,7 @@
 - AC5: Given a new password longer than 100 characters, when the request is validated, then the response is `400` with a validation error on the `newPassword` field.
 - AC6: Given a successful password change, when the response is returned, then an audit row with `action = CHANGE_PASSWORD` and `entityType = USER` is written for that user.
 - AC7: Given a successful password change, when the response is returned, then the existing `users.refresh_token` is invalidated so that any previously issued refresh token cannot be used.
+- AC8: Given a successful password change/reset or a role, branch, or activation change, then `users.session_version` is incremented atomically with the account update and all previously issued USER access tokens are rejected.
 
 **Traceability:** FR-AUTH-011, FR-AUTH-012, FR-AUTH-013  
 **Endpoints:** `PATCH /api/users/change-password`  
@@ -474,7 +476,32 @@ The FRs referenced in the traceability table are listed here for convenience. Th
 
 ---
 
-## 3.1.5 Known gaps and notes
+## 3.1.5 Password recovery and email verification
+
+| User story | Required behavior |
+|---|---|
+| USER forgot password | `POST /api/users/forgot-password` is public, rate-limited, normalizes email, and returns a generic success response whether or not a matching active verified account exists. |
+| USER reset password | `POST /api/users/reset-password` accepts a 64-character token and password-policy-compliant password. It is public, purpose/principal scoped, expires after 15 minutes, is single-use, consumes atomically, clears refresh sessions, increments `session_version`, and sets `mustChangePassword=false`. |
+| USER email verification | `POST /api/users/verify-email` accepts a 64-character token and marks the exact USER email verified; it does not activate, authorize, or grant roles. |
+| USER resend verification | `POST /api/users/resend-verification` is public, generic, rate-limited, and rotates unused verification tokens for active unverified USER accounts. |
+| DONOR forgot/reset/verify/resend | The same four workflows exist under `/api/donors` with `DONOR` principal isolation and donor-specific session invalidation. |
+| FAMILY exclusion | FAMILY accounts have no email fields or password-recovery/email-verification routes. |
+
+Security acceptance criteria:
+
+- Raw recovery and verification tokens are never stored, returned, logged, or included in audit records.
+- Database rows store only SHA-256 token hashes.
+- Password reset and email verification tokens are purpose-separated and principal-separated.
+- Invalid, expired, consumed, cross-purpose, and cross-principal tokens return `400`.
+- Existing USER/DONOR accounts are migrated with `emailVerifiedAt` set, as approved for rollout.
+- Newly created or newly changed USER/DONOR email addresses start unverified and receive a verification link.
+- Password reset and password change increment the persisted USER/DONOR `session_version` and clear refresh sessions atomically. All previously issued USER/DONOR access tokens are rejected; USER/DONOR JWTs without a numeric version are invalid. FAMILY authentication and JWT claims do not use session versions.
+- Email provider failures do not reveal account existence or provider details to API clients.
+- Resend and forgot endpoints return generic success responses for existing and nonexistent emails.
+
+---
+
+## 3.1.6 Known gaps and notes
 
 - **No audit row on refresh:** the service explicitly skips audit on token refresh to prevent database bloat. This is captured in FR-AUTH-008 and in US-AUTH-002 AC7.
 - **`GET /api/auth/me` does not return `mustChangePassword` for a user who has just changed their password without a refresh:** the `me` handler reads the user record; if the response shape changes, this story's acceptance criteria should be updated accordingly.

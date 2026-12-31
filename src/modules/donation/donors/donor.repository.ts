@@ -2,7 +2,7 @@ import { prisma } from "../../../lib/prisma.js";
 import type { Prisma } from "../../../generated/prisma/client.js";
 import type { ListDonorsQuery } from "./donor.types.js";
 
-type DbClient = Prisma.TransactionClient | typeof prisma;
+import type { DbClient } from "../../../common/types/db-client.type.js";
 type DonorFilters = Pick<ListDonorsQuery, "search">;
 
 const buildDonorWhere = (filters: DonorFilters): Prisma.DonorWhereInput => ({

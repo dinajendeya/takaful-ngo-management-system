@@ -5,7 +5,7 @@ import { prisma } from "../../../lib/prisma.js";
 import { recordAudit } from "../../../common/utils/audit.js";
 import { AppError } from "../../../common/utils/AppError.js";
 
-type DbClient = Prisma.TransactionClient | typeof prisma;
+import type { DbClient } from "../../../common/types/db-client.type.js";
 
 const projectRelations = {
   createdBy: { select: { id: true, fullName: true } },

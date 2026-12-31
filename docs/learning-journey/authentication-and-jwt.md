@@ -17,8 +17,9 @@ After a successful login, I generate a JWT containing information about the auth
 ```json
 {
   "sub": "123",
-  "email": "admin@test.com",
-  "role": "ADMIN"
+  "principalType": "USER",
+  "role": "ADMIN",
+  "sessionVersion": 0
 }
 ```
 
@@ -35,6 +36,8 @@ If validation succeeds, I can identify the user and attach their identity to:
 req.user
 `` which later enables authorization and RBAC.
 
+USER and DONOR access and refresh tokens carry the numeric `sessionVersion` stored on the account. Authentication checks it against the current database value, rejecting revoked or stale tokens and legacy USER/DONOR tokens without the claim. Password changes, logout, and USER role, branch, or activation changes increment the counter. FAMILY tokens do not use `sessionVersion`; their JWT structure and authentication behavior remain unchanged.
+
 ---
 
 ## JWT Utility
@@ -42,7 +45,7 @@ req.user
 I created a reusable JWT utility inside:
 
 ```text
-src/common/lib/jwt.ts
+src/common/utils/jwt.ts
 ```
 
 instead of putting it inside the Auth module.

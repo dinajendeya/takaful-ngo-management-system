@@ -3,7 +3,7 @@ import type { Prisma } from "../../../generated/prisma/client.js";
 import type { CreateDonationData } from "./donation.types.js";
 import type { DonationFilters } from "./donation.types.js";
 
-type DbClient = Prisma.TransactionClient | typeof prisma;
+import type { DbClient } from "../../../common/types/db-client.type.js";
 
 const monetaryWithAccount = { include: { donorAccount: true } } as const;
 const includeRelations = {

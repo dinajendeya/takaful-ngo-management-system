@@ -10,6 +10,7 @@ const mocks = vi.hoisted(() => ({
   signAccessToken: vi.fn(),
   signRefreshToken: vi.fn(),
   recordAudit: vi.fn(),
+  issueVerificationToken: vi.fn(),
 }));
 
 vi.mock("../../../../../src/lib/prisma.js", () => ({
@@ -35,6 +36,14 @@ vi.mock("../../../../../src/common/utils/jwt.js", () => ({
 }));
 vi.mock("../../../../../src/common/utils/audit.js", () => ({
   recordAudit: mocks.recordAudit,
+}));
+vi.mock("../../../../../src/common/verification/verification-token.service.js", () => ({
+  issueVerificationToken: mocks.issueVerificationToken,
+}));
+vi.mock("../../../../../src/common/email/email.service.js", () => ({
+  emailService: {
+    sendEmailVerificationEmail: vi.fn(),
+  },
 }));
 
 import * as donorAuthService from "../../../../../src/modules/donation/donor-auth/donor-auth.service.js";
@@ -73,6 +82,7 @@ describe("donor registration", () => {
     mocks.create.mockResolvedValue(donor);
     mocks.signAccessToken.mockReturnValue("access-token");
     mocks.signRefreshToken.mockReturnValue("refresh-token");
+    mocks.issueVerificationToken.mockResolvedValue("verification-token");
 
     await expect(donorAuthService.register(validRegistration)).resolves.toEqual({
       accessToken: "access-token",

@@ -3,7 +3,8 @@ import request from "supertest";
 import { describe, expect, it } from "vitest";
 import { authenticate } from "../../../../src/common/middlewares/authenticate.middleware.js";
 import { PrincipalType } from "../../../../src/common/types/auth-user.js";
-import { signAccessToken } from "../../../../src/common/utils/jwt.js";
+import { signAccessToken, verifyAccessToken } from "../../../../src/common/utils/jwt.js";
+import jwt from "jsonwebtoken";
 
 const app = express();
 app.use(express.json());
@@ -48,5 +49,42 @@ describe("authenticate middleware integration", () => {
       .expect(401);
 
     expect(response.body).toEqual({ success: false, message: "Invalid token" });
+  });
+
+  it.each([PrincipalType.USER, PrincipalType.DONOR])(
+    "rejects legacy %s tokens without a numeric session version",
+    (principalType) => {
+      const token = jwt.sign(
+        { sub: "101", principalType },
+        process.env.JWT_SECRET!,
+        { algorithm: "HS256", audience: "access", expiresIn: "1m" },
+      );
+
+      expect(() => verifyAccessToken(token)).toThrow("Invalid token payload");
+    },
+  );
+
+  it("rejects non-numeric USER session versions", () => {
+    const token = jwt.sign(
+      { sub: "101", principalType: PrincipalType.USER, sessionVersion: "0" },
+      process.env.JWT_SECRET!,
+      { algorithm: "HS256", audience: "access", expiresIn: "1m" },
+    );
+
+    expect(() => verifyAccessToken(token)).toThrow("Invalid token payload");
+  });
+
+  it("validates numeric USER session versions", () => {
+    const token = jwt.sign(
+      { sub: "101", principalType: PrincipalType.USER, sessionVersion: 3 },
+      process.env.JWT_SECRET!,
+      { algorithm: "HS256", audience: "access", expiresIn: "1m" },
+    );
+
+    expect(verifyAccessToken(token)).toMatchObject({
+      sub: "101",
+      principalType: PrincipalType.USER,
+      sessionVersion: 3,
+    });
   });
 });

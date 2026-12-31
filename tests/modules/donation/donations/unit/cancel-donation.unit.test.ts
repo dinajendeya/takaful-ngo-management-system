@@ -32,6 +32,7 @@ describe("donation cancellation", () => {
     await expect(donationService.cancel("5", {
       sub: "1",
       principalType: PrincipalType.DONOR,
+      sessionVersion: 0,
     })).rejects.toThrow("Forbidden");
   });
 
@@ -46,6 +47,7 @@ describe("donation cancellation", () => {
     await expect(donationService.cancel("5", {
       sub: "1",
       principalType: PrincipalType.DONOR,
+      sessionVersion: 0,
     })).rejects.toThrow("Only pending donations can be cancelled");
   });
 });

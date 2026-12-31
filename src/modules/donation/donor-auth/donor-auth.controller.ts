@@ -32,3 +32,23 @@ export const changePassword = async (req: Request, res: Response) => {
   );
   return res.status(200).json({ success: true, data: result });
 };
+
+export const forgotPassword = async (req: Request, res: Response) => {
+  const result = await donorAuthService.forgotPassword(req.body);
+  return res.status(200).json({ success: true, data: result });
+};
+
+export const resetPassword = async (req: Request, res: Response) => {
+  const result = await donorAuthService.resetPassword(req.body);
+  return res.status(200).json({ success: true, data: result });
+};
+
+export const verifyEmail = async (req: Request, res: Response) => {
+  const result = await donorAuthService.verifyEmail(req.body);
+  return res.status(200).json({ success: true, data: result });
+};
+
+export const resendVerification = async (req: Request, res: Response) => {
+  const result = await donorAuthService.resendVerification(req.body);
+  return res.status(200).json({ success: true, data: result });
+};

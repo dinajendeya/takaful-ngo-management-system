@@ -18,7 +18,7 @@ const userSelect = {
   branch: { select: { id: true, name: true, governorate: true, address: true, phone: true } },
 } as const;
 
-type DbClient = Prisma.TransactionClient | typeof prisma;
+import type { DbClient } from "../../../common/types/db-client.type.js";
 
 export const findById = async (
   id: bigint,
@@ -77,12 +77,24 @@ export const updateProfile = async (
 ) => tx.user.update({ where: { id }, data, select: userSelect });
 
 export const activate = async (id: bigint, tx: DbClient = prisma) =>
-  tx.user.update({ where: { id }, data: { isActive: true }, select: userSelect });
+  tx.user.update({
+    where: { id },
+    data: {
+      isActive: true,
+      refreshToken: null,
+      sessionVersion: { increment: 1 },
+    },
+    select: userSelect,
+  });
 
 export const deactivate = async (id: bigint, tx: DbClient = prisma) =>
   tx.user.update({
     where: { id },
-    data: { isActive: false, refreshToken: null },
+    data: {
+      isActive: false,
+      refreshToken: null,
+      sessionVersion: { increment: 1 },
+    },
     select: userSelect,
   });
 

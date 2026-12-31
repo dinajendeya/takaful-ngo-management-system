@@ -49,6 +49,7 @@ import { AppError } from "../../../../../src/common/utils/AppError.js";
 const financeActor = {
   sub: "10",
   principalType: PrincipalType.USER,
+  sessionVersion: 0,
 };
 
 const pendingPayment = {

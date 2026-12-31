@@ -35,6 +35,8 @@ export const createTestDonor = (overrides: CreateTestDonorOverrides = {}) => {
       passwordHash: overrides.passwordHash ?? "test-password-hash",
       donorType: overrides.donorType ?? DonorType.INDIVIDUAL,
       ...(overrides.refreshToken !== undefined && { refreshToken: overrides.refreshToken }),
+      ...(overrides.emailVerifiedAt !== undefined && { emailVerifiedAt: overrides.emailVerifiedAt }),
+      ...(overrides.sessionVersion !== undefined && { sessionVersion: overrides.sessionVersion }),
       ...(overrides.notes !== undefined && { notes: overrides.notes }),
     },
     include: {
@@ -43,10 +45,11 @@ export const createTestDonor = (overrides: CreateTestDonorOverrides = {}) => {
   });
 };
 
-export const createTestDonorAccessToken = (donor: { id: bigint }) =>
+export const createTestDonorAccessToken = (donor: { id: bigint; sessionVersion: number }) =>
   signAccessToken({
     sub: donor.id.toString(),
     principalType: PrincipalType.DONOR,
+    sessionVersion: donor.sessionVersion,
   });
 
 export const createTestDonorAccount = (

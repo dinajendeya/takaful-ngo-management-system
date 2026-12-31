@@ -1,7 +1,7 @@
 import { prisma } from "../../../lib/prisma.js";
 import type { Prisma } from "../../../generated/prisma/client.js";
 
-type DbClient = Prisma.TransactionClient | typeof prisma;
+import type { DbClient } from "../../../common/types/db-client.type.js";
 
 export const findByEmail = async (email: string, db: DbClient = prisma) =>
   db.donor.findUnique({ where: { email } });
@@ -23,7 +23,12 @@ export const create = async (data: {
 
 export const updateAuth = async (
   id: bigint,
-  data: { refreshToken?: string | null; passwordHash?: string },
+  data: {
+    refreshToken?: string | null;
+    passwordHash?: string;
+    sessionVersion?: Prisma.DonorUpdateInput["sessionVersion"];
+    emailVerifiedAt?: Date | null;
+  },
   db: DbClient = prisma,
 ) =>
   db.donor.update({

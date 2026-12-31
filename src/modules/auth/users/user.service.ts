@@ -18,6 +18,13 @@ import {
   assertCanViewUser,
   getVisibleUserRoles,
 } from "./user.policy.js";
+import {
+  VerificationPrincipalType,
+  VerificationTokenPurpose,
+} from "../../../generated/prisma/enums.js";
+import { issueVerificationToken } from "../../../common/verification/verification-token.service.js";
+import * as verificationTokenRepository from "../../../common/verification/verification-token.repository.js";
+import { emailService } from "../../../common/email/email.service.js";
 
 const createTemporaryPassword = () => `${randomBytes(24).toString("base64url")}Aa1!`;
 
@@ -70,21 +77,31 @@ export const findUserById = async (id: string) =>
 
 export const createUser = async (data: CreateUserDto, actor: AuthUser) => {
   assertCanCreateUser(actor, data.role);
-  if (await userRepository.findByEmail(data.email)) {
+  const normalizedEmail = data.email.trim().toLowerCase();
+  if (await userRepository.findByEmail(normalizedEmail)) {
     throw new AppError("User with this email already exists", 409);
   }
 
   const temporaryPassword = createTemporaryPassword();
   const passwordHash = await hashPassword(temporaryPassword);
+  let rawVerificationToken: string | null = null;
   const user = await prisma.$transaction(async (tx) => {
     const { branchId, ...userData } = data;
     const branchIdParsed = branchId === undefined ? undefined : parseId(branchId);
     await validateBranchAssignment(tx, data.role, branchIdParsed);
     const newUser = await userRepository.create({
       ...userData,
+      email: normalizedEmail,
       ...(branchIdParsed !== undefined && { branchId: branchIdParsed }),
       passwordHash,
     }, tx);
+    rawVerificationToken = await issueVerificationToken(
+      VerificationPrincipalType.USER,
+      VerificationTokenPurpose.EMAIL_VERIFICATION,
+      newUser.email,
+      newUser.id,
+      tx,
+    );
     await recordAudit({
       userId: parseId(actor.sub),
       principalType: actor.principalType,
@@ -96,54 +113,101 @@ export const createUser = async (data: CreateUserDto, actor: AuthUser) => {
     }, tx);
     return newUser;
   });
+  if (rawVerificationToken) {
+    await emailService.sendEmailVerificationEmail(user.email, rawVerificationToken);
+  }
   return { ...user, temporaryPassword };
 };
 
 export const updateUser = async (id: string, data: UpdateUserDto, actor: AuthUser) => {
   const userId = parseId(id);
-  return prisma.$transaction(async (tx) => {
+  let rawVerificationToken: string | null = null;
+  let oldEmail: string | null = null;
+  let newEmail: string | null = null;
+  const normalizedData = data.email
+    ? { ...data, email: data.email.trim().toLowerCase() }
+    : data;
+  const newUser = await prisma.$transaction(async (tx) => {
     const oldUser = await tx.user.findUnique({
       where: { id: userId },
-      select: { role: true, branchId: true },
+      select: { role: true, branchId: true, email: true, emailVerifiedAt: true },
     });
     if (!oldUser) throw new AppError("User not found", 404);
-    assertCanUpdateUser(actor, oldUser.role, data);
-    const requestedBranchId = data.branchId === undefined
+    assertCanUpdateUser(actor, oldUser.role, normalizedData);
+    const requestedBranchId = normalizedData.branchId === undefined
       ? undefined
-      : data.branchId === null
+      : normalizedData.branchId === null
         ? null
-        : parseId(data.branchId);
-    const updatedRole = data.role ?? oldUser.role;
+        : parseId(normalizedData.branchId);
+    const updatedRole = normalizedData.role ?? oldUser.role;
     const updatedBranchId = requestedBranchId === undefined
       ? oldUser.branchId
       : requestedBranchId;
+    const emailChanged = normalizedData.email !== undefined && normalizedData.email !== oldUser.email;
+    const sessionChanged =
+      updatedRole !== oldUser.role
+      || updatedBranchId !== oldUser.branchId
+      || emailChanged;
     await validateBranchAssignment(tx, updatedRole, updatedBranchId);
-    if (data.email) {
+    if (normalizedData.email) {
       const existing = await tx.user.findUnique({
-        where: { email: data.email },
+        where: { email: normalizedData.email },
         select: { id: true },
       });
       if (existing && existing.id !== userId) {
         throw new AppError("User with this email already exists", 409);
       }
     }
-    const { branchId: _branchId, ...userData } = data;
-    const newUser = await userRepository.updateProfile(userId, {
+    const { branchId: _branchId, ...userData } = normalizedData;
+    const updatedUser = await userRepository.updateProfile(userId, {
       ...userData,
       ...(requestedBranchId !== undefined && { branchId: requestedBranchId }),
+      ...(emailChanged && { emailVerifiedAt: null }),
+      ...(sessionChanged && {
+        refreshToken: null,
+        sessionVersion: { increment: 1 },
+      }),
     }, tx);
+    if (emailChanged) {
+      await verificationTokenRepository.invalidateUnused(
+        VerificationPrincipalType.USER,
+        VerificationTokenPurpose.PASSWORD_RESET,
+        userId,
+        tx,
+      );
+      await verificationTokenRepository.invalidateUnused(
+        VerificationPrincipalType.USER,
+        VerificationTokenPurpose.EMAIL_VERIFICATION,
+        userId,
+        tx,
+      );
+      rawVerificationToken = await issueVerificationToken(
+        VerificationPrincipalType.USER,
+        VerificationTokenPurpose.EMAIL_VERIFICATION,
+        updatedUser.email,
+        userId,
+        tx,
+      );
+      oldEmail = oldUser.email;
+      newEmail = updatedUser.email;
+    }
     await recordAudit({
       userId: parseId(actor.sub),
       principalType: actor.principalType,
       action: AuditAction.UPDATE,
       entityType: AuditEntityType.USER,
       entityId: userId,
-      branchId: newUser.branchId,
+      branchId: updatedUser.branchId,
       oldValues: oldUser,
-      newValues: newUser,
+      newValues: updatedUser,
     }, tx);
-    return newUser;
+    return updatedUser;
   });
+  if (oldEmail) await emailService.sendEmailChangedEmail(oldEmail);
+  if (newEmail && rawVerificationToken) {
+    await emailService.sendEmailVerificationEmail(newEmail, rawVerificationToken);
+  }
+  return newUser;
 };
 
 export const activateUser = async (id: string, actor: AuthUser) => {

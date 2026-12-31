@@ -29,11 +29,13 @@ export type AggregateUser = {
 export type UserAvgAggregateOutputType = {
   id: number | null
   branchId: number | null
+  sessionVersion: number | null
 }
 
 export type UserSumAggregateOutputType = {
   id: bigint | null
   branchId: bigint | null
+  sessionVersion: number | null
 }
 
 export type UserMinAggregateOutputType = {
@@ -41,8 +43,10 @@ export type UserMinAggregateOutputType = {
   branchId: bigint | null
   fullName: string | null
   email: string | null
+  emailVerifiedAt: Date | null
   passwordHash: string | null
   refreshToken: string | null
+  sessionVersion: number | null
   role: $Enums.UserRole | null
   phone: string | null
   avatarUrl: string | null
@@ -58,8 +62,10 @@ export type UserMaxAggregateOutputType = {
   branchId: bigint | null
   fullName: string | null
   email: string | null
+  emailVerifiedAt: Date | null
   passwordHash: string | null
   refreshToken: string | null
+  sessionVersion: number | null
   role: $Enums.UserRole | null
   phone: string | null
   avatarUrl: string | null
@@ -75,8 +81,10 @@ export type UserCountAggregateOutputType = {
   branchId: number
   fullName: number
   email: number
+  emailVerifiedAt: number
   passwordHash: number
   refreshToken: number
+  sessionVersion: number
   role: number
   phone: number
   avatarUrl: number
@@ -92,11 +100,13 @@ export type UserCountAggregateOutputType = {
 export type UserAvgAggregateInputType = {
   id?: true
   branchId?: true
+  sessionVersion?: true
 }
 
 export type UserSumAggregateInputType = {
   id?: true
   branchId?: true
+  sessionVersion?: true
 }
 
 export type UserMinAggregateInputType = {
@@ -104,8 +114,10 @@ export type UserMinAggregateInputType = {
   branchId?: true
   fullName?: true
   email?: true
+  emailVerifiedAt?: true
   passwordHash?: true
   refreshToken?: true
+  sessionVersion?: true
   role?: true
   phone?: true
   avatarUrl?: true
@@ -121,8 +133,10 @@ export type UserMaxAggregateInputType = {
   branchId?: true
   fullName?: true
   email?: true
+  emailVerifiedAt?: true
   passwordHash?: true
   refreshToken?: true
+  sessionVersion?: true
   role?: true
   phone?: true
   avatarUrl?: true
@@ -138,8 +152,10 @@ export type UserCountAggregateInputType = {
   branchId?: true
   fullName?: true
   email?: true
+  emailVerifiedAt?: true
   passwordHash?: true
   refreshToken?: true
+  sessionVersion?: true
   role?: true
   phone?: true
   avatarUrl?: true
@@ -242,8 +258,10 @@ export type UserGroupByOutputType = {
   branchId: bigint | null
   fullName: string
   email: string
+  emailVerifiedAt: Date | null
   passwordHash: string
   refreshToken: string | null
+  sessionVersion: number
   role: $Enums.UserRole
   phone: string | null
   avatarUrl: string | null
@@ -282,8 +300,10 @@ export type UserWhereInput = {
   branchId?: Prisma.BigIntNullableFilter<"User"> | bigint | number | null
   fullName?: Prisma.StringFilter<"User"> | string
   email?: Prisma.StringFilter<"User"> | string
+  emailVerifiedAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
   passwordHash?: Prisma.StringFilter<"User"> | string
   refreshToken?: Prisma.StringNullableFilter<"User"> | string | null
+  sessionVersion?: Prisma.IntFilter<"User"> | number
   role?: Prisma.EnumUserRoleFilter<"User"> | $Enums.UserRole
   phone?: Prisma.StringNullableFilter<"User"> | string | null
   avatarUrl?: Prisma.StringNullableFilter<"User"> | string | null
@@ -312,6 +332,7 @@ export type UserWhereInput = {
   salaryRecords?: Prisma.UserSalaryListRelationFilter
   createdSalaries?: Prisma.UserSalaryListRelationFilter
   salaryPaymentsCreated?: Prisma.SalaryPaymentListRelationFilter
+  verificationTokens?: Prisma.VerificationTokenListRelationFilter
 }
 
 export type UserOrderByWithRelationInput = {
@@ -319,8 +340,10 @@ export type UserOrderByWithRelationInput = {
   branchId?: Prisma.SortOrderInput | Prisma.SortOrder
   fullName?: Prisma.SortOrder
   email?: Prisma.SortOrder
+  emailVerifiedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   passwordHash?: Prisma.SortOrder
   refreshToken?: Prisma.SortOrderInput | Prisma.SortOrder
+  sessionVersion?: Prisma.SortOrder
   role?: Prisma.SortOrder
   phone?: Prisma.SortOrderInput | Prisma.SortOrder
   avatarUrl?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -349,6 +372,7 @@ export type UserOrderByWithRelationInput = {
   salaryRecords?: Prisma.UserSalaryOrderByRelationAggregateInput
   createdSalaries?: Prisma.UserSalaryOrderByRelationAggregateInput
   salaryPaymentsCreated?: Prisma.SalaryPaymentOrderByRelationAggregateInput
+  verificationTokens?: Prisma.VerificationTokenOrderByRelationAggregateInput
 }
 
 export type UserWhereUniqueInput = Prisma.AtLeast<{
@@ -360,7 +384,9 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   NOT?: Prisma.UserWhereInput | Prisma.UserWhereInput[]
   branchId?: Prisma.BigIntNullableFilter<"User"> | bigint | number | null
   fullName?: Prisma.StringFilter<"User"> | string
+  emailVerifiedAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
   passwordHash?: Prisma.StringFilter<"User"> | string
+  sessionVersion?: Prisma.IntFilter<"User"> | number
   role?: Prisma.EnumUserRoleFilter<"User"> | $Enums.UserRole
   phone?: Prisma.StringNullableFilter<"User"> | string | null
   avatarUrl?: Prisma.StringNullableFilter<"User"> | string | null
@@ -389,6 +415,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   salaryRecords?: Prisma.UserSalaryListRelationFilter
   createdSalaries?: Prisma.UserSalaryListRelationFilter
   salaryPaymentsCreated?: Prisma.SalaryPaymentListRelationFilter
+  verificationTokens?: Prisma.VerificationTokenListRelationFilter
 }, "id" | "email" | "refreshToken">
 
 export type UserOrderByWithAggregationInput = {
@@ -396,8 +423,10 @@ export type UserOrderByWithAggregationInput = {
   branchId?: Prisma.SortOrderInput | Prisma.SortOrder
   fullName?: Prisma.SortOrder
   email?: Prisma.SortOrder
+  emailVerifiedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   passwordHash?: Prisma.SortOrder
   refreshToken?: Prisma.SortOrderInput | Prisma.SortOrder
+  sessionVersion?: Prisma.SortOrder
   role?: Prisma.SortOrder
   phone?: Prisma.SortOrderInput | Prisma.SortOrder
   avatarUrl?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -421,8 +450,10 @@ export type UserScalarWhereWithAggregatesInput = {
   branchId?: Prisma.BigIntNullableWithAggregatesFilter<"User"> | bigint | number | null
   fullName?: Prisma.StringWithAggregatesFilter<"User"> | string
   email?: Prisma.StringWithAggregatesFilter<"User"> | string
+  emailVerifiedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"User"> | Date | string | null
   passwordHash?: Prisma.StringWithAggregatesFilter<"User"> | string
   refreshToken?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
+  sessionVersion?: Prisma.IntWithAggregatesFilter<"User"> | number
   role?: Prisma.EnumUserRoleWithAggregatesFilter<"User"> | $Enums.UserRole
   phone?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
   avatarUrl?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
@@ -437,8 +468,10 @@ export type UserCreateInput = {
   id?: bigint | number
   fullName: string
   email: string
+  emailVerifiedAt?: Date | string | null
   passwordHash: string
   refreshToken?: string | null
+  sessionVersion?: number
   role: $Enums.UserRole
   phone?: string | null
   avatarUrl?: string | null
@@ -467,6 +500,7 @@ export type UserCreateInput = {
   salaryRecords?: Prisma.UserSalaryCreateNestedManyWithoutUserInput
   createdSalaries?: Prisma.UserSalaryCreateNestedManyWithoutCreatedByInput
   salaryPaymentsCreated?: Prisma.SalaryPaymentCreateNestedManyWithoutCreatedByInput
+  verificationTokens?: Prisma.VerificationTokenCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateInput = {
@@ -474,8 +508,10 @@ export type UserUncheckedCreateInput = {
   branchId?: bigint | number | null
   fullName: string
   email: string
+  emailVerifiedAt?: Date | string | null
   passwordHash: string
   refreshToken?: string | null
+  sessionVersion?: number
   role: $Enums.UserRole
   phone?: string | null
   avatarUrl?: string | null
@@ -503,14 +539,17 @@ export type UserUncheckedCreateInput = {
   salaryRecords?: Prisma.UserSalaryUncheckedCreateNestedManyWithoutUserInput
   createdSalaries?: Prisma.UserSalaryUncheckedCreateNestedManyWithoutCreatedByInput
   salaryPaymentsCreated?: Prisma.SalaryPaymentUncheckedCreateNestedManyWithoutCreatedByInput
+  verificationTokens?: Prisma.VerificationTokenUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserUpdateInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   fullName?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -539,6 +578,7 @@ export type UserUpdateInput = {
   salaryRecords?: Prisma.UserSalaryUpdateManyWithoutUserNestedInput
   createdSalaries?: Prisma.UserSalaryUpdateManyWithoutCreatedByNestedInput
   salaryPaymentsCreated?: Prisma.SalaryPaymentUpdateManyWithoutCreatedByNestedInput
+  verificationTokens?: Prisma.VerificationTokenUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateInput = {
@@ -546,8 +586,10 @@ export type UserUncheckedUpdateInput = {
   branchId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   fullName?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -575,6 +617,7 @@ export type UserUncheckedUpdateInput = {
   salaryRecords?: Prisma.UserSalaryUncheckedUpdateManyWithoutUserNestedInput
   createdSalaries?: Prisma.UserSalaryUncheckedUpdateManyWithoutCreatedByNestedInput
   salaryPaymentsCreated?: Prisma.SalaryPaymentUncheckedUpdateManyWithoutCreatedByNestedInput
+  verificationTokens?: Prisma.VerificationTokenUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateManyInput = {
@@ -582,8 +625,10 @@ export type UserCreateManyInput = {
   branchId?: bigint | number | null
   fullName: string
   email: string
+  emailVerifiedAt?: Date | string | null
   passwordHash: string
   refreshToken?: string | null
+  sessionVersion?: number
   role: $Enums.UserRole
   phone?: string | null
   avatarUrl?: string | null
@@ -598,8 +643,10 @@ export type UserUpdateManyMutationInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   fullName?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -615,8 +662,10 @@ export type UserUncheckedUpdateManyInput = {
   branchId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   fullName?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -642,8 +691,10 @@ export type UserCountOrderByAggregateInput = {
   branchId?: Prisma.SortOrder
   fullName?: Prisma.SortOrder
   email?: Prisma.SortOrder
+  emailVerifiedAt?: Prisma.SortOrder
   passwordHash?: Prisma.SortOrder
   refreshToken?: Prisma.SortOrder
+  sessionVersion?: Prisma.SortOrder
   role?: Prisma.SortOrder
   phone?: Prisma.SortOrder
   avatarUrl?: Prisma.SortOrder
@@ -657,6 +708,7 @@ export type UserCountOrderByAggregateInput = {
 export type UserAvgOrderByAggregateInput = {
   id?: Prisma.SortOrder
   branchId?: Prisma.SortOrder
+  sessionVersion?: Prisma.SortOrder
 }
 
 export type UserMaxOrderByAggregateInput = {
@@ -664,8 +716,10 @@ export type UserMaxOrderByAggregateInput = {
   branchId?: Prisma.SortOrder
   fullName?: Prisma.SortOrder
   email?: Prisma.SortOrder
+  emailVerifiedAt?: Prisma.SortOrder
   passwordHash?: Prisma.SortOrder
   refreshToken?: Prisma.SortOrder
+  sessionVersion?: Prisma.SortOrder
   role?: Prisma.SortOrder
   phone?: Prisma.SortOrder
   avatarUrl?: Prisma.SortOrder
@@ -681,8 +735,10 @@ export type UserMinOrderByAggregateInput = {
   branchId?: Prisma.SortOrder
   fullName?: Prisma.SortOrder
   email?: Prisma.SortOrder
+  emailVerifiedAt?: Prisma.SortOrder
   passwordHash?: Prisma.SortOrder
   refreshToken?: Prisma.SortOrder
+  sessionVersion?: Prisma.SortOrder
   role?: Prisma.SortOrder
   phone?: Prisma.SortOrder
   avatarUrl?: Prisma.SortOrder
@@ -696,16 +752,17 @@ export type UserMinOrderByAggregateInput = {
 export type UserSumOrderByAggregateInput = {
   id?: Prisma.SortOrder
   branchId?: Prisma.SortOrder
-}
-
-export type UserScalarRelationFilter = {
-  is?: Prisma.UserWhereInput
-  isNot?: Prisma.UserWhereInput
+  sessionVersion?: Prisma.SortOrder
 }
 
 export type UserNullableScalarRelationFilter = {
   is?: Prisma.UserWhereInput | null
   isNot?: Prisma.UserWhereInput | null
+}
+
+export type UserScalarRelationFilter = {
+  is?: Prisma.UserWhereInput
+  isNot?: Prisma.UserWhereInput
 }
 
 export type UserCreateNestedManyWithoutBranchInput = {
@@ -750,12 +807,20 @@ export type UserUncheckedUpdateManyWithoutBranchNestedInput = {
   deleteMany?: Prisma.UserScalarWhereInput | Prisma.UserScalarWhereInput[]
 }
 
-export type EnumUserRoleFieldUpdateOperationsInput = {
-  set?: $Enums.UserRole
-}
-
 export type NullableDateTimeFieldUpdateOperationsInput = {
   set?: Date | string | null
+}
+
+export type IntFieldUpdateOperationsInput = {
+  set?: number
+  increment?: number
+  decrement?: number
+  multiply?: number
+  divide?: number
+}
+
+export type EnumUserRoleFieldUpdateOperationsInput = {
+  set?: $Enums.UserRole
 }
 
 export type NullableBigIntFieldUpdateOperationsInput = {
@@ -764,6 +829,22 @@ export type NullableBigIntFieldUpdateOperationsInput = {
   decrement?: bigint | number
   multiply?: bigint | number
   divide?: bigint | number
+}
+
+export type UserCreateNestedOneWithoutVerificationTokensInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutVerificationTokensInput, Prisma.UserUncheckedCreateWithoutVerificationTokensInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutVerificationTokensInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneWithoutVerificationTokensNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutVerificationTokensInput, Prisma.UserUncheckedCreateWithoutVerificationTokensInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutVerificationTokensInput
+  upsert?: Prisma.UserUpsertWithoutVerificationTokensInput
+  disconnect?: Prisma.UserWhereInput | boolean
+  delete?: Prisma.UserWhereInput | boolean
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutVerificationTokensInput, Prisma.UserUpdateWithoutVerificationTokensInput>, Prisma.UserUncheckedUpdateWithoutVerificationTokensInput>
 }
 
 export type UserCreateNestedOneWithoutCreatedFamiliesInput = {
@@ -1044,8 +1125,10 @@ export type UserCreateWithoutBranchInput = {
   id?: bigint | number
   fullName: string
   email: string
+  emailVerifiedAt?: Date | string | null
   passwordHash: string
   refreshToken?: string | null
+  sessionVersion?: number
   role: $Enums.UserRole
   phone?: string | null
   avatarUrl?: string | null
@@ -1073,14 +1156,17 @@ export type UserCreateWithoutBranchInput = {
   salaryRecords?: Prisma.UserSalaryCreateNestedManyWithoutUserInput
   createdSalaries?: Prisma.UserSalaryCreateNestedManyWithoutCreatedByInput
   salaryPaymentsCreated?: Prisma.SalaryPaymentCreateNestedManyWithoutCreatedByInput
+  verificationTokens?: Prisma.VerificationTokenCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutBranchInput = {
   id?: bigint | number
   fullName: string
   email: string
+  emailVerifiedAt?: Date | string | null
   passwordHash: string
   refreshToken?: string | null
+  sessionVersion?: number
   role: $Enums.UserRole
   phone?: string | null
   avatarUrl?: string | null
@@ -1108,6 +1194,7 @@ export type UserUncheckedCreateWithoutBranchInput = {
   salaryRecords?: Prisma.UserSalaryUncheckedCreateNestedManyWithoutUserInput
   createdSalaries?: Prisma.UserSalaryUncheckedCreateNestedManyWithoutCreatedByInput
   salaryPaymentsCreated?: Prisma.SalaryPaymentUncheckedCreateNestedManyWithoutCreatedByInput
+  verificationTokens?: Prisma.VerificationTokenUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutBranchInput = {
@@ -1144,8 +1231,10 @@ export type UserScalarWhereInput = {
   branchId?: Prisma.BigIntNullableFilter<"User"> | bigint | number | null
   fullName?: Prisma.StringFilter<"User"> | string
   email?: Prisma.StringFilter<"User"> | string
+  emailVerifiedAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
   passwordHash?: Prisma.StringFilter<"User"> | string
   refreshToken?: Prisma.StringNullableFilter<"User"> | string | null
+  sessionVersion?: Prisma.IntFilter<"User"> | number
   role?: Prisma.EnumUserRoleFilter<"User"> | $Enums.UserRole
   phone?: Prisma.StringNullableFilter<"User"> | string | null
   avatarUrl?: Prisma.StringNullableFilter<"User"> | string | null
@@ -1156,12 +1245,182 @@ export type UserScalarWhereInput = {
   updatedAt?: Prisma.DateTimeFilter<"User"> | Date | string
 }
 
+export type UserCreateWithoutVerificationTokensInput = {
+  id?: bigint | number
+  fullName: string
+  email: string
+  emailVerifiedAt?: Date | string | null
+  passwordHash: string
+  refreshToken?: string | null
+  sessionVersion?: number
+  role: $Enums.UserRole
+  phone?: string | null
+  avatarUrl?: string | null
+  isActive?: boolean
+  mustChangePassword?: boolean
+  lastLoginAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  branch?: Prisma.BranchCreateNestedOneWithoutUsersInput
+  createdFamilies?: Prisma.FamilyCreateNestedManyWithoutCreatedByInput
+  verifiedFamilies?: Prisma.FamilyCreateNestedManyWithoutVerifiedByInput
+  createdFamilyMembers?: Prisma.FamilyMemberCreateNestedManyWithoutCreatedByInput
+  assessments?: Prisma.FamilyAssessmentCreateNestedManyWithoutAssessedByInput
+  reviewedFamilyRequests?: Prisma.FamilyRequestCreateNestedManyWithoutReviewedByInput
+  reviewedVolunteers?: Prisma.VolunteerCreateNestedManyWithoutReviewedByInput
+  assignedVolunteerAssignments?: Prisma.VolunteerAssignmentCreateNestedManyWithoutAssignedByInput
+  createdInventories?: Prisma.InventoryCreateNestedManyWithoutCreatedByInput
+  createdParcelTemplates?: Prisma.ParcelTemplateCreateNestedManyWithoutCreatedByInput
+  createdProjects?: Prisma.ProjectCreateNestedManyWithoutCreatedByInput
+  managedProjects?: Prisma.ProjectCreateNestedManyWithoutProjectManagerInput
+  distributions?: Prisma.DistributionCreateNestedManyWithoutDistributedByInput
+  financialTransactions?: Prisma.FinancialTransactionCreateNestedManyWithoutCreatedByInput
+  createdProjectExpenses?: Prisma.ProjectExpenseCreateNestedManyWithoutCreatedByInput
+  inventoryTransactions?: Prisma.InventoryTransactionCreateNestedManyWithoutCreatedByInput
+  createdExpenses?: Prisma.ExpenseCreateNestedManyWithoutCreatedByInput
+  salaryRecords?: Prisma.UserSalaryCreateNestedManyWithoutUserInput
+  createdSalaries?: Prisma.UserSalaryCreateNestedManyWithoutCreatedByInput
+  salaryPaymentsCreated?: Prisma.SalaryPaymentCreateNestedManyWithoutCreatedByInput
+}
+
+export type UserUncheckedCreateWithoutVerificationTokensInput = {
+  id?: bigint | number
+  branchId?: bigint | number | null
+  fullName: string
+  email: string
+  emailVerifiedAt?: Date | string | null
+  passwordHash: string
+  refreshToken?: string | null
+  sessionVersion?: number
+  role: $Enums.UserRole
+  phone?: string | null
+  avatarUrl?: string | null
+  isActive?: boolean
+  mustChangePassword?: boolean
+  lastLoginAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  createdFamilies?: Prisma.FamilyUncheckedCreateNestedManyWithoutCreatedByInput
+  verifiedFamilies?: Prisma.FamilyUncheckedCreateNestedManyWithoutVerifiedByInput
+  createdFamilyMembers?: Prisma.FamilyMemberUncheckedCreateNestedManyWithoutCreatedByInput
+  assessments?: Prisma.FamilyAssessmentUncheckedCreateNestedManyWithoutAssessedByInput
+  reviewedFamilyRequests?: Prisma.FamilyRequestUncheckedCreateNestedManyWithoutReviewedByInput
+  reviewedVolunteers?: Prisma.VolunteerUncheckedCreateNestedManyWithoutReviewedByInput
+  assignedVolunteerAssignments?: Prisma.VolunteerAssignmentUncheckedCreateNestedManyWithoutAssignedByInput
+  createdInventories?: Prisma.InventoryUncheckedCreateNestedManyWithoutCreatedByInput
+  createdParcelTemplates?: Prisma.ParcelTemplateUncheckedCreateNestedManyWithoutCreatedByInput
+  createdProjects?: Prisma.ProjectUncheckedCreateNestedManyWithoutCreatedByInput
+  managedProjects?: Prisma.ProjectUncheckedCreateNestedManyWithoutProjectManagerInput
+  distributions?: Prisma.DistributionUncheckedCreateNestedManyWithoutDistributedByInput
+  financialTransactions?: Prisma.FinancialTransactionUncheckedCreateNestedManyWithoutCreatedByInput
+  createdProjectExpenses?: Prisma.ProjectExpenseUncheckedCreateNestedManyWithoutCreatedByInput
+  inventoryTransactions?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutCreatedByInput
+  createdExpenses?: Prisma.ExpenseUncheckedCreateNestedManyWithoutCreatedByInput
+  salaryRecords?: Prisma.UserSalaryUncheckedCreateNestedManyWithoutUserInput
+  createdSalaries?: Prisma.UserSalaryUncheckedCreateNestedManyWithoutCreatedByInput
+  salaryPaymentsCreated?: Prisma.SalaryPaymentUncheckedCreateNestedManyWithoutCreatedByInput
+}
+
+export type UserCreateOrConnectWithoutVerificationTokensInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutVerificationTokensInput, Prisma.UserUncheckedCreateWithoutVerificationTokensInput>
+}
+
+export type UserUpsertWithoutVerificationTokensInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutVerificationTokensInput, Prisma.UserUncheckedUpdateWithoutVerificationTokensInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutVerificationTokensInput, Prisma.UserUncheckedCreateWithoutVerificationTokensInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutVerificationTokensInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutVerificationTokensInput, Prisma.UserUncheckedUpdateWithoutVerificationTokensInput>
+}
+
+export type UserUpdateWithoutVerificationTokensInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  fullName?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  branch?: Prisma.BranchUpdateOneWithoutUsersNestedInput
+  createdFamilies?: Prisma.FamilyUpdateManyWithoutCreatedByNestedInput
+  verifiedFamilies?: Prisma.FamilyUpdateManyWithoutVerifiedByNestedInput
+  createdFamilyMembers?: Prisma.FamilyMemberUpdateManyWithoutCreatedByNestedInput
+  assessments?: Prisma.FamilyAssessmentUpdateManyWithoutAssessedByNestedInput
+  reviewedFamilyRequests?: Prisma.FamilyRequestUpdateManyWithoutReviewedByNestedInput
+  reviewedVolunteers?: Prisma.VolunteerUpdateManyWithoutReviewedByNestedInput
+  assignedVolunteerAssignments?: Prisma.VolunteerAssignmentUpdateManyWithoutAssignedByNestedInput
+  createdInventories?: Prisma.InventoryUpdateManyWithoutCreatedByNestedInput
+  createdParcelTemplates?: Prisma.ParcelTemplateUpdateManyWithoutCreatedByNestedInput
+  createdProjects?: Prisma.ProjectUpdateManyWithoutCreatedByNestedInput
+  managedProjects?: Prisma.ProjectUpdateManyWithoutProjectManagerNestedInput
+  distributions?: Prisma.DistributionUpdateManyWithoutDistributedByNestedInput
+  financialTransactions?: Prisma.FinancialTransactionUpdateManyWithoutCreatedByNestedInput
+  createdProjectExpenses?: Prisma.ProjectExpenseUpdateManyWithoutCreatedByNestedInput
+  inventoryTransactions?: Prisma.InventoryTransactionUpdateManyWithoutCreatedByNestedInput
+  createdExpenses?: Prisma.ExpenseUpdateManyWithoutCreatedByNestedInput
+  salaryRecords?: Prisma.UserSalaryUpdateManyWithoutUserNestedInput
+  createdSalaries?: Prisma.UserSalaryUpdateManyWithoutCreatedByNestedInput
+  salaryPaymentsCreated?: Prisma.SalaryPaymentUpdateManyWithoutCreatedByNestedInput
+}
+
+export type UserUncheckedUpdateWithoutVerificationTokensInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  branchId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  fullName?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdFamilies?: Prisma.FamilyUncheckedUpdateManyWithoutCreatedByNestedInput
+  verifiedFamilies?: Prisma.FamilyUncheckedUpdateManyWithoutVerifiedByNestedInput
+  createdFamilyMembers?: Prisma.FamilyMemberUncheckedUpdateManyWithoutCreatedByNestedInput
+  assessments?: Prisma.FamilyAssessmentUncheckedUpdateManyWithoutAssessedByNestedInput
+  reviewedFamilyRequests?: Prisma.FamilyRequestUncheckedUpdateManyWithoutReviewedByNestedInput
+  reviewedVolunteers?: Prisma.VolunteerUncheckedUpdateManyWithoutReviewedByNestedInput
+  assignedVolunteerAssignments?: Prisma.VolunteerAssignmentUncheckedUpdateManyWithoutAssignedByNestedInput
+  createdInventories?: Prisma.InventoryUncheckedUpdateManyWithoutCreatedByNestedInput
+  createdParcelTemplates?: Prisma.ParcelTemplateUncheckedUpdateManyWithoutCreatedByNestedInput
+  createdProjects?: Prisma.ProjectUncheckedUpdateManyWithoutCreatedByNestedInput
+  managedProjects?: Prisma.ProjectUncheckedUpdateManyWithoutProjectManagerNestedInput
+  distributions?: Prisma.DistributionUncheckedUpdateManyWithoutDistributedByNestedInput
+  financialTransactions?: Prisma.FinancialTransactionUncheckedUpdateManyWithoutCreatedByNestedInput
+  createdProjectExpenses?: Prisma.ProjectExpenseUncheckedUpdateManyWithoutCreatedByNestedInput
+  inventoryTransactions?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutCreatedByNestedInput
+  createdExpenses?: Prisma.ExpenseUncheckedUpdateManyWithoutCreatedByNestedInput
+  salaryRecords?: Prisma.UserSalaryUncheckedUpdateManyWithoutUserNestedInput
+  createdSalaries?: Prisma.UserSalaryUncheckedUpdateManyWithoutCreatedByNestedInput
+  salaryPaymentsCreated?: Prisma.SalaryPaymentUncheckedUpdateManyWithoutCreatedByNestedInput
+}
+
 export type UserCreateWithoutCreatedFamiliesInput = {
   id?: bigint | number
   fullName: string
   email: string
+  emailVerifiedAt?: Date | string | null
   passwordHash: string
   refreshToken?: string | null
+  sessionVersion?: number
   role: $Enums.UserRole
   phone?: string | null
   avatarUrl?: string | null
@@ -1189,6 +1448,7 @@ export type UserCreateWithoutCreatedFamiliesInput = {
   salaryRecords?: Prisma.UserSalaryCreateNestedManyWithoutUserInput
   createdSalaries?: Prisma.UserSalaryCreateNestedManyWithoutCreatedByInput
   salaryPaymentsCreated?: Prisma.SalaryPaymentCreateNestedManyWithoutCreatedByInput
+  verificationTokens?: Prisma.VerificationTokenCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutCreatedFamiliesInput = {
@@ -1196,8 +1456,10 @@ export type UserUncheckedCreateWithoutCreatedFamiliesInput = {
   branchId?: bigint | number | null
   fullName: string
   email: string
+  emailVerifiedAt?: Date | string | null
   passwordHash: string
   refreshToken?: string | null
+  sessionVersion?: number
   role: $Enums.UserRole
   phone?: string | null
   avatarUrl?: string | null
@@ -1224,6 +1486,7 @@ export type UserUncheckedCreateWithoutCreatedFamiliesInput = {
   salaryRecords?: Prisma.UserSalaryUncheckedCreateNestedManyWithoutUserInput
   createdSalaries?: Prisma.UserSalaryUncheckedCreateNestedManyWithoutCreatedByInput
   salaryPaymentsCreated?: Prisma.SalaryPaymentUncheckedCreateNestedManyWithoutCreatedByInput
+  verificationTokens?: Prisma.VerificationTokenUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutCreatedFamiliesInput = {
@@ -1235,8 +1498,10 @@ export type UserCreateWithoutVerifiedFamiliesInput = {
   id?: bigint | number
   fullName: string
   email: string
+  emailVerifiedAt?: Date | string | null
   passwordHash: string
   refreshToken?: string | null
+  sessionVersion?: number
   role: $Enums.UserRole
   phone?: string | null
   avatarUrl?: string | null
@@ -1264,6 +1529,7 @@ export type UserCreateWithoutVerifiedFamiliesInput = {
   salaryRecords?: Prisma.UserSalaryCreateNestedManyWithoutUserInput
   createdSalaries?: Prisma.UserSalaryCreateNestedManyWithoutCreatedByInput
   salaryPaymentsCreated?: Prisma.SalaryPaymentCreateNestedManyWithoutCreatedByInput
+  verificationTokens?: Prisma.VerificationTokenCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutVerifiedFamiliesInput = {
@@ -1271,8 +1537,10 @@ export type UserUncheckedCreateWithoutVerifiedFamiliesInput = {
   branchId?: bigint | number | null
   fullName: string
   email: string
+  emailVerifiedAt?: Date | string | null
   passwordHash: string
   refreshToken?: string | null
+  sessionVersion?: number
   role: $Enums.UserRole
   phone?: string | null
   avatarUrl?: string | null
@@ -1299,6 +1567,7 @@ export type UserUncheckedCreateWithoutVerifiedFamiliesInput = {
   salaryRecords?: Prisma.UserSalaryUncheckedCreateNestedManyWithoutUserInput
   createdSalaries?: Prisma.UserSalaryUncheckedCreateNestedManyWithoutCreatedByInput
   salaryPaymentsCreated?: Prisma.SalaryPaymentUncheckedCreateNestedManyWithoutCreatedByInput
+  verificationTokens?: Prisma.VerificationTokenUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutVerifiedFamiliesInput = {
@@ -1321,8 +1590,10 @@ export type UserUpdateWithoutCreatedFamiliesInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   fullName?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1350,6 +1621,7 @@ export type UserUpdateWithoutCreatedFamiliesInput = {
   salaryRecords?: Prisma.UserSalaryUpdateManyWithoutUserNestedInput
   createdSalaries?: Prisma.UserSalaryUpdateManyWithoutCreatedByNestedInput
   salaryPaymentsCreated?: Prisma.SalaryPaymentUpdateManyWithoutCreatedByNestedInput
+  verificationTokens?: Prisma.VerificationTokenUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCreatedFamiliesInput = {
@@ -1357,8 +1629,10 @@ export type UserUncheckedUpdateWithoutCreatedFamiliesInput = {
   branchId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   fullName?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1385,6 +1659,7 @@ export type UserUncheckedUpdateWithoutCreatedFamiliesInput = {
   salaryRecords?: Prisma.UserSalaryUncheckedUpdateManyWithoutUserNestedInput
   createdSalaries?: Prisma.UserSalaryUncheckedUpdateManyWithoutCreatedByNestedInput
   salaryPaymentsCreated?: Prisma.SalaryPaymentUncheckedUpdateManyWithoutCreatedByNestedInput
+  verificationTokens?: Prisma.VerificationTokenUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutVerifiedFamiliesInput = {
@@ -1402,8 +1677,10 @@ export type UserUpdateWithoutVerifiedFamiliesInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   fullName?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1431,6 +1708,7 @@ export type UserUpdateWithoutVerifiedFamiliesInput = {
   salaryRecords?: Prisma.UserSalaryUpdateManyWithoutUserNestedInput
   createdSalaries?: Prisma.UserSalaryUpdateManyWithoutCreatedByNestedInput
   salaryPaymentsCreated?: Prisma.SalaryPaymentUpdateManyWithoutCreatedByNestedInput
+  verificationTokens?: Prisma.VerificationTokenUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutVerifiedFamiliesInput = {
@@ -1438,8 +1716,10 @@ export type UserUncheckedUpdateWithoutVerifiedFamiliesInput = {
   branchId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   fullName?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1466,14 +1746,17 @@ export type UserUncheckedUpdateWithoutVerifiedFamiliesInput = {
   salaryRecords?: Prisma.UserSalaryUncheckedUpdateManyWithoutUserNestedInput
   createdSalaries?: Prisma.UserSalaryUncheckedUpdateManyWithoutCreatedByNestedInput
   salaryPaymentsCreated?: Prisma.SalaryPaymentUncheckedUpdateManyWithoutCreatedByNestedInput
+  verificationTokens?: Prisma.VerificationTokenUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutCreatedFamilyMembersInput = {
   id?: bigint | number
   fullName: string
   email: string
+  emailVerifiedAt?: Date | string | null
   passwordHash: string
   refreshToken?: string | null
+  sessionVersion?: number
   role: $Enums.UserRole
   phone?: string | null
   avatarUrl?: string | null
@@ -1501,6 +1784,7 @@ export type UserCreateWithoutCreatedFamilyMembersInput = {
   salaryRecords?: Prisma.UserSalaryCreateNestedManyWithoutUserInput
   createdSalaries?: Prisma.UserSalaryCreateNestedManyWithoutCreatedByInput
   salaryPaymentsCreated?: Prisma.SalaryPaymentCreateNestedManyWithoutCreatedByInput
+  verificationTokens?: Prisma.VerificationTokenCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutCreatedFamilyMembersInput = {
@@ -1508,8 +1792,10 @@ export type UserUncheckedCreateWithoutCreatedFamilyMembersInput = {
   branchId?: bigint | number | null
   fullName: string
   email: string
+  emailVerifiedAt?: Date | string | null
   passwordHash: string
   refreshToken?: string | null
+  sessionVersion?: number
   role: $Enums.UserRole
   phone?: string | null
   avatarUrl?: string | null
@@ -1536,6 +1822,7 @@ export type UserUncheckedCreateWithoutCreatedFamilyMembersInput = {
   salaryRecords?: Prisma.UserSalaryUncheckedCreateNestedManyWithoutUserInput
   createdSalaries?: Prisma.UserSalaryUncheckedCreateNestedManyWithoutCreatedByInput
   salaryPaymentsCreated?: Prisma.SalaryPaymentUncheckedCreateNestedManyWithoutCreatedByInput
+  verificationTokens?: Prisma.VerificationTokenUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutCreatedFamilyMembersInput = {
@@ -1558,8 +1845,10 @@ export type UserUpdateWithoutCreatedFamilyMembersInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   fullName?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1587,6 +1876,7 @@ export type UserUpdateWithoutCreatedFamilyMembersInput = {
   salaryRecords?: Prisma.UserSalaryUpdateManyWithoutUserNestedInput
   createdSalaries?: Prisma.UserSalaryUpdateManyWithoutCreatedByNestedInput
   salaryPaymentsCreated?: Prisma.SalaryPaymentUpdateManyWithoutCreatedByNestedInput
+  verificationTokens?: Prisma.VerificationTokenUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCreatedFamilyMembersInput = {
@@ -1594,8 +1884,10 @@ export type UserUncheckedUpdateWithoutCreatedFamilyMembersInput = {
   branchId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   fullName?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1622,14 +1914,17 @@ export type UserUncheckedUpdateWithoutCreatedFamilyMembersInput = {
   salaryRecords?: Prisma.UserSalaryUncheckedUpdateManyWithoutUserNestedInput
   createdSalaries?: Prisma.UserSalaryUncheckedUpdateManyWithoutCreatedByNestedInput
   salaryPaymentsCreated?: Prisma.SalaryPaymentUncheckedUpdateManyWithoutCreatedByNestedInput
+  verificationTokens?: Prisma.VerificationTokenUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutAssessmentsInput = {
   id?: bigint | number
   fullName: string
   email: string
+  emailVerifiedAt?: Date | string | null
   passwordHash: string
   refreshToken?: string | null
+  sessionVersion?: number
   role: $Enums.UserRole
   phone?: string | null
   avatarUrl?: string | null
@@ -1657,6 +1952,7 @@ export type UserCreateWithoutAssessmentsInput = {
   salaryRecords?: Prisma.UserSalaryCreateNestedManyWithoutUserInput
   createdSalaries?: Prisma.UserSalaryCreateNestedManyWithoutCreatedByInput
   salaryPaymentsCreated?: Prisma.SalaryPaymentCreateNestedManyWithoutCreatedByInput
+  verificationTokens?: Prisma.VerificationTokenCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutAssessmentsInput = {
@@ -1664,8 +1960,10 @@ export type UserUncheckedCreateWithoutAssessmentsInput = {
   branchId?: bigint | number | null
   fullName: string
   email: string
+  emailVerifiedAt?: Date | string | null
   passwordHash: string
   refreshToken?: string | null
+  sessionVersion?: number
   role: $Enums.UserRole
   phone?: string | null
   avatarUrl?: string | null
@@ -1692,6 +1990,7 @@ export type UserUncheckedCreateWithoutAssessmentsInput = {
   salaryRecords?: Prisma.UserSalaryUncheckedCreateNestedManyWithoutUserInput
   createdSalaries?: Prisma.UserSalaryUncheckedCreateNestedManyWithoutCreatedByInput
   salaryPaymentsCreated?: Prisma.SalaryPaymentUncheckedCreateNestedManyWithoutCreatedByInput
+  verificationTokens?: Prisma.VerificationTokenUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutAssessmentsInput = {
@@ -1714,8 +2013,10 @@ export type UserUpdateWithoutAssessmentsInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   fullName?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1743,6 +2044,7 @@ export type UserUpdateWithoutAssessmentsInput = {
   salaryRecords?: Prisma.UserSalaryUpdateManyWithoutUserNestedInput
   createdSalaries?: Prisma.UserSalaryUpdateManyWithoutCreatedByNestedInput
   salaryPaymentsCreated?: Prisma.SalaryPaymentUpdateManyWithoutCreatedByNestedInput
+  verificationTokens?: Prisma.VerificationTokenUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAssessmentsInput = {
@@ -1750,8 +2052,10 @@ export type UserUncheckedUpdateWithoutAssessmentsInput = {
   branchId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   fullName?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1778,14 +2082,17 @@ export type UserUncheckedUpdateWithoutAssessmentsInput = {
   salaryRecords?: Prisma.UserSalaryUncheckedUpdateManyWithoutUserNestedInput
   createdSalaries?: Prisma.UserSalaryUncheckedUpdateManyWithoutCreatedByNestedInput
   salaryPaymentsCreated?: Prisma.SalaryPaymentUncheckedUpdateManyWithoutCreatedByNestedInput
+  verificationTokens?: Prisma.VerificationTokenUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutReviewedFamilyRequestsInput = {
   id?: bigint | number
   fullName: string
   email: string
+  emailVerifiedAt?: Date | string | null
   passwordHash: string
   refreshToken?: string | null
+  sessionVersion?: number
   role: $Enums.UserRole
   phone?: string | null
   avatarUrl?: string | null
@@ -1813,6 +2120,7 @@ export type UserCreateWithoutReviewedFamilyRequestsInput = {
   salaryRecords?: Prisma.UserSalaryCreateNestedManyWithoutUserInput
   createdSalaries?: Prisma.UserSalaryCreateNestedManyWithoutCreatedByInput
   salaryPaymentsCreated?: Prisma.SalaryPaymentCreateNestedManyWithoutCreatedByInput
+  verificationTokens?: Prisma.VerificationTokenCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutReviewedFamilyRequestsInput = {
@@ -1820,8 +2128,10 @@ export type UserUncheckedCreateWithoutReviewedFamilyRequestsInput = {
   branchId?: bigint | number | null
   fullName: string
   email: string
+  emailVerifiedAt?: Date | string | null
   passwordHash: string
   refreshToken?: string | null
+  sessionVersion?: number
   role: $Enums.UserRole
   phone?: string | null
   avatarUrl?: string | null
@@ -1848,6 +2158,7 @@ export type UserUncheckedCreateWithoutReviewedFamilyRequestsInput = {
   salaryRecords?: Prisma.UserSalaryUncheckedCreateNestedManyWithoutUserInput
   createdSalaries?: Prisma.UserSalaryUncheckedCreateNestedManyWithoutCreatedByInput
   salaryPaymentsCreated?: Prisma.SalaryPaymentUncheckedCreateNestedManyWithoutCreatedByInput
+  verificationTokens?: Prisma.VerificationTokenUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutReviewedFamilyRequestsInput = {
@@ -1870,8 +2181,10 @@ export type UserUpdateWithoutReviewedFamilyRequestsInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   fullName?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1899,6 +2212,7 @@ export type UserUpdateWithoutReviewedFamilyRequestsInput = {
   salaryRecords?: Prisma.UserSalaryUpdateManyWithoutUserNestedInput
   createdSalaries?: Prisma.UserSalaryUpdateManyWithoutCreatedByNestedInput
   salaryPaymentsCreated?: Prisma.SalaryPaymentUpdateManyWithoutCreatedByNestedInput
+  verificationTokens?: Prisma.VerificationTokenUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutReviewedFamilyRequestsInput = {
@@ -1906,8 +2220,10 @@ export type UserUncheckedUpdateWithoutReviewedFamilyRequestsInput = {
   branchId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   fullName?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1934,14 +2250,17 @@ export type UserUncheckedUpdateWithoutReviewedFamilyRequestsInput = {
   salaryRecords?: Prisma.UserSalaryUncheckedUpdateManyWithoutUserNestedInput
   createdSalaries?: Prisma.UserSalaryUncheckedUpdateManyWithoutCreatedByNestedInput
   salaryPaymentsCreated?: Prisma.SalaryPaymentUncheckedUpdateManyWithoutCreatedByNestedInput
+  verificationTokens?: Prisma.VerificationTokenUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutReviewedVolunteersInput = {
   id?: bigint | number
   fullName: string
   email: string
+  emailVerifiedAt?: Date | string | null
   passwordHash: string
   refreshToken?: string | null
+  sessionVersion?: number
   role: $Enums.UserRole
   phone?: string | null
   avatarUrl?: string | null
@@ -1969,6 +2288,7 @@ export type UserCreateWithoutReviewedVolunteersInput = {
   salaryRecords?: Prisma.UserSalaryCreateNestedManyWithoutUserInput
   createdSalaries?: Prisma.UserSalaryCreateNestedManyWithoutCreatedByInput
   salaryPaymentsCreated?: Prisma.SalaryPaymentCreateNestedManyWithoutCreatedByInput
+  verificationTokens?: Prisma.VerificationTokenCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutReviewedVolunteersInput = {
@@ -1976,8 +2296,10 @@ export type UserUncheckedCreateWithoutReviewedVolunteersInput = {
   branchId?: bigint | number | null
   fullName: string
   email: string
+  emailVerifiedAt?: Date | string | null
   passwordHash: string
   refreshToken?: string | null
+  sessionVersion?: number
   role: $Enums.UserRole
   phone?: string | null
   avatarUrl?: string | null
@@ -2004,6 +2326,7 @@ export type UserUncheckedCreateWithoutReviewedVolunteersInput = {
   salaryRecords?: Prisma.UserSalaryUncheckedCreateNestedManyWithoutUserInput
   createdSalaries?: Prisma.UserSalaryUncheckedCreateNestedManyWithoutCreatedByInput
   salaryPaymentsCreated?: Prisma.SalaryPaymentUncheckedCreateNestedManyWithoutCreatedByInput
+  verificationTokens?: Prisma.VerificationTokenUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutReviewedVolunteersInput = {
@@ -2026,8 +2349,10 @@ export type UserUpdateWithoutReviewedVolunteersInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   fullName?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2055,6 +2380,7 @@ export type UserUpdateWithoutReviewedVolunteersInput = {
   salaryRecords?: Prisma.UserSalaryUpdateManyWithoutUserNestedInput
   createdSalaries?: Prisma.UserSalaryUpdateManyWithoutCreatedByNestedInput
   salaryPaymentsCreated?: Prisma.SalaryPaymentUpdateManyWithoutCreatedByNestedInput
+  verificationTokens?: Prisma.VerificationTokenUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutReviewedVolunteersInput = {
@@ -2062,8 +2388,10 @@ export type UserUncheckedUpdateWithoutReviewedVolunteersInput = {
   branchId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   fullName?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2090,14 +2418,17 @@ export type UserUncheckedUpdateWithoutReviewedVolunteersInput = {
   salaryRecords?: Prisma.UserSalaryUncheckedUpdateManyWithoutUserNestedInput
   createdSalaries?: Prisma.UserSalaryUncheckedUpdateManyWithoutCreatedByNestedInput
   salaryPaymentsCreated?: Prisma.SalaryPaymentUncheckedUpdateManyWithoutCreatedByNestedInput
+  verificationTokens?: Prisma.VerificationTokenUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutAssignedVolunteerAssignmentsInput = {
   id?: bigint | number
   fullName: string
   email: string
+  emailVerifiedAt?: Date | string | null
   passwordHash: string
   refreshToken?: string | null
+  sessionVersion?: number
   role: $Enums.UserRole
   phone?: string | null
   avatarUrl?: string | null
@@ -2125,6 +2456,7 @@ export type UserCreateWithoutAssignedVolunteerAssignmentsInput = {
   salaryRecords?: Prisma.UserSalaryCreateNestedManyWithoutUserInput
   createdSalaries?: Prisma.UserSalaryCreateNestedManyWithoutCreatedByInput
   salaryPaymentsCreated?: Prisma.SalaryPaymentCreateNestedManyWithoutCreatedByInput
+  verificationTokens?: Prisma.VerificationTokenCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutAssignedVolunteerAssignmentsInput = {
@@ -2132,8 +2464,10 @@ export type UserUncheckedCreateWithoutAssignedVolunteerAssignmentsInput = {
   branchId?: bigint | number | null
   fullName: string
   email: string
+  emailVerifiedAt?: Date | string | null
   passwordHash: string
   refreshToken?: string | null
+  sessionVersion?: number
   role: $Enums.UserRole
   phone?: string | null
   avatarUrl?: string | null
@@ -2160,6 +2494,7 @@ export type UserUncheckedCreateWithoutAssignedVolunteerAssignmentsInput = {
   salaryRecords?: Prisma.UserSalaryUncheckedCreateNestedManyWithoutUserInput
   createdSalaries?: Prisma.UserSalaryUncheckedCreateNestedManyWithoutCreatedByInput
   salaryPaymentsCreated?: Prisma.SalaryPaymentUncheckedCreateNestedManyWithoutCreatedByInput
+  verificationTokens?: Prisma.VerificationTokenUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutAssignedVolunteerAssignmentsInput = {
@@ -2182,8 +2517,10 @@ export type UserUpdateWithoutAssignedVolunteerAssignmentsInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   fullName?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2211,6 +2548,7 @@ export type UserUpdateWithoutAssignedVolunteerAssignmentsInput = {
   salaryRecords?: Prisma.UserSalaryUpdateManyWithoutUserNestedInput
   createdSalaries?: Prisma.UserSalaryUpdateManyWithoutCreatedByNestedInput
   salaryPaymentsCreated?: Prisma.SalaryPaymentUpdateManyWithoutCreatedByNestedInput
+  verificationTokens?: Prisma.VerificationTokenUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAssignedVolunteerAssignmentsInput = {
@@ -2218,8 +2556,10 @@ export type UserUncheckedUpdateWithoutAssignedVolunteerAssignmentsInput = {
   branchId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   fullName?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2246,14 +2586,17 @@ export type UserUncheckedUpdateWithoutAssignedVolunteerAssignmentsInput = {
   salaryRecords?: Prisma.UserSalaryUncheckedUpdateManyWithoutUserNestedInput
   createdSalaries?: Prisma.UserSalaryUncheckedUpdateManyWithoutCreatedByNestedInput
   salaryPaymentsCreated?: Prisma.SalaryPaymentUncheckedUpdateManyWithoutCreatedByNestedInput
+  verificationTokens?: Prisma.VerificationTokenUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutCreatedParcelTemplatesInput = {
   id?: bigint | number
   fullName: string
   email: string
+  emailVerifiedAt?: Date | string | null
   passwordHash: string
   refreshToken?: string | null
+  sessionVersion?: number
   role: $Enums.UserRole
   phone?: string | null
   avatarUrl?: string | null
@@ -2281,6 +2624,7 @@ export type UserCreateWithoutCreatedParcelTemplatesInput = {
   salaryRecords?: Prisma.UserSalaryCreateNestedManyWithoutUserInput
   createdSalaries?: Prisma.UserSalaryCreateNestedManyWithoutCreatedByInput
   salaryPaymentsCreated?: Prisma.SalaryPaymentCreateNestedManyWithoutCreatedByInput
+  verificationTokens?: Prisma.VerificationTokenCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutCreatedParcelTemplatesInput = {
@@ -2288,8 +2632,10 @@ export type UserUncheckedCreateWithoutCreatedParcelTemplatesInput = {
   branchId?: bigint | number | null
   fullName: string
   email: string
+  emailVerifiedAt?: Date | string | null
   passwordHash: string
   refreshToken?: string | null
+  sessionVersion?: number
   role: $Enums.UserRole
   phone?: string | null
   avatarUrl?: string | null
@@ -2316,6 +2662,7 @@ export type UserUncheckedCreateWithoutCreatedParcelTemplatesInput = {
   salaryRecords?: Prisma.UserSalaryUncheckedCreateNestedManyWithoutUserInput
   createdSalaries?: Prisma.UserSalaryUncheckedCreateNestedManyWithoutCreatedByInput
   salaryPaymentsCreated?: Prisma.SalaryPaymentUncheckedCreateNestedManyWithoutCreatedByInput
+  verificationTokens?: Prisma.VerificationTokenUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutCreatedParcelTemplatesInput = {
@@ -2338,8 +2685,10 @@ export type UserUpdateWithoutCreatedParcelTemplatesInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   fullName?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2367,6 +2716,7 @@ export type UserUpdateWithoutCreatedParcelTemplatesInput = {
   salaryRecords?: Prisma.UserSalaryUpdateManyWithoutUserNestedInput
   createdSalaries?: Prisma.UserSalaryUpdateManyWithoutCreatedByNestedInput
   salaryPaymentsCreated?: Prisma.SalaryPaymentUpdateManyWithoutCreatedByNestedInput
+  verificationTokens?: Prisma.VerificationTokenUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCreatedParcelTemplatesInput = {
@@ -2374,8 +2724,10 @@ export type UserUncheckedUpdateWithoutCreatedParcelTemplatesInput = {
   branchId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   fullName?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2402,14 +2754,17 @@ export type UserUncheckedUpdateWithoutCreatedParcelTemplatesInput = {
   salaryRecords?: Prisma.UserSalaryUncheckedUpdateManyWithoutUserNestedInput
   createdSalaries?: Prisma.UserSalaryUncheckedUpdateManyWithoutCreatedByNestedInput
   salaryPaymentsCreated?: Prisma.SalaryPaymentUncheckedUpdateManyWithoutCreatedByNestedInput
+  verificationTokens?: Prisma.VerificationTokenUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutCreatedInventoriesInput = {
   id?: bigint | number
   fullName: string
   email: string
+  emailVerifiedAt?: Date | string | null
   passwordHash: string
   refreshToken?: string | null
+  sessionVersion?: number
   role: $Enums.UserRole
   phone?: string | null
   avatarUrl?: string | null
@@ -2437,6 +2792,7 @@ export type UserCreateWithoutCreatedInventoriesInput = {
   salaryRecords?: Prisma.UserSalaryCreateNestedManyWithoutUserInput
   createdSalaries?: Prisma.UserSalaryCreateNestedManyWithoutCreatedByInput
   salaryPaymentsCreated?: Prisma.SalaryPaymentCreateNestedManyWithoutCreatedByInput
+  verificationTokens?: Prisma.VerificationTokenCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutCreatedInventoriesInput = {
@@ -2444,8 +2800,10 @@ export type UserUncheckedCreateWithoutCreatedInventoriesInput = {
   branchId?: bigint | number | null
   fullName: string
   email: string
+  emailVerifiedAt?: Date | string | null
   passwordHash: string
   refreshToken?: string | null
+  sessionVersion?: number
   role: $Enums.UserRole
   phone?: string | null
   avatarUrl?: string | null
@@ -2472,6 +2830,7 @@ export type UserUncheckedCreateWithoutCreatedInventoriesInput = {
   salaryRecords?: Prisma.UserSalaryUncheckedCreateNestedManyWithoutUserInput
   createdSalaries?: Prisma.UserSalaryUncheckedCreateNestedManyWithoutCreatedByInput
   salaryPaymentsCreated?: Prisma.SalaryPaymentUncheckedCreateNestedManyWithoutCreatedByInput
+  verificationTokens?: Prisma.VerificationTokenUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutCreatedInventoriesInput = {
@@ -2494,8 +2853,10 @@ export type UserUpdateWithoutCreatedInventoriesInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   fullName?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2523,6 +2884,7 @@ export type UserUpdateWithoutCreatedInventoriesInput = {
   salaryRecords?: Prisma.UserSalaryUpdateManyWithoutUserNestedInput
   createdSalaries?: Prisma.UserSalaryUpdateManyWithoutCreatedByNestedInput
   salaryPaymentsCreated?: Prisma.SalaryPaymentUpdateManyWithoutCreatedByNestedInput
+  verificationTokens?: Prisma.VerificationTokenUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCreatedInventoriesInput = {
@@ -2530,8 +2892,10 @@ export type UserUncheckedUpdateWithoutCreatedInventoriesInput = {
   branchId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   fullName?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2558,14 +2922,17 @@ export type UserUncheckedUpdateWithoutCreatedInventoriesInput = {
   salaryRecords?: Prisma.UserSalaryUncheckedUpdateManyWithoutUserNestedInput
   createdSalaries?: Prisma.UserSalaryUncheckedUpdateManyWithoutCreatedByNestedInput
   salaryPaymentsCreated?: Prisma.SalaryPaymentUncheckedUpdateManyWithoutCreatedByNestedInput
+  verificationTokens?: Prisma.VerificationTokenUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutInventoryTransactionsInput = {
   id?: bigint | number
   fullName: string
   email: string
+  emailVerifiedAt?: Date | string | null
   passwordHash: string
   refreshToken?: string | null
+  sessionVersion?: number
   role: $Enums.UserRole
   phone?: string | null
   avatarUrl?: string | null
@@ -2593,6 +2960,7 @@ export type UserCreateWithoutInventoryTransactionsInput = {
   salaryRecords?: Prisma.UserSalaryCreateNestedManyWithoutUserInput
   createdSalaries?: Prisma.UserSalaryCreateNestedManyWithoutCreatedByInput
   salaryPaymentsCreated?: Prisma.SalaryPaymentCreateNestedManyWithoutCreatedByInput
+  verificationTokens?: Prisma.VerificationTokenCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutInventoryTransactionsInput = {
@@ -2600,8 +2968,10 @@ export type UserUncheckedCreateWithoutInventoryTransactionsInput = {
   branchId?: bigint | number | null
   fullName: string
   email: string
+  emailVerifiedAt?: Date | string | null
   passwordHash: string
   refreshToken?: string | null
+  sessionVersion?: number
   role: $Enums.UserRole
   phone?: string | null
   avatarUrl?: string | null
@@ -2628,6 +2998,7 @@ export type UserUncheckedCreateWithoutInventoryTransactionsInput = {
   salaryRecords?: Prisma.UserSalaryUncheckedCreateNestedManyWithoutUserInput
   createdSalaries?: Prisma.UserSalaryUncheckedCreateNestedManyWithoutCreatedByInput
   salaryPaymentsCreated?: Prisma.SalaryPaymentUncheckedCreateNestedManyWithoutCreatedByInput
+  verificationTokens?: Prisma.VerificationTokenUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutInventoryTransactionsInput = {
@@ -2650,8 +3021,10 @@ export type UserUpdateWithoutInventoryTransactionsInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   fullName?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2679,6 +3052,7 @@ export type UserUpdateWithoutInventoryTransactionsInput = {
   salaryRecords?: Prisma.UserSalaryUpdateManyWithoutUserNestedInput
   createdSalaries?: Prisma.UserSalaryUpdateManyWithoutCreatedByNestedInput
   salaryPaymentsCreated?: Prisma.SalaryPaymentUpdateManyWithoutCreatedByNestedInput
+  verificationTokens?: Prisma.VerificationTokenUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutInventoryTransactionsInput = {
@@ -2686,8 +3060,10 @@ export type UserUncheckedUpdateWithoutInventoryTransactionsInput = {
   branchId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   fullName?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2714,14 +3090,17 @@ export type UserUncheckedUpdateWithoutInventoryTransactionsInput = {
   salaryRecords?: Prisma.UserSalaryUncheckedUpdateManyWithoutUserNestedInput
   createdSalaries?: Prisma.UserSalaryUncheckedUpdateManyWithoutCreatedByNestedInput
   salaryPaymentsCreated?: Prisma.SalaryPaymentUncheckedUpdateManyWithoutCreatedByNestedInput
+  verificationTokens?: Prisma.VerificationTokenUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutCreatedProjectsInput = {
   id?: bigint | number
   fullName: string
   email: string
+  emailVerifiedAt?: Date | string | null
   passwordHash: string
   refreshToken?: string | null
+  sessionVersion?: number
   role: $Enums.UserRole
   phone?: string | null
   avatarUrl?: string | null
@@ -2749,6 +3128,7 @@ export type UserCreateWithoutCreatedProjectsInput = {
   salaryRecords?: Prisma.UserSalaryCreateNestedManyWithoutUserInput
   createdSalaries?: Prisma.UserSalaryCreateNestedManyWithoutCreatedByInput
   salaryPaymentsCreated?: Prisma.SalaryPaymentCreateNestedManyWithoutCreatedByInput
+  verificationTokens?: Prisma.VerificationTokenCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutCreatedProjectsInput = {
@@ -2756,8 +3136,10 @@ export type UserUncheckedCreateWithoutCreatedProjectsInput = {
   branchId?: bigint | number | null
   fullName: string
   email: string
+  emailVerifiedAt?: Date | string | null
   passwordHash: string
   refreshToken?: string | null
+  sessionVersion?: number
   role: $Enums.UserRole
   phone?: string | null
   avatarUrl?: string | null
@@ -2784,6 +3166,7 @@ export type UserUncheckedCreateWithoutCreatedProjectsInput = {
   salaryRecords?: Prisma.UserSalaryUncheckedCreateNestedManyWithoutUserInput
   createdSalaries?: Prisma.UserSalaryUncheckedCreateNestedManyWithoutCreatedByInput
   salaryPaymentsCreated?: Prisma.SalaryPaymentUncheckedCreateNestedManyWithoutCreatedByInput
+  verificationTokens?: Prisma.VerificationTokenUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutCreatedProjectsInput = {
@@ -2795,8 +3178,10 @@ export type UserCreateWithoutManagedProjectsInput = {
   id?: bigint | number
   fullName: string
   email: string
+  emailVerifiedAt?: Date | string | null
   passwordHash: string
   refreshToken?: string | null
+  sessionVersion?: number
   role: $Enums.UserRole
   phone?: string | null
   avatarUrl?: string | null
@@ -2824,6 +3209,7 @@ export type UserCreateWithoutManagedProjectsInput = {
   salaryRecords?: Prisma.UserSalaryCreateNestedManyWithoutUserInput
   createdSalaries?: Prisma.UserSalaryCreateNestedManyWithoutCreatedByInput
   salaryPaymentsCreated?: Prisma.SalaryPaymentCreateNestedManyWithoutCreatedByInput
+  verificationTokens?: Prisma.VerificationTokenCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutManagedProjectsInput = {
@@ -2831,8 +3217,10 @@ export type UserUncheckedCreateWithoutManagedProjectsInput = {
   branchId?: bigint | number | null
   fullName: string
   email: string
+  emailVerifiedAt?: Date | string | null
   passwordHash: string
   refreshToken?: string | null
+  sessionVersion?: number
   role: $Enums.UserRole
   phone?: string | null
   avatarUrl?: string | null
@@ -2859,6 +3247,7 @@ export type UserUncheckedCreateWithoutManagedProjectsInput = {
   salaryRecords?: Prisma.UserSalaryUncheckedCreateNestedManyWithoutUserInput
   createdSalaries?: Prisma.UserSalaryUncheckedCreateNestedManyWithoutCreatedByInput
   salaryPaymentsCreated?: Prisma.SalaryPaymentUncheckedCreateNestedManyWithoutCreatedByInput
+  verificationTokens?: Prisma.VerificationTokenUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutManagedProjectsInput = {
@@ -2881,8 +3270,10 @@ export type UserUpdateWithoutCreatedProjectsInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   fullName?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2910,6 +3301,7 @@ export type UserUpdateWithoutCreatedProjectsInput = {
   salaryRecords?: Prisma.UserSalaryUpdateManyWithoutUserNestedInput
   createdSalaries?: Prisma.UserSalaryUpdateManyWithoutCreatedByNestedInput
   salaryPaymentsCreated?: Prisma.SalaryPaymentUpdateManyWithoutCreatedByNestedInput
+  verificationTokens?: Prisma.VerificationTokenUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCreatedProjectsInput = {
@@ -2917,8 +3309,10 @@ export type UserUncheckedUpdateWithoutCreatedProjectsInput = {
   branchId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   fullName?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2945,6 +3339,7 @@ export type UserUncheckedUpdateWithoutCreatedProjectsInput = {
   salaryRecords?: Prisma.UserSalaryUncheckedUpdateManyWithoutUserNestedInput
   createdSalaries?: Prisma.UserSalaryUncheckedUpdateManyWithoutCreatedByNestedInput
   salaryPaymentsCreated?: Prisma.SalaryPaymentUncheckedUpdateManyWithoutCreatedByNestedInput
+  verificationTokens?: Prisma.VerificationTokenUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutManagedProjectsInput = {
@@ -2962,8 +3357,10 @@ export type UserUpdateWithoutManagedProjectsInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   fullName?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2991,6 +3388,7 @@ export type UserUpdateWithoutManagedProjectsInput = {
   salaryRecords?: Prisma.UserSalaryUpdateManyWithoutUserNestedInput
   createdSalaries?: Prisma.UserSalaryUpdateManyWithoutCreatedByNestedInput
   salaryPaymentsCreated?: Prisma.SalaryPaymentUpdateManyWithoutCreatedByNestedInput
+  verificationTokens?: Prisma.VerificationTokenUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutManagedProjectsInput = {
@@ -2998,8 +3396,10 @@ export type UserUncheckedUpdateWithoutManagedProjectsInput = {
   branchId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   fullName?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3026,14 +3426,17 @@ export type UserUncheckedUpdateWithoutManagedProjectsInput = {
   salaryRecords?: Prisma.UserSalaryUncheckedUpdateManyWithoutUserNestedInput
   createdSalaries?: Prisma.UserSalaryUncheckedUpdateManyWithoutCreatedByNestedInput
   salaryPaymentsCreated?: Prisma.SalaryPaymentUncheckedUpdateManyWithoutCreatedByNestedInput
+  verificationTokens?: Prisma.VerificationTokenUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutCreatedProjectExpensesInput = {
   id?: bigint | number
   fullName: string
   email: string
+  emailVerifiedAt?: Date | string | null
   passwordHash: string
   refreshToken?: string | null
+  sessionVersion?: number
   role: $Enums.UserRole
   phone?: string | null
   avatarUrl?: string | null
@@ -3061,6 +3464,7 @@ export type UserCreateWithoutCreatedProjectExpensesInput = {
   salaryRecords?: Prisma.UserSalaryCreateNestedManyWithoutUserInput
   createdSalaries?: Prisma.UserSalaryCreateNestedManyWithoutCreatedByInput
   salaryPaymentsCreated?: Prisma.SalaryPaymentCreateNestedManyWithoutCreatedByInput
+  verificationTokens?: Prisma.VerificationTokenCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutCreatedProjectExpensesInput = {
@@ -3068,8 +3472,10 @@ export type UserUncheckedCreateWithoutCreatedProjectExpensesInput = {
   branchId?: bigint | number | null
   fullName: string
   email: string
+  emailVerifiedAt?: Date | string | null
   passwordHash: string
   refreshToken?: string | null
+  sessionVersion?: number
   role: $Enums.UserRole
   phone?: string | null
   avatarUrl?: string | null
@@ -3096,6 +3502,7 @@ export type UserUncheckedCreateWithoutCreatedProjectExpensesInput = {
   salaryRecords?: Prisma.UserSalaryUncheckedCreateNestedManyWithoutUserInput
   createdSalaries?: Prisma.UserSalaryUncheckedCreateNestedManyWithoutCreatedByInput
   salaryPaymentsCreated?: Prisma.SalaryPaymentUncheckedCreateNestedManyWithoutCreatedByInput
+  verificationTokens?: Prisma.VerificationTokenUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutCreatedProjectExpensesInput = {
@@ -3118,8 +3525,10 @@ export type UserUpdateWithoutCreatedProjectExpensesInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   fullName?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3147,6 +3556,7 @@ export type UserUpdateWithoutCreatedProjectExpensesInput = {
   salaryRecords?: Prisma.UserSalaryUpdateManyWithoutUserNestedInput
   createdSalaries?: Prisma.UserSalaryUpdateManyWithoutCreatedByNestedInput
   salaryPaymentsCreated?: Prisma.SalaryPaymentUpdateManyWithoutCreatedByNestedInput
+  verificationTokens?: Prisma.VerificationTokenUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCreatedProjectExpensesInput = {
@@ -3154,8 +3564,10 @@ export type UserUncheckedUpdateWithoutCreatedProjectExpensesInput = {
   branchId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   fullName?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3182,14 +3594,17 @@ export type UserUncheckedUpdateWithoutCreatedProjectExpensesInput = {
   salaryRecords?: Prisma.UserSalaryUncheckedUpdateManyWithoutUserNestedInput
   createdSalaries?: Prisma.UserSalaryUncheckedUpdateManyWithoutCreatedByNestedInput
   salaryPaymentsCreated?: Prisma.SalaryPaymentUncheckedUpdateManyWithoutCreatedByNestedInput
+  verificationTokens?: Prisma.VerificationTokenUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutDistributionsInput = {
   id?: bigint | number
   fullName: string
   email: string
+  emailVerifiedAt?: Date | string | null
   passwordHash: string
   refreshToken?: string | null
+  sessionVersion?: number
   role: $Enums.UserRole
   phone?: string | null
   avatarUrl?: string | null
@@ -3217,6 +3632,7 @@ export type UserCreateWithoutDistributionsInput = {
   salaryRecords?: Prisma.UserSalaryCreateNestedManyWithoutUserInput
   createdSalaries?: Prisma.UserSalaryCreateNestedManyWithoutCreatedByInput
   salaryPaymentsCreated?: Prisma.SalaryPaymentCreateNestedManyWithoutCreatedByInput
+  verificationTokens?: Prisma.VerificationTokenCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutDistributionsInput = {
@@ -3224,8 +3640,10 @@ export type UserUncheckedCreateWithoutDistributionsInput = {
   branchId?: bigint | number | null
   fullName: string
   email: string
+  emailVerifiedAt?: Date | string | null
   passwordHash: string
   refreshToken?: string | null
+  sessionVersion?: number
   role: $Enums.UserRole
   phone?: string | null
   avatarUrl?: string | null
@@ -3252,6 +3670,7 @@ export type UserUncheckedCreateWithoutDistributionsInput = {
   salaryRecords?: Prisma.UserSalaryUncheckedCreateNestedManyWithoutUserInput
   createdSalaries?: Prisma.UserSalaryUncheckedCreateNestedManyWithoutCreatedByInput
   salaryPaymentsCreated?: Prisma.SalaryPaymentUncheckedCreateNestedManyWithoutCreatedByInput
+  verificationTokens?: Prisma.VerificationTokenUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutDistributionsInput = {
@@ -3274,8 +3693,10 @@ export type UserUpdateWithoutDistributionsInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   fullName?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3303,6 +3724,7 @@ export type UserUpdateWithoutDistributionsInput = {
   salaryRecords?: Prisma.UserSalaryUpdateManyWithoutUserNestedInput
   createdSalaries?: Prisma.UserSalaryUpdateManyWithoutCreatedByNestedInput
   salaryPaymentsCreated?: Prisma.SalaryPaymentUpdateManyWithoutCreatedByNestedInput
+  verificationTokens?: Prisma.VerificationTokenUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutDistributionsInput = {
@@ -3310,8 +3732,10 @@ export type UserUncheckedUpdateWithoutDistributionsInput = {
   branchId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   fullName?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3338,14 +3762,17 @@ export type UserUncheckedUpdateWithoutDistributionsInput = {
   salaryRecords?: Prisma.UserSalaryUncheckedUpdateManyWithoutUserNestedInput
   createdSalaries?: Prisma.UserSalaryUncheckedUpdateManyWithoutCreatedByNestedInput
   salaryPaymentsCreated?: Prisma.SalaryPaymentUncheckedUpdateManyWithoutCreatedByNestedInput
+  verificationTokens?: Prisma.VerificationTokenUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutFinancialTransactionsInput = {
   id?: bigint | number
   fullName: string
   email: string
+  emailVerifiedAt?: Date | string | null
   passwordHash: string
   refreshToken?: string | null
+  sessionVersion?: number
   role: $Enums.UserRole
   phone?: string | null
   avatarUrl?: string | null
@@ -3373,6 +3800,7 @@ export type UserCreateWithoutFinancialTransactionsInput = {
   salaryRecords?: Prisma.UserSalaryCreateNestedManyWithoutUserInput
   createdSalaries?: Prisma.UserSalaryCreateNestedManyWithoutCreatedByInput
   salaryPaymentsCreated?: Prisma.SalaryPaymentCreateNestedManyWithoutCreatedByInput
+  verificationTokens?: Prisma.VerificationTokenCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutFinancialTransactionsInput = {
@@ -3380,8 +3808,10 @@ export type UserUncheckedCreateWithoutFinancialTransactionsInput = {
   branchId?: bigint | number | null
   fullName: string
   email: string
+  emailVerifiedAt?: Date | string | null
   passwordHash: string
   refreshToken?: string | null
+  sessionVersion?: number
   role: $Enums.UserRole
   phone?: string | null
   avatarUrl?: string | null
@@ -3408,6 +3838,7 @@ export type UserUncheckedCreateWithoutFinancialTransactionsInput = {
   salaryRecords?: Prisma.UserSalaryUncheckedCreateNestedManyWithoutUserInput
   createdSalaries?: Prisma.UserSalaryUncheckedCreateNestedManyWithoutCreatedByInput
   salaryPaymentsCreated?: Prisma.SalaryPaymentUncheckedCreateNestedManyWithoutCreatedByInput
+  verificationTokens?: Prisma.VerificationTokenUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutFinancialTransactionsInput = {
@@ -3430,8 +3861,10 @@ export type UserUpdateWithoutFinancialTransactionsInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   fullName?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3459,6 +3892,7 @@ export type UserUpdateWithoutFinancialTransactionsInput = {
   salaryRecords?: Prisma.UserSalaryUpdateManyWithoutUserNestedInput
   createdSalaries?: Prisma.UserSalaryUpdateManyWithoutCreatedByNestedInput
   salaryPaymentsCreated?: Prisma.SalaryPaymentUpdateManyWithoutCreatedByNestedInput
+  verificationTokens?: Prisma.VerificationTokenUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutFinancialTransactionsInput = {
@@ -3466,8 +3900,10 @@ export type UserUncheckedUpdateWithoutFinancialTransactionsInput = {
   branchId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   fullName?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3494,14 +3930,17 @@ export type UserUncheckedUpdateWithoutFinancialTransactionsInput = {
   salaryRecords?: Prisma.UserSalaryUncheckedUpdateManyWithoutUserNestedInput
   createdSalaries?: Prisma.UserSalaryUncheckedUpdateManyWithoutCreatedByNestedInput
   salaryPaymentsCreated?: Prisma.SalaryPaymentUncheckedUpdateManyWithoutCreatedByNestedInput
+  verificationTokens?: Prisma.VerificationTokenUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutCreatedExpensesInput = {
   id?: bigint | number
   fullName: string
   email: string
+  emailVerifiedAt?: Date | string | null
   passwordHash: string
   refreshToken?: string | null
+  sessionVersion?: number
   role: $Enums.UserRole
   phone?: string | null
   avatarUrl?: string | null
@@ -3529,6 +3968,7 @@ export type UserCreateWithoutCreatedExpensesInput = {
   salaryRecords?: Prisma.UserSalaryCreateNestedManyWithoutUserInput
   createdSalaries?: Prisma.UserSalaryCreateNestedManyWithoutCreatedByInput
   salaryPaymentsCreated?: Prisma.SalaryPaymentCreateNestedManyWithoutCreatedByInput
+  verificationTokens?: Prisma.VerificationTokenCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutCreatedExpensesInput = {
@@ -3536,8 +3976,10 @@ export type UserUncheckedCreateWithoutCreatedExpensesInput = {
   branchId?: bigint | number | null
   fullName: string
   email: string
+  emailVerifiedAt?: Date | string | null
   passwordHash: string
   refreshToken?: string | null
+  sessionVersion?: number
   role: $Enums.UserRole
   phone?: string | null
   avatarUrl?: string | null
@@ -3564,6 +4006,7 @@ export type UserUncheckedCreateWithoutCreatedExpensesInput = {
   salaryRecords?: Prisma.UserSalaryUncheckedCreateNestedManyWithoutUserInput
   createdSalaries?: Prisma.UserSalaryUncheckedCreateNestedManyWithoutCreatedByInput
   salaryPaymentsCreated?: Prisma.SalaryPaymentUncheckedCreateNestedManyWithoutCreatedByInput
+  verificationTokens?: Prisma.VerificationTokenUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutCreatedExpensesInput = {
@@ -3586,8 +4029,10 @@ export type UserUpdateWithoutCreatedExpensesInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   fullName?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3615,6 +4060,7 @@ export type UserUpdateWithoutCreatedExpensesInput = {
   salaryRecords?: Prisma.UserSalaryUpdateManyWithoutUserNestedInput
   createdSalaries?: Prisma.UserSalaryUpdateManyWithoutCreatedByNestedInput
   salaryPaymentsCreated?: Prisma.SalaryPaymentUpdateManyWithoutCreatedByNestedInput
+  verificationTokens?: Prisma.VerificationTokenUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCreatedExpensesInput = {
@@ -3622,8 +4068,10 @@ export type UserUncheckedUpdateWithoutCreatedExpensesInput = {
   branchId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   fullName?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3650,14 +4098,17 @@ export type UserUncheckedUpdateWithoutCreatedExpensesInput = {
   salaryRecords?: Prisma.UserSalaryUncheckedUpdateManyWithoutUserNestedInput
   createdSalaries?: Prisma.UserSalaryUncheckedUpdateManyWithoutCreatedByNestedInput
   salaryPaymentsCreated?: Prisma.SalaryPaymentUncheckedUpdateManyWithoutCreatedByNestedInput
+  verificationTokens?: Prisma.VerificationTokenUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutSalaryRecordsInput = {
   id?: bigint | number
   fullName: string
   email: string
+  emailVerifiedAt?: Date | string | null
   passwordHash: string
   refreshToken?: string | null
+  sessionVersion?: number
   role: $Enums.UserRole
   phone?: string | null
   avatarUrl?: string | null
@@ -3685,6 +4136,7 @@ export type UserCreateWithoutSalaryRecordsInput = {
   createdExpenses?: Prisma.ExpenseCreateNestedManyWithoutCreatedByInput
   createdSalaries?: Prisma.UserSalaryCreateNestedManyWithoutCreatedByInput
   salaryPaymentsCreated?: Prisma.SalaryPaymentCreateNestedManyWithoutCreatedByInput
+  verificationTokens?: Prisma.VerificationTokenCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutSalaryRecordsInput = {
@@ -3692,8 +4144,10 @@ export type UserUncheckedCreateWithoutSalaryRecordsInput = {
   branchId?: bigint | number | null
   fullName: string
   email: string
+  emailVerifiedAt?: Date | string | null
   passwordHash: string
   refreshToken?: string | null
+  sessionVersion?: number
   role: $Enums.UserRole
   phone?: string | null
   avatarUrl?: string | null
@@ -3720,6 +4174,7 @@ export type UserUncheckedCreateWithoutSalaryRecordsInput = {
   createdExpenses?: Prisma.ExpenseUncheckedCreateNestedManyWithoutCreatedByInput
   createdSalaries?: Prisma.UserSalaryUncheckedCreateNestedManyWithoutCreatedByInput
   salaryPaymentsCreated?: Prisma.SalaryPaymentUncheckedCreateNestedManyWithoutCreatedByInput
+  verificationTokens?: Prisma.VerificationTokenUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutSalaryRecordsInput = {
@@ -3731,8 +4186,10 @@ export type UserCreateWithoutCreatedSalariesInput = {
   id?: bigint | number
   fullName: string
   email: string
+  emailVerifiedAt?: Date | string | null
   passwordHash: string
   refreshToken?: string | null
+  sessionVersion?: number
   role: $Enums.UserRole
   phone?: string | null
   avatarUrl?: string | null
@@ -3760,6 +4217,7 @@ export type UserCreateWithoutCreatedSalariesInput = {
   createdExpenses?: Prisma.ExpenseCreateNestedManyWithoutCreatedByInput
   salaryRecords?: Prisma.UserSalaryCreateNestedManyWithoutUserInput
   salaryPaymentsCreated?: Prisma.SalaryPaymentCreateNestedManyWithoutCreatedByInput
+  verificationTokens?: Prisma.VerificationTokenCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutCreatedSalariesInput = {
@@ -3767,8 +4225,10 @@ export type UserUncheckedCreateWithoutCreatedSalariesInput = {
   branchId?: bigint | number | null
   fullName: string
   email: string
+  emailVerifiedAt?: Date | string | null
   passwordHash: string
   refreshToken?: string | null
+  sessionVersion?: number
   role: $Enums.UserRole
   phone?: string | null
   avatarUrl?: string | null
@@ -3795,6 +4255,7 @@ export type UserUncheckedCreateWithoutCreatedSalariesInput = {
   createdExpenses?: Prisma.ExpenseUncheckedCreateNestedManyWithoutCreatedByInput
   salaryRecords?: Prisma.UserSalaryUncheckedCreateNestedManyWithoutUserInput
   salaryPaymentsCreated?: Prisma.SalaryPaymentUncheckedCreateNestedManyWithoutCreatedByInput
+  verificationTokens?: Prisma.VerificationTokenUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutCreatedSalariesInput = {
@@ -3817,8 +4278,10 @@ export type UserUpdateWithoutSalaryRecordsInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   fullName?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3846,6 +4309,7 @@ export type UserUpdateWithoutSalaryRecordsInput = {
   createdExpenses?: Prisma.ExpenseUpdateManyWithoutCreatedByNestedInput
   createdSalaries?: Prisma.UserSalaryUpdateManyWithoutCreatedByNestedInput
   salaryPaymentsCreated?: Prisma.SalaryPaymentUpdateManyWithoutCreatedByNestedInput
+  verificationTokens?: Prisma.VerificationTokenUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSalaryRecordsInput = {
@@ -3853,8 +4317,10 @@ export type UserUncheckedUpdateWithoutSalaryRecordsInput = {
   branchId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   fullName?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3881,6 +4347,7 @@ export type UserUncheckedUpdateWithoutSalaryRecordsInput = {
   createdExpenses?: Prisma.ExpenseUncheckedUpdateManyWithoutCreatedByNestedInput
   createdSalaries?: Prisma.UserSalaryUncheckedUpdateManyWithoutCreatedByNestedInput
   salaryPaymentsCreated?: Prisma.SalaryPaymentUncheckedUpdateManyWithoutCreatedByNestedInput
+  verificationTokens?: Prisma.VerificationTokenUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutCreatedSalariesInput = {
@@ -3898,8 +4365,10 @@ export type UserUpdateWithoutCreatedSalariesInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   fullName?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3927,6 +4396,7 @@ export type UserUpdateWithoutCreatedSalariesInput = {
   createdExpenses?: Prisma.ExpenseUpdateManyWithoutCreatedByNestedInput
   salaryRecords?: Prisma.UserSalaryUpdateManyWithoutUserNestedInput
   salaryPaymentsCreated?: Prisma.SalaryPaymentUpdateManyWithoutCreatedByNestedInput
+  verificationTokens?: Prisma.VerificationTokenUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCreatedSalariesInput = {
@@ -3934,8 +4404,10 @@ export type UserUncheckedUpdateWithoutCreatedSalariesInput = {
   branchId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   fullName?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3962,14 +4434,17 @@ export type UserUncheckedUpdateWithoutCreatedSalariesInput = {
   createdExpenses?: Prisma.ExpenseUncheckedUpdateManyWithoutCreatedByNestedInput
   salaryRecords?: Prisma.UserSalaryUncheckedUpdateManyWithoutUserNestedInput
   salaryPaymentsCreated?: Prisma.SalaryPaymentUncheckedUpdateManyWithoutCreatedByNestedInput
+  verificationTokens?: Prisma.VerificationTokenUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutSalaryPaymentsCreatedInput = {
   id?: bigint | number
   fullName: string
   email: string
+  emailVerifiedAt?: Date | string | null
   passwordHash: string
   refreshToken?: string | null
+  sessionVersion?: number
   role: $Enums.UserRole
   phone?: string | null
   avatarUrl?: string | null
@@ -3997,6 +4472,7 @@ export type UserCreateWithoutSalaryPaymentsCreatedInput = {
   createdExpenses?: Prisma.ExpenseCreateNestedManyWithoutCreatedByInput
   salaryRecords?: Prisma.UserSalaryCreateNestedManyWithoutUserInput
   createdSalaries?: Prisma.UserSalaryCreateNestedManyWithoutCreatedByInput
+  verificationTokens?: Prisma.VerificationTokenCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutSalaryPaymentsCreatedInput = {
@@ -4004,8 +4480,10 @@ export type UserUncheckedCreateWithoutSalaryPaymentsCreatedInput = {
   branchId?: bigint | number | null
   fullName: string
   email: string
+  emailVerifiedAt?: Date | string | null
   passwordHash: string
   refreshToken?: string | null
+  sessionVersion?: number
   role: $Enums.UserRole
   phone?: string | null
   avatarUrl?: string | null
@@ -4032,6 +4510,7 @@ export type UserUncheckedCreateWithoutSalaryPaymentsCreatedInput = {
   createdExpenses?: Prisma.ExpenseUncheckedCreateNestedManyWithoutCreatedByInput
   salaryRecords?: Prisma.UserSalaryUncheckedCreateNestedManyWithoutUserInput
   createdSalaries?: Prisma.UserSalaryUncheckedCreateNestedManyWithoutCreatedByInput
+  verificationTokens?: Prisma.VerificationTokenUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutSalaryPaymentsCreatedInput = {
@@ -4054,8 +4533,10 @@ export type UserUpdateWithoutSalaryPaymentsCreatedInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   fullName?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4083,6 +4564,7 @@ export type UserUpdateWithoutSalaryPaymentsCreatedInput = {
   createdExpenses?: Prisma.ExpenseUpdateManyWithoutCreatedByNestedInput
   salaryRecords?: Prisma.UserSalaryUpdateManyWithoutUserNestedInput
   createdSalaries?: Prisma.UserSalaryUpdateManyWithoutCreatedByNestedInput
+  verificationTokens?: Prisma.VerificationTokenUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSalaryPaymentsCreatedInput = {
@@ -4090,8 +4572,10 @@ export type UserUncheckedUpdateWithoutSalaryPaymentsCreatedInput = {
   branchId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   fullName?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4118,14 +4602,17 @@ export type UserUncheckedUpdateWithoutSalaryPaymentsCreatedInput = {
   createdExpenses?: Prisma.ExpenseUncheckedUpdateManyWithoutCreatedByNestedInput
   salaryRecords?: Prisma.UserSalaryUncheckedUpdateManyWithoutUserNestedInput
   createdSalaries?: Prisma.UserSalaryUncheckedUpdateManyWithoutCreatedByNestedInput
+  verificationTokens?: Prisma.VerificationTokenUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateManyBranchInput = {
   id?: bigint | number
   fullName: string
   email: string
+  emailVerifiedAt?: Date | string | null
   passwordHash: string
   refreshToken?: string | null
+  sessionVersion?: number
   role: $Enums.UserRole
   phone?: string | null
   avatarUrl?: string | null
@@ -4140,8 +4627,10 @@ export type UserUpdateWithoutBranchInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   fullName?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4169,14 +4658,17 @@ export type UserUpdateWithoutBranchInput = {
   salaryRecords?: Prisma.UserSalaryUpdateManyWithoutUserNestedInput
   createdSalaries?: Prisma.UserSalaryUpdateManyWithoutCreatedByNestedInput
   salaryPaymentsCreated?: Prisma.SalaryPaymentUpdateManyWithoutCreatedByNestedInput
+  verificationTokens?: Prisma.VerificationTokenUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutBranchInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   fullName?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4204,14 +4696,17 @@ export type UserUncheckedUpdateWithoutBranchInput = {
   salaryRecords?: Prisma.UserSalaryUncheckedUpdateManyWithoutUserNestedInput
   createdSalaries?: Prisma.UserSalaryUncheckedUpdateManyWithoutCreatedByNestedInput
   salaryPaymentsCreated?: Prisma.SalaryPaymentUncheckedUpdateManyWithoutCreatedByNestedInput
+  verificationTokens?: Prisma.VerificationTokenUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateManyWithoutBranchInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   fullName?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   refreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4247,6 +4742,7 @@ export type UserCountOutputType = {
   salaryRecords: number
   createdSalaries: number
   salaryPaymentsCreated: number
+  verificationTokens: number
 }
 
 export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -4269,6 +4765,7 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   salaryRecords?: boolean | UserCountOutputTypeCountSalaryRecordsArgs
   createdSalaries?: boolean | UserCountOutputTypeCountCreatedSalariesArgs
   salaryPaymentsCreated?: boolean | UserCountOutputTypeCountSalaryPaymentsCreatedArgs
+  verificationTokens?: boolean | UserCountOutputTypeCountVerificationTokensArgs
 }
 
 /**
@@ -4414,14 +4911,23 @@ export type UserCountOutputTypeCountSalaryPaymentsCreatedArgs<ExtArgs extends ru
   where?: Prisma.SalaryPaymentWhereInput
 }
 
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountVerificationTokensArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.VerificationTokenWhereInput
+}
+
 
 export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   branchId?: boolean
   fullName?: boolean
   email?: boolean
+  emailVerifiedAt?: boolean
   passwordHash?: boolean
   refreshToken?: boolean
+  sessionVersion?: boolean
   role?: boolean
   phone?: boolean
   avatarUrl?: boolean
@@ -4450,6 +4956,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   salaryRecords?: boolean | Prisma.User$salaryRecordsArgs<ExtArgs>
   createdSalaries?: boolean | Prisma.User$createdSalariesArgs<ExtArgs>
   salaryPaymentsCreated?: boolean | Prisma.User$salaryPaymentsCreatedArgs<ExtArgs>
+  verificationTokens?: boolean | Prisma.User$verificationTokensArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
 
@@ -4458,8 +4965,10 @@ export type UserSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   branchId?: boolean
   fullName?: boolean
   email?: boolean
+  emailVerifiedAt?: boolean
   passwordHash?: boolean
   refreshToken?: boolean
+  sessionVersion?: boolean
   role?: boolean
   phone?: boolean
   avatarUrl?: boolean
@@ -4476,8 +4985,10 @@ export type UserSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   branchId?: boolean
   fullName?: boolean
   email?: boolean
+  emailVerifiedAt?: boolean
   passwordHash?: boolean
   refreshToken?: boolean
+  sessionVersion?: boolean
   role?: boolean
   phone?: boolean
   avatarUrl?: boolean
@@ -4494,8 +5005,10 @@ export type UserSelectScalar = {
   branchId?: boolean
   fullName?: boolean
   email?: boolean
+  emailVerifiedAt?: boolean
   passwordHash?: boolean
   refreshToken?: boolean
+  sessionVersion?: boolean
   role?: boolean
   phone?: boolean
   avatarUrl?: boolean
@@ -4506,7 +5019,7 @@ export type UserSelectScalar = {
   updatedAt?: boolean
 }
 
-export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "branchId" | "fullName" | "email" | "passwordHash" | "refreshToken" | "role" | "phone" | "avatarUrl" | "isActive" | "mustChangePassword" | "lastLoginAt" | "createdAt" | "updatedAt", ExtArgs["result"]["user"]>
+export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "branchId" | "fullName" | "email" | "emailVerifiedAt" | "passwordHash" | "refreshToken" | "sessionVersion" | "role" | "phone" | "avatarUrl" | "isActive" | "mustChangePassword" | "lastLoginAt" | "createdAt" | "updatedAt", ExtArgs["result"]["user"]>
 export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   branch?: boolean | Prisma.User$branchArgs<ExtArgs>
   createdFamilies?: boolean | Prisma.User$createdFamiliesArgs<ExtArgs>
@@ -4528,6 +5041,7 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   salaryRecords?: boolean | Prisma.User$salaryRecordsArgs<ExtArgs>
   createdSalaries?: boolean | Prisma.User$createdSalariesArgs<ExtArgs>
   salaryPaymentsCreated?: boolean | Prisma.User$salaryPaymentsCreatedArgs<ExtArgs>
+  verificationTokens?: boolean | Prisma.User$verificationTokensArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type UserIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -4560,14 +5074,17 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     salaryRecords: Prisma.$UserSalaryPayload<ExtArgs>[]
     createdSalaries: Prisma.$UserSalaryPayload<ExtArgs>[]
     salaryPaymentsCreated: Prisma.$SalaryPaymentPayload<ExtArgs>[]
+    verificationTokens: Prisma.$VerificationTokenPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: bigint
     branchId: bigint | null
     fullName: string
     email: string
+    emailVerifiedAt: Date | null
     passwordHash: string
     refreshToken: string | null
+    sessionVersion: number
     role: $Enums.UserRole
     phone: string | null
     avatarUrl: string | null
@@ -4990,6 +5507,7 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   salaryRecords<T extends Prisma.User$salaryRecordsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$salaryRecordsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$UserSalaryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   createdSalaries<T extends Prisma.User$createdSalariesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$createdSalariesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$UserSalaryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   salaryPaymentsCreated<T extends Prisma.User$salaryPaymentsCreatedArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$salaryPaymentsCreatedArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SalaryPaymentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  verificationTokens<T extends Prisma.User$verificationTokensArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$verificationTokensArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$VerificationTokenPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -5023,8 +5541,10 @@ export interface UserFieldRefs {
   readonly branchId: Prisma.FieldRef<"User", 'BigInt'>
   readonly fullName: Prisma.FieldRef<"User", 'String'>
   readonly email: Prisma.FieldRef<"User", 'String'>
+  readonly emailVerifiedAt: Prisma.FieldRef<"User", 'DateTime'>
   readonly passwordHash: Prisma.FieldRef<"User", 'String'>
   readonly refreshToken: Prisma.FieldRef<"User", 'String'>
+  readonly sessionVersion: Prisma.FieldRef<"User", 'Int'>
   readonly role: Prisma.FieldRef<"User", 'UserRole'>
   readonly phone: Prisma.FieldRef<"User", 'String'>
   readonly avatarUrl: Prisma.FieldRef<"User", 'String'>
@@ -5906,6 +6426,30 @@ export type User$salaryPaymentsCreatedArgs<ExtArgs extends runtime.Types.Extensi
   take?: number
   skip?: number
   distinct?: Prisma.SalaryPaymentScalarFieldEnum | Prisma.SalaryPaymentScalarFieldEnum[]
+}
+
+/**
+ * User.verificationTokens
+ */
+export type User$verificationTokensArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the VerificationToken
+   */
+  select?: Prisma.VerificationTokenSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the VerificationToken
+   */
+  omit?: Prisma.VerificationTokenOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.VerificationTokenInclude<ExtArgs> | null
+  where?: Prisma.VerificationTokenWhereInput
+  orderBy?: Prisma.VerificationTokenOrderByWithRelationInput | Prisma.VerificationTokenOrderByWithRelationInput[]
+  cursor?: Prisma.VerificationTokenWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.VerificationTokenScalarFieldEnum | Prisma.VerificationTokenScalarFieldEnum[]
 }
 
 /**

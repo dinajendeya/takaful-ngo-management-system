@@ -1154,7 +1154,17 @@
 
 ---
 
-## 3.9.5 Known gaps and notes
+## 3.9.5 Donor password recovery and email verification
+
+- `POST /api/donors/forgot-password` is public and returns the same generic success response for existing and nonexistent emails.
+- `POST /api/donors/reset-password` accepts a 64-character token and password-policy-compliant password. Reset links expire after 15 minutes and are single-use.
+- `POST /api/donors/verify-email` consumes an email-verification token and verifies the exact registered donor email.
+- `POST /api/donors/resend-verification` is public and generic, with IP/email rate limiting and token rotation.
+- Password reset and password change clear `donors.refresh_token` and increment `donors.session_version` atomically, invalidating previously issued DONOR access and refresh tokens.
+- Invalid, expired, reused, cross-purpose, and cross-principal tokens return `400`.
+- Raw tokens and token hashes are never included in API responses or audit records.
+
+## 3.9.6 Known gaps and notes
 
 - **Donor registration does not set `must_change_password`:** the `donors` table has no `must_change_password` column. The donor registration flow does not force a password change on first login. This is consistent with the donor not being created by an admin in the registration path. If the admin-create donor path is treated as an initial password flow, a `must_change_password` column should be added; see `docs/authorization.md` gap G-06.
 - **`donors.refresh_token` stored as hash:** the service hashes the refresh token before storing it in `donors.refresh_token`. This is consistent with the `users` and `families` modules. FR-DON-008 captures this.

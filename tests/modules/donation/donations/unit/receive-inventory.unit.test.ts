@@ -19,6 +19,7 @@ import { PrincipalType } from "../../../../../src/common/types/auth-user.js";
 const inventoryActor = {
   sub: "10",
   principalType: PrincipalType.USER,
+  sessionVersion: 0,
   role: UserRole.INVENTORY_MANAGER,
 };
 

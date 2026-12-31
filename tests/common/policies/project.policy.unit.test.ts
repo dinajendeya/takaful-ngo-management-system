@@ -7,6 +7,7 @@ describe("project policy", () => {
   const projectManager: AuthUser = {
     sub: "12",
     principalType: PrincipalType.USER,
+    sessionVersion: 0,
     role: UserRole.PROJECT_MANAGER,
   };
 

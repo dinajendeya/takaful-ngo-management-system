@@ -19,6 +19,8 @@ export const createTestUser = (overrides: CreateTestUserOverrides = {}) => {
       ...(overrides.phone !== undefined && { phone: overrides.phone }),
       ...(overrides.avatarUrl !== undefined && { avatarUrl: overrides.avatarUrl }),
       ...(overrides.refreshToken !== undefined && { refreshToken: overrides.refreshToken }),
+      ...(overrides.emailVerifiedAt !== undefined && { emailVerifiedAt: overrides.emailVerifiedAt }),
+      ...(overrides.sessionVersion !== undefined && { sessionVersion: overrides.sessionVersion }),
       ...(overrides.isActive !== undefined && { isActive: overrides.isActive }),
       ...(overrides.mustChangePassword !== undefined && {
         mustChangePassword: overrides.mustChangePassword,
@@ -33,12 +35,14 @@ export const createTestAuthUser = (user: {
   role: UserRole;
   branchId?: bigint | null;
   mustChangePassword?: boolean;
+  sessionVersion?: number;
 }): AuthUser => ({
   sub: user.id.toString(),
   principalType: PrincipalType.USER,
   role: user.role,
   branchId: user.branchId !== undefined ? (user.branchId === null ? null : user.branchId.toString()) : null,
   mustChangePassword: user.mustChangePassword ?? false,
+  sessionVersion: user.sessionVersion ?? 0,
 });
 
 export const createTestAccessToken = (user: {
@@ -46,4 +50,5 @@ export const createTestAccessToken = (user: {
   role: UserRole;
   branchId?: bigint | null;
   mustChangePassword?: boolean;
+  sessionVersion?: number;
 }): string => signAccessToken(createTestAuthUser(user));

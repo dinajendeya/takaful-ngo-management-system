@@ -15,6 +15,7 @@ describe("donation detail access", () => {
     const token = signAccessToken({
       sub: donor.id.toString(),
       principalType: PrincipalType.DONOR,
+      sessionVersion: 0,
     });
 
     const response = await request(app)
@@ -32,6 +33,7 @@ describe("donation detail access", () => {
     const token = signAccessToken({
       sub: otherDonor.id.toString(),
       principalType: PrincipalType.DONOR,
+      sessionVersion: 0,
     });
 
     const response = await request(app)

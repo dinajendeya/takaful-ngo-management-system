@@ -13,6 +13,26 @@ export const refresh = async (req: Request, res: Response) => {
   return res.status(200).json({ success: true, data: serialize(result) });
 };
 
+export const forgotPassword = async (req: Request, res: Response) => {
+  const result = await authService.forgotPassword(req.body);
+  return res.status(200).json({ success: true, data: result });
+};
+
+export const resetPassword = async (req: Request, res: Response) => {
+  const result = await authService.resetPassword(req.body);
+  return res.status(200).json({ success: true, data: result });
+};
+
+export const verifyEmail = async (req: Request, res: Response) => {
+  const result = await authService.verifyEmail(req.body);
+  return res.status(200).json({ success: true, data: result });
+};
+
+export const resendVerification = async (req: Request, res: Response) => {
+  const result = await authService.resendVerification(req.body);
+  return res.status(200).json({ success: true, data: result });
+};
+
 export const changePassword = async (req: Request, res: Response) => {
   const result = await authService.changePassword(req.user!.sub, req.body);
   return res.status(200).json({ success: true, data: serialize(result) });

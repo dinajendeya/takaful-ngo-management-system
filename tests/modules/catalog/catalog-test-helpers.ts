@@ -24,6 +24,7 @@ const createAuthorizationHeader = (user: Awaited<ReturnType<typeof buildUser>>) 
   `Bearer ${signAccessToken({
     sub: user.id.toString(),
     principalType: PrincipalType.USER,
+    sessionVersion: 0,
     role: user.role,
     branchId: user.branchId?.toString() ?? null,
     mustChangePassword: false,

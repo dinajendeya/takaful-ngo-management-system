@@ -111,6 +111,29 @@ describe("HR user-management RBAC", () => {
       .toBe(admin.fullName);
   });
 
+  it("revokes existing access tokens when a user's role changes", async () => {
+    const admin = await createTestUser({ role: UserRole.ADMIN });
+    const employee = await createTestUser({ role: UserRole.DISTRIBUTOR });
+    const adminToken = `Bearer ${createTestAccessToken(admin)}`;
+    const employeeToken = `Bearer ${createTestAccessToken(employee)}`;
+
+    await request(app)
+      .patch(`/api/users/${employee.id}`)
+      .set("Authorization", adminToken)
+      .send({ role: UserRole.FIELD_RESEARCHER })
+      .expect(200);
+
+    const updatedEmployee = await prisma.user.findUniqueOrThrow({
+      where: { id: employee.id },
+    });
+    expect(updatedEmployee.sessionVersion).toBe(employee.sessionVersion + 1);
+    expect(updatedEmployee.refreshToken).toBeNull();
+    await request(app)
+      .get("/api/users/me")
+      .set("Authorization", employeeToken)
+      .expect(401);
+  });
+
   it("allows HR to activate/deactivate regular employees but not HR or ADMIN accounts", async () => {
     const hr = await createTestUser({ role: UserRole.HR });
     const employee = await createTestUser({
@@ -132,6 +155,10 @@ describe("HR user-management RBAC", () => {
       .set("Authorization", token)
       .expect(200);
     expect(deactivated.body.data.isActive).toBe(false);
+    const updatedEmployee = await prisma.user.findUniqueOrThrow({
+      where: { id: employee.id },
+    });
+    expect(updatedEmployee.sessionVersion).toBe(employee.sessionVersion + 2);
 
     for (const target of [peerHr, admin]) {
       await request(app)

@@ -16,11 +16,12 @@ This reference documents the Prisma models, mapped PostgreSQL tables, enums, rel
 
 The table count is derived from the 40 Prisma models and their `@@map` declarations.
 
-### Identity & Access (3)
+### Identity & Access (4)
 
 - `branches`
 - `users`
 - `audit_logs`
+- `verification_tokens`
 
 ### Beneficiary (5)
 
@@ -86,7 +87,7 @@ The table count is derived from the 40 Prisma models and their `@@map` declarati
 - `user_salaries`
 - `salary_payments`
 
-**Total: 40 tables**
+**Total: 41 tables**
 
 ## 3.2 Relationships (Text Form)
 
@@ -96,6 +97,10 @@ Relations listed here are Prisma relations. A similarly named scalar identifier 
 
 - `branches` has one-to-many relations with `families`, `inventories`, and `distributions`; `users.branchId` is optional, so a branch may have many users and each user may have zero or one branch.
 - `users` are related to created and verified families, created family members, assessed families, reviewed family requests and volunteers, assigned volunteer assignments, created inventories and parcel templates, created or managed projects, distributions, financial transactions, project expenses, expenses, salary records, and salary payments. Optional relations include family verification, family-request review, volunteer review, and project management.
+- `users.email_verified_at` supports email verification. USER and DONOR accounts have a numeric `session_version` counter, initialized to `0`, for immediate access-token invalidation.
+- `verification_tokens` is a shared USER/DONOR token model. It stores only a SHA-256 token hash, never the raw token, and belongs to exactly one principal through a PostgreSQL CHECK constraint. `purpose` separates password reset from email verification.
+- Password-reset tokens expire after 15 minutes; email-verification tokens expire after 24 hours. `used_at` is the consumption marker, and issuing a token invalidates previously unused tokens of the same principal and purpose.
+- Password reset/change and logout increment the account's `session_version`; password reset/change also clear the stored refresh-token hash in the same transaction. User role, branch, and activation changes increment the counter and clear refresh sessions transactionally. USER and DONOR JWTs require a numeric `sessionVersion` matching the database counter. Older USER/DONOR tokens without that claim are rejected. FAMILY JWTs remain unchanged and do not use session versions.
 - `audit_logs` has no Prisma relation fields. Its `user_id`, `branch_id`, and `project_id` columns are not declared as foreign keys.
 
 ### Beneficiary
@@ -667,8 +672,10 @@ model User {
   branchId           BigInt?   @map("branch_id")
   fullName           String    @map("full_name") @db.VarChar(150)
   email              String    @unique @db.VarChar(255)
+  emailVerifiedAt    DateTime? @map("email_verified_at")
   passwordHash       String    @map("password_hash")
   refreshToken       String?   @unique @map("refresh_token")
+  sessionVersion     Int       @default(0) @map("session_version")
   role               UserRole
   phone              String?   @db.VarChar(30)
   avatarUrl          String?
@@ -1384,8 +1391,10 @@ model Donor {
   contactPerson String    @map("contact_person") @db.VarChar(255)
   phone         String    @db.VarChar(30)
   email         String    @unique @db.VarChar(255)
+  emailVerifiedAt DateTime? @map("email_verified_at")
   passwordHash  String    @map("password_hash")
   refreshToken  String?   @unique @map("refresh_token")
+  sessionVersion Int      @default(0) @map("session_version")
   donorType     DonorType @map("donor_type")
   notes         String?   @db.Text
   createdAt     DateTime  @default(now()) @map("created_at")

@@ -6,7 +6,7 @@ import type { CreateTransactionData, ListTransactionsQuery } from "./transaction
 import { AppError } from "../../../common/utils/AppError.js";
 
 type TransactionFilters = Pick<ListTransactionsQuery, "transactionType" | "search">;
-type DbClient = Prisma.TransactionClient | typeof prisma;
+import type { DbClient } from "../../../common/types/db-client.type.js";
 
 const includeRelations = {
   sourceInventory: true,

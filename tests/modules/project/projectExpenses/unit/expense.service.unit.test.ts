@@ -75,6 +75,7 @@ const tx = {} as Prisma.TransactionClient;
 const actor = {
   sub: "10",
   principalType: PrincipalType.USER,
+  sessionVersion: 0,
   role: UserRole.ADMIN,
   branchId: null,
 };

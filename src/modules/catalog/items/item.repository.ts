@@ -1,8 +1,7 @@
 import { prisma } from "../../../lib/prisma.js";
 import type { Prisma } from "../../../generated/prisma/client.js";
 import type { CreateItemData, UpdateItemData, ItemFilters} from "./item.types.js";
-
-type DbClient = Prisma.TransactionClient | typeof prisma;
+import type { DbClient } from "../../../common/types/db-client.type.js";
 
 export const create = async (data: CreateItemData, tx: DbClient = prisma) =>
   tx.item.create({

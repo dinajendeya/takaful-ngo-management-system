@@ -44,6 +44,22 @@ export const PrincipalType = {
 export type PrincipalType = (typeof PrincipalType)[keyof typeof PrincipalType]
 
 
+export const VerificationPrincipalType = {
+  USER: 'USER',
+  DONOR: 'DONOR'
+} as const
+
+export type VerificationPrincipalType = (typeof VerificationPrincipalType)[keyof typeof VerificationPrincipalType]
+
+
+export const VerificationTokenPurpose = {
+  PASSWORD_RESET: 'PASSWORD_RESET',
+  EMAIL_VERIFICATION: 'EMAIL_VERIFICATION'
+} as const
+
+export type VerificationTokenPurpose = (typeof VerificationTokenPurpose)[keyof typeof VerificationTokenPurpose]
+
+
 export const AuditAction = {
   LOGIN: 'LOGIN',
   LOGIN_FAILED: 'LOGIN_FAILED',

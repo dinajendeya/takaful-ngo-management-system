@@ -36,7 +36,7 @@ The system recognises **four principal types** declared in the `PrincipalType` e
 - **Password:** bcrypt hash in `users.password_hash`
 - **Password-change gate:** `users.must_change_password` — when `true`, the `require-password-changed` middleware blocks protected routes until the password is changed
 - **Branch binding:** `users.branch_id` is optional; a user may have zero or one branch
-- **Auth endpoints:** `POST /api/auth/login`, `POST /api/auth/refresh`, `POST /api/auth/logout`, `GET /api/auth/me`, `PATCH /api/auth/change-password`
+- **Auth endpoints:** `POST /api/users/login`, `POST /api/users/refresh`, `POST /api/users/forgot-password`, `POST /api/users/reset-password`, `POST /api/users/verify-email`, `POST /api/users/resend-verification`, `POST /api/users/logout`, `GET /api/users/me`, `PATCH /api/users/change-password`
 
 ### 1.2 Family principal
 
@@ -59,7 +59,7 @@ The system recognises **four principal types** declared in the `PrincipalType` e
 - **Password:** bcrypt hash in `donors.password_hash`
 - **Password-change gate:** not declared in the schema; no `must_change_password` column on `donors`
 - **Branch binding:** none — donors are not branch-scoped
-- **Auth endpoints:** `POST /api/donors/register`, `POST /api/donors/login`, `POST /api/donors/refresh`, `POST /api/donors/logout`, `PATCH /api/donors/change-password`
+- **Auth endpoints:** `POST /api/donors/register`, `POST /api/donors/login`, `POST /api/donors/refresh`, `POST /api/donors/forgot-password`, `POST /api/donors/reset-password`, `POST /api/donors/verify-email`, `POST /api/donors/resend-verification`, `POST /api/donors/logout`, `PATCH /api/donors/change-password`
 - **Self-scoping:** a donor principal may only read and update its own donor profile, its own donor accounts, and its own donations. Admin and finance roles manage donors administratively.
 
 ### 1.4 Volunteer (record only — not a principal)
@@ -176,7 +176,7 @@ Role checks answer "is this role allowed to call this endpoint". Scoping rules a
 
 **Password-change gate**
 
-- Staff users with `users.must_change_password = true` are blocked by `require-password-changed` middleware on all protected routes except `POST /api/auth/login`, `POST /api/auth/refresh`, `PATCH /api/auth/change-password`, and `POST /api/auth/logout`
+- Staff users with `users.must_change_password = true` are blocked by `require-password-changed` middleware on all protected routes except `POST /api/users/login`, `POST /api/users/refresh`, `PATCH /api/users/change-password`, and `POST /api/users/logout`
 - Family principals with `families.must_change_password = true` are blocked by `require-family-password-changed` middleware on all protected family routes except `POST /families/login`, `POST /families/refresh`, `PATCH /families/password`, and `POST /families/logout`
 - Donor principals have no password-change gate column; no equivalent middleware applies
 

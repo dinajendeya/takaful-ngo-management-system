@@ -4,7 +4,7 @@ import { FinancialTransactionType } from "../../../generated/prisma/enums.js";
 import { recordAudit } from "../../../common/utils/audit.js";
 import type { CreateDistributionData } from "./distribution.types.js";
 
-type DbClient = Prisma.TransactionClient | typeof prisma;
+import type { DbClient } from "../../../common/types/db-client.type.js";
 
 const includeRelations = (familyId?: bigint) => ({
   branch: { select: { id: true, name: true } },
