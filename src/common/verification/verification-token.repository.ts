@@ -4,8 +4,7 @@ import {
   VerificationTokenPurpose,
 } from "../../generated/prisma/enums.js";
 import { prisma } from "../../lib/prisma.js";
-
-type DbClient = Prisma.TransactionClient | typeof prisma;
+import type { DbClient } from "../types/db-client.type.js";
 
 export type IssueVerificationTokenInput = {
   principalType: VerificationPrincipalType;

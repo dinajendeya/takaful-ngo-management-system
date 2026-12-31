@@ -1,8 +1,8 @@
 import { prisma } from "../../lib/prisma.js";
 import type { Prisma } from "../../generated/prisma/client.js";
 import type {BranchFilters, CreateBranchData, UpdateBranchData} from "./branch.types.js"
+import type { DbClient } from "../../common/types/db-client.type.js";
 
-type DbClient = Prisma.TransactionClient | typeof prisma;
 export const create = async (data: CreateBranchData, tx: DbClient = prisma) =>
   tx.branch.create({
     data: {

@@ -1,7 +1,5 @@
 import { prisma } from "../../../lib/prisma.js";
-import type { Prisma } from "../../../generated/prisma/client.js";
-
-type DbClient = Prisma.TransactionClient | typeof prisma;
+import type { DbClient } from "../../../common/types/db-client.type.js";
 
 const authUserSelect = {
   id: true,

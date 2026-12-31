@@ -3,7 +3,7 @@ import type { Prisma } from "../../generated/prisma/client.js";
 import type { CreateTemplateData, UpdateTemplateData } from "./parcel.types.js";
 import type { ParcelTemplateStatus } from "../../generated/prisma/enums.js";
 
-type DbClient = Prisma.TransactionClient | typeof prisma;
+import type { DbClient } from "../../common/types/db-client.type.js";
 
 const includeItems = {
   category: { select: { id: true, name: true, description: true } },

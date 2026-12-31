@@ -3,7 +3,7 @@ import type { Prisma } from "../../generated/prisma/client.js";
 import { VolunteerStatus } from "../../generated/prisma/enums.js";
 import type { ApplyVolunteerDto } from "./volunteer.types.js";
 
-type DbClient = Prisma.TransactionClient | typeof prisma;
+import type { DbClient } from "../../common/types/db-client.type.js";
 
 export type VolunteerFilters = {
   status?: VolunteerStatus;

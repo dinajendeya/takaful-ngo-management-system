@@ -3,7 +3,7 @@ import type { Prisma } from "../../../generated/prisma/client.js";
 import type { DonorAccountStatus } from "../../../generated/prisma/enums.js";
 import type { ListDonorAccountsQuery } from "./donor-account.types.js";
 
-type DbClient = Prisma.TransactionClient | typeof prisma;
+import type { DbClient } from "../../../common/types/db-client.type.js";
 type DonorAccountFilters = Pick<ListDonorAccountsQuery, "status">;
 
 const buildDonorAccountWhere = (

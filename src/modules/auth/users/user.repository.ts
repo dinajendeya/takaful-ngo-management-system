@@ -18,7 +18,7 @@ const userSelect = {
   branch: { select: { id: true, name: true, governorate: true, address: true, phone: true } },
 } as const;
 
-type DbClient = Prisma.TransactionClient | typeof prisma;
+import type { DbClient } from "../../../common/types/db-client.type.js";
 
 export const findById = async (
   id: bigint,

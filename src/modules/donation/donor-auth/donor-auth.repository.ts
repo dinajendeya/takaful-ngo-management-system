@@ -1,7 +1,7 @@
 import { prisma } from "../../../lib/prisma.js";
 import type { Prisma } from "../../../generated/prisma/client.js";
 
-type DbClient = Prisma.TransactionClient | typeof prisma;
+import type { DbClient } from "../../../common/types/db-client.type.js";
 
 export const findByEmail = async (email: string, db: DbClient = prisma) =>
   db.donor.findUnique({ where: { email } });

@@ -2,7 +2,7 @@ import { prisma } from "../../../lib/prisma.js";
 import type { Prisma } from "../../../generated/prisma/client.js";
 import type { CreateExpenseDto, ExpenseFilters } from "./expense.type.js";
 
-type DbClient = Prisma.TransactionClient | typeof prisma;
+import type { DbClient } from "../../../common/types/db-client.type.js";
 
 const includeRelations = {
   financialAccount: true,

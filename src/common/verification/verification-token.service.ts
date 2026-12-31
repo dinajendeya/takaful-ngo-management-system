@@ -2,12 +2,10 @@ import {
   VerificationPrincipalType,
   VerificationTokenPurpose,
 } from "../../generated/prisma/enums.js";
-import type { Prisma } from "../../generated/prisma/client.js";
 import { prisma } from "../../lib/prisma.js";
+import type { DbClient } from "../types/db-client.type.js";
 import { generateVerificationToken, hashVerificationToken } from "../utils/verification-token.js";
 import * as verificationTokenRepository from "./verification-token.repository.js";
-
-type DbClient = Prisma.TransactionClient | typeof prisma;
 
 const expirationMinutes = (purpose: VerificationTokenPurpose) =>
   purpose === VerificationTokenPurpose.PASSWORD_RESET ? 15 : 24 * 60;
