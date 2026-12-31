@@ -35,6 +35,8 @@ export const createTestDonor = (overrides: CreateTestDonorOverrides = {}) => {
       passwordHash: overrides.passwordHash ?? "test-password-hash",
       donorType: overrides.donorType ?? DonorType.INDIVIDUAL,
       ...(overrides.refreshToken !== undefined && { refreshToken: overrides.refreshToken }),
+      ...(overrides.emailVerifiedAt !== undefined && { emailVerifiedAt: overrides.emailVerifiedAt }),
+      ...(overrides.passwordChangedAt !== undefined && { passwordChangedAt: overrides.passwordChangedAt }),
       ...(overrides.notes !== undefined && { notes: overrides.notes }),
     },
     include: {

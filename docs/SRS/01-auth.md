@@ -474,7 +474,32 @@ The FRs referenced in the traceability table are listed here for convenience. Th
 
 ---
 
-## 3.1.5 Known gaps and notes
+## 3.1.5 Password recovery and email verification
+
+| User story | Required behavior |
+|---|---|
+| USER forgot password | `POST /api/users/forgot-password` is public, rate-limited, normalizes email, and returns a generic success response whether or not a matching active verified account exists. |
+| USER reset password | `POST /api/users/reset-password` accepts a 64-character token and password-policy-compliant password. It is public, purpose/principal scoped, expires after 15 minutes, is single-use, consumes atomically, clears refresh sessions, sets `passwordChangedAt`, and sets `mustChangePassword=false`. |
+| USER email verification | `POST /api/users/verify-email` accepts a 64-character token and marks the exact USER email verified; it does not activate, authorize, or grant roles. |
+| USER resend verification | `POST /api/users/resend-verification` is public, generic, rate-limited, and rotates unused verification tokens for active unverified USER accounts. |
+| DONOR forgot/reset/verify/resend | The same four workflows exist under `/api/donors` with `DONOR` principal isolation and donor-specific session invalidation. |
+| FAMILY exclusion | FAMILY accounts have no email fields or password-recovery/email-verification routes. |
+
+Security acceptance criteria:
+
+- Raw recovery and verification tokens are never stored, returned, logged, or included in audit records.
+- Database rows store only SHA-256 token hashes.
+- Password reset and email verification tokens are purpose-separated and principal-separated.
+- Invalid, expired, consumed, cross-purpose, and cross-principal tokens return `400`.
+- Existing USER/DONOR accounts are migrated with `emailVerifiedAt` set, as approved for rollout.
+- Newly created or newly changed USER/DONOR email addresses start unverified and receive a verification link.
+- Password reset and password change invalidate refresh sessions and access JWTs via `passwordChangedAt`/`sessionVersion`.
+- Email provider failures do not reveal account existence or provider details to API clients.
+- Resend and forgot endpoints return generic success responses for existing and nonexistent emails.
+
+---
+
+## 3.1.6 Known gaps and notes
 
 - **No audit row on refresh:** the service explicitly skips audit on token refresh to prevent database bloat. This is captured in FR-AUTH-008 and in US-AUTH-002 AC7.
 - **`GET /api/auth/me` does not return `mustChangePassword` for a user who has just changed their password without a refresh:** the `me` handler reads the user record; if the response shape changes, this story's acceptance criteria should be updated accordingly.

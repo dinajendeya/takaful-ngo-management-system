@@ -19,6 +19,8 @@ export const createTestUser = (overrides: CreateTestUserOverrides = {}) => {
       ...(overrides.phone !== undefined && { phone: overrides.phone }),
       ...(overrides.avatarUrl !== undefined && { avatarUrl: overrides.avatarUrl }),
       ...(overrides.refreshToken !== undefined && { refreshToken: overrides.refreshToken }),
+      ...(overrides.emailVerifiedAt !== undefined && { emailVerifiedAt: overrides.emailVerifiedAt }),
+      ...(overrides.passwordChangedAt !== undefined && { passwordChangedAt: overrides.passwordChangedAt }),
       ...(overrides.isActive !== undefined && { isActive: overrides.isActive }),
       ...(overrides.mustChangePassword !== undefined && {
         mustChangePassword: overrides.mustChangePassword,

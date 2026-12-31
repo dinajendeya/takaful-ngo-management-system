@@ -53,6 +53,7 @@ export const AnyNull = runtime.AnyNull
 export const ModelName = {
   Branch: 'Branch',
   User: 'User',
+  VerificationToken: 'VerificationToken',
   AuditLog: 'AuditLog',
   Address: 'Address',
   Family: 'Family',
@@ -128,8 +129,10 @@ export const UserScalarFieldEnum = {
   branchId: 'branchId',
   fullName: 'fullName',
   email: 'email',
+  emailVerifiedAt: 'emailVerifiedAt',
   passwordHash: 'passwordHash',
   refreshToken: 'refreshToken',
+  passwordChangedAt: 'passwordChangedAt',
   role: 'role',
   phone: 'phone',
   avatarUrl: 'avatarUrl',
@@ -141,6 +144,22 @@ export const UserScalarFieldEnum = {
 } as const
 
 export type UserScalarFieldEnum = (typeof UserScalarFieldEnum)[keyof typeof UserScalarFieldEnum]
+
+
+export const VerificationTokenScalarFieldEnum = {
+  id: 'id',
+  principalType: 'principalType',
+  userId: 'userId',
+  donorId: 'donorId',
+  email: 'email',
+  tokenHash: 'tokenHash',
+  purpose: 'purpose',
+  expiresAt: 'expiresAt',
+  usedAt: 'usedAt',
+  createdAt: 'createdAt'
+} as const
+
+export type VerificationTokenScalarFieldEnum = (typeof VerificationTokenScalarFieldEnum)[keyof typeof VerificationTokenScalarFieldEnum]
 
 
 export const AuditLogScalarFieldEnum = {
@@ -517,8 +536,10 @@ export const DonorScalarFieldEnum = {
   contactPerson: 'contactPerson',
   phone: 'phone',
   email: 'email',
+  emailVerifiedAt: 'emailVerifiedAt',
   passwordHash: 'passwordHash',
   refreshToken: 'refreshToken',
+  passwordChangedAt: 'passwordChangedAt',
   donorType: 'donorType',
   notes: 'notes',
   createdAt: 'createdAt'

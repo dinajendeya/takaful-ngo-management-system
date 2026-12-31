@@ -11,16 +11,36 @@ This specification reflects the Express routers currently mounted by `src/app.ts
 - Query parameters are listed only where a route validates or consumes a query schema. `page` defaults to `1`; `limit` defaults to `20` and is capped at `100` where the shared pagination schema is used.
 - Unless noted otherwise, request-body and path-parameter validation follows the schemas attached to each route.
 
+### Password recovery and email verification
+
+USER and DONOR password recovery is public and uses separate principal-scoped routes:
+
+- `POST /api/users/forgot-password` — `{ "email": "staff@example.com" }`
+- `POST /api/donors/forgot-password` — `{ "email": "donor@example.com" }`
+- `POST /api/users/reset-password` and `POST /api/donors/reset-password` — `{ "token": "<64-character-token>", "password": "<valid-password>" }`
+- `POST /api/users/verify-email` and `POST /api/donors/verify-email` — `{ "token": "<64-character-token>" }`
+- `POST /api/users/resend-verification` and `POST /api/donors/resend-verification` — `{ "email": "<email>" }`
+
+Forgot-password and resend-verification requests return a generic success response for existing and nonexistent accounts. Forgot-password delivery is restricted to active, verified USER accounts and verified DONOR accounts. Password-reset links expire after 15 minutes; email-verification links expire after 24 hours. Invalid, expired, consumed, cross-purpose, and cross-principal tokens return `400`.
+
+Password reset and password change set `passwordChangedAt`, clear the stored refresh-token hash, and invalidate access JWTs by session version. Tokens are generated with 256 bits of cryptographic randomness, hashed with SHA-256 before PostgreSQL storage, and never returned or logged. Recovery and verification endpoints are rate-limited by IP and, where available, normalized email address.
+
+EMAIL delivery uses Resend with `RESEND_API_KEY` and `EMAIL_FROM`; `FRONTEND_URL` must be a trusted HTTPS frontend origin in production. The current fallback for missing `FRONTEND_URL` is `https://takaful.example.com`. FAMILY accounts have no email recovery or verification routes.
+
 ## Route inventory
 
 ### `auth/user-auth`
 
-Nested mount: `/api/users` · 5 endpoints
+Nested mount: `/api/users` · 9 endpoints
 
 | Method | Effective path | Handler | Access | Query parameters |
 |---|---|---|---|---|
 | POST | `/api/users/login` | `authController.login` | Public | — |
 | POST | `/api/users/refresh` | `authController.refresh` | Public | — |
+| POST | `/api/users/forgot-password` | `authController.forgotPassword` | Public | — |
+| POST | `/api/users/reset-password` | `authController.resetPassword` | Public | — |
+| POST | `/api/users/verify-email` | `authController.verifyEmail` | Public | — |
+| POST | `/api/users/resend-verification` | `authController.resendVerification` | Public | — |
 | POST | `/api/users/logout` | `authController.logout` | Authenticated user principal | — |
 | GET | `/api/users/me` | `authController.me` | Authenticated user principal | — |
 | PATCH | `/api/users/change-password` | `authController.changePassword` | Authenticated user principal | — |
@@ -287,13 +307,17 @@ Mount: `/api/distributions/parcels` · 1 endpoint
 
 ### `donation/donor-auth`
 
-Nested mount: `/api/donors` · 5 endpoints
+Nested mount: `/api/donors` · 9 endpoints
 
 | Method | Effective path | Handler | Access | Query parameters |
 |---|---|---|---|---|
 | POST | `/api/donors/register` | `donorAuthController.register` | Public | — |
 | POST | `/api/donors/login` | `donorAuthController.login` | Public | — |
 | POST | `/api/donors/refresh` | `donorAuthController.refresh` | Public | — |
+| POST | `/api/donors/forgot-password` | `donorAuthController.forgotPassword` | Public | — |
+| POST | `/api/donors/reset-password` | `donorAuthController.resetPassword` | Public | — |
+| POST | `/api/donors/verify-email` | `donorAuthController.verifyEmail` | Public | — |
+| POST | `/api/donors/resend-verification` | `donorAuthController.resendVerification` | Public | — |
 | POST | `/api/donors/logout` | `donorAuthController.logout` | Donor principal | — |
 | PATCH | `/api/donors/change-password` | `donorAuthController.changePassword` | Donor principal | — |
 

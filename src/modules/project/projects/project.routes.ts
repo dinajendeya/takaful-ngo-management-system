@@ -8,7 +8,7 @@ import { createProjectSchema, listProjectsQuerySchema, updateProjectSchema } fro
 import monetaryAidRoutes from "../monetary-aids/monetary-aid.routes.js";
 import parcelAidRoutes from "../parcel-aids/parcel-aid.routes.js";
 import { idParamsSchema } from "../../../common/schemas/common.schema.js";
-const router = Router();
+const router = Router({ mergeParams: true });
 
 // Anyone can view projects
 router.get("/", validate(listProjectsQuerySchema, "query"), projectController.findAll);

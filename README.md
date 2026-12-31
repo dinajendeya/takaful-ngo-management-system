@@ -72,6 +72,15 @@ npm run dev
 
 The API listens on `http://localhost:3000` by default. `GET /api/health` returns `200` when the app is up.
 
+### Password recovery and email verification
+
+- USER recovery uses `/api/users/forgot-password`, `/api/users/reset-password`, `/api/users/verify-email`, and `/api/users/resend-verification`.
+- DONOR recovery uses the same route names under `/api/donors`.
+- FAMILY principals do not support email recovery or verification.
+- Configure `RESEND_API_KEY`, `EMAIL_FROM`, and `FRONTEND_URL` for outbound email.
+- If `FRONTEND_URL` is not configured, reset and verification links fall back to `https://takaful.example.com` for the current development deployment.
+- Password-reset tokens expire after 15 minutes and email-verification tokens expire after 24 hours. Raw tokens are never stored or returned.
+
 **Other scripts:**
 
 | Script | Purpose |

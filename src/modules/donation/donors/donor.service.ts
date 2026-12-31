@@ -13,6 +13,12 @@ import type { AuthUser } from "../../../common/types/auth-user.js";
 import { recordAudit } from "../../../common/utils/audit.js";
 import { AuditAction, AuditEntityType } from "../../../generated/prisma/enums.js";
 import { buildPaginationMeta, getPagination } from "../../../common/utils/pagination.js";
+import {
+  VerificationPrincipalType,
+  VerificationTokenPurpose,
+} from "../../../generated/prisma/enums.js";
+import { issueVerificationToken } from "../../../common/verification/verification-token.service.js";
+import { emailService } from "../../../common/email/email.service.js";
 
 export const getMyProfile = async (id: string) => {
   const donor = await donorRepository.findById(parseId(id));
@@ -60,11 +66,13 @@ export const getDonorById = async (id: string) => {
 };
 
 export const adminCreateDonor = async (data: AdminCreateDonorDto, requestUser: AuthUser) => {
+  const normalizedEmail = data.email.trim().toLowerCase();
   const { currency, password, ...donorData } = data;
   const passwordHash = await hashPassword(password);
-  return prisma.$transaction(async (tx) => {
-    if (await donorRepository.findByEmail(data.email, tx)) throw new AppError("Email already registered", 409);
-    const donor = await donorRepository.create({ ...donorData, passwordHash }, tx);
+  let rawVerificationToken: string | null = null;
+  const createdDonor = await prisma.$transaction(async (tx) => {
+    if (await donorRepository.findByEmail(normalizedEmail, tx)) throw new AppError("Email already registered", 409);
+    const donor = await donorRepository.create({ ...donorData, email: normalizedEmail, passwordHash }, tx);
     const account = currency
       ? await donorAccountRepository.createAccount(donor.id, currency, tx)
       : undefined;
@@ -88,8 +96,19 @@ export const adminCreateDonor = async (data: AdminCreateDonorDto, requestUser: A
       entityId: createdDonor.id,
       newValues: createdDonor,
     }, tx);
+    rawVerificationToken = await issueVerificationToken(
+      VerificationPrincipalType.DONOR,
+      VerificationTokenPurpose.EMAIL_VERIFICATION,
+      createdDonor.email,
+      createdDonor.id,
+      tx,
+    );
     return createdDonor;
   });
+  if (rawVerificationToken) {
+    await emailService.sendEmailVerificationEmail(createdDonor.email, rawVerificationToken);
+  }
+  return createdDonor;
 };
 
 export const adminUpdateDonor = async (id: string, data: AdminUpdateDonorDto, requestUser: AuthUser) => {

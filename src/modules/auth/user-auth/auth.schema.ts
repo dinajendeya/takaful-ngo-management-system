@@ -20,6 +20,14 @@ export const changePasswordSchema = z.object({
 
 export const forgotPasswordSchema = z.object({ email: emailSchema });
 export const resetPasswordSchema = z.object({
-  token: z.string({ message: "Reset token is required" }),
+  token: z.string({ message: "Reset token is required" })
+    .regex(/^[a-f0-9]{64}$/i, { message: "Invalid reset token" }),
   password: passwordSchema,
 });
+
+export const verifyEmailSchema = z.object({
+  token: z.string({ message: "Verification token is required" })
+    .regex(/^[a-f0-9]{64}$/i, { message: "Invalid verification token" }),
+});
+
+export const resendVerificationSchema = z.object({ email: emailSchema });

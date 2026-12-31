@@ -399,6 +399,7 @@ type FieldRefInputType<Model, FieldType> = Model extends never ? never : FieldRe
 export const ModelName = {
   Branch: 'Branch',
   User: 'User',
+  VerificationToken: 'VerificationToken',
   AuditLog: 'AuditLog',
   Address: 'Address',
   Family: 'Family',
@@ -452,7 +453,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "branch" | "user" | "auditLog" | "address" | "family" | "familyMember" | "familyAssessment" | "familyRequest" | "volunteer" | "volunteerAssignment" | "category" | "item" | "parcelTemplate" | "parcelItem" | "inventory" | "inventoryItem" | "inventoryParcel" | "inventoryTransaction" | "inventoryTransactionItem" | "inventoryTransactionParcel" | "project" | "projectParcelAid" | "projectParcelAllocation" | "projectMonetaryAid" | "projectFund" | "projectExpense" | "distribution" | "familyReceivedParcel" | "familyReceivedMonetary" | "donor" | "donorAccount" | "donation" | "donationMonetary" | "donationItem" | "donationParcel" | "financialAccount" | "financialTransaction" | "expense" | "userSalary" | "salaryPayment"
+    modelProps: "branch" | "user" | "verificationToken" | "auditLog" | "address" | "family" | "familyMember" | "familyAssessment" | "familyRequest" | "volunteer" | "volunteerAssignment" | "category" | "item" | "parcelTemplate" | "parcelItem" | "inventory" | "inventoryItem" | "inventoryParcel" | "inventoryTransaction" | "inventoryTransactionItem" | "inventoryTransactionParcel" | "project" | "projectParcelAid" | "projectParcelAllocation" | "projectMonetaryAid" | "projectFund" | "projectExpense" | "distribution" | "familyReceivedParcel" | "familyReceivedMonetary" | "donor" | "donorAccount" | "donation" | "donationMonetary" | "donationItem" | "donationParcel" | "financialAccount" | "financialTransaction" | "expense" | "userSalary" | "salaryPayment"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -601,6 +602,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.UserCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.UserCountAggregateOutputType> | number
+        }
+      }
+    }
+    VerificationToken: {
+      payload: Prisma.$VerificationTokenPayload<ExtArgs>
+      fields: Prisma.VerificationTokenFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.VerificationTokenFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VerificationTokenPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.VerificationTokenFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VerificationTokenPayload>
+        }
+        findFirst: {
+          args: Prisma.VerificationTokenFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VerificationTokenPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.VerificationTokenFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VerificationTokenPayload>
+        }
+        findMany: {
+          args: Prisma.VerificationTokenFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VerificationTokenPayload>[]
+        }
+        create: {
+          args: Prisma.VerificationTokenCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VerificationTokenPayload>
+        }
+        createMany: {
+          args: Prisma.VerificationTokenCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.VerificationTokenCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VerificationTokenPayload>[]
+        }
+        delete: {
+          args: Prisma.VerificationTokenDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VerificationTokenPayload>
+        }
+        update: {
+          args: Prisma.VerificationTokenUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VerificationTokenPayload>
+        }
+        deleteMany: {
+          args: Prisma.VerificationTokenDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.VerificationTokenUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.VerificationTokenUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VerificationTokenPayload>[]
+        }
+        upsert: {
+          args: Prisma.VerificationTokenUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VerificationTokenPayload>
+        }
+        aggregate: {
+          args: Prisma.VerificationTokenAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateVerificationToken>
+        }
+        groupBy: {
+          args: Prisma.VerificationTokenGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.VerificationTokenGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.VerificationTokenCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.VerificationTokenCountAggregateOutputType> | number
         }
       }
     }
@@ -3474,8 +3549,10 @@ export const UserScalarFieldEnum = {
   branchId: 'branchId',
   fullName: 'fullName',
   email: 'email',
+  emailVerifiedAt: 'emailVerifiedAt',
   passwordHash: 'passwordHash',
   refreshToken: 'refreshToken',
+  passwordChangedAt: 'passwordChangedAt',
   role: 'role',
   phone: 'phone',
   avatarUrl: 'avatarUrl',
@@ -3487,6 +3564,22 @@ export const UserScalarFieldEnum = {
 } as const
 
 export type UserScalarFieldEnum = (typeof UserScalarFieldEnum)[keyof typeof UserScalarFieldEnum]
+
+
+export const VerificationTokenScalarFieldEnum = {
+  id: 'id',
+  principalType: 'principalType',
+  userId: 'userId',
+  donorId: 'donorId',
+  email: 'email',
+  tokenHash: 'tokenHash',
+  purpose: 'purpose',
+  expiresAt: 'expiresAt',
+  usedAt: 'usedAt',
+  createdAt: 'createdAt'
+} as const
+
+export type VerificationTokenScalarFieldEnum = (typeof VerificationTokenScalarFieldEnum)[keyof typeof VerificationTokenScalarFieldEnum]
 
 
 export const AuditLogScalarFieldEnum = {
@@ -3863,8 +3956,10 @@ export const DonorScalarFieldEnum = {
   contactPerson: 'contactPerson',
   phone: 'phone',
   email: 'email',
+  emailVerifiedAt: 'emailVerifiedAt',
   passwordHash: 'passwordHash',
   refreshToken: 'refreshToken',
+  passwordChangedAt: 'passwordChangedAt',
   donorType: 'donorType',
   notes: 'notes',
   createdAt: 'createdAt'
@@ -4139,6 +4234,34 @@ export type EnumUserRoleFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaM
  * Reference to a field of type 'UserRole[]'
  */
 export type ListEnumUserRoleFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'UserRole[]'>
+    
+
+
+/**
+ * Reference to a field of type 'VerificationPrincipalType'
+ */
+export type EnumVerificationPrincipalTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'VerificationPrincipalType'>
+    
+
+
+/**
+ * Reference to a field of type 'VerificationPrincipalType[]'
+ */
+export type ListEnumVerificationPrincipalTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'VerificationPrincipalType[]'>
+    
+
+
+/**
+ * Reference to a field of type 'VerificationTokenPurpose'
+ */
+export type EnumVerificationTokenPurposeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'VerificationTokenPurpose'>
+    
+
+
+/**
+ * Reference to a field of type 'VerificationTokenPurpose[]'
+ */
+export type ListEnumVerificationTokenPurposeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'VerificationTokenPurpose[]'>
     
 
 
@@ -4728,6 +4851,7 @@ export type PrismaClientOptions = PrismaClientOptionsWithAccelerateUrl | PrismaC
 export type GlobalOmitConfig = {
   branch?: Prisma.BranchOmit
   user?: Prisma.UserOmit
+  verificationToken?: Prisma.VerificationTokenOmit
   auditLog?: Prisma.AuditLogOmit
   address?: Prisma.AddressOmit
   family?: Prisma.FamilyOmit

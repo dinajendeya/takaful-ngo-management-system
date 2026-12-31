@@ -9,6 +9,9 @@ const authUserSelect = {
   role: true,
   isActive: true,
   mustChangePassword: true,
+  email: true,
+  emailVerifiedAt: true,
+  passwordChangedAt: true,
 };
 
 export const findByEmail = async (email: string) =>
@@ -47,7 +50,7 @@ export const removeRefreshToken = async (id: bigint) =>
   });
 
 export const findByIdWithPassword = async (id: bigint) =>
-  prisma.user.findUnique({ where: { id }, select: { id: true, passwordHash: true, branchId: true } });
+  prisma.user.findUnique({ where: { id }, select: { id: true, passwordHash: true, branchId: true, email: true } });
 
 export const updatePassword = async (
   id: bigint,
@@ -56,8 +59,13 @@ export const updatePassword = async (
 ) =>
   tx.user.update({
     where: { id },
-    data: { passwordHash, mustChangePassword: false, refreshToken: null },
-    select: { id: true, branchId: true },
+    data: {
+      passwordHash,
+      mustChangePassword: false,
+      refreshToken: null,
+      passwordChangedAt: new Date(),
+    },
+    select: { id: true, branchId: true, email: true, passwordChangedAt: true },
   });
 
 export const getPasswordChangeStatus = async (id: bigint) =>

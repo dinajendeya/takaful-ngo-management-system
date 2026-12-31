@@ -9,22 +9,42 @@ import { prisma } from "../../../lib/prisma.js";
 import * as donorAccountRepository from "../donor-accounts/donor-account.repository.js";
 import { recordAudit } from "../../../common/utils/audit.js";
 import { AuditAction, AuditEntityType } from "../../../generated/prisma/enums.js";
+import {
+  VerificationPrincipalType,
+  VerificationTokenPurpose,
+} from "../../../generated/prisma/enums.js";
+import { hashVerificationToken } from "../../../common/utils/verification-token.js";
+import * as verificationTokenRepository from "../../../common/verification/verification-token.repository.js";
+import { issueVerificationToken } from "../../../common/verification/verification-token.service.js";
+import { emailService } from "../../../common/email/email.service.js";
+import type {
+  DonorForgotPasswordDto,
+  DonorResetPasswordDto,
+  DonorResendVerificationDto,
+  DonorVerifyEmailDto,
+} from "./donor-auth.type.js";
 
-const authUser = (id: bigint): AuthUser => ({ sub: id.toString(), principalType: PrincipalType.DONOR });
+const authUser = (id: bigint, passwordChangedAt?: Date | null): AuthUser => ({
+  sub: id.toString(),
+  principalType: PrincipalType.DONOR,
+  sessionVersion: passwordChangedAt?.toISOString() ?? "initial",
+});
 
 export const register = async (data: DonorRegisterDto) => {
+  const normalizedEmail = data.email.trim().toLowerCase();
   const { currency, password, ...donorData } = data;
   const passwordHash = await hashPassword(password);
-  return prisma.$transaction(async (tx) => {
-    const existing = await donorAuthRepository.findByEmail(data.email, tx);
+  let rawVerificationToken: string | null = null;
+  const result = await prisma.$transaction(async (tx) => {
+    const existing = await donorAuthRepository.findByEmail(normalizedEmail, tx);
     if (existing) throw new AppError("Email already registered", 409);
 
-    const donor = await donorAuthRepository.create({ ...donorData, passwordHash }, tx);
+    const donor = await donorAuthRepository.create({ ...donorData, email: normalizedEmail, passwordHash }, tx);
     const account = currency
       ? await donorAccountRepository.createAccount(donor.id, currency, tx)
       : undefined;
 
-    const user = authUser(donor.id);
+    const user = authUser(donor.id, donor.passwordChangedAt);
     const accessToken = signAccessToken(user);
     const refreshToken = signRefreshToken(user);
     await donorAuthRepository.updateAuth(donor.id, { refreshToken: hashRefreshToken(refreshToken) }, tx);
@@ -46,13 +66,25 @@ export const register = async (data: DonorRegisterDto) => {
         newValues: account,
       }, tx);
     }
+    rawVerificationToken = await issueVerificationToken(
+      VerificationPrincipalType.DONOR,
+      VerificationTokenPurpose.EMAIL_VERIFICATION,
+      donor.email,
+      donor.id,
+      tx,
+    );
 
     return { accessToken, refreshToken };
   });
+  if (rawVerificationToken) {
+    await emailService.sendEmailVerificationEmail(normalizedEmail, rawVerificationToken);
+  }
+  return result;
 };
 
 export const login = async (data: DonorLoginDto) => {
-  const donor = await donorAuthRepository.findByEmail(data.email);
+  const email = data.email.trim().toLowerCase();
+  const donor = await donorAuthRepository.findByEmail(email);
   if (!donor || !(await verifyPassword(data.password, donor.passwordHash))) {
     await recordAudit({
       userId: null,
@@ -60,12 +92,12 @@ export const login = async (data: DonorLoginDto) => {
       action: AuditAction.LOGIN_FAILED,
       entityType: AuditEntityType.DONOR,
       entityId: BigInt(0),
-      newValues: { message: `Failed login attempt for ${data.email}` },
+      newValues: { message: `Failed login attempt for ${email}` },
     });
     throw new AppError("Invalid email or password", 401);
   }
 
-  const user = authUser(donor.id);
+  const user = authUser(donor.id, donor.passwordChangedAt);
   const accessToken = signAccessToken(user);
   const refreshToken = signRefreshToken(user);
   await donorAuthRepository.updateAuth(donor.id, { refreshToken: hashRefreshToken(refreshToken) });
@@ -92,11 +124,14 @@ export const refresh = async (token: string) => {
   const donor = await donorAuthRepository.findByRefreshToken(currentHash);
   if (!donor || donor.id !== parseId(tokenUser.sub)) throw new AppError("Invalid refresh token", 401);
 
-  const nextToken = signRefreshToken(authUser(donor.id));
+  const nextToken = signRefreshToken(authUser(donor.id, donor.passwordChangedAt));
   const rotated = await donorAuthRepository.rotateRefreshToken(donor.id, currentHash, hashRefreshToken(nextToken));
   if (rotated.count !== 1) throw new AppError("Invalid refresh token", 401);
 
-  return { accessToken: signAccessToken(authUser(donor.id)), refreshToken: nextToken };
+  return {
+    accessToken: signAccessToken(authUser(donor.id, donor.passwordChangedAt)),
+    refreshToken: nextToken,
+  };
 };
 
 export const logout = async (id: string) => {
@@ -125,7 +160,11 @@ export const changePassword = async (id: string, currentPassword: string, newPas
   if (!oldDonor) throw new AppError("Donor not found", 404);
   await prisma.$transaction(async (tx) => {
     await donorAuthRepository.updateAuth( donor.id, 
-      { passwordHash: await hashPassword(newPassword) },
+      {
+        passwordHash: await hashPassword(newPassword),
+        refreshToken: null,
+        passwordChangedAt: new Date(),
+      },
       tx,
     );
     await recordAudit({
@@ -137,5 +176,149 @@ export const changePassword = async (id: string, currentPassword: string, newPas
       newValues: { message: `Password changed successfully for donor ${id}` },
     }, tx);
   });
+  await emailService.sendPasswordChangedEmail(donor.email);
   return { message: "Password changed successfully" };
+};
+
+const genericForgotPasswordMessage =
+  "If an account exists for this email, a password reset link has been sent";
+const genericVerificationMessage =
+  "If an account exists for this email, a verification link has been sent";
+
+export const forgotPassword = async (data: DonorForgotPasswordDto) => {
+  const email = data.email.trim().toLowerCase();
+  const donor = await donorAuthRepository.findByEmail(email);
+
+  if (!donor || !donor.emailVerifiedAt) {
+    await new Promise((resolve) => setTimeout(resolve, 150));
+    return { message: genericForgotPasswordMessage };
+  }
+
+  let rawToken: string | null = null;
+  await prisma.$transaction(async (tx) => {
+    rawToken = await issueVerificationToken(
+      VerificationPrincipalType.DONOR,
+      VerificationTokenPurpose.PASSWORD_RESET,
+      email,
+      donor.id,
+      tx,
+    );
+  });
+  if (rawToken) await emailService.sendPasswordResetEmail(email, rawToken);
+  return { message: genericForgotPasswordMessage };
+};
+
+export const resetPassword = async (data: DonorResetPasswordDto) => {
+  const passwordHash = await hashPassword(data.password);
+  let changedEmail: string | null = null;
+
+  await prisma.$transaction(async (tx) => {
+    const token = await verificationTokenRepository.consume(
+      hashVerificationToken(data.token),
+      VerificationPrincipalType.DONOR,
+      VerificationTokenPurpose.PASSWORD_RESET,
+      tx,
+    );
+    if (!token || !token.donorId) {
+      throw new AppError("Invalid or expired password reset token", 400);
+    }
+
+    const donor = await tx.donor.findUnique({
+      where: { id: token.donorId },
+      select: { id: true, email: true },
+    });
+    if (!donor || donor.email !== token.email) {
+      throw new AppError("Invalid or expired password reset token", 400);
+    }
+
+    await donorAuthRepository.updateAuth(donor.id, {
+      passwordHash,
+      refreshToken: null,
+      passwordChangedAt: new Date(),
+    }, tx);
+    await verificationTokenRepository.invalidateUnused(
+      VerificationPrincipalType.DONOR,
+      VerificationTokenPurpose.PASSWORD_RESET,
+      donor.id,
+      tx,
+    );
+    await recordAudit({
+      userId: donor.id,
+      principalType: PrincipalType.DONOR,
+      action: AuditAction.CHANGE_PASSWORD,
+      entityType: AuditEntityType.DONOR,
+      entityId: donor.id,
+      newValues: { passwordChanged: true },
+    }, tx);
+    changedEmail = donor.email;
+  });
+
+  if (changedEmail) await emailService.sendPasswordChangedEmail(changedEmail);
+  return { message: "Password reset successfully" };
+};
+
+export const verifyEmail = async (data: DonorVerifyEmailDto) => {
+  await prisma.$transaction(async (tx) => {
+    const token = await verificationTokenRepository.consume(
+      hashVerificationToken(data.token),
+      VerificationPrincipalType.DONOR,
+      VerificationTokenPurpose.EMAIL_VERIFICATION,
+      tx,
+    );
+    if (!token || !token.donorId) {
+      throw new AppError("Invalid or expired verification token", 400);
+    }
+
+    const donor = await tx.donor.findUnique({
+      where: { id: token.donorId },
+      select: { id: true, email: true },
+    });
+    if (!donor || donor.email !== token.email) {
+      throw new AppError("Invalid or expired verification token", 400);
+    }
+
+    await tx.donor.update({
+      where: { id: donor.id },
+      data: { emailVerifiedAt: new Date() },
+    });
+    await verificationTokenRepository.invalidateUnused(
+      VerificationPrincipalType.DONOR,
+      VerificationTokenPurpose.EMAIL_VERIFICATION,
+      donor.id,
+      tx,
+    );
+    await recordAudit({
+      userId: donor.id,
+      principalType: PrincipalType.DONOR,
+      action: AuditAction.VERIFY,
+      entityType: AuditEntityType.DONOR,
+      entityId: donor.id,
+      newValues: { emailVerified: true },
+    }, tx);
+  });
+
+  return { message: "Email verified successfully" };
+};
+
+export const resendVerification = async (data: DonorResendVerificationDto) => {
+  const email = data.email.trim().toLowerCase();
+  const donor = await donorAuthRepository.findByEmail(email);
+
+  if (!donor || donor.emailVerifiedAt) {
+    await new Promise((resolve) => setTimeout(resolve, 150));
+    return { message: genericVerificationMessage };
+  }
+
+  let rawToken: string | null = null;
+  await prisma.$transaction(async (tx) => {
+    rawToken = await issueVerificationToken(
+      VerificationPrincipalType.DONOR,
+      VerificationTokenPurpose.EMAIL_VERIFICATION,
+      email,
+      donor.id,
+      tx,
+    );
+  });
+  if (rawToken) await emailService.sendEmailVerificationEmail(email, rawToken);
+  return { message: genericVerificationMessage };
 };

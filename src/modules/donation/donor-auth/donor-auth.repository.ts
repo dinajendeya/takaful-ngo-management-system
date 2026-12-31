@@ -23,7 +23,12 @@ export const create = async (data: {
 
 export const updateAuth = async (
   id: bigint,
-  data: { refreshToken?: string | null; passwordHash?: string },
+  data: {
+    refreshToken?: string | null;
+    passwordHash?: string;
+    passwordChangedAt?: Date;
+    emailVerifiedAt?: Date | null;
+  },
   db: DbClient = prisma,
 ) =>
   db.donor.update({

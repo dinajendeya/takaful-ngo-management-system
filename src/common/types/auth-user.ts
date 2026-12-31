@@ -8,4 +8,5 @@ export interface AuthUser {
   role?: UserRole;
   branchId?: string | null;
   mustChangePassword?: boolean;
+  sessionVersion?: string;
 }

@@ -40,6 +40,16 @@ enum PrincipalType {
   VOLUNTEER
 }
 
+enum VerificationPrincipalType {
+  USER
+  DONOR
+}
+
+enum VerificationTokenPurpose {
+  PASSWORD_RESET
+  EMAIL_VERIFICATION
+}
+
 enum AuditAction {
   LOGIN
   LOGIN_FAILED
@@ -342,8 +352,10 @@ model User {
   branchId           BigInt?   @map("branch_id")
   fullName           String    @map("full_name") @db.VarChar(150)
   email              String    @unique @db.VarChar(255)
+  emailVerifiedAt    DateTime? @map("email_verified_at")
   passwordHash       String    @map("password_hash")
   refreshToken       String?   @unique @map("refresh_token")
+  passwordChangedAt  DateTime? @map("password_changed_at")
   role               UserRole
   phone              String?   @db.VarChar(30)
   avatarUrl          String?   @map("avatar_url")
@@ -376,10 +388,33 @@ model User {
   salaryRecords                UserSalary[]           @relation("SalaryUser")
   createdSalaries              UserSalary[]           @relation("SalaryCreatedBy")
   salaryPaymentsCreated        SalaryPayment[]        @relation("PaymentCreatedBy")
+  verificationTokens           VerificationToken[]
 
   @@index([role])
   @@index([branchId])
   @@map("users")
+}
+
+model VerificationToken {
+  id            String                    @id @default(uuid())
+  principalType VerificationPrincipalType @map("principal_type")
+  userId        BigInt?                   @map("user_id")
+  donorId       BigInt?                   @map("donor_id")
+  email         String                    @db.VarChar(255)
+  tokenHash     String                    @unique @map("token_hash")
+  purpose       VerificationTokenPurpose
+  expiresAt     DateTime                  @map("expires_at")
+  usedAt        DateTime?                 @map("used_at")
+  createdAt     DateTime                  @default(now()) @map("created_at")
+
+  user  User?  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  donor Donor? @relation(fields: [donorId], references: [id], onDelete: Cascade)
+
+  @@index([principalType, purpose])
+  @@index([userId])
+  @@index([donorId])
+  @@index([expiresAt])
+  @@map("verification_tokens")
 }
 
 model AuditLog {
@@ -922,19 +957,22 @@ model FamilyReceivedMonetary {
 }
 
 model Donor {
-  id            BigInt    @id @default(autoincrement())
-  name          String    @db.VarChar(255)
-  contactPerson String    @map("contact_person") @db.VarChar(255)
-  phone         String    @db.VarChar(30)
-  email         String    @unique @db.VarChar(255)
-  passwordHash  String    @map("password_hash")
-  refreshToken  String?   @unique @map("refresh_token")
-  donorType     DonorType @map("donor_type")
-  notes         String?   @db.Text
-  createdAt     DateTime  @default(now()) @map("created_at")
+  id               BigInt    @id @default(autoincrement())
+  name             String    @db.VarChar(255)
+  contactPerson    String    @map("contact_person") @db.VarChar(255)
+  phone            String    @db.VarChar(30)
+  email            String    @unique @db.VarChar(255)
+  emailVerifiedAt  DateTime? @map("email_verified_at")
+  passwordHash     String    @map("password_hash")
+  refreshToken     String?   @unique @map("refresh_token")
+  passwordChangedAt DateTime? @map("password_changed_at")
+  donorType        DonorType @map("donor_type")
+  notes            String?   @db.Text
+  createdAt        DateTime  @default(now()) @map("created_at")
 
   donations Donation[]
   accounts  DonorAccount[]
+  verificationTokens VerificationToken[]
 
   @@map("donors")
 }
