@@ -4,7 +4,7 @@ import { authenticate } from "../../../common/middlewares/authenticate.middlewar
 import { authorize } from "../../../common/middlewares/authorize.middleware.js";
 import { validate } from "../../../common/middlewares/validate.middleware.js";
 import { UserRole } from "../../../generated/prisma/enums.js";
-import { createCategorySchema, idParamsSchema, listCategoriesQuerySchema, updateCategorySchema } from "./category.schema.js";
+import { idParamsSchema, listCategoriesQuerySchema, updateCategorySchema } from "./category.schema.js";
 
 const router = Router();
 
@@ -23,8 +23,6 @@ router.get(
   categoryController.findOne,
 );
 
-// Mutations restricted to Admins/Managers
-router.post("/", authorize(UserRole.ADMIN, UserRole.INVENTORY_MANAGER), validate(createCategorySchema), categoryController.create);
 router.patch("/:id", authorize(UserRole.ADMIN, UserRole.INVENTORY_MANAGER), validate(idParamsSchema, "params"), validate(updateCategorySchema), categoryController.update);
 router.delete("/:id", authorize(UserRole.ADMIN, UserRole.INVENTORY_MANAGER), validate(idParamsSchema, "params"), categoryController.remove);
 

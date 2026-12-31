@@ -17,7 +17,7 @@ router.get("/:id", authorize(UserRole.ADMIN, UserRole.INVENTORY_MANAGER, UserRol
 router.get("/:id/stock", authorize(UserRole.ADMIN, UserRole.INVENTORY_MANAGER, UserRole.BRANCH_MANAGER), validate(idParamsSchema, "params"), inventoryController.findStock);
 
 // deactivating restricted to Admin and Managers
-router.post("/", authorize(UserRole.ADMIN, UserRole.BRANCH_MANAGER, UserRole.INVENTORY_MANAGER), validate(createInventorySchema), inventoryController.create);
+router.post("/", authorize(UserRole.ADMIN, UserRole.BRANCH_MANAGER), validate(createInventorySchema), inventoryController.create);
 router.patch("/:id", authorize(UserRole.ADMIN, UserRole.BRANCH_MANAGER, UserRole.INVENTORY_MANAGER), validate(idParamsSchema, "params"), validate(updateInventorySchema), inventoryController.update);
 router.delete("/:id", authorize(UserRole.ADMIN, UserRole.BRANCH_MANAGER), validate(idParamsSchema, "params"), inventoryController.deactivate);
 

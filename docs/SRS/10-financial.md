@@ -1,9 +1,9 @@
-# Financial — Functional Requirements
+# Financial: Functional Requirements
 
-**Module:** `src/modules/financial/`
-**Submodules:** `accounts`, `expenses`, `transactions`
-**Endpoints covered:** 13 (see `docs/API-specification.md`)
-**Authorization reference:** `docs/authorization.md` §4.10
+**Module:** `src/modules/financial/`  
+**Submodules:** `accounts`, `expenses`, `transactions`  
+**Endpoints covered:** 13 (see `docs/API-specification.md`)  
+**Authorization reference:** `docs/authorization.md` §4.10  
 **Stories:** 14 · **Scenarios:** 22 · **FRs:** 56
 
 ---
@@ -12,7 +12,7 @@
 
 ### Financial accounts (`/api/financial/accounts`)
 
-#### US-FIN-001 — Admin or finance manager lists financial accounts
+#### US-FIN-001: Admin or finance manager lists financial accounts
 
 **As an** `ADMIN` or `FINANCE_MANAGER` user
 **I want** to list financial accounts with search and pagination
@@ -28,13 +28,13 @@
 - AC6: Given a non-`ADMIN`, non-`FINANCE_MANAGER` authenticated staff user, when the user submits `GET /api/financial/accounts`, then the response is `403`.
 - AC7: Given a request without a valid access token, when the request is processed, then the response is `401`.
 
-**Traceability:** FR-FIN-001, FR-FIN-002
-**Endpoints:** `GET /api/financial/accounts`
+**Traceability:** FR-FIN-001, FR-FIN-002  
+**Endpoints:** `GET /api/financial/accounts`  
 **Tests:** `tests/modules/financial/accounts/list.test.ts`
 
 ---
 
-#### US-FIN-002 — Admin or finance manager reads a single financial account
+#### US-FIN-002: Admin or finance manager reads a single financial account
 
 **As an** `ADMIN` or `FINANCE_MANAGER` user
 **I want** to read a single financial account
@@ -48,13 +48,13 @@
 - AC4: Given a non-`ADMIN`, non-`FINANCE_MANAGER` authenticated staff user, when the user submits `GET /api/financial/accounts/{accountId}`, then the response is `403`.
 - AC5: Given a request without a valid access token, when the request is processed, then the response is `401`.
 
-**Traceability:** FR-FIN-003
-**Endpoints:** `GET /api/financial/accounts/{accountId}`
+**Traceability:** FR-FIN-003  
+**Endpoints:** `GET /api/financial/accounts/{accountId}`  
 **Tests:** `tests/modules/financial/accounts/get.test.ts`
 
 ---
 
-#### US-FIN-003 — Admin or finance manager creates a financial account
+#### US-FIN-003: Admin or finance manager creates a financial account
 
 **As an** `ADMIN` or `FINANCE_MANAGER` user
 **I want** to create a financial account
@@ -72,11 +72,11 @@
 - AC8: Given a non-`ADMIN`, non-`FINANCE_MANAGER` authenticated staff user, when the user submits `POST /api/financial/accounts`, then the response is `403`.
 - AC9: Given a request without a valid access token, when the request is processed, then the response is `401`.
 
-**Traceability:** FR-FIN-004, FR-FIN-005, FR-FIN-006, FR-FIN-007
-**Endpoints:** `POST /api/financial/accounts`
+**Traceability:** FR-FIN-004, FR-FIN-005, FR-FIN-006, FR-FIN-007  
+**Endpoints:** `POST /api/financial/accounts`  
 **Tests:** `tests/modules/financial/accounts/create.test.ts`
 
-##### Scenario S-FIN-001 — Creating a financial account with a duplicate name and currency is refused
+##### Scenario S-FIN-001: Creating a financial account with a duplicate name and currency is refused
 
 **Given** an authenticated `ADMIN` user
 **And** a financial account already exists with `name = "Main"` and `currency = "USD"`
@@ -85,10 +85,10 @@
 **And** no account is created
 **And** no audit row is written
 
-**Traceability:** FR-FIN-006
+**Traceability:** FR-FIN-006  
 **Tests:** `tests/modules/financial/accounts/create-duplicate.test.ts`
 
-##### Scenario S-FIN-002 — Creating a financial account with the same name but a different currency is allowed
+##### Scenario S-FIN-002: Creating a financial account with the same name but a different currency is allowed
 
 **Given** an authenticated `ADMIN` user
 **And** a financial account already exists with `name = "Main"` and `currency = "USD"`
@@ -101,7 +101,7 @@
 
 ---
 
-#### US-FIN-004 — Admin or finance manager updates a financial account
+#### US-FIN-004: Admin or finance manager updates a financial account
 
 **As an** `ADMIN` or `FINANCE_MANAGER` user
 **I want** to update a financial account's name, currency, or description
@@ -119,11 +119,11 @@
 - AC8: Given a non-`ADMIN`, non-`FINANCE_MANAGER` authenticated staff user, when the user submits `PATCH /api/financial/accounts/{accountId}`, then the response is `403`.
 - AC9: Given a request without a valid access token, when the request is processed, then the response is `401`.
 
-**Traceability:** FR-FIN-008, FR-FIN-009, FR-FIN-010, FR-FIN-011
-**Endpoints:** `PATCH /api/financial/accounts/{accountId}`
+**Traceability:** FR-FIN-008, FR-FIN-009, FR-FIN-010, FR-FIN-011  
+**Endpoints:** `PATCH /api/financial/accounts/{accountId}`  
 **Tests:** `tests/modules/financial/accounts/update.test.ts`
 
-##### Scenario S-FIN-003 — Changing the currency of an account that has transactions is refused
+##### Scenario S-FIN-003: Changing the currency of an account that has transactions is refused
 
 **Given** an authenticated `ADMIN` user
 **And** a financial account `A1` with `currency = "USD"`
@@ -133,10 +133,10 @@
 **And** `A1`'s `currency` remains `"USD"`
 **And** no audit row is written
 
-**Traceability:** FR-FIN-010
+**Traceability:** FR-FIN-010  
 **Tests:** `tests/modules/financial/accounts/update-currency-with-transactions.test.ts`
 
-##### Scenario S-FIN-004 — Changing the currency of an account that has project funds is refused
+##### Scenario S-FIN-004: Changing the currency of an account that has project funds is refused
 
 **Given** an authenticated `ADMIN` user
 **And** a financial account `A1` with `currency = "USD"`
@@ -146,12 +146,12 @@
 **And** `A1`'s `currency` remains `"USD"`
 **And** no audit row is written
 
-**Traceability:** FR-FIN-010
+**Traceability:** FR-FIN-010  
 **Tests:** `tests/modules/financial/accounts/update-currency-with-funds.test.ts`
 
 ---
 
-#### US-FIN-005 — Admin or finance manager deactivates a financial account
+#### US-FIN-005: Admin or finance manager deactivates a financial account
 
 **As an** `ADMIN` or `FINANCE_MANAGER` user
 **I want** to deactivate a financial account
@@ -166,11 +166,11 @@
 - AC5: Given a non-`ADMIN`, non-`FINANCE_MANAGER` authenticated staff user, when the user submits `DELETE /api/financial/accounts/{accountId}`, then the response is `403`.
 - AC6: Given a request without a valid access token, when the request is processed, then the response is `401`.
 
-**Traceability:** FR-FIN-012, FR-FIN-013
-**Endpoints:** `DELETE /api/financial/accounts/{accountId}`
+**Traceability:** FR-FIN-012, FR-FIN-013  
+**Endpoints:** `DELETE /api/financial/accounts/{accountId}`  
 **Tests:** `tests/modules/financial/accounts/deactivate.test.ts`
 
-##### Scenario S-FIN-005 — Deactivating a financial account is idempotent
+##### Scenario S-FIN-005: Deactivating a financial account is idempotent
 
 **Given** an authenticated `ADMIN` user
 **And** a financial account `A1` whose `isActive = true`
@@ -183,14 +183,14 @@
 **And** `A1`'s `isActive` remains `false`
 **And** an audit row with `action = DEACTIVATE` is written with `oldValues` and `newValues` both reflecting `isActive = false`
 
-**Traceability:** FR-FIN-013
+**Traceability:** FR-FIN-013  
 **Tests:** `tests/modules/financial/accounts/deactivate-idempotent.test.ts`
 
 ---
 
 ### Financial expenses (`/api/financial/expenses`)
 
-#### US-FIN-006 — Admin or finance manager lists financial expenses
+#### US-FIN-006: Admin or finance manager lists financial expenses
 
 **As an** `ADMIN` or `FINANCE_MANAGER` user
 **I want** to list financial expenses with filters, sorting, and pagination
@@ -214,22 +214,22 @@
 - AC14: Given a non-`ADMIN`, non-`FINANCE_MANAGER` authenticated staff user, when the user submits `GET /api/financial/expenses`, then the response is `403`.
 - AC15: Given a request without a valid access token, when the request is processed, then the response is `401`.
 
-**Traceability:** FR-FIN-014, FR-FIN-015, FR-FIN-016, FR-FIN-017
-**Endpoints:** `GET /api/financial/expenses`
+**Traceability:** FR-FIN-014, FR-FIN-015, FR-FIN-016, FR-FIN-017  
+**Endpoints:** `GET /api/financial/expenses`  
 **Tests:** `tests/modules/financial/expenses/list.test.ts`
 
-##### Scenario S-FIN-006 — Listing expenses with `after` later than `before` is refused
+##### Scenario S-FIN-006: Listing expenses with `after` later than `before` is refused
 
 **Given** an authenticated `ADMIN` user
 **When** the user submits `GET /api/financial/expenses?after=2026-12-31&before=2026-01-01`
 **Then** the response is `400` with a validation error on the `before` field and the message `Before date must be on or after after date`
 
-**Traceability:** FR-FIN-017
+**Traceability:** FR-FIN-017  
 **Tests:** `tests/modules/financial/expenses/list-invalid-date-range.test.ts`
 
 ---
 
-#### US-FIN-007 — Admin or finance manager reads a single financial expense
+#### US-FIN-007: Admin or finance manager reads a single financial expense
 
 **As an** `ADMIN` or `FINANCE_MANAGER` user
 **I want** to read a single financial expense
@@ -243,13 +243,13 @@
 - AC4: Given a non-`ADMIN`, non-`FINANCE_MANAGER` authenticated staff user, when the user submits `GET /api/financial/expenses/{expenseId}`, then the response is `403`.
 - AC5: Given a request without a valid access token, when the request is processed, then the response is `401`.
 
-**Traceability:** FR-FIN-018
-**Endpoints:** `GET /api/financial/expenses/{expenseId}`
+**Traceability:** FR-FIN-018  
+**Endpoints:** `GET /api/financial/expenses/{expenseId}`  
 **Tests:** `tests/modules/financial/expenses/get.test.ts`
 
 ---
 
-#### US-FIN-008 — Admin or finance manager creates a financial expense
+#### US-FIN-008: Admin or finance manager creates a financial expense
 
 **As an** `ADMIN` or `FINANCE_MANAGER` user
 **I want** to record a financial expense against an account
@@ -269,11 +269,11 @@
 - AC10: Given a non-`ADMIN`, non-`FINANCE_MANAGER` authenticated staff user, when the user submits `POST /api/financial/expenses`, then the response is `403`.
 - AC11: Given a request without a valid access token, when the request is processed, then the response is `401`.
 
-**Traceability:** FR-FIN-019, FR-FIN-020, FR-FIN-021, FR-FIN-022, FR-FIN-023, FR-FIN-024
-**Endpoints:** `POST /api/financial/expenses`
+**Traceability:** FR-FIN-019, FR-FIN-020, FR-FIN-021, FR-FIN-022, FR-FIN-023, FR-FIN-024  
+**Endpoints:** `POST /api/financial/expenses`  
 **Tests:** `tests/modules/financial/expenses/create.test.ts`
 
-##### Scenario S-FIN-007 — Creating an OTHER expense without a description is refused
+##### Scenario S-FIN-007: Creating an OTHER expense without a description is refused
 
 **Given** an authenticated `ADMIN` user
 **When** the user submits `POST /api/financial/expenses` with `category = OTHER`, `amount = 100`, `financialAccountId = A1`, and no `description`
@@ -281,10 +281,10 @@
 **And** no expense is created
 **And** no financial transaction is created
 
-**Traceability:** FR-FIN-021
+**Traceability:** FR-FIN-021  
 **Tests:** `tests/modules/financial/expenses/create-other-without-description.test.ts`
 
-##### Scenario S-FIN-008 — Creating an expense with insufficient account balance is refused
+##### Scenario S-FIN-008: Creating an expense with insufficient account balance is refused
 
 **Given** an authenticated `ADMIN` user
 **And** a financial account `A1` with `balance = 50` and `isActive = true`
@@ -295,10 +295,10 @@
 **And** no financial transaction is created
 **And** no audit row is written
 
-**Traceability:** FR-FIN-024
+**Traceability:** FR-FIN-024  
 **Tests:** `tests/modules/financial/expenses/create-insufficient-funds.test.ts`
 
-##### Scenario S-FIN-009 — Creating an expense locks the account row and records the transaction atomically
+##### Scenario S-FIN-009: Creating an expense locks the account row and records the transaction atomically
 
 **Given** an authenticated `ADMIN` user
 **And** a financial account `A1` with `currency = "USD"`, `isActive = true`, and `balance = 500`
@@ -309,14 +309,14 @@
 **And** a `financial_transactions` row is created with `transactionType = EXPENSE`, `amount = 200`, `currency = "USD"`, `sourceAccountId = A1`, `expenseCategoryId = expense.id`, and `createdById = acting user`
 **And** an audit row with `action = EXPENSE`, `entityType = EXPENSE`, and `entityId = expense.id` is written with `oldValues.financialAccount` containing the balance before and `newValues.financialAccount` containing the balance after, plus `newValues.expense` and `newValues.financialTransaction`
 
-**Traceability:** FR-FIN-019, FR-FIN-020, FR-FIN-022
+**Traceability:** FR-FIN-019, FR-FIN-020, FR-FIN-022  
 **Tests:** `tests/modules/financial/expenses/create-locking.test.ts`
 
 ---
 
 ### Financial transactions (`/api/financial/transactions`)
 
-#### US-FIN-009 — Admin, finance manager, or project manager lists financial transactions
+#### US-FIN-009: Admin, finance manager, or project manager lists financial transactions
 
 **As an** `ADMIN`, `FINANCE_MANAGER`, or `PROJECT_MANAGER` user
 **I want** to list financial transactions with filters and pagination
@@ -337,11 +337,11 @@
 - AC11: Given a non-`ADMIN`, non-`FINANCE_MANAGER`, non-`PROJECT_MANAGER` authenticated staff user, when the user submits `GET /api/financial/transactions`, then the response is `403`.
 - AC12: Given a request without a valid access token, when the request is processed, then the response is `401`.
 
-**Traceability:** FR-FIN-025, FR-FIN-026, FR-FIN-027
-**Endpoints:** `GET /api/financial/transactions`
+**Traceability:** FR-FIN-025, FR-FIN-026, FR-FIN-027  
+**Endpoints:** `GET /api/financial/transactions`  
 **Tests:** `tests/modules/financial/transactions/list.test.ts`
 
-##### Scenario S-FIN-010 — Project manager lists transactions and sees only their projects' transactions
+##### Scenario S-FIN-010: Project manager lists transactions and sees only their projects' transactions
 
 **Given** an authenticated `PROJECT_MANAGER` whose `id` is `U1`
 **And** a transaction `T1` whose project fund's project has `projectManagerId = U1`
@@ -351,12 +351,12 @@
 **And** `data` contains `T1` and does not contain `T2`
 **And** `meta.total` reflects only transactions for projects assigned to `U1`
 
-**Traceability:** FR-FIN-027
+**Traceability:** FR-FIN-027  
 **Tests:** `tests/modules/financial/transactions/list-project-manager-scoping.test.ts`
 
 ---
 
-#### US-FIN-010 — Admin, finance manager, or project manager reads a single financial transaction
+#### US-FIN-010: Admin, finance manager, or project manager reads a single financial transaction
 
 **As an** `ADMIN`, `FINANCE_MANAGER`, or `PROJECT_MANAGER` user
 **I want** to read a single financial transaction
@@ -372,25 +372,25 @@
 - AC6: Given a non-`ADMIN`, non-`FINANCE_MANAGER`, non-`PROJECT_MANAGER` authenticated staff user, when the user submits `GET /api/financial/transactions/{transactionId}`, then the response is `403`.
 - AC7: Given a request without a valid access token, when the request is processed, then the response is `401`.
 
-**Traceability:** FR-FIN-028, FR-FIN-029
-**Endpoints:** `GET /api/financial/transactions/{transactionId}`
+**Traceability:** FR-FIN-028, FR-FIN-029  
+**Endpoints:** `GET /api/financial/transactions/{transactionId}`  
 **Tests:** `tests/modules/financial/transactions/get.test.ts`
 
-##### Scenario S-FIN-011 — Project manager reads a transaction outside their projects
+##### Scenario S-FIN-011: Project manager reads a transaction outside their projects
 
 **Given** an authenticated `PROJECT_MANAGER` whose `id` is `U1`
 **And** a transaction `T2` whose project fund's project has `projectManagerId = U2`
 **When** the user submits `GET /api/financial/transactions/{T2}`
 **Then** the response is `403` with the message `Forbidden`
 
-**Traceability:** FR-FIN-029
+**Traceability:** FR-FIN-029  
 **Tests:** `tests/modules/financial/transactions/get-project-manager-forbidden.test.ts`
 
 ---
 
-#### US-FIN-011 — Admin, finance manager, or branch manager creates a financial transfer
+#### US-FIN-011: Admin or finance manager creates a financial transfer
 
-**As an** `ADMIN`, `FINANCE_MANAGER`, or `BRANCH_MANAGER` user
+**As an** `ADMIN` or `FINANCE_MANAGER` user
 **I want** to transfer funds between two financial accounts of the same currency
 **So that** the source account balance is reduced and the destination account balance is increased
 
@@ -410,11 +410,11 @@
 - AC12: Given an authenticated staff user whose role is not `ADMIN` or `FINANCE_MANAGER`, when the user submits `POST /api/financial/transactions/transfer`, then the response is `403`.
 - AC13: Given a request without a valid access token, when the request is processed, then the response is `401`.
 
-**Traceability:** FR-FIN-030, FR-FIN-031, FR-FIN-032, FR-FIN-033, FR-FIN-034, FR-FIN-035
-**Endpoints:** `POST /api/financial/transactions/transfer`
+**Traceability:** FR-FIN-030, FR-FIN-031, FR-FIN-032, FR-FIN-033, FR-FIN-034, FR-FIN-035  
+**Endpoints:** `POST /api/financial/transactions/transfer`  
 **Tests:** `tests/modules/financial/transactions/transfer.test.ts`
 
-##### Scenario S-FIN-012 — Transfer between the same account is refused
+##### Scenario S-FIN-012: Transfer between the same account is refused
 
 **Given** an authenticated `ADMIN` user
 **And** a financial account `A1`
@@ -423,10 +423,10 @@
 **And** no transaction is created
 **And** no balances are changed
 
-**Traceability:** FR-FIN-031
+**Traceability:** FR-FIN-031  
 **Tests:** `tests/modules/financial/transactions/transfer-same-account.test.ts`
 
-##### Scenario S-FIN-013 — Transfer between accounts with different currencies is refused
+##### Scenario S-FIN-013: Transfer between accounts with different currencies is refused
 
 **Given** an authenticated `ADMIN` user
 **And** a source account `A1` with `currency = "USD"` and `isActive = true` and `balance = 500`
@@ -437,10 +437,10 @@
 **And** `A2`'s `balance` remains 500
 **And** no transaction is created
 
-**Traceability:** FR-FIN-035
+**Traceability:** FR-FIN-035  
 **Tests:** `tests/modules/financial/transactions/transfer-currency-mismatch.test.ts`
 
-##### Scenario S-FIN-014 — Transfer with insufficient source balance is refused
+##### Scenario S-FIN-014: Transfer with insufficient source balance is refused
 
 **Given** an authenticated `ADMIN` user
 **And** a source account `A1` with `currency = "USD"`, `isActive = true`, and `balance = 50`
@@ -451,10 +451,10 @@
 **And** `A2`'s `balance` remains 500
 **And** no transaction is created
 
-**Traceability:** FR-FIN-034
+**Traceability:** FR-FIN-034  
 **Tests:** `tests/modules/financial/transactions/transfer-insufficient-funds.test.ts`
 
-##### Scenario S-FIN-015 — Transfer locks both accounts in a stable order to avoid deadlocks
+##### Scenario S-FIN-015: Transfer locks both accounts in a stable order to avoid deadlocks
 
 **Given** an authenticated `ADMIN` user
 **And** a source account `A1` with `currency = "USD"`, `isActive = true`, and `balance = 500`
@@ -466,12 +466,12 @@
 **And** a `financial_transactions` row is created with `transactionType = TRANSFER`, `amount = 100`, `currency = "USD"`, `sourceAccountId = A1`, `destinationAccountId = A2`, and `createdById = acting user`
 **And** an audit row with `action = TRANSFER`, `entityType = FINANCIAL_TRANSACTION`, and `entityId = transaction.id` is written with `oldValues.sourceAccount`, `oldValues.destinationAccount`, `newValues.sourceAccount`, `newValues.destinationAccount`, and `newValues.financialTransaction`
 
-**Traceability:** FR-FIN-030, FR-FIN-032, FR-FIN-033
+**Traceability:** FR-FIN-030, FR-FIN-032, FR-FIN-033  
 **Tests:** `tests/modules/financial/transactions/transfer-locking.test.ts`
 
 ---
 
-#### US-FIN-012 — Admin or finance manager creates a financial allocation to a project
+#### US-FIN-012: Admin or finance manager creates a financial allocation to a project
 
 **As an** `ADMIN` or `FINANCE_MANAGER` user
 **I want** to allocate funds from a financial account to a project
@@ -494,11 +494,11 @@
 - AC13: Given a non-`ADMIN`, non-`FINANCE_MANAGER` authenticated staff user, when the user submits `POST /api/financial/transactions/allocation`, then the response is `403`.
 - AC14: Given a request without a valid access token, when the request is processed, then the response is `401`.
 
-**Traceability:** FR-FIN-036, FR-FIN-037, FR-FIN-038, FR-FIN-039, FR-FIN-040, FR-FIN-041
-**Endpoints:** `POST /api/financial/transactions/allocation`
+**Traceability:** FR-FIN-036, FR-FIN-037, FR-FIN-038, FR-FIN-039, FR-FIN-040, FR-FIN-041  
+**Endpoints:** `POST /api/financial/transactions/allocation`  
 **Tests:** `tests/modules/financial/transactions/allocation.test.ts`
 
-##### Scenario S-FIN-016 — Allocation to a project whose fund does not yet exist creates the fund
+##### Scenario S-FIN-016: Allocation to a project whose fund does not yet exist creates the fund
 
 **Given** an authenticated `FINANCE_MANAGER` user
 **And** a source account `A1` with `currency = "USD"`, `isActive = true`, and available-for-allocation balance of 500
@@ -510,10 +510,10 @@
 **And** a `financial_transactions` row is created with `transactionType = ALLOCATION`, `amount = 200`, `currency = "USD"`, `sourceAccountId = A1`, `projectFundId = F1`, and `createdById = acting user`
 **And** an audit row with `action = PROCESS`, `entityType = FINANCIAL_TRANSACTION`, and `projectId = PR1` is written with `oldValues.projectFund = null` and `newValues.projectFund` containing the fund snapshot
 
-**Traceability:** FR-FIN-036, FR-FIN-037, FR-FIN-038
+**Traceability:** FR-FIN-036, FR-FIN-037, FR-FIN-038  
 **Tests:** `tests/modules/financial/transactions/allocation-creates-fund.test.ts`
 
-##### Scenario S-FIN-017 — Allocation with insufficient available-for-allocation balance is refused
+##### Scenario S-FIN-017: Allocation with insufficient available-for-allocation balance is refused
 
 **Given** an authenticated `ADMIN` user
 **And** a source account `A1` with available-for-allocation balance of 50
@@ -524,12 +524,12 @@
 **And** no `project_funds` row is created
 **And** no transaction is created
 
-**Traceability:** FR-FIN-040
+**Traceability:** FR-FIN-040  
 **Tests:** `tests/modules/financial/transactions/allocation-insufficient-funds.test.ts`
 
 ---
 
-#### US-FIN-013 — Admin or finance manager creates a financial adjustment
+#### US-FIN-013: Admin or finance manager creates a financial adjustment
 
 **As an** `ADMIN` or `FINANCE_MANAGER` user
 **I want** to record a financial adjustment on an account
@@ -546,11 +546,11 @@
 - AC7: Given a non-`ADMIN`, non-`FINANCE_MANAGER` authenticated staff user, when the user submits `POST /api/financial/transactions/adjustment`, then the response is `403`.
 - AC8: Given a request without a valid access token, when the request is processed, then the response is `401`.
 
-**Traceability:** FR-FIN-042, FR-FIN-043, FR-FIN-044, FR-FIN-045
-**Endpoints:** `POST /api/financial/transactions/adjustment`
+**Traceability:** FR-FIN-042, FR-FIN-043, FR-FIN-044, FR-FIN-045  
+**Endpoints:** `POST /api/financial/transactions/adjustment`  
 **Tests:** `tests/modules/financial/transactions/adjustment.test.ts`
 
-##### Scenario S-FIN-018 — Adjustment without notes is refused
+##### Scenario S-FIN-018: Adjustment without notes is refused
 
 **Given** an authenticated `ADMIN` user
 **And** a destination account `A1`
@@ -559,10 +559,10 @@
 **And** no transaction is created
 **And** no balance is changed
 
-**Traceability:** FR-FIN-045
+**Traceability:** FR-FIN-045  
 **Tests:** `tests/modules/financial/transactions/adjustment-no-notes.test.ts`
 
-##### Scenario S-FIN-019 — Adjustment on an inactive account is refused
+##### Scenario S-FIN-019: Adjustment on an inactive account is refused
 
 **Given** an authenticated `ADMIN` user
 **And** a destination account `A1` whose `isActive = false`
@@ -571,7 +571,7 @@
 **And** no transaction is created
 **And** no balance is changed
 
-**Traceability:** FR-FIN-044
+**Traceability:** FR-FIN-044  
 **Tests:** `tests/modules/financial/transactions/adjustment-inactive-account.test.ts`
 
 ---

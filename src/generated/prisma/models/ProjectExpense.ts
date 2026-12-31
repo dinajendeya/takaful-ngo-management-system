@@ -438,11 +438,6 @@ export type ProjectExpenseOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
 }
 
-export type ProjectExpenseNullableScalarRelationFilter = {
-  is?: Prisma.ProjectExpenseWhereInput | null
-  isNot?: Prisma.ProjectExpenseWhereInput | null
-}
-
 export type ProjectExpenseCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   projectFundId?: Prisma.SortOrder
@@ -495,6 +490,11 @@ export type ProjectExpenseSumOrderByAggregateInput = {
   volunteerId?: Prisma.SortOrder
   amount?: Prisma.SortOrder
   createdById?: Prisma.SortOrder
+}
+
+export type ProjectExpenseNullableScalarRelationFilter = {
+  is?: Prisma.ProjectExpenseWhereInput | null
+  isNot?: Prisma.ProjectExpenseWhereInput | null
 }
 
 export type ProjectExpenseCreateNestedManyWithoutCreatedByInput = {
@@ -581,6 +581,52 @@ export type ProjectExpenseUncheckedUpdateManyWithoutVolunteerNestedInput = {
   deleteMany?: Prisma.ProjectExpenseScalarWhereInput | Prisma.ProjectExpenseScalarWhereInput[]
 }
 
+export type ProjectExpenseCreateNestedManyWithoutProjectFundInput = {
+  create?: Prisma.XOR<Prisma.ProjectExpenseCreateWithoutProjectFundInput, Prisma.ProjectExpenseUncheckedCreateWithoutProjectFundInput> | Prisma.ProjectExpenseCreateWithoutProjectFundInput[] | Prisma.ProjectExpenseUncheckedCreateWithoutProjectFundInput[]
+  connectOrCreate?: Prisma.ProjectExpenseCreateOrConnectWithoutProjectFundInput | Prisma.ProjectExpenseCreateOrConnectWithoutProjectFundInput[]
+  createMany?: Prisma.ProjectExpenseCreateManyProjectFundInputEnvelope
+  connect?: Prisma.ProjectExpenseWhereUniqueInput | Prisma.ProjectExpenseWhereUniqueInput[]
+}
+
+export type ProjectExpenseUncheckedCreateNestedManyWithoutProjectFundInput = {
+  create?: Prisma.XOR<Prisma.ProjectExpenseCreateWithoutProjectFundInput, Prisma.ProjectExpenseUncheckedCreateWithoutProjectFundInput> | Prisma.ProjectExpenseCreateWithoutProjectFundInput[] | Prisma.ProjectExpenseUncheckedCreateWithoutProjectFundInput[]
+  connectOrCreate?: Prisma.ProjectExpenseCreateOrConnectWithoutProjectFundInput | Prisma.ProjectExpenseCreateOrConnectWithoutProjectFundInput[]
+  createMany?: Prisma.ProjectExpenseCreateManyProjectFundInputEnvelope
+  connect?: Prisma.ProjectExpenseWhereUniqueInput | Prisma.ProjectExpenseWhereUniqueInput[]
+}
+
+export type ProjectExpenseUpdateManyWithoutProjectFundNestedInput = {
+  create?: Prisma.XOR<Prisma.ProjectExpenseCreateWithoutProjectFundInput, Prisma.ProjectExpenseUncheckedCreateWithoutProjectFundInput> | Prisma.ProjectExpenseCreateWithoutProjectFundInput[] | Prisma.ProjectExpenseUncheckedCreateWithoutProjectFundInput[]
+  connectOrCreate?: Prisma.ProjectExpenseCreateOrConnectWithoutProjectFundInput | Prisma.ProjectExpenseCreateOrConnectWithoutProjectFundInput[]
+  upsert?: Prisma.ProjectExpenseUpsertWithWhereUniqueWithoutProjectFundInput | Prisma.ProjectExpenseUpsertWithWhereUniqueWithoutProjectFundInput[]
+  createMany?: Prisma.ProjectExpenseCreateManyProjectFundInputEnvelope
+  set?: Prisma.ProjectExpenseWhereUniqueInput | Prisma.ProjectExpenseWhereUniqueInput[]
+  disconnect?: Prisma.ProjectExpenseWhereUniqueInput | Prisma.ProjectExpenseWhereUniqueInput[]
+  delete?: Prisma.ProjectExpenseWhereUniqueInput | Prisma.ProjectExpenseWhereUniqueInput[]
+  connect?: Prisma.ProjectExpenseWhereUniqueInput | Prisma.ProjectExpenseWhereUniqueInput[]
+  update?: Prisma.ProjectExpenseUpdateWithWhereUniqueWithoutProjectFundInput | Prisma.ProjectExpenseUpdateWithWhereUniqueWithoutProjectFundInput[]
+  updateMany?: Prisma.ProjectExpenseUpdateManyWithWhereWithoutProjectFundInput | Prisma.ProjectExpenseUpdateManyWithWhereWithoutProjectFundInput[]
+  deleteMany?: Prisma.ProjectExpenseScalarWhereInput | Prisma.ProjectExpenseScalarWhereInput[]
+}
+
+export type ProjectExpenseUncheckedUpdateManyWithoutProjectFundNestedInput = {
+  create?: Prisma.XOR<Prisma.ProjectExpenseCreateWithoutProjectFundInput, Prisma.ProjectExpenseUncheckedCreateWithoutProjectFundInput> | Prisma.ProjectExpenseCreateWithoutProjectFundInput[] | Prisma.ProjectExpenseUncheckedCreateWithoutProjectFundInput[]
+  connectOrCreate?: Prisma.ProjectExpenseCreateOrConnectWithoutProjectFundInput | Prisma.ProjectExpenseCreateOrConnectWithoutProjectFundInput[]
+  upsert?: Prisma.ProjectExpenseUpsertWithWhereUniqueWithoutProjectFundInput | Prisma.ProjectExpenseUpsertWithWhereUniqueWithoutProjectFundInput[]
+  createMany?: Prisma.ProjectExpenseCreateManyProjectFundInputEnvelope
+  set?: Prisma.ProjectExpenseWhereUniqueInput | Prisma.ProjectExpenseWhereUniqueInput[]
+  disconnect?: Prisma.ProjectExpenseWhereUniqueInput | Prisma.ProjectExpenseWhereUniqueInput[]
+  delete?: Prisma.ProjectExpenseWhereUniqueInput | Prisma.ProjectExpenseWhereUniqueInput[]
+  connect?: Prisma.ProjectExpenseWhereUniqueInput | Prisma.ProjectExpenseWhereUniqueInput[]
+  update?: Prisma.ProjectExpenseUpdateWithWhereUniqueWithoutProjectFundInput | Prisma.ProjectExpenseUpdateWithWhereUniqueWithoutProjectFundInput[]
+  updateMany?: Prisma.ProjectExpenseUpdateManyWithWhereWithoutProjectFundInput | Prisma.ProjectExpenseUpdateManyWithWhereWithoutProjectFundInput[]
+  deleteMany?: Prisma.ProjectExpenseScalarWhereInput | Prisma.ProjectExpenseScalarWhereInput[]
+}
+
+export type EnumProjectExpenseCategoryFieldUpdateOperationsInput = {
+  set?: $Enums.ProjectExpenseCategory
+}
+
 export type ProjectExpenseCreateNestedOneWithoutFamilyReceivedMonetaryInput = {
   create?: Prisma.XOR<Prisma.ProjectExpenseCreateWithoutFamilyReceivedMonetaryInput, Prisma.ProjectExpenseUncheckedCreateWithoutFamilyReceivedMonetaryInput>
   connectOrCreate?: Prisma.ProjectExpenseCreateOrConnectWithoutFamilyReceivedMonetaryInput
@@ -627,52 +673,6 @@ export type ProjectExpenseUpdateOneWithoutFinancialTransactionNestedInput = {
   delete?: Prisma.ProjectExpenseWhereInput | boolean
   connect?: Prisma.ProjectExpenseWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.ProjectExpenseUpdateToOneWithWhereWithoutFinancialTransactionInput, Prisma.ProjectExpenseUpdateWithoutFinancialTransactionInput>, Prisma.ProjectExpenseUncheckedUpdateWithoutFinancialTransactionInput>
-}
-
-export type ProjectExpenseCreateNestedManyWithoutProjectFundInput = {
-  create?: Prisma.XOR<Prisma.ProjectExpenseCreateWithoutProjectFundInput, Prisma.ProjectExpenseUncheckedCreateWithoutProjectFundInput> | Prisma.ProjectExpenseCreateWithoutProjectFundInput[] | Prisma.ProjectExpenseUncheckedCreateWithoutProjectFundInput[]
-  connectOrCreate?: Prisma.ProjectExpenseCreateOrConnectWithoutProjectFundInput | Prisma.ProjectExpenseCreateOrConnectWithoutProjectFundInput[]
-  createMany?: Prisma.ProjectExpenseCreateManyProjectFundInputEnvelope
-  connect?: Prisma.ProjectExpenseWhereUniqueInput | Prisma.ProjectExpenseWhereUniqueInput[]
-}
-
-export type ProjectExpenseUncheckedCreateNestedManyWithoutProjectFundInput = {
-  create?: Prisma.XOR<Prisma.ProjectExpenseCreateWithoutProjectFundInput, Prisma.ProjectExpenseUncheckedCreateWithoutProjectFundInput> | Prisma.ProjectExpenseCreateWithoutProjectFundInput[] | Prisma.ProjectExpenseUncheckedCreateWithoutProjectFundInput[]
-  connectOrCreate?: Prisma.ProjectExpenseCreateOrConnectWithoutProjectFundInput | Prisma.ProjectExpenseCreateOrConnectWithoutProjectFundInput[]
-  createMany?: Prisma.ProjectExpenseCreateManyProjectFundInputEnvelope
-  connect?: Prisma.ProjectExpenseWhereUniqueInput | Prisma.ProjectExpenseWhereUniqueInput[]
-}
-
-export type ProjectExpenseUpdateManyWithoutProjectFundNestedInput = {
-  create?: Prisma.XOR<Prisma.ProjectExpenseCreateWithoutProjectFundInput, Prisma.ProjectExpenseUncheckedCreateWithoutProjectFundInput> | Prisma.ProjectExpenseCreateWithoutProjectFundInput[] | Prisma.ProjectExpenseUncheckedCreateWithoutProjectFundInput[]
-  connectOrCreate?: Prisma.ProjectExpenseCreateOrConnectWithoutProjectFundInput | Prisma.ProjectExpenseCreateOrConnectWithoutProjectFundInput[]
-  upsert?: Prisma.ProjectExpenseUpsertWithWhereUniqueWithoutProjectFundInput | Prisma.ProjectExpenseUpsertWithWhereUniqueWithoutProjectFundInput[]
-  createMany?: Prisma.ProjectExpenseCreateManyProjectFundInputEnvelope
-  set?: Prisma.ProjectExpenseWhereUniqueInput | Prisma.ProjectExpenseWhereUniqueInput[]
-  disconnect?: Prisma.ProjectExpenseWhereUniqueInput | Prisma.ProjectExpenseWhereUniqueInput[]
-  delete?: Prisma.ProjectExpenseWhereUniqueInput | Prisma.ProjectExpenseWhereUniqueInput[]
-  connect?: Prisma.ProjectExpenseWhereUniqueInput | Prisma.ProjectExpenseWhereUniqueInput[]
-  update?: Prisma.ProjectExpenseUpdateWithWhereUniqueWithoutProjectFundInput | Prisma.ProjectExpenseUpdateWithWhereUniqueWithoutProjectFundInput[]
-  updateMany?: Prisma.ProjectExpenseUpdateManyWithWhereWithoutProjectFundInput | Prisma.ProjectExpenseUpdateManyWithWhereWithoutProjectFundInput[]
-  deleteMany?: Prisma.ProjectExpenseScalarWhereInput | Prisma.ProjectExpenseScalarWhereInput[]
-}
-
-export type ProjectExpenseUncheckedUpdateManyWithoutProjectFundNestedInput = {
-  create?: Prisma.XOR<Prisma.ProjectExpenseCreateWithoutProjectFundInput, Prisma.ProjectExpenseUncheckedCreateWithoutProjectFundInput> | Prisma.ProjectExpenseCreateWithoutProjectFundInput[] | Prisma.ProjectExpenseUncheckedCreateWithoutProjectFundInput[]
-  connectOrCreate?: Prisma.ProjectExpenseCreateOrConnectWithoutProjectFundInput | Prisma.ProjectExpenseCreateOrConnectWithoutProjectFundInput[]
-  upsert?: Prisma.ProjectExpenseUpsertWithWhereUniqueWithoutProjectFundInput | Prisma.ProjectExpenseUpsertWithWhereUniqueWithoutProjectFundInput[]
-  createMany?: Prisma.ProjectExpenseCreateManyProjectFundInputEnvelope
-  set?: Prisma.ProjectExpenseWhereUniqueInput | Prisma.ProjectExpenseWhereUniqueInput[]
-  disconnect?: Prisma.ProjectExpenseWhereUniqueInput | Prisma.ProjectExpenseWhereUniqueInput[]
-  delete?: Prisma.ProjectExpenseWhereUniqueInput | Prisma.ProjectExpenseWhereUniqueInput[]
-  connect?: Prisma.ProjectExpenseWhereUniqueInput | Prisma.ProjectExpenseWhereUniqueInput[]
-  update?: Prisma.ProjectExpenseUpdateWithWhereUniqueWithoutProjectFundInput | Prisma.ProjectExpenseUpdateWithWhereUniqueWithoutProjectFundInput[]
-  updateMany?: Prisma.ProjectExpenseUpdateManyWithWhereWithoutProjectFundInput | Prisma.ProjectExpenseUpdateManyWithWhereWithoutProjectFundInput[]
-  deleteMany?: Prisma.ProjectExpenseScalarWhereInput | Prisma.ProjectExpenseScalarWhereInput[]
-}
-
-export type EnumProjectExpenseCategoryFieldUpdateOperationsInput = {
-  set?: $Enums.ProjectExpenseCategory
 }
 
 export type ProjectExpenseCreateWithoutCreatedByInput = {
@@ -788,6 +788,56 @@ export type ProjectExpenseUpdateWithWhereUniqueWithoutVolunteerInput = {
 export type ProjectExpenseUpdateManyWithWhereWithoutVolunteerInput = {
   where: Prisma.ProjectExpenseScalarWhereInput
   data: Prisma.XOR<Prisma.ProjectExpenseUpdateManyMutationInput, Prisma.ProjectExpenseUncheckedUpdateManyWithoutVolunteerInput>
+}
+
+export type ProjectExpenseCreateWithoutProjectFundInput = {
+  id?: bigint | number
+  category: $Enums.ProjectExpenseCategory
+  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  description?: string | null
+  createdAt?: Date | string
+  financialTransaction?: Prisma.FinancialTransactionCreateNestedOneWithoutProjectExpenseInput
+  familyReceivedMonetary?: Prisma.FamilyReceivedMonetaryCreateNestedOneWithoutProjectExpenseInput
+  volunteer?: Prisma.VolunteerCreateNestedOneWithoutProjectExpensesInput
+  createdBy: Prisma.UserCreateNestedOneWithoutCreatedProjectExpensesInput
+}
+
+export type ProjectExpenseUncheckedCreateWithoutProjectFundInput = {
+  id?: bigint | number
+  familyReceivedMonetaryId?: bigint | number | null
+  volunteerId?: bigint | number | null
+  category: $Enums.ProjectExpenseCategory
+  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  description?: string | null
+  createdAt?: Date | string
+  createdById: bigint | number
+  financialTransaction?: Prisma.FinancialTransactionUncheckedCreateNestedOneWithoutProjectExpenseInput
+}
+
+export type ProjectExpenseCreateOrConnectWithoutProjectFundInput = {
+  where: Prisma.ProjectExpenseWhereUniqueInput
+  create: Prisma.XOR<Prisma.ProjectExpenseCreateWithoutProjectFundInput, Prisma.ProjectExpenseUncheckedCreateWithoutProjectFundInput>
+}
+
+export type ProjectExpenseCreateManyProjectFundInputEnvelope = {
+  data: Prisma.ProjectExpenseCreateManyProjectFundInput | Prisma.ProjectExpenseCreateManyProjectFundInput[]
+  skipDuplicates?: boolean
+}
+
+export type ProjectExpenseUpsertWithWhereUniqueWithoutProjectFundInput = {
+  where: Prisma.ProjectExpenseWhereUniqueInput
+  update: Prisma.XOR<Prisma.ProjectExpenseUpdateWithoutProjectFundInput, Prisma.ProjectExpenseUncheckedUpdateWithoutProjectFundInput>
+  create: Prisma.XOR<Prisma.ProjectExpenseCreateWithoutProjectFundInput, Prisma.ProjectExpenseUncheckedCreateWithoutProjectFundInput>
+}
+
+export type ProjectExpenseUpdateWithWhereUniqueWithoutProjectFundInput = {
+  where: Prisma.ProjectExpenseWhereUniqueInput
+  data: Prisma.XOR<Prisma.ProjectExpenseUpdateWithoutProjectFundInput, Prisma.ProjectExpenseUncheckedUpdateWithoutProjectFundInput>
+}
+
+export type ProjectExpenseUpdateManyWithWhereWithoutProjectFundInput = {
+  where: Prisma.ProjectExpenseScalarWhereInput
+  data: Prisma.XOR<Prisma.ProjectExpenseUpdateManyMutationInput, Prisma.ProjectExpenseUncheckedUpdateManyWithoutProjectFundInput>
 }
 
 export type ProjectExpenseCreateWithoutFamilyReceivedMonetaryInput = {
@@ -916,56 +966,6 @@ export type ProjectExpenseUncheckedUpdateWithoutFinancialTransactionInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdById?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-}
-
-export type ProjectExpenseCreateWithoutProjectFundInput = {
-  id?: bigint | number
-  category: $Enums.ProjectExpenseCategory
-  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
-  description?: string | null
-  createdAt?: Date | string
-  financialTransaction?: Prisma.FinancialTransactionCreateNestedOneWithoutProjectExpenseInput
-  familyReceivedMonetary?: Prisma.FamilyReceivedMonetaryCreateNestedOneWithoutProjectExpenseInput
-  volunteer?: Prisma.VolunteerCreateNestedOneWithoutProjectExpensesInput
-  createdBy: Prisma.UserCreateNestedOneWithoutCreatedProjectExpensesInput
-}
-
-export type ProjectExpenseUncheckedCreateWithoutProjectFundInput = {
-  id?: bigint | number
-  familyReceivedMonetaryId?: bigint | number | null
-  volunteerId?: bigint | number | null
-  category: $Enums.ProjectExpenseCategory
-  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
-  description?: string | null
-  createdAt?: Date | string
-  createdById: bigint | number
-  financialTransaction?: Prisma.FinancialTransactionUncheckedCreateNestedOneWithoutProjectExpenseInput
-}
-
-export type ProjectExpenseCreateOrConnectWithoutProjectFundInput = {
-  where: Prisma.ProjectExpenseWhereUniqueInput
-  create: Prisma.XOR<Prisma.ProjectExpenseCreateWithoutProjectFundInput, Prisma.ProjectExpenseUncheckedCreateWithoutProjectFundInput>
-}
-
-export type ProjectExpenseCreateManyProjectFundInputEnvelope = {
-  data: Prisma.ProjectExpenseCreateManyProjectFundInput | Prisma.ProjectExpenseCreateManyProjectFundInput[]
-  skipDuplicates?: boolean
-}
-
-export type ProjectExpenseUpsertWithWhereUniqueWithoutProjectFundInput = {
-  where: Prisma.ProjectExpenseWhereUniqueInput
-  update: Prisma.XOR<Prisma.ProjectExpenseUpdateWithoutProjectFundInput, Prisma.ProjectExpenseUncheckedUpdateWithoutProjectFundInput>
-  create: Prisma.XOR<Prisma.ProjectExpenseCreateWithoutProjectFundInput, Prisma.ProjectExpenseUncheckedCreateWithoutProjectFundInput>
-}
-
-export type ProjectExpenseUpdateWithWhereUniqueWithoutProjectFundInput = {
-  where: Prisma.ProjectExpenseWhereUniqueInput
-  data: Prisma.XOR<Prisma.ProjectExpenseUpdateWithoutProjectFundInput, Prisma.ProjectExpenseUncheckedUpdateWithoutProjectFundInput>
-}
-
-export type ProjectExpenseUpdateManyWithWhereWithoutProjectFundInput = {
-  where: Prisma.ProjectExpenseScalarWhereInput
-  data: Prisma.XOR<Prisma.ProjectExpenseUpdateManyMutationInput, Prisma.ProjectExpenseUncheckedUpdateManyWithoutProjectFundInput>
 }
 
 export type ProjectExpenseCreateManyCreatedByInput = {

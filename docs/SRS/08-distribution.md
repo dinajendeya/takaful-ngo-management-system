@@ -1,10 +1,10 @@
-# Distribution — Functional Requirements
+# Distribution - Functional Requirements
 
-**Module:** `src/modules/distribution/`
-**Submodules:** `distributions`, `monetary-distributions`, `parcel-distributions`
-**Endpoints covered:** 4 (see `docs/API-specification.md`)
-**Authorization reference:** `docs/authorization.md` §4.8
-**Stories:** 6 · **Scenarios:** 12 · **FRs:** 38
+**Module:** `src/modules/distribution/`  
+**Submodules:** `distributions`, `monetary-distributions`, `parcel-distributions`  
+**Endpoints covered:** 4 (see `docs/API-specification.md`)  
+**Authorization reference:** `docs/authorization.md` §4.8  
+**Stories:** 4 · **Scenarios:** 20 · **FRs:** 38
 
 ---
 
@@ -12,7 +12,7 @@
 
 ### Distributions (`/api/distributions`)
 
-#### US-DST-001 — Staff user or family principal lists distributions
+#### US-DST-001: Staff user or family principal lists distributions
 
 **As an** `ADMIN`, `FINANCE_MANAGER`, `INVENTORY_MANAGER`, `BRANCH_MANAGER`, `DISTRIBUTOR`, `PROJECT_MANAGER`, or family principal
 **I want** to list distributions with filters and pagination
@@ -21,7 +21,7 @@
 **Acceptance criteria**
 
 - AC1: Given an authenticated `ADMIN` user, when the user submits `GET /api/distributions` with no query parameters, then the response is `200` with `data` containing up to 20 distributions and `meta` containing `{ page: 1, limit: 20, total, totalPages }`.
-- AC2: Given an authenticated `FINANCE_MANAGER` user, when the user submits `GET /api/distributions`, then `data` contains only distributions that have at least one monetary receipt.
+- AC2: Given an authenticated `FINANCE_MANAGER` user, when the user submits `GET /api/distributions`, then `data` contains only distributions that have monetary receipt.
 - AC3: Given an authenticated `INVENTORY_MANAGER` user, when the user submits `GET /api/distributions`, then `data` contains only distributions that have at least one parcel receipt.
 - AC4: Given an authenticated `BRANCH_MANAGER` whose `branchId` is `B1`, when the user submits `GET /api/distributions`, then `data` contains only distributions whose `branchId = B1`.
 - AC5: Given an authenticated `BRANCH_MANAGER` whose `branchId` is `NULL`, when the user submits `GET /api/distributions`, then the response is `403` with the message `Forbidden`.
@@ -37,11 +37,11 @@
 - AC15: Given a request without a valid access token, when the request is processed, then the response is `401`.
 - AC16: Given an authenticated family principal, when the response is returned, then the `familyId` used to filter the response's nested receipts is the caller's family id (regardless of the `familyId` query parameter).
 
-**Traceability:** FR-DST-001, FR-DST-002, FR-DST-003, FR-DST-004, FR-DST-005, FR-DST-006, FR-DST-007, FR-DST-008
-**Endpoints:** `GET /api/distributions`
+**Traceability:** FR-DST-001, FR-DST-002, FR-DST-003, FR-DST-004, FR-DST-005, FR-DST-006, FR-DST-007, FR-DST-008  
+**Endpoints:** `GET /api/distributions`  
 **Tests:** `tests/modules/distribution/distributions/list.test.ts`
 
-##### Scenario S-DST-001 — Finance manager lists distributions and sees only monetary ones
+##### Scenario S-DST-001: Finance manager lists distributions and sees only monetary ones
 
 **Given** an authenticated `FINANCE_MANAGER` user
 **And** distributions `D1` (parcel only), `D2` (monetary only), and `D3` (both parcel and monetary) exist
@@ -52,7 +52,7 @@
 **Traceability:** FR-DST-002
 **Tests:** `tests/modules/distribution/distributions/list-finance-scoping.test.ts`
 
-##### Scenario S-DST-002 — Inventory manager lists distributions and sees only parcel ones
+##### Scenario S-DST-002: Inventory manager lists distributions and sees only parcel ones
 
 **Given** an authenticated `INVENTORY_MANAGER` user
 **And** distributions `D1` (parcel only), `D2` (monetary only), and `D3` (both parcel and monetary) exist
@@ -60,10 +60,10 @@
 **Then** the response is `200`
 **And** `data` contains `D1` and `D3` and does not contain `D2`
 
-**Traceability:** FR-DST-003
+**Traceability:** FR-DST-003  
 **Tests:** `tests/modules/distribution/distributions/list-inventory-scoping.test.ts`
 
-##### Scenario S-DST-003 — Family principal lists distributions and sees only those that involve their family
+##### Scenario S-DST-003: Family principal lists distributions and sees only those that involve their family
 
 **Given** an authenticated family principal whose `id` is `10`
 **And** distribution `D1` has a `family_received_parcels` row for family `10`
@@ -74,10 +74,10 @@
 **And** `data` contains `D1` and `D2` and does not contain `D3`
 **And** the nested `receivedParcels` and `receivedMonetaries` in each item are scoped to family `10`
 
-**Traceability:** FR-DST-006, FR-DST-008
+**Traceability:** FR-DST-006, FR-DST-008  
 **Tests:** `tests/modules/distribution/distributions/list-family-scoping.test.ts`
 
-##### Scenario S-DST-004 — User filters cannot widen the actor's authorization scope
+##### Scenario S-DST-004: User filters cannot widen the actor's authorization scope
 
 **Given** an authenticated `BRANCH_MANAGER` whose `branchId` is `B1`
 **And** distribution `D2` has `branchId = B2`
@@ -85,12 +85,12 @@
 **Then** the response is `200`
 **And** `data` does not contain `D2` (the caller's branch scope is intersected with the `branchId=B2` filter, producing an empty set)
 
-**Traceability:** FR-DST-001, FR-DST-005
+**Traceability:** FR-DST-001, FR-DST-005  
 **Tests:** `tests/modules/distribution/distributions/list-filter-cannot-widen.test.ts`
 
 ---
 
-#### US-DST-002 — Staff user or family principal reads a single distribution
+#### US-DST-002: Staff user or family principal reads a single distribution
 
 **As an** `ADMIN`, `FINANCE_MANAGER`, `INVENTORY_MANAGER`, `BRANCH_MANAGER`, `DISTRIBUTOR`, `PROJECT_MANAGER`, or family principal
 **I want** to read a single distribution
@@ -115,11 +115,11 @@
 - AC15: Given a `{distributionId}` that is not a positive integer string, when the request is validated, then the response is `400` with a validation error on the `id` parameter.
 - AC16: Given a request without a valid access token, when the request is processed, then the response is `401`.
 
-**Traceability:** FR-DST-009, FR-DST-010, FR-DST-011, FR-DST-012
-**Endpoints:** `GET /api/distributions/{distributionId}`
+**Traceability:** FR-DST-009, FR-DST-010, FR-DST-011, FR-DST-012  
+**Endpoints:** `GET /api/distributions/{distributionId}`  
 **Tests:** `tests/modules/distribution/distributions/get.test.ts`
 
-##### Scenario S-DST-005 — A finance manager tries to read a parcel-only distribution
+##### Scenario S-DST-005: A finance manager tries to read a parcel-only distribution
 
 **Given** an authenticated `FINANCE_MANAGER` user
 **And** a distribution `D1` that has parcel receipts but no monetary receipts
@@ -129,21 +129,21 @@
 **Traceability:** FR-DST-010
 **Tests:** `tests/modules/distribution/distributions/get-finance-forbidden.test.ts`
 
-##### Scenario S-DST-006 — A branch manager reads a distribution from another branch
+##### Scenario S-DST-006: A branch manager reads a distribution from another branch
 
 **Given** an authenticated `BRANCH_MANAGER` whose `branchId` is `B1`
 **And** a distribution `D2` whose `branchId = B2`
 **When** the user submits `GET /api/distributions/{D2}`
 **Then** the response is `403` with the message `Forbidden`
 
-**Traceability:** FR-DST-011
+**Traceability:** FR-DST-011  
 **Tests:** `tests/modules/distribution/distributions/get-branch-forbidden.test.ts`
 
 ---
 
 ### Monetary distributions (`/api/distributions/monetary`)
 
-#### US-DST-003 — Admin, finance manager, branch manager, or distributor creates a monetary distribution
+#### US-DST-003: Admin, finance manager, branch manager, or distributor creates a monetary distribution
 
 **As an** `ADMIN`, `FINANCE_MANAGER`, `BRANCH_MANAGER`, or `DISTRIBUTOR` user
 **I want** to distribute a project monetary aid to a family
@@ -170,11 +170,11 @@
 - AC17: Given a non-`ADMIN`, non-`FINANCE_MANAGER`, non-`BRANCH_MANAGER`, non-`DISTRIBUTOR` authenticated staff user, when the user submits `POST /api/distributions/monetary`, then the response is `403`.
 - AC18: Given a request without a valid access token, when the request is processed, then the response is `401`.
 
-**Traceability:** FR-DST-013, FR-DST-014, FR-DST-015, FR-DST-016, FR-DST-017, FR-DST-018, FR-DST-019, FR-DST-020, FR-DST-021, FR-DST-022
-**Endpoints:** `POST /api/distributions/monetary`
+**Traceability:** FR-DST-013, FR-DST-014, FR-DST-015, FR-DST-016, FR-DST-017, FR-DST-018, FR-DST-019, FR-DST-020, FR-DST-021, FR-DST-022  
+**Endpoints:** `POST /api/distributions/monetary`  
 **Tests:** `tests/modules/distribution/monetary-distributions/create.test.ts`
 
-##### Scenario S-DST-007 — Distributing a monetary aid marks the aid as completed when the target is reached
+##### Scenario S-DST-007: Distributing a monetary aid marks the aid as completed when the target is reached
 
 **Given** an authenticated `ADMIN` user
 **And** a project monetary aid `A1` with `targetQuantity = 1` and `status = ACTIVE`
@@ -184,10 +184,10 @@
 **And** in the same transaction `A1`'s `status` becomes `COMPLETED`
 **And** an audit row for the aid status update is written with `action = UPDATE`, `entityType = PROJECT_MONETARY_AID`, `oldValues = { status: "ACTIVE" }`, and `newValues = { status: "COMPLETED" }`
 
-**Traceability:** FR-DST-017
+**Traceability:** FR-DST-017  
 **Tests:** `tests/modules/distribution/monetary-distributions/create-completes-aid.test.ts`
 
-##### Scenario S-DST-008 — Distributing a monetary aid with insufficient project fund balance is refused
+##### Scenario S-DST-008: Distributing a monetary aid with insufficient project fund balance is refused
 
 **Given** an authenticated `ADMIN` user
 **And** a project monetary aid `A1` with `amount = 100` and `currency = "USD"`
@@ -199,10 +199,10 @@
 **And** no financial transaction is created
 **And** the fund balance remains 50
 
-**Traceability:** FR-DST-021
+**Traceability:** FR-DST-021  
 **Tests:** `tests/modules/distribution/monetary-distributions/create-insufficient-fund.test.ts`
 
-##### Scenario S-DST-009 — Distributing a monetary aid with insufficient bank balance is refused
+##### Scenario S-DST-009: Distributing a monetary aid with insufficient bank balance is refused
 
 **Given** an authenticated `ADMIN` user
 **And** a project monetary aid `A1` with `amount = 100` and `currency = "USD"`
@@ -213,10 +213,10 @@
 **And** no distribution is created
 **And** no balances are changed
 
-**Traceability:** FR-DST-022
+**Traceability:** FR-DST-022  
 **Tests:** `tests/modules/distribution/monetary-distributions/create-insufficient-bank.test.ts`
 
-##### Scenario S-DST-010 — Distributing a monetary aid to a family that already received it is refused
+##### Scenario S-DST-010: Distributing a monetary aid to a family that already received it is refused
 
 **Given** an authenticated `ADMIN` user
 **And** a project monetary aid `A1`
@@ -226,10 +226,10 @@
 **And** no distribution is created
 **And** no balances are changed
 
-**Traceability:** FR-DST-020
+**Traceability:** FR-DST-020  
 **Tests:** `tests/modules/distribution/monetary-distributions/create-duplicate-receipt.test.ts`
 
-##### Scenario S-DST-011 — A branch manager tries to distribute a monetary aid to a family outside their branch
+##### Scenario S-DST-011: A branch manager tries to distribute a monetary aid to a family outside their branch
 
 **Given** an authenticated `BRANCH_MANAGER` whose `branchId` is `B1`
 **And** a family `F1` whose `branchId` is `B2`
@@ -240,7 +240,7 @@
 **Traceability:** FR-DST-016
 **Tests:** `tests/modules/distribution/monetary-distributions/create-branch-forbidden.test.ts`
 
-##### Scenario S-DST-012 — Distributing a monetary aid locks the account, project, fund, and aid rows before reading balances
+##### Scenario S-DST-012: Distributing a monetary aid locks the account, project, fund, and aid rows before reading balances
 
 **Given** an authenticated `ADMIN` user
 **And** a project monetary aid `A1` with `amount = 50` and `currency = "USD"`
@@ -262,7 +262,7 @@
 
 ### Parcel distributions (`/api/distributions/parcels`)
 
-#### US-DST-004 — Admin, branch manager, or distributor creates a parcel distribution
+#### US-DST-004: Admin, branch manager, or distributor creates a parcel distribution
 
 **As an** `ADMIN`, `BRANCH_MANAGER`, or `DISTRIBUTOR` user
 **I want** to distribute one or more project parcel aids to a family
@@ -288,11 +288,11 @@
 - AC16: Given a non-`ADMIN`, non-`BRANCH_MANAGER`, non-`DISTRIBUTOR` authenticated staff user, when the user submits `POST /api/distributions/parcels`, then the response is `403`.
 - AC17: Given a request without a valid access token, when the request is processed, then the response is `401`.
 
-**Traceability:** FR-DST-023, FR-DST-024, FR-DST-025, FR-DST-026, FR-DST-027, FR-DST-028, FR-DST-029, FR-DST-030, FR-DST-031, FR-DST-032
-**Endpoints:** `POST /api/distributions/parcels`
+**Traceability:** FR-DST-023, FR-DST-024, FR-DST-025, FR-DST-026, FR-DST-027, FR-DST-028, FR-DST-029, FR-DST-030, FR-DST-031, FR-DST-032  
+**Endpoints:** `POST /api/distributions/parcels`  
 **Tests:** `tests/modules/distribution/parcel-distributions/create.test.ts`
 
-##### Scenario S-DST-013 — Distributing a parcel to a family that already received it is refused
+##### Scenario S-DST-013: Distributing a parcel to a family that already received it is refused
 
 **Given** an authenticated `ADMIN` user
 **And** a project `PR1` with an active parcel aid for template `P1`
@@ -302,10 +302,10 @@
 **And** no distribution is created
 **And** no inventory stock is decremented
 
-**Traceability:** FR-DST-028
+**Traceability:** FR-DST-028  
 **Tests:** `tests/modules/distribution/parcel-distributions/create-duplicate-receipt.test.ts`
 
-##### Scenario S-DST-014 — Distributing a parcel that is not part of the selected project is refused
+##### Scenario S-DST-014: Distributing a parcel that is not part of the selected project is refused
 
 **Given** an authenticated `ADMIN` user
 **And** a project `PR1`
@@ -314,10 +314,10 @@
 **Then** the response is `400` with the message `This parcel is not part of the selected project`
 **And** no distribution is created
 
-**Traceability:** FR-DST-026
+**Traceability:** FR-DST-026  
 **Tests:** `tests/modules/distribution/parcel-distributions/create-parcel-not-in-project.test.ts`
 
-##### Scenario S-DST-015 — Distributing a parcel whose project parcel aid is not active is refused
+##### Scenario S-DST-015: Distributing a parcel whose project parcel aid is not active is refused
 
 **Given** an authenticated `ADMIN` user
 **And** a project `PR1` with a parcel aid for template `P1` whose `status = CANCELLED`
@@ -325,10 +325,10 @@
 **Then** the response is `400` with the message `A selected parcel is not active`
 **And** no distribution is created
 
-**Traceability:** FR-DST-027
+**Traceability:** FR-DST-027  
 **Tests:** `tests/modules/distribution/parcel-distributions/create-inactive-aid.test.ts`
 
-##### Scenario S-DST-016 — Distributing a parcel with no allocatable stock is refused
+##### Scenario S-DST-016: Distributing a parcel with no allocatable stock is refused
 
 **Given** an authenticated `ADMIN` user
 **And** a project `PR1` with an active parcel aid for template `P1`
@@ -338,10 +338,10 @@
 **And** no distribution is created
 **And** no inventory stock is decremented
 
-**Traceability:** FR-DST-027
+**Traceability:** FR-DST-027  
 **Tests:** `tests/modules/distribution/parcel-distributions/create-insufficient-stock.test.ts`
 
-##### Scenario S-DST-017 — Distributing multiple parcels creates one distribution with a receipt per template
+##### Scenario S-DST-017: Distributing multiple parcels creates one distribution with a receipt per template
 
 **Given** an authenticated `ADMIN` user
 **And** a project `PR1` with active parcel aids for templates `P1` and `P2`
@@ -356,10 +356,10 @@
 **And** the project status is recalculated from the project parcel statuses
 **And** an audit row with `action = DISTRIBUTE` and `entityType = PARCEL_DISTRIBUTION` is written with `oldValues` and `newValues` capturing the project status, project parcels, and inventory stocks before and after
 
-**Traceability:** FR-DST-023, FR-DST-024, FR-DST-025, FR-DST-030
+**Traceability:** FR-DST-023, FR-DST-024, FR-DST-025, FR-DST-030  
 **Tests:** `tests/modules/distribution/parcel-distributions/create-multi-parcel.test.ts`
 
-##### Scenario S-DST-018 — Distributing parcels from multiple inventories creates one inventory transaction per inventory
+##### Scenario S-DST-018: Distributing parcels from multiple inventories creates one inventory transaction per inventory
 
 **Given** an authenticated `ADMIN` user
 **And** a project `PR1` with active parcel aids for templates `P1` and `P2`
@@ -371,10 +371,10 @@
 **And** `I1`'s `P1` stock is decremented by 1
 **And** `I2`'s `P2` stock is decremented by 1
 
-**Traceability:** FR-DST-024, FR-DST-025
+**Traceability:** FR-DST-024, FR-DST-025  
 **Tests:** `tests/modules/distribution/parcel-distributions/create-multi-inventory.test.ts`
 
-##### Scenario S-DST-019 — A branch manager tries to distribute parcels to a family outside their branch
+##### Scenario S-DST-019: A branch manager tries to distribute parcels to a family outside their branch
 
 **Given** an authenticated `BRANCH_MANAGER` whose `branchId` is `B1`
 **And** a family `F1` whose `branchId` is `B2`
@@ -382,10 +382,10 @@
 **Then** the response is `403` with the message `You can only distribute to families in your branch`
 **And** no distribution is created
 
-**Traceability:** FR-DST-026
+**Traceability:** FR-DST-026  
 **Tests:** `tests/modules/distribution/parcel-distributions/create-branch-forbidden.test.ts`
 
-##### Scenario S-DST-020 — Distributing parcels locks the distribution rows before reading stock
+##### Scenario S-DST-020: Distributing parcels locks the distribution rows before reading stock
 
 **Given** an authenticated `ADMIN` user
 **And** a project `PR1` with an active parcel aid for template `P1`
@@ -402,7 +402,7 @@
 **And** the project status is recalculated from the project parcel statuses
 **And** an audit row with `action = DISTRIBUTE`, `entityType = PARCEL_DISTRIBUTION`, and `projectId = PR1` is written with `oldValues` and `newValues`
 
-**Traceability:** FR-DST-023, FR-DST-024, FR-DST-025, FR-DST-029, FR-DST-030
+**Traceability:** FR-DST-023, FR-DST-024, FR-DST-025, FR-DST-029, FR-DST-030  
 **Tests:** `tests/modules/distribution/parcel-distributions/create-locking.test.ts`
 
 ---

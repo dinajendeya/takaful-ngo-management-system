@@ -15,22 +15,22 @@ const createProjectParcel = async (projectManagerId?: bigint) => {
   const project = await createTestProject(admin.id, {
     ...(projectManagerId !== undefined && { projectManagerId }),
   });
-  await createTestProjectParcelAid({
+  const aid = await createTestProjectParcelAid({
     projectId: project.id,
     parcelTemplateId: template.id,
     targetQuantity: 5,
   });
-  return { admin, project, template };
+  return { admin, project, template, aid };
 };
 
-const getProjectParcel = (projectId: bigint, parcelTemplateId: bigint, user: Parameters<typeof createTestAccessToken>[0]) =>
+const getProjectParcel = (projectId: bigint, aidId: bigint, user: Parameters<typeof createTestAccessToken>[0]) =>
   request(app)
-    .get(`/api/projects/${projectId}/parcels/${parcelTemplateId}`)
+    .get(`/api/projects/${projectId}/parcel-aids/${aidId}`)
     .set("Authorization", `Bearer ${createTestAccessToken(user)}`);
 
 const getProjectParcels = (projectId: bigint, user: Parameters<typeof createTestAccessToken>[0]) =>
   request(app)
-    .get(`/api/projects/${projectId}/project-parcels`)
+    .get(`/api/projects/${projectId}/parcel-aids`)
     .set("Authorization", `Bearer ${createTestAccessToken(user)}`);
 
 const expectApiError = (response: { body: unknown }) => {
@@ -43,20 +43,20 @@ const expectApiError = (response: { body: unknown }) => {
 describe("project parcel access", () => {
   it("allows a project manager to view a parcel in their assigned project", async () => {
     const manager = await createTestUser({ role: UserRole.PROJECT_MANAGER });
-    const { project, template } = await createProjectParcel(manager.id);
+    const { project, aid } = await createProjectParcel(manager.id);
 
-    const response = await getProjectParcel(project.id, template.id, manager).expect(200);
+    const response = await getProjectParcel(project.id, aid.id, manager).expect(200);
 
     expect(response.body.data.projectId).toBe(project.id.toString());
-    expect(response.body.data.parcelTemplateId).toBe(template.id.toString());
+    expect(response.body.data.parcelTemplateId).toBe(aid.parcelTemplateId.toString());
   });
 
   it("forbids project managers from viewing another manager's project parcels", async () => {
     const manager = await createTestUser({ role: UserRole.PROJECT_MANAGER });
     const otherManager = await createTestUser({ role: UserRole.PROJECT_MANAGER });
-    const { project, template } = await createProjectParcel(manager.id);
+    const { project, aid } = await createProjectParcel(manager.id);
 
-    const response = await getProjectParcel(project.id, template.id, otherManager).expect(403);
+    const response = await getProjectParcel(project.id, aid.id, otherManager).expect(403);
     expectApiError(response);
   });
 
@@ -71,12 +71,12 @@ describe("project parcel access", () => {
       role,
       ...(branch && { branchId: branch.id }),
     });
-    const { project, template } = await createProjectParcel();
+    const { project, aid } = await createProjectParcel();
 
-    await getProjectParcel(project.id, template.id, user).expect(200);
+    await getProjectParcel(project.id, aid.id, user).expect(200);
   });
 
-  it("returns allocation and inventory stock details scoped to a branch manager's inventories", async () => {
+  it("scopes project parcel lists and details to a branch manager's inventories", async () => {
     const admin = await createTestUser({ role: UserRole.ADMIN });
     const branch = await createTestBranch();
     const otherBranch = await createTestBranch();
@@ -84,7 +84,7 @@ describe("project parcel access", () => {
     const otherInventory = await createTestInventory(otherBranch.id, admin.id);
     const template = await createTestParcelTemplate(admin.id);
     const project = await createTestProject(admin.id);
-    await createTestProjectParcelAid({
+    const aid = await createTestProjectParcelAid({
       projectId: project.id,
       parcelTemplateId: template.id,
       targetQuantity: 5,
@@ -103,6 +103,15 @@ describe("project parcel access", () => {
     expect(response.body.data).toHaveLength(1);
     expect(response.body.data[0].allocations).toHaveLength(1);
     expect(response.body.data[0].allocations[0]).toMatchObject({
+      inventoryId: branchInventory.id.toString(),
+      availableQuantity: 2,
+      inventoryStock: { quantity: 4 },
+      inventory: { branchId: branch.id.toString() },
+    });
+
+    const detailResponse = await getProjectParcel(project.id, aid.id, branchManager).expect(200);
+    expect(detailResponse.body.data.allocations).toHaveLength(1);
+    expect(detailResponse.body.data.allocations[0]).toMatchObject({
       inventoryId: branchInventory.id.toString(),
       availableQuantity: 2,
       inventoryStock: { quantity: 4 },

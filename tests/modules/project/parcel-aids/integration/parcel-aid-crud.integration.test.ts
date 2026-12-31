@@ -8,6 +8,7 @@ import {
   UserRole,
 } from "../../../../../src/generated/prisma/enums.js";
 import { prisma } from "../../../../../src/lib/prisma.js";
+import { createTestBranch } from "../../../../builders/branch.builder.js";
 import { createTestParcelTemplate } from "../../../../builders/parcel.builder.js";
 import { createTestProject } from "../../../../builders/project.builder.js";
 import { createTestAccessToken, createTestUser } from "../../../../builders/user.builder.js";
@@ -23,7 +24,11 @@ describe("project parcel aid CRUD", () => {
   it("allows inventory managers to manage aid targets and scopes project-manager reads", async () => {
     const admin = await createTestUser({ role: UserRole.ADMIN });
     const inventoryManager = await createTestUser({ role: UserRole.INVENTORY_MANAGER });
-    const branchManager = await createTestUser({ role: UserRole.BRANCH_MANAGER });
+    const branch = await createTestBranch();
+    const branchManager = await createTestUser({
+      role: UserRole.BRANCH_MANAGER,
+      branchId: branch.id,
+    });
     const distributor = await createTestUser({ role: UserRole.DISTRIBUTOR });
     const projectManager = await createTestUser({ role: UserRole.PROJECT_MANAGER });
     const otherProjectManager = await createTestUser({ role: UserRole.PROJECT_MANAGER });

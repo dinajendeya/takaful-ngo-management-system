@@ -1,9 +1,9 @@
-# Inventory — Functional Requirements
+# Inventory - Functional Requirements
 
-**Module:** `src/modules/inventory/`
-**Submodules:** `inventories`, `transactions`
-**Endpoints covered:** 12 (see `docs/API-specification.md`)
-**Authorization reference:** `docs/authorization.md` §4.6
+**Module:** `src/modules/inventory/`  
+**Submodules:** `inventories`, `transactions`  
+**Endpoints covered:** 12 (see `docs/API-specification.md`)  
+**Authorization reference:** `docs/authorization.md` §4.6  
 **Stories:** 12 · **Scenarios:** 14 · **FRs:** 40
 
 ---
@@ -12,15 +12,15 @@
 
 ### Inventories (`/api/inventories`)
 
-#### US-INV-001 — Authenticated staff user lists inventories
+#### US-INV-001: Authenticated admin, invenotory manager or branch manager list inventories
 
-**As an** authenticated staff user
+**As an** authenticated `ADMIN`, `INVENTORY_MANAGER` or `BRANCH_MANAGER` user
 **I want** to list inventories with search and pagination
 **So that** I can browse the warehouse directory
 
 **Acceptance criteria**
 
-- AC1: Given an authenticated staff user, when the user submits `GET /api/inventories` with no query parameters, then the response is `200` with `data` containing up to 20 inventories and `meta` containing `{ page: 1, limit: 20, total, totalPages }`.
+- AC1: Given an authenticated `ADMIN`, `INVENTORY_MANAGER` or `BRANCH_MANAGER` user, when the user submits `GET /api/inventories` with no query parameters, then the response is `200` with `data` containing up to 20 inventories and `meta` containing `{ page: 1, limit: 20, total, totalPages }`.
 - AC2: Given the `search` query parameter, when the user submits `GET /api/inventories?search=main`, then `data` contains only inventories whose searchable fields match `main` and `meta.total` reflects the filtered count.
 - AC3: Given a `search` shorter than 1 character or longer than 150 characters, when the request is validated, then the response is `400` with a validation error on the `search` field.
 - AC4: Given a `page` and `limit` in the query, when the user submits `GET /api/inventories?page=2&limit=10`, then `data` contains the second page of up to 10 inventories and `meta.page` is `2`.
@@ -28,12 +28,13 @@
 - AC6: Given an authenticated `BRANCH_MANAGER` whose `branchId` is `B1`, when the user submits `GET /api/inventories`, then `data` contains only inventories whose `branchId = B1` and `meta.total` reflects the branch-filtered count.
 - AC7: Given an authenticated `BRANCH_MANAGER` whose `branchId` is `NULL`, when the user submits `GET /api/inventories`, then `data` is not branch-scoped (the branch filter is only applied when the caller has a branch assigned).
 - AC8: Given a request without a valid access token, when the request is processed, then the response is `401`.
+- AC9: Given a request that its user role is not Admin, Invenotory Manager or Branch Manager, when the request is processed, then the response is `403`.
 
-**Traceability:** FR-INV-001, FR-INV-002, FR-INV-003
-**Endpoints:** `GET /api/inventories`
-**Tests:** `tests/modules/inventory/inventories/list.test.ts`
+**Traceability:** FR-INV-001, FR-INV-002, FR-INV-003  
+**Endpoints:** `GET /api/inventories`  
+**Tests:** `tests/modules/inventory/inventories/list.test.ts`  
 
-##### Scenario S-INV-001 — Branch manager lists inventories and sees only their branch
+##### Scenario S-INV-001: Branch manager lists inventories and sees only their branch
 
 **Given** an authenticated `BRANCH_MANAGER` whose `branchId` is `B1`
 **And** inventories `I1` (branch `B1`) and `I2` (branch `B2`) exist
@@ -42,20 +43,20 @@
 **And** `data` contains `I1` and does not contain `I2`
 **And** `meta.total` reflects only inventories in branch `B1`
 
-**Traceability:** FR-INV-003
+**Traceability:** FR-INV-003  
 **Tests:** `tests/modules/inventory/inventories/list-branch-scoping.test.ts`
 
 ---
 
-#### US-INV-002 — Authenticated staff user reads a single inventory
+#### US-INV-002: Authenticated a`ADMIN`, `INVENTORY_MANAGER` or `BRANCH_MANAGER` user reads a single inventory
 
-**As an** authenticated staff user
+**As an** authenticated `ADMIN`, `INVENTORY_MANAGER` or `BRANCH_MANAGER` user
 **I want** to read a single inventory
 **So that** I can view its metadata
 
 **Acceptance criteria**
 
-- AC1: Given an authenticated staff user and an existing inventory id, when the user submits `GET /api/inventories/{inventoryId}`, then the response is `200` with the inventory record.
+- AC1: Given an authenticated `ADMIN`, `INVENTORY_MANAGER` or `BRANCH_MANAGER` user and an existing inventory id, when the user submits `GET /api/inventories/{inventoryId}`, then the response is `200` with the inventory record.
 - AC2: Given an authenticated `BRANCH_MANAGER` whose `branchId` matches the inventory's `branchId`, when the user submits `GET /api/inventories/{inventoryId}`, then the response is `200` with the inventory record.
 - AC3: Given an authenticated `BRANCH_MANAGER` whose `branchId` does not match the inventory's `branchId`, when the user submits `GET /api/inventories/{inventoryId}`, then the response is `403` with the message `Forbidden`.
 - AC4: Given an authenticated `BRANCH_MANAGER` whose `branchId` is `NULL`, when the user submits `GET /api/inventories/{inventoryId}`, then the response is `403` with the message `Forbidden`.
@@ -67,27 +68,27 @@
 **Endpoints:** `GET /api/inventories/{inventoryId}`
 **Tests:** `tests/modules/inventory/inventories/get.test.ts`
 
-##### Scenario S-INV-002 — Branch manager reads an inventory outside their branch
+##### Scenario S-INV-002: Branch manager reads an inventory outside their branch
 
 **Given** an authenticated `BRANCH_MANAGER` whose `branchId` is `B1`
 **And** an inventory `I2` whose `branchId = B2`
 **When** the user submits `GET /api/inventories/{I2}`
 **Then** the response is `403` with the message `Forbidden`
 
-**Traceability:** FR-INV-005
+**Traceability:** FR-INV-005  
 **Tests:** `tests/modules/inventory/inventories/get-branch-forbidden.test.ts`
 
 ---
 
-#### US-INV-003 — Authenticated staff user reads inventory stock
+#### US-INV-003: Authenticated `ADMIN`, `INVENTORY_MANAGER` or `BRANCH_MANAGER` user reads inventory stock
 
-**As an** authenticated staff user
+**As an** authenticated `ADMIN`, `INVENTORY_MANAGER` or `BRANCH_MANAGER` user
 **I want** to read the stock breakdown of an inventory
 **So that** I can see the available items and packed parcels
 
 **Acceptance criteria**
 
-- AC1: Given an authenticated staff user and an existing inventory id, when the user submits `GET /api/inventories/{inventoryId}/stock`, then the response is `200` with `{ items, parcels }` where `items` is the inventory's item stock rows and `parcels` is the inventory's parcel stock rows.
+- AC1: Given an authenticated `ADMIN`, `INVENTORY_MANAGER` or `BRANCH_MANAGER` user and an existing inventory id, when the user submits `GET /api/inventories/{inventoryId}/stock`, then the response is `200` with `{ items, parcels }` where `items` is the inventory's item stock rows and `parcels` is the inventory's parcel stock rows.
 - AC2: Given an authenticated `BRANCH_MANAGER` whose `branchId` matches the inventory's `branchId`, when the user submits `GET /api/inventories/{inventoryId}/stock`, then the response is `200` with the same shape as the authenticated response.
 - AC3: Given an authenticated `BRANCH_MANAGER` whose `branchId` does not match the inventory's `branchId`, when the user submits `GET /api/inventories/{inventoryId}/stock`, then the response is `403` with the message `Forbidden`.
 - AC4: Given a `{inventoryId}` that does not correspond to any inventory, when the request is processed, then the response is `404` with the message `Inventory not found`.
@@ -101,15 +102,15 @@
 
 ---
 
-#### US-INV-004 — Admin, branch manager, or inventory manager creates an inventory
+#### US-INV-004: `ADMIN` or `BRANCH_MANAGER` creates an inventory
 
-**As an** `ADMIN`, `BRANCH_MANAGER`, or `INVENTORY_MANAGER` user
+**As an** `ADMIN` or `BRANCH_MANAGER` user
 **I want** to create an inventory under a branch
 **So that** items and parcels can be stocked in it
 
 **Acceptance criteria**
 
-- AC1: Given an authenticated `ADMIN`, `BRANCH_MANAGER`, or `INVENTORY_MANAGER` user and a valid payload (`name`, `branchId`, optional `location`), when the user submits `POST /api/inventories`, then the response is `201` with the created inventory and `isActive = true`.
+- AC1: Given an authenticated `ADMIN` or `BRANCH_MANAGER` user and a valid payload (`name`, `branchId`, optional `location`), when the user submits `POST /api/inventories`, then the response is `201` with the created inventory and `isActive = true`.
 - AC2: Given a successful creation, when the response is returned, then `created_by_id` is set to the acting user's id and an audit row with `action = CREATE` and `entityType = INVENTORY` is written in the same transaction.
 - AC3: Given a `name` that already exists on another inventory in the same branch, when the request is processed, then the response is `409` with the message `An inventory with this name already exists in this branch` and no inventory is created.
 - AC4: Given a `branchId` that does not correspond to an existing branch, when the request is processed, then the response is `404` with the message `Branch not found`.
@@ -123,7 +124,7 @@
 **Endpoints:** `POST /api/inventories`
 **Tests:** `tests/modules/inventory/inventories/create.test.ts`
 
-##### Scenario S-INV-003 — Creating an inventory in a branch where the name is taken is refused
+##### Scenario S-INV-003: Creating an inventory in a branch where the name is taken is refused
 
 **Given** an authenticated `ADMIN` user
 **And** an inventory already exists in branch `B1` with `name = "Main Warehouse"`
@@ -132,10 +133,10 @@
 **And** no inventory is created
 **And** no audit row is written
 
-**Traceability:** FR-INV-010
+**Traceability:** FR-INV-010  
 **Tests:** `tests/modules/inventory/inventories/create-duplicate-name.test.ts`
 
-##### Scenario S-INV-004 — Branch manager creates an inventory in another branch
+##### Scenario S-INV-004: Branch manager creates an inventory in another branch
 
 **Given** an authenticated `BRANCH_MANAGER` whose `branchId` is `B1`
 **When** the user submits `POST /api/inventories` with `branchId = B2` and an otherwise valid payload
@@ -143,12 +144,12 @@
 **And** no inventory is created
 **And** no audit row is written
 
-**Traceability:** FR-INV-009
+**Traceability:** FR-INV-009  
 **Tests:** `tests/modules/inventory/inventories/create-branch-forbidden.test.ts`
 
 ---
 
-#### US-INV-005 — Admin, branch manager, or inventory manager updates an inventory
+#### US-INV-005: Admin, branch manager, or inventory manager updates an inventory
 
 **As an** `ADMIN`, `BRANCH_MANAGER`, or `INVENTORY_MANAGER` user
 **I want** to update an inventory's name or location
@@ -167,11 +168,11 @@
 - AC9: Given a non-`ADMIN`, non-`BRANCH_MANAGER`, non-`INVENTORY_MANAGER` authenticated staff user, when the user submits `PATCH /api/inventories/{inventoryId}`, then the response is `403`.
 - AC10: Given a request without a valid access token, when the request is processed, then the response is `401`.
 
-**Traceability:** FR-INV-011, FR-INV-012, FR-INV-013
-**Endpoints:** `PATCH /api/inventories/{inventoryId}`
+**Traceability:** FR-INV-011, FR-INV-012, FR-INV-013  
+**Endpoints:** `PATCH /api/inventories/{inventoryId}`  
 **Tests:** `tests/modules/inventory/inventories/update.test.ts`
 
-##### Scenario S-INV-005 — Branch manager updates an inventory outside their branch
+##### Scenario S-INV-005: Branch manager updates an inventory outside their branch
 
 **Given** an authenticated `BRANCH_MANAGER` whose `branchId` is `B1`
 **And** an inventory `I2` whose `branchId = B2`
@@ -180,12 +181,12 @@
 **And** `I2` is unchanged
 **And** no audit row is written
 
-**Traceability:** FR-INV-013
+**Traceability:** FR-INV-013  
 **Tests:** `tests/modules/inventory/inventories/update-branch-forbidden.test.ts`
 
 ---
 
-#### US-INV-006 — Admin or branch manager deactivates an inventory
+#### US-INV-006: Admin or branch manager deactivates an inventory
 
 **As an** `ADMIN` or `BRANCH_MANAGER` user
 **I want** to deactivate an inventory
@@ -203,11 +204,11 @@
 - AC8: Given a non-`ADMIN`, non-`BRANCH_MANAGER` authenticated staff user, when the user submits `DELETE /api/inventories/{inventoryId}`, then the response is `403`.
 - AC9: Given a request without a valid access token, when the request is processed, then the response is `401`.
 
-**Traceability:** FR-INV-014, FR-INV-015, FR-INV-016
-**Endpoints:** `DELETE /api/inventories/{inventoryId}`
-**Tests:** `tests/modules/inventory/inventories/deactivate.test.ts`
+**Traceability:** FR-INV-014, FR-INV-015, FR-INV-016  
+**Endpoints:** `DELETE /api/inventories/{inventoryId}`  
+**Tests:** `tests/modules/inventory/inventories/deactivate.test.ts`  
 
-##### Scenario S-INV-006 — Deactivating an inventory is idempotent
+##### Scenario S-INV-006: Deactivating an inventory is idempotent
 
 **Given** an authenticated `ADMIN` user
 **And** an inventory `I1` whose `isActive = true`
@@ -220,14 +221,14 @@
 **And** `I1`'s `isActive` remains `false`
 **And** an audit row with `action = DEACTIVATE`, `oldValues = { isActive: false }`, and `newValues = { isActive: false }` is written
 
-**Traceability:** FR-INV-015, FR-INV-016
+**Traceability:** FR-INV-015, FR-INV-016  
 **Tests:** `tests/modules/inventory/inventories/deactivate-idempotent.test.ts`
 
 ---
 
 ### Inventory transactions (`/api/inventory-transactions`)
 
-#### US-INV-007 — Admin or inventory manager lists inventory transactions
+#### US-INV-007: Admin or inventory manager lists inventory transactions
 
 **As an** `ADMIN` or `INVENTORY_MANAGER` user
 **I want** to list inventory transactions with filters and pagination
@@ -246,13 +247,13 @@
 - AC9: Given a non-`ADMIN`, non-`INVENTORY_MANAGER` authenticated staff user, when the user submits `GET /api/inventory-transactions`, then the response is `403`.
 - AC10: Given a request without a valid access token, when the request is processed, then the response is `401`.
 
-**Traceability:** FR-INV-017, FR-INV-018, FR-INV-019
-**Endpoints:** `GET /api/inventory-transactions`
+**Traceability:** FR-INV-017, FR-INV-018, FR-INV-019  
+**Endpoints:** `GET /api/inventory-transactions`  
 **Tests:** `tests/modules/inventory/transactions/list.test.ts`
 
 ---
 
-#### US-INV-008 — Admin or inventory manager reads a single inventory transaction
+#### US-INV-008: Admin or inventory manager reads a single inventory transaction
 
 **As an** `ADMIN` or `INVENTORY_MANAGER` user
 **I want** to read a single inventory transaction
@@ -272,7 +273,7 @@
 
 ---
 
-#### US-INV-009 — Admin or inventory manager creates a transfer between two inventories
+#### US-INV-009: Admin or inventory manager creates a transfer between two inventories
 
 **As an** `ADMIN` or `INVENTORY_MANAGER` user
 **I want** to transfer items and parcels between two inventories
@@ -294,11 +295,11 @@
 - AC12: Given a non-`ADMIN`, non-`INVENTORY_MANAGER` authenticated staff user, when the user submits `POST /api/inventory-transactions/transfer`, then the response is `403`.
 - AC13: Given a request without a valid access token, when the request is processed, then the response is `401`.
 
-**Traceability:** FR-INV-021, FR-INV-022, FR-INV-023, FR-INV-024, FR-INV-025
-**Endpoints:** `POST /api/inventory-transactions/transfer`
+**Traceability:** FR-INV-021, FR-INV-022, FR-INV-023, FR-INV-024, FR-INV-025  
+**Endpoints:** `POST /api/inventory-transactions/transfer`  
 **Tests:** `tests/modules/inventory/transactions/transfer.test.ts`
 
-##### Scenario S-INV-007 — Transfer to the same inventory is refused
+##### Scenario S-INV-007: Transfer to the same inventory is refused
 
 **Given** an authenticated `ADMIN` user
 **And** an inventory `I1`
@@ -307,10 +308,10 @@
 **And** no transaction is created
 **And** no stock changes are applied
 
-**Traceability:** FR-INV-022
+**Traceability:** FR-INV-022  
 **Tests:** `tests/modules/inventory/transactions/transfer-same-inventory.test.ts`
 
-##### Scenario S-INV-008 — Transfer from an inactive source is refused
+##### Scenario S-INV-008: Transfer from an inactive source is refused
 
 **Given** an authenticated `ADMIN` user
 **And** a source inventory `I1` whose `isActive = false`
@@ -321,10 +322,10 @@
 **And** no stock changes are applied
 **And** no audit row is written
 
-**Traceability:** FR-INV-024
+**Traceability:** FR-INV-024  
 **Tests:** `tests/modules/inventory/transactions/transfer-inactive-source.test.ts`
 
-##### Scenario S-INV-009 — Transfer applies item and parcel movements in a single transaction
+##### Scenario S-INV-009: Transfer applies item and parcel movements in a single transaction
 
 **Given** an authenticated `ADMIN` user
 **And** a source inventory `I1` with item `A` stock of 10 and parcel template `P` stock of 3
@@ -333,12 +334,12 @@
 **Then** the response is `201`
 **And** in one database transaction `I1`'s item `A` stock becomes 6, `I1`'s parcel `P` stock becomes 1, `I2`'s item `A` stock becomes 4, `I2`'s parcel `P` stock becomes 2, the transaction row is created with `transactionType = TRANSFER`, and an audit row with `action = TRANSFER` is written
 
-**Traceability:** FR-INV-021, FR-INV-023
+**Traceability:** FR-INV-021, FR-INV-023  
 **Tests:** `tests/modules/inventory/transactions/transfer-transactional.test.ts`
 
 ---
 
-#### US-INV-010 — Admin or inventory manager creates a project allocation
+#### US-INV-010: Admin or inventory manager creates a project allocation
 
 **As an** `ADMIN` or `INVENTORY_MANAGER` user
 **I want** to allocate parcels from an inventory to a project
@@ -358,11 +359,11 @@
 - AC10: Given a non-`ADMIN`, non-`INVENTORY_MANAGER` authenticated staff user, when the user submits `POST /api/inventory-transactions/allocation`, then the response is `403`.
 - AC11: Given a request without a valid access token, when the request is processed, then the response is `401`.
 
-**Traceability:** FR-INV-026, FR-INV-027, FR-INV-028, FR-INV-029
-**Endpoints:** `POST /api/inventory-transactions/allocation`
+**Traceability:** FR-INV-026, FR-INV-027, FR-INV-028, FR-INV-029  
+**Endpoints:** `POST /api/inventory-transactions/allocation`  
 **Tests:** `tests/modules/inventory/transactions/allocation.test.ts`
 
-##### Scenario S-INV-010 — Allocation with items is refused
+##### Scenario S-INV-010: Allocation with items is refused
 
 **Given** an authenticated `ADMIN` user
 **When** the user submits `POST /api/inventory-transactions/allocation` with `items` non-empty and `parcels` empty
@@ -370,10 +371,10 @@
 **And** no transaction is created
 **And** no stock changes are applied
 
-**Traceability:** FR-INV-028
+**Traceability:** FR-INV-028  
 **Tests:** `tests/modules/inventory/transactions/allocation-items-not-allowed.test.ts`
 
-##### Scenario S-INV-011 — Allocation without a destination inventory defaults to the source inventory
+##### Scenario S-INV-011: Allocation without a destination inventory defaults to the source inventory
 
 **Given** an authenticated `ADMIN` user
 **And** a source inventory `I1` with parcel template `P` stock of 5
@@ -385,12 +386,12 @@
 **And** the project's parcel-aid rows reflect the 3 allocated parcels
 **And** an audit row with `action = PROCESS` is written
 
-**Traceability:** FR-INV-027
+**Traceability:** FR-INV-027  
 **Tests:** `tests/modules/inventory/transactions/allocation-default-destination.test.ts`
 
 ---
 
-#### US-INV-011 — Admin or inventory manager creates an adjustment
+#### US-INV-011: Admin or inventory manager creates an adjustment
 
 **As an** `ADMIN` or `INVENTORY_MANAGER` user
 **I want** to record a stock adjustment on an inventory
@@ -407,11 +408,11 @@
 - AC7: Given a non-`ADMIN`, non-`INVENTORY_MANAGER` authenticated staff user, when the user submits `POST /api/inventory-transactions/adjustment`, then the response is `403`.
 - AC8: Given a request without a valid access token, when the request is processed, then the response is `401`.
 
-**Traceability:** FR-INV-030, FR-INV-031, FR-INV-032
-**Endpoints:** `POST /api/inventory-transactions/adjustment`
+**Traceability:** FR-INV-030, FR-INV-031, FR-INV-032  
+**Endpoints:** `POST /api/inventory-transactions/adjustment`  
 **Tests:** `tests/modules/inventory/transactions/adjustment.test.ts`
 
-##### Scenario S-INV-012 — Adjustment with no movements is refused
+##### Scenario S-INV-012: Adjustment with no movements is refused
 
 **Given** an authenticated `ADMIN` user
 **And** an inventory `I1`
@@ -420,12 +421,12 @@
 **And** no transaction is created
 **And** no stock changes are applied
 
-**Traceability:** FR-INV-031
+**Traceability:** FR-INV-031  
 **Tests:** `tests/modules/inventory/transactions/adjustment-empty-movements.test.ts`
 
 ---
 
-#### US-INV-012 — Admin or inventory manager packs parcels from loose stock
+#### US-INV-012: Admin or inventory manager packs parcels from loose stock
 
 **As an** `ADMIN` or `INVENTORY_MANAGER` user
 **I want** to pack parcels from loose stock in an inventory
@@ -445,11 +446,11 @@
 - AC10: Given a non-`ADMIN`, non-`INVENTORY_MANAGER` authenticated staff user, when the user submits `POST /api/inventory-transactions/packing`, then the response is `403`.
 - AC11: Given a request without a valid access token, when the request is processed, then the response is `401`.
 
-**Traceability:** FR-INV-033, FR-INV-034, FR-INV-035, FR-INV-036, FR-INV-037
-**Endpoints:** `POST /api/inventory-transactions/packing`
+**Traceability:** FR-INV-033, FR-INV-034, FR-INV-035, FR-INV-036, FR-INV-037  
+**Endpoints:** `POST /api/inventory-transactions/packing`  
 **Tests:** `tests/modules/inventory/transactions/packing.test.ts`
 
-##### Scenario S-INV-013 — Packing with insufficient loose stock is refused
+##### Scenario S-INV-013: Packing with insufficient loose stock is refused
 
 **Given** an authenticated `ADMIN` user
 **And** an inventory `I1` with item `A` loose stock of 4
@@ -461,10 +462,10 @@
 **And** no transaction is created
 **And** no audit row is written
 
-**Traceability:** FR-INV-036
+**Traceability:** FR-INV-036  
 **Tests:** `tests/modules/inventory/transactions/packing-insufficient-stock.test.ts`
 
-##### Scenario S-INV-014 — Packing locks the inventory row and each item row before reading stock
+##### Scenario S-INV-014: Packing locks the inventory row and each item row before reading stock
 
 **Given** an authenticated `ADMIN` user
 **And** an inventory `I1` with item `A` loose stock of 10
@@ -476,7 +477,7 @@
 **And** a `PACKING` transaction is created with item lines `[{ itemId: A, quantity: 6 }]` and a parcel line `[{ parcelTemplateId: P, quantity: 3 }]`
 **And** an audit row with `action = PROCESS` is written with the previous and new stock values
 
-**Traceability:** FR-INV-033, FR-INV-034, FR-INV-037
+**Traceability:** FR-INV-033, FR-INV-034, FR-INV-037  
 **Tests:** `tests/modules/inventory/transactions/packing-locking.test.ts`
 
 ---

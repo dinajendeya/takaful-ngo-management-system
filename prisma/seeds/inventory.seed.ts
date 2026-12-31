@@ -49,6 +49,19 @@ type ProjectAidWithAllocations = Prisma.ProjectParcelAidGetPayload<{
   };
 }>;
 
+type ParcelTemplateForStock = {
+  id: bigint;
+  name: string;
+  parcelItems: { itemId: bigint; quantity: Prisma.Decimal }[];
+};
+
+type FamilyForSeedInventory = {
+  branchId: bigint;
+  members: { birthDate: Date }[];
+};
+
+type DynamicParcelTargets = Map<string, Map<bigint, number>>;
+
 const inventorySpecs: InventorySpec[] = [
   {
     branchName: "North Gaza Hub",
@@ -178,13 +191,46 @@ const stockQuantityForItem = (item: { name: string; category: { name: CategoryTy
     [CategoryType.MEDICAL]: 600,
     [CategoryType.ELECTRONICS]: 500,
     [CategoryType.BLANKETS]: 1200,
+    [CategoryType.BABY_SUPPLIES]: 600,
+    [CategoryType.WATER_SANITATION]: 600,
   };
   return new Prisma.Decimal(categoryQuantities[item.category.name]);
+};
+
+const ageOf = (birthDate: Date, now: Date) => {
+  let age = now.getFullYear() - birthDate.getFullYear();
+  const beforeBirthday = now.getMonth() < birthDate.getMonth()
+    || (now.getMonth() === birthDate.getMonth() && now.getDate() < birthDate.getDate());
+  if (beforeBirthday) age--;
+  return age;
+};
+
+const buildDynamicParcelTargets = (families: FamilyForSeedInventory[]): DynamicParcelTargets => {
+  const targets: DynamicParcelTargets = new Map([
+    ["Water-Sanitation Supplies Parcel", new Map<bigint, number>()],
+    ["Baby Supplies Parcel", new Map<bigint, number>()],
+  ]);
+  const now = new Date();
+
+  for (const family of families) {
+    const waterBranchTargets = targets.get("Water-Sanitation Supplies Parcel");
+    if (!waterBranchTargets) throw new Error("Water project target map was not initialized.");
+    waterBranchTargets.set(family.branchId, (waterBranchTargets.get(family.branchId) ?? 0) + 1);
+
+    if (family.members.some((member) => ageOf(member.birthDate, now) < 2)) {
+      const babyBranchTargets = targets.get("Baby Supplies Parcel");
+      if (!babyBranchTargets) throw new Error("Baby project target map was not initialized.");
+      babyBranchTargets.set(family.branchId, (babyBranchTargets.get(family.branchId) ?? 0) + 1);
+    }
+  }
+
+  return targets;
 };
 
 const buildAllocationPlan = (
   projectAids: ProjectAidWithAllocations[],
   warehouses: Warehouse[],
+  dynamicTargets: DynamicParcelTargets,
 ) => {
   const plans: AllocationPlan[] = [];
   const activeAids = projectAids.filter((aid) =>
@@ -198,6 +244,46 @@ const buildAllocationPlan = (
     const key = `${aid.project.name}|${aid.parcelTemplate.name}`;
     const reservePercent = reservePolicy.get(key) ?? 0;
     if (reservePolicy.has(key)) foundReservePolicies.add(key);
+
+    const branchTargets = dynamicTargets.get(aid.parcelTemplate.name);
+    if (branchTargets) {
+      const totalTarget = [...branchTargets.values()].reduce((total, quantity) => total + quantity, 0);
+      const activeBranchIds = new Set(warehouses.map((warehouse) => warehouse.branchId));
+      if (totalTarget !== aid.targetQuantity) {
+        throw new Error(
+          `Dynamic recipient count for "${aid.parcelTemplate.name}" does not match its project target.`,
+        );
+      }
+      if ([...branchTargets].some(([branchId, quantity]) => quantity > 0 && !activeBranchIds.has(branchId))) {
+        throw new Error(`A recipient branch for "${aid.parcelTemplate.name}" has no active warehouse.`);
+      }
+
+      for (const warehouse of warehouses) {
+        const branchTarget = branchTargets.get(warehouse.branchId) ?? 0;
+        const currentCommitted = aid.allocations
+          .filter((allocation) => allocation.inventoryId === warehouse.id)
+          .reduce((total, allocation) => total + allocation.availableQuantity + allocation.beneficiariesCount, 0);
+        if (currentCommitted > branchTarget) {
+          throw new Error(
+            `Existing allocations exceed the branch target for "${aid.project.name}" / "${aid.parcelTemplate.name}".`,
+          );
+        }
+        const quantity = branchTarget - currentCommitted;
+        if (quantity === 0) continue;
+        plans.push({
+          projectParcelAidId: aid.id,
+          projectId: aid.projectId,
+          projectName: aid.project.name,
+          projectParcelName: aid.parcelTemplate.name,
+          parcelTemplateId: aid.parcelTemplateId,
+          parcelTemplateName: aid.parcelTemplate.name,
+          inventoryId: warehouse.id,
+          inventoryName: warehouse.name,
+          quantity,
+        });
+      }
+      continue;
+    }
 
     const currentCommittedTotal = aid.allocations.reduce(
       (total, allocation) => total + allocation.availableQuantity + allocation.beneficiariesCount,
@@ -241,8 +327,9 @@ const buildAllocationPlan = (
 const buildParcelStock = (
   projectAids: ProjectAidWithAllocations[],
   plans: AllocationPlan[],
-  parcelTemplates: { id: bigint; name: string }[],
+  parcelTemplates: ParcelTemplateForStock[],
   warehouses: Warehouse[],
+  dynamicTargets: DynamicParcelTargets,
 ) => {
   const plannedByTemplateWarehouse = new Map<string, number>();
   const targetByTemplate = new Map<bigint, number>();
@@ -274,6 +361,7 @@ const buildParcelStock = (
   const stock: { inventoryId: bigint; parcelTemplateId: bigint; quantity: number }[] = [];
   for (const template of parcelTemplates) {
     const totalTarget = targetByTemplate.get(template.id) ?? 0;
+    const branchTargets = dynamicTargets.get(template.name);
     const reserveBuffer = totalTarget > 0 ? Math.ceil(totalTarget * 0.2) : 0;
     const templateAidIndex = templateIndex.get(template.id) ?? 0;
     const bufferSplit = totalTarget > 0
@@ -282,12 +370,18 @@ const buildParcelStock = (
 
     for (const warehouse of warehouses) {
       const allocated = plannedByTemplateWarehouse.get(`${template.id}:${warehouse.id}`) ?? 0;
-      const buffer = bufferSplit.get(warehouse.branchName) ?? 0;
-      const quantity = totalTarget > 0 ? allocated + buffer : 250;
+      const buffer = branchTargets
+        ? Math.ceil((branchTargets.get(warehouse.branchId) ?? 0) * 0.2)
+        : bufferSplit.get(warehouse.branchName) ?? 0;
+      const quantity = branchTargets
+        ? allocated + buffer
+        : totalTarget > 0
+          ? allocated + buffer
+          : 250;
       stock.push({
         inventoryId: warehouse.id,
         parcelTemplateId: template.id,
-        quantity: Math.max(quantity, 1),
+        quantity: branchTargets ? quantity : Math.max(quantity, 1),
       });
     }
   }
@@ -308,7 +402,7 @@ const actorFromUser = (user: {
 export async function seedInventory(prisma: PrismaClient) {
   console.log("  -> Seeding Inventories, Stock, and Project Allocations...");
 
-  const [branches, users, items, parcelTemplates, projectAids] = await Promise.all([
+  const [branches, users, items, parcelTemplates, projectAids, families] = await Promise.all([
     prisma.branch.findMany({
       where: { name: { in: inventorySpecs.map((spec) => spec.branchName) } },
     }),
@@ -331,7 +425,11 @@ export async function seedInventory(prisma: PrismaClient) {
     }),
     prisma.parcelTemplate.findMany({
       where: { status: "ACTIVE" },
-      select: { id: true, name: true },
+      select: {
+        id: true,
+        name: true,
+        parcelItems: { select: { itemId: true, quantity: true } },
+      },
       orderBy: { name: "asc" },
     }),
     prisma.projectParcelAid.findMany({
@@ -341,6 +439,13 @@ export async function seedInventory(prisma: PrismaClient) {
         allocations: { select: { inventoryId: true, availableQuantity: true, beneficiariesCount: true } },
       },
       orderBy: { id: "asc" },
+    }),
+    prisma.family.findMany({
+      where: { deletedAt: null },
+      select: {
+        branchId: true,
+        members: { select: { birthDate: true } },
+      },
     }),
   ]);
 
@@ -374,6 +479,7 @@ export async function seedInventory(prisma: PrismaClient) {
   if (parcelTemplates.length === 0) throw new Error("No active parcel templates found. Run seedParcels first.");
   if (projectAids.length === 0) throw new Error("No project parcel aids found. Run seedProjects first.");
 
+  const dynamicTargets = buildDynamicParcelTargets(families);
   const inventoryMap = new Map<string, Warehouse>();
   await prisma.$transaction(async (tx) => {
     for (const spec of inventorySpecs) {
@@ -452,8 +558,25 @@ export async function seedInventory(prisma: PrismaClient) {
     throw new Error("Expected four active warehouses and one Rafah warehouse.");
   }
 
-  const allocationPlans = buildAllocationPlan(projectAids, warehouses);
-  const parcelStock = buildParcelStock(projectAids, allocationPlans, parcelTemplates, warehouses);
+  const allocationPlans = buildAllocationPlan(projectAids, warehouses, dynamicTargets);
+  const parcelStock = buildParcelStock(
+    projectAids,
+    allocationPlans,
+    parcelTemplates,
+    warehouses,
+    dynamicTargets,
+  );
+  const templateById = new Map(parcelTemplates.map((template) => [template.id, template]));
+  const itemDemandByWarehouse = new Map<string, number>();
+  for (const parcel of parcelStock) {
+    const template = templateById.get(parcel.parcelTemplateId);
+    if (!template) throw new Error(`Parcel template ${parcel.parcelTemplateId} was not fetched for stock calculation.`);
+    for (const parcelItem of template.parcelItems) {
+      const key = `${parcel.inventoryId}:${parcelItem.itemId}`;
+      const requiredQuantity = parcel.quantity * parcelItem.quantity.toNumber();
+      itemDemandByWarehouse.set(key, (itemDemandByWarehouse.get(key) ?? 0) + requiredQuantity);
+    }
+  }
   const inventoryActor = actorFromUser(inventoryManager);
 
   for (const warehouse of warehouses) {
@@ -478,10 +601,14 @@ export async function seedInventory(prisma: PrismaClient) {
       );
     }
 
-    const itemMovements = items.map((item) => ({
-      itemId: item.id,
-      quantity: stockQuantityForItem(item),
-    }));
+    const itemMovements = items.map((item) => {
+      const itemDemand = itemDemandByWarehouse.get(`${warehouse.id}:${item.id}`) ?? 0;
+      const baselineStock = stockQuantityForItem(item);
+      return {
+        itemId: item.id,
+        quantity: Prisma.Decimal.max(baselineStock, new Prisma.Decimal(itemDemand)),
+      };
+    });
     const parcelMovements = parcelStock
       .filter((parcel) => parcel.inventoryId === warehouse.id)
       .map((parcel) => parcel);

@@ -6,10 +6,15 @@ import { authorizeFamilyOrStaff } from "../../family/family-authorization.middle
 import { UserRole } from "../../../generated/prisma/enums.js";
 import * as distributionController from "./distribution.controller.js";
 import { listDistributionsQuerySchema } from "./distribution.schema.js";
+import monetaryDistributionRoutes from "../monetary-distributions/monetary-distribution.routes.js";
+import parcelDistributionRoutes from "../parcel-distributions/parcel-distribution.routes.js";
 
 const router = Router();
 
 router.use(authenticate);
+
+router.use("/monetary", monetaryDistributionRoutes);
+router.use("/parcels", parcelDistributionRoutes);
 
 const canReadDistributions = authorizeFamilyOrStaff(
   UserRole.ADMIN,

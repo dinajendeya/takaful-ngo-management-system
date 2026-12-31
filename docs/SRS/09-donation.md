@@ -1,9 +1,9 @@
-# Donation — Functional Requirements
+# Donation - Functional Requirements
 
-**Module:** `src/modules/donation/`
-**Submodules:** `donor-auth`, `donors`, `donor-accounts`, `donations`
-**Endpoints covered:** 28 (see `docs/API-specification.md`)
-**Authorization reference:** `docs/authorization.md` §4.9
+**Module:** `src/modules/donation/`  
+**Submodules:** `donor-auth`, `donors`, `donor-accounts`, `donations`  
+**Endpoints covered:** 28 (see `docs/API-specification.md`)  
+**Authorization reference:** `docs/authorization.md` §4.9  
 **Stories:** 28 · **Scenarios:** 25 · **FRs:** 78
 
 ---
@@ -12,7 +12,7 @@
 
 ### Donor authentication (`/api/donors`)
 
-#### US-DON-001 — Public user registers as a donor
+#### US-DON-001: Public user registers as a donor
 
 **As a** public user
 **I want** to register as a donor
@@ -34,11 +34,11 @@
 - AC12: Given a `phone` shorter than 5 or longer than 30 characters, when the request is validated, then the response is `400` with a validation error on the `phone` field.
 - AC13: Given a `currency` omitted from the payload, when the registration succeeds, then `currency` defaults to `"USD"`.
 
-**Traceability:** FR-DON-001, FR-DON-002, FR-DON-003, FR-DON-004, FR-DON-005, FR-DON-006
-**Endpoints:** `POST /api/donors/register`
+**Traceability:** FR-DON-001, FR-DON-002, FR-DON-003, FR-DON-004, FR-DON-005, FR-DON-006  
+**Endpoints:** `POST /api/donors/register`  
 **Tests:** `tests/modules/donation/donor-auth/register.test.ts`
 
-##### Scenario S-DON-001 — Registering with a duplicate email is refused
+##### Scenario S-DON-001: Registering with a duplicate email is refused
 
 **Given** a donor already exists with `email = "donor@example.com"`
 **When** the client submits `POST /api/donors/register` with `email = "donor@example.com"` and an otherwise valid payload
@@ -47,10 +47,10 @@
 **And** no donor account is created
 **And** no audit row is written
 
-**Traceability:** FR-DON-006
+**Traceability:** FR-DON-006  
 **Tests:** `tests/modules/donation/donor-auth/register-duplicate-email.test.ts`
 
-##### Scenario S-DON-002 — Registering creates a donor account for the default currency
+##### Scenario S-DON-002: Registering creates a donor account for the default currency
 
 **Given** a valid registration payload with `currency` omitted
 **When** the client submits `POST /api/donors/register`
@@ -58,12 +58,12 @@
 **And** the created donor has a `donor_accounts` row with `currency = "USD"`, `status = "ACTIVE"`, `totalDonated = 0`, `donationCount = 0`
 **And** the response does not include the `passwordHash` or the raw `refreshToken` in the body beyond the token field
 
-**Traceability:** FR-DON-003, FR-DON-004, FR-DON-005
+**Traceability:** FR-DON-003, FR-DON-004, FR-DON-005  
 **Tests:** `tests/modules/donation/donor-auth/register-default-currency.test.ts`
 
 ---
 
-#### US-DON-002 — Donor logs in with email and password
+#### US-DON-002: Donor logs in with email and password
 
 **As a** donor
 **I want** to authenticate with my email and password
@@ -77,23 +77,23 @@
 - AC4: Given an empty `password`, when the request is validated, then the response is `400` with a validation error on the `password` field.
 - AC5: Given an `email` that is not a valid email address, when the request is validated, then the response is `400` with a validation error on the `email` field.
 
-**Traceability:** FR-DON-007, FR-DON-008, FR-DON-009
-**Endpoints:** `POST /api/donors/login`
+**Traceability:** FR-DON-007, FR-DON-008, FR-DON-009  
+**Endpoints:** `POST /api/donors/login`  
 **Tests:** `tests/modules/donation/donor-auth/login.test.ts`
 
-##### Scenario S-DON-003 — Failed donor login writes an audit row without a donor context
+##### Scenario S-DON-003: Failed donor login writes an audit row without a donor context
 
 **Given** no donor exists with email `ghost@example.com`
 **When** the client submits `POST /api/donors/login` with that email and any password
 **Then** the response is `401` with the message `Invalid email or password`
 **And** an audit row is written with `user_id = NULL`, `principal_type = DONOR`, `action = LOGIN_FAILED`, `entity_type = DONOR`, `entity_id = 0`, and `new_values` containing the attempted email
 
-**Traceability:** FR-DON-009
+**Traceability:** FR-DON-009  
 **Tests:** `tests/modules/donation/donor-auth/login-failed-audit.test.ts`
 
 ---
 
-#### US-DON-003 — Donor refreshes an expired access token
+#### US-DON-003: Donor refreshes an expired access token
 
 **As a** donor
 **I want** to exchange a valid refresh token for a new access token
@@ -108,11 +108,11 @@
 - AC5: Given a refresh token whose subject does not match the donor stored against the token hash, when the client submits `POST /api/donors/refresh`, then the response is `401` with the message `Invalid refresh token`.
 - AC6: Given a refresh token for a donor whose stored hash does not match, when the client submits `POST /api/donors/refresh`, then the response is `401` with the message `Invalid refresh token`.
 
-**Traceability:** FR-DON-010, FR-DON-011
-**Endpoints:** `POST /api/donors/refresh`
+**Traceability:** FR-DON-010, FR-DON-011  
+**Endpoints:** `POST /api/donors/refresh`  
 **Tests:** `tests/modules/donation/donor-auth/refresh.test.ts`
 
-##### Scenario S-DON-004 — Reuse of a rotated donor refresh token is rejected
+##### Scenario S-DON-004: Reuse of a rotated donor refresh token is rejected
 
 **Given** a donor holds refresh token `R1`
 **And** `R1` has already been used once and rotated to `R2`
@@ -120,12 +120,12 @@
 **Then** the response is `401` with the message `Invalid refresh token`
 **And** `donors.refresh_token` remains `hash(R2)`
 
-**Traceability:** FR-DON-011
+**Traceability:** FR-DON-011  
 **Tests:** `tests/modules/donation/donor-auth/refresh-reuse.test.ts`
 
 ---
 
-#### US-DON-004 — Donor logs out
+#### US-DON-004: Donor logs out
 
 **As a** donor
 **I want** to end my session
@@ -138,13 +138,13 @@
 - AC3: Given a successful logout, when the client submits `POST /api/donors/refresh` with the previously issued refresh token, then the response is `401`.
 - AC4: Given a request to `POST /api/donors/logout` without a valid access token, when the request is processed, then the response is `401`.
 
-**Traceability:** FR-DON-012
-**Endpoints:** `POST /api/donors/logout`
+**Traceability:** FR-DON-012  
+**Endpoints:** `POST /api/donors/logout`  
 **Tests:** `tests/modules/donation/donor-auth/logout.test.ts`
 
 ---
 
-#### US-DON-005 — Donor changes their password
+#### US-DON-005: Donor changes their password
 
 **As a** donor
 **I want** to change my password
@@ -158,15 +158,15 @@
 - AC4: Given a new password that fails the password policy, when the request is validated, then the response is `400` with a validation error on the `newPassword` field.
 - AC5: Given a request to `PATCH /api/donors/change-password` without a valid access token, when the request is processed, then the response is `401`.
 
-**Traceability:** FR-DON-013, FR-DON-014
-**Endpoints:** `PATCH /api/donors/change-password`
+**Traceability:** FR-DON-013, FR-DON-014  
+**Endpoints:** `PATCH /api/donors/change-password`  
 **Tests:** `tests/modules/donation/donor-auth/change-password.test.ts`
 
 ---
 
 ### Donor profile (`/api/donors`)
 
-#### US-DON-006 — Donor reads their own profile
+#### US-DON-006: Donor reads their own profile
 
 **As a** donor
 **I want** to read my own donor profile
@@ -178,13 +178,13 @@
 - AC2: Given the response for `GET /api/donors/me`, when the body is inspected, then it does not include `passwordHash` or `refreshToken`.
 - AC3: Given a request to `GET /api/donors/me` without a valid access token, when the request is processed, then the response is `401`.
 
-**Traceability:** FR-DON-015
-**Endpoints:** `GET /api/donors/me`
+**Traceability:** FR-DON-015  
+**Endpoints:** `GET /api/donors/me`  
 **Tests:** `tests/modules/donation/donors/get-me.test.ts`
 
 ---
 
-#### US-DON-007 — Donor updates their own profile
+#### US-DON-007: Donor updates their own profile
 
 **As a** donor
 **I want** to update my own contact details
@@ -197,13 +197,13 @@
 - AC3: Given a payload that fails validation (`name` or `contactPerson` shorter than 1 or longer than 255 characters, `phone` shorter than 5 or longer than 30 characters), when the request is validated, then the response is `400` with a validation error on the offending field.
 - AC4: Given a request to `PATCH /api/donors/me` without a valid access token, when the request is processed, then the response is `401`.
 
-**Traceability:** FR-DON-016, FR-DON-017
-**Endpoints:** `PATCH /api/donors/me`
+**Traceability:** FR-DON-016, FR-DON-017  
+**Endpoints:** `PATCH /api/donors/me`  
 **Tests:** `tests/modules/donation/donors/update-me.test.ts`
 
 ---
 
-#### US-DON-008 — Admin or finance manager creates a donor
+#### US-DON-008: Admin or finance manager creates a donor
 
 **As an** `ADMIN` or `FINANCE_MANAGER` user
 **I want** to create a donor
@@ -220,11 +220,11 @@
 - AC7: Given a non-`ADMIN`, non-`FINANCE_MANAGER` authenticated staff user, when the user submits `POST /api/donors`, then the response is `403`.
 - AC8: Given a donor principal, when the client submits `POST /api/donors`, then the response is `403`.
 
-**Traceability:** FR-DON-018, FR-DON-019, FR-DON-020
-**Endpoints:** `POST /api/donors`
+**Traceability:** FR-DON-018, FR-DON-019, FR-DON-020  
+**Endpoints:** `POST /api/donors`  
 **Tests:** `tests/modules/donation/donors/admin-create.test.ts`
 
-##### Scenario S-DON-005 — Admin creates a donor with a duplicate email is refused
+##### Scenario S-DON-005: Admin creates a donor with a duplicate email is refused
 
 **Given** an authenticated `ADMIN` user
 **And** a donor already exists with `email = "existing@example.com"`
@@ -234,12 +234,12 @@
 **And** no donor account is created
 **And** no audit row is written
 
-**Traceability:** FR-DON-020
+**Traceability:** FR-DON-020  
 **Tests:** `tests/modules/donation/donors/admin-create-duplicate-email.test.ts`
 
 ---
 
-#### US-DON-009 — Admin or finance manager lists donors
+#### US-DON-009: Admin or finance manager lists donors
 
 **As an** `ADMIN` or `FINANCE_MANAGER` user
 **I want** to list donors with search and pagination
@@ -257,13 +257,13 @@
 - AC8: Given a donor principal, when the client submits `GET /api/donors`, then the response is `403`.
 - AC9: Given the response for any item, when the body is inspected, then no item includes `passwordHash` or `refreshToken`.
 
-**Traceability:** FR-DON-021
-**Endpoints:** `GET /api/donors`
+**Traceability:** FR-DON-021  
+**Endpoints:** `GET /api/donors`  
 **Tests:** `tests/modules/donation/donors/list.test.ts`
 
 ---
 
-#### US-DON-010 — Admin or finance manager reads a single donor
+#### US-DON-010: Admin or finance manager reads a single donor
 
 **As an** `ADMIN` or `FINANCE_MANAGER` user
 **I want** to read a single donor
@@ -278,13 +278,13 @@
 - AC5: Given a donor principal, when the client submits `GET /api/donors/{donorId}`, then the response is `403`.
 - AC6: Given the response, when the body is inspected, then it does not include `passwordHash` or `refreshToken`.
 
-**Traceability:** FR-DON-022
-**Endpoints:** `GET /api/donors/{donorId}`
+**Traceability:** FR-DON-022  
+**Endpoints:** `GET /api/donors/{donorId}`  
 **Tests:** `tests/modules/donation/donors/get.test.ts`
 
 ---
 
-#### US-DON-011 — Admin or finance manager updates a donor
+#### US-DON-011: Admin or finance manager updates a donor
 
 **As an** `ADMIN` or `FINANCE_MANAGER` user
 **I want** to update a donor's profile, donor type, or notes
@@ -296,19 +296,19 @@
 - AC2: Given a successful update, when the response is returned, then an audit row with `action = UPDATE` and `entityType = DONOR` is written in the same transaction, with `oldValues` containing the previous donor record and `newValues` containing the updated donor record.
 - AC3: Given a `{donorId}` that does not correspond to any donor, when the request is processed, then the response is `404` with the message `Donor not found`.
 - AC4: Given a `donorType` that is not one of the `DonorType` enum values, when the request is validated, then the response is `400` with a validation error on the `donorType` field.
-- AC5: Given a payload that fails validation on any field (`name` or `contactPerson` shorter than 1 or longer than 255 characters, `phone` shorter than 5 or longer than 30 characters, `notes` longer than 5000 characters), when the request is validated, then the response is `400` with a validation error on the offending field.
+- AC5: Given a payload that fails validation on any field (`name` or `contactPerson` shorter than 1 or longer than 255 characters, `phone` that is not a valid Palestinian phone number, `notes` longer than 5000 characters), when the request is validated, then the response is `400` with a validation error on the offending field.
 - AC6: Given a non-`ADMIN`, non-`FINANCE_MANAGER` authenticated staff user, when the user submits `PATCH /api/donors/{donorId}`, then the response is `403`.
 - AC7: Given a donor principal, when the client submits `PATCH /api/donors/{donorId}`, then the response is `403`.
 
-**Traceability:** FR-DON-023
-**Endpoints:** `PATCH /api/donors/{donorId}`
+**Traceability:** FR-DON-023  
+**Endpoints:** `PATCH /api/donors/{donorId}`  
 **Tests:** `tests/modules/donation/donors/admin-update.test.ts`
 
 ---
 
 ### Donor accounts (`/api/donors/.../accounts`)
 
-#### US-DON-012 — Donor lists their own accounts
+#### US-DON-012: Donor lists their own accounts
 
 **As a** donor
 **I want** to list my own donor accounts
@@ -323,13 +323,13 @@
 - AC5: Given a `limit` greater than 100, when the request is validated, then the response is `400` with a validation error on the `limit` field.
 - AC6: Given a request to `GET /api/donors/me/accounts` without a valid access token, when the request is processed, then the response is `401`.
 
-**Traceability:** FR-DON-024
-**Endpoints:** `GET /api/donors/me/accounts`
+**Traceability:** FR-DON-024  
+**Endpoints:** `GET /api/donors/me/accounts`  
 **Tests:** `tests/modules/donation/donor-accounts/list-my.test.ts`
 
 ---
 
-#### US-DON-013 — Donor reads a single account of their own
+#### US-DON-013: Donor reads a single account of their own
 
 **As a** donor
 **I want** to read a single donor account
@@ -343,23 +343,23 @@
 - AC4: Given an `{accountId}` that is not a positive integer string, when the request is validated, then the response is `400` with a validation error on the `accountId` parameter.
 - AC5: Given a request without a valid access token, when the request is processed, then the response is `401`.
 
-**Traceability:** FR-DON-025
-**Endpoints:** `GET /api/donors/me/accounts/{accountId}`
+**Traceability:** FR-DON-025  
+**Endpoints:** `GET /api/donors/me/accounts/{accountId}`  
 **Tests:** `tests/modules/donation/donor-accounts/get-my.test.ts`
 
-##### Scenario S-DON-006 — Donor reads an account belonging to another donor
+##### Scenario S-DON-006: Donor reads an account belonging to another donor
 
 **Given** an authenticated donor whose `id` is `10`
 **And** a donor account `A1` whose `donorId = 11`
 **When** the client submits `GET /api/donors/me/accounts/{A1}`
 **Then** the response is `403` with the message `Forbidden`
 
-**Traceability:** FR-DON-025
+**Traceability:** FR-DON-025  
 **Tests:** `tests/modules/donation/donor-accounts/get-my-forbidden.test.ts`
 
 ---
 
-#### US-DON-014 — Donor creates a donor account in a currency
+#### US-DON-014: Donor creates a donor account in a currency
 
 **As a** donor
 **I want** to create a donor account in a currency
@@ -373,11 +373,11 @@
 - AC4: Given a `currency` that is not one of `ILS`, `USD`, `JOD`, when the request is validated, then the response is `400` with a validation error on the `currency` field.
 - AC5: Given a request without a valid access token, when the request is processed, then the response is `401`.
 
-**Traceability:** FR-DON-026, FR-DON-027
-**Endpoints:** `POST /api/donors/me/accounts`
+**Traceability:** FR-DON-026, FR-DON-027  
+**Endpoints:** `POST /api/donors/me/accounts`  
 **Tests:** `tests/modules/donation/donor-accounts/create-my.test.ts`
 
-##### Scenario S-DON-007 — Creating a donor account in an existing currency is refused
+##### Scenario S-DON-007: Creating a donor account in an existing currency is refused
 
 **Given** an authenticated donor
 **And** the donor already has a `donor_accounts` row with `currency = "USD"`
@@ -386,12 +386,12 @@
 **And** no account is created
 **And** no audit row is written
 
-**Traceability:** FR-DON-027
+**Traceability:** FR-DON-027  
 **Tests:** `tests/modules/donation/donor-accounts/create-my-duplicate-currency.test.ts`
 
 ---
 
-#### US-DON-015 — Donor closes their own account
+#### US-DON-015: Donor closes their own account
 
 **As a** donor
 **I want** to close one of my donor accounts
@@ -405,13 +405,13 @@
 - AC4: Given a payload whose `status` is not `CLOSED`, when the request is validated, then the response is `400` with a validation error on the `status` field.
 - AC5: Given a request without a valid access token, when the request is processed, then the response is `401`.
 
-**Traceability:** FR-DON-028
-**Endpoints:** `PATCH /api/donors/me/accounts/{accountId}`
+**Traceability:** FR-DON-028  
+**Endpoints:** `PATCH /api/donors/me/accounts/{accountId}`  
 **Tests:** `tests/modules/donation/donor-accounts/close-my.test.ts`
 
 ---
 
-#### US-DON-016 — Admin or finance manager lists accounts for a donor
+#### US-DON-016: Admin or finance manager lists accounts for a donor
 
 **As an** `ADMIN` or `FINANCE_MANAGER` user
 **I want** to list the accounts of a specific donor
@@ -426,13 +426,13 @@
 - AC5: Given a non-`ADMIN`, non-`FINANCE_MANAGER` authenticated staff user, when the user submits `GET /api/donors/{donorId}/accounts`, then the response is `403`.
 - AC6: Given a donor principal, when the client submits `GET /api/donors/{donorId}/accounts`, then the response is `403`.
 
-**Traceability:** FR-DON-029
-**Endpoints:** `GET /api/donors/{donorId}/accounts`
+**Traceability:** FR-DON-029  
+**Endpoints:** `GET /api/donors/{donorId}/accounts`  
 **Tests:** `tests/modules/donation/donor-accounts/list-for-donor.test.ts`
 
 ---
 
-#### US-DON-017 — Admin or finance manager reads a single account of a donor
+#### US-DON-017: Admin or finance manager reads a single account of a donor
 
 **As an** `ADMIN` or `FINANCE_MANAGER` user
 **I want** to read a single account of a specific donor
@@ -446,13 +446,13 @@
 - AC4: Given a non-`ADMIN`, non-`FINANCE_MANAGER` authenticated staff user, when the user submits `GET /api/donors/{donorId}/accounts/{accountId}`, then the response is `403`.
 - AC5: Given a donor principal, when the client submits `GET /api/donors/{donorId}/accounts/{accountId}`, then the response is `403`.
 
-**Traceability:** FR-DON-030
-**Endpoints:** `GET /api/donors/{donorId}/accounts/{accountId}`
+**Traceability:** FR-DON-030  
+**Endpoints:** `GET /api/donors/{donorId}/accounts/{accountId}`  
 **Tests:** `tests/modules/donation/donor-accounts/get-for-donor.test.ts`
 
 ---
 
-#### US-DON-018 — Admin or finance manager updates a donor account
+#### US-DON-018: Admin or finance manager updates a donor account
 
 **As an** `ADMIN` or `FINANCE_MANAGER` user
 **I want** to update a donor account's status or flag it
@@ -471,11 +471,11 @@
 - AC9: Given a non-`ADMIN`, non-`FINANCE_MANAGER` authenticated staff user, when the user submits the request, then the response is `403`.
 - AC10: Given a donor principal, when the client submits the request, then the response is `403`.
 
-**Traceability:** FR-DON-031, FR-DON-032, FR-DON-033
-**Endpoints:** `PATCH /api/donors/{donorId}/accounts/{accountId}`
+**Traceability:** FR-DON-031, FR-DON-032, FR-DON-033  
+**Endpoints:** `PATCH /api/donors/{donorId}/accounts/{accountId}`  
 **Tests:** `tests/modules/donation/donor-accounts/update-for-donor.test.ts`
 
-##### Scenario S-DON-008 — Admin flags a donor account and it becomes suspended
+##### Scenario S-DON-008: Admin flags a donor account and it becomes suspended
 
 **Given** an authenticated `ADMIN` user
 **And** a donor account `A1` with `status = ACTIVE`
@@ -485,10 +485,10 @@
 **And** `A1`'s `suspendedReason` becomes `"Suspicious activity"`
 **And** an audit row with `action = SUSPEND` and `entityType = DONOR_ACCOUNT` is written with `oldValues` and `newValues` capturing the account
 
-**Traceability:** FR-DON-032
+**Traceability:** FR-DON-032  
 **Tests:** `tests/modules/donation/donor-accounts/update-flag-suspend.test.ts`
 
-##### Scenario S-DON-009 — Admin unfags a donor account and it becomes active with the reason cleared
+##### Scenario S-DON-009: Admin unflags a donor account and it becomes active with the reason cleared
 
 **Given** an authenticated `ADMIN` user
 **And** a donor account `A1` with `status = SUSPENDED` and `suspendedReason = "Suspicious activity"`
@@ -498,10 +498,10 @@
 **And** `A1`'s `suspendedReason` becomes `null`
 **And** an audit row with `action = UPDATE` and `entityType = DONOR_ACCOUNT` is written
 
-**Traceability:** FR-DON-033
+**Traceability:** FR-DON-033  
 **Tests:** `tests/modules/donation/donor-accounts/update-unflag-active.test.ts`
 
-##### Scenario S-DON-010 — Admin submits conflicting status and flagged values
+##### Scenario S-DON-010: Admin submits conflicting status and flagged values
 
 **Given** an authenticated `ADMIN` user
 **And** a donor account `A1`
@@ -510,14 +510,14 @@
 **And** `A1` is unchanged
 **And** no audit row is written
 
-**Traceability:** FR-DON-031
+**Traceability:** FR-DON-031  
 **Tests:** `tests/modules/donation/donor-accounts/update-conflicting-flags.test.ts`
 
 ---
 
 ### Donations (`/api/donations`)
 
-#### US-DON-019 — Donor creates a donation
+#### US-DON-019: Donor creates a donation
 
 **As a** donor
 **I want** to create a donation with a monetary, item, and/or parcel pledge
@@ -540,11 +540,11 @@
 - AC13: Given a `note` longer than 5000 characters, when the request is validated, then the response is `400` with a validation error on the `note` field.
 - AC14: Given an authenticated staff user, when the user submits `POST /api/donations`, then the response is `403` (the route is donor-principal only).
 
-**Traceability:** FR-DON-034, FR-DON-035, FR-DON-036, FR-DON-037, FR-DON-038, FR-DON-039, FR-DON-040
-**Endpoints:** `POST /api/donations`
+**Traceability:** FR-DON-034, FR-DON-035, FR-DON-036, FR-DON-037, FR-DON-038, FR-DON-039, FR-DON-040  
+**Endpoints:** `POST /api/donations`  
 **Tests:** `tests/modules/donation/donations/create.test.ts`
 
-##### Scenario S-DON-011 — Donor creates a donation with a donor account that belongs to another donor
+##### Scenario S-DON-011: Donor creates a donation with a donor account that belongs to another donor
 
 **Given** an authenticated donor whose `id` is `10`
 **And** a donor account `A1` whose `donorId = 11`
@@ -553,10 +553,10 @@
 **And** no donation is created
 **And** no audit row is written
 
-**Traceability:** FR-DON-040
+**Traceability:** FR-DON-040  
 **Tests:** `tests/modules/donation/donations/create-foreign-account.test.ts`
 
-##### Scenario S-DON-012 — Donor creates a donation with a closed donor account
+##### Scenario S-DON-012: Donor creates a donation with a closed donor account
 
 **Given** an authenticated donor
 **And** a donor account `A1` that belongs to the donor with `status = CLOSED`
@@ -565,10 +565,10 @@
 **And** no donation is created
 **And** no audit row is written
 
-**Traceability:** FR-DON-039
+**Traceability:** FR-DON-039  
 **Tests:** `tests/modules/donation/donations/create-inactive-account.test.ts`
 
-##### Scenario S-DON-013 — Donor creates a donation with mixed detail kinds
+##### Scenario S-DON-013: Donor creates a donation with mixed detail kinds
 
 **Given** an authenticated donor
 **And** a donor account `A1` with `status = ACTIVE` and `currency = "USD"`
@@ -578,12 +578,12 @@
 **And** the donation is created with `status = PENDING`
 **And** one `donation_monetaries` row, one `donation_items` row, and one `donation_parcels` row are created, each with `status = PENDING`
 
-**Traceability:** FR-DON-034, FR-DON-036, FR-DON-037, FR-DON-038
+**Traceability:** FR-DON-034, FR-DON-036, FR-DON-037, FR-DON-038  
 **Tests:** `tests/modules/donation/donations/create-mixed-detail.test.ts`
 
 ---
 
-#### US-DON-020 — Donor lists their own donations
+#### US-DON-020: Donor lists their own donations
 
 **As a** donor
 **I want** to list my own donations with filters and pagination
@@ -601,13 +601,13 @@
 - AC8: Given an authenticated staff user, when the user submits `GET /api/donations/my-donations`, then the response is `403` (the route is donor-principal only).
 - AC9: Given a request without a valid access token, when the request is processed, then the response is `401`.
 
-**Traceability:** FR-DON-041
-**Endpoints:** `GET /api/donations/my-donations`
+**Traceability:** FR-DON-041  
+**Endpoints:** `GET /api/donations/my-donations`  
 **Tests:** `tests/modules/donation/donations/my-donations.test.ts`
 
 ---
 
-#### US-DON-021 — Donor cancels their own pending donation
+#### US-DON-021: Donor cancels their own pending donation
 
 **As a** donor
 **I want** to cancel my own pending donation
@@ -623,11 +623,11 @@
 - AC6: Given an authenticated staff user, when the user submits `PATCH /api/donations/{donationId}/cancel`, then the response is `403` (the route is donor-principal only).
 - AC7: Given a request without a valid access token, when the request is processed, then the response is `401`.
 
-**Traceability:** FR-DON-042, FR-DON-043
-**Endpoints:** `PATCH /api/donations/{donationId}/cancel`
+**Traceability:** FR-DON-042, FR-DON-043  
+**Endpoints:** `PATCH /api/donations/{donationId}/cancel`  
 **Tests:** `tests/modules/donation/donations/cancel.test.ts`
 
-##### Scenario S-DON-014 — Donor cancels a donation whose detail rows are already partially received
+##### Scenario S-DON-014: Donor cancels a donation whose detail rows are already partially received
 
 **Given** an authenticated donor
 **And** a donation owned by the caller with `status = PARTIAL` (one detail received, one pending)
@@ -637,10 +637,10 @@
 **And** no detail rows are cancelled
 **And** no audit row is written
 
-**Traceability:** FR-DON-043
+**Traceability:** FR-DON-043  
 **Tests:** `tests/modules/donation/donations/cancel-non-pending.test.ts`
 
-##### Scenario S-DON-015 — Donor cancels a pending donation and all detail rows become cancelled
+##### Scenario S-DON-015: Donor cancels a pending donation and all detail rows become cancelled
 
 **Given** an authenticated donor
 **And** a donation owned by the caller with `status = PENDING`
@@ -651,12 +651,12 @@
 **And** all three detail rows have `status = CANCELLED`
 **And** an audit row with `action = CANCEL` and `entityType = DONATION` is written with `oldValues` and `newValues` containing the donation
 
-**Traceability:** FR-DON-042
+**Traceability:** FR-DON-042  
 **Tests:** `tests/modules/donation/donations/cancel-all-detail.test.ts`
 
 ---
 
-#### US-DON-022 — Admin lists all donations
+#### US-DON-022: Admin lists all donations
 
 **As an** `ADMIN` user
 **I want** to list all donations with filters and pagination
@@ -673,13 +673,13 @@
 - AC7: Given a donor principal, when the client submits `GET /api/donations`, then the response is `403`.
 - AC8: Given a request without a valid access token, when the request is processed, then the response is `401`.
 
-**Traceability:** FR-DON-044
-**Endpoints:** `GET /api/donations`
+**Traceability:** FR-DON-044  
+**Endpoints:** `GET /api/donations`  
 **Tests:** `tests/modules/donation/donations/list-all.test.ts`
 
 ---
 
-#### US-DON-023 — Admin lists donations for a specific donor
+#### US-DON-023: Admin lists donations for a specific donor
 
 **As an** `ADMIN` user
 **I want** to list donations for a specific donor
@@ -695,13 +695,13 @@
 - AC6: Given a non-`ADMIN` authenticated staff user, when the user submits `GET /api/donations/donor/{donorId}`, then the response is `403`.
 - AC7: Given a donor principal, when the client submits `GET /api/donations/donor/{donorId}`, then the response is `403`.
 
-**Traceability:** FR-DON-045
-**Endpoints:** `GET /api/donations/donor/{donorId}`
+**Traceability:** FR-DON-045  
+**Endpoints:** `GET /api/donations/donor/{donorId}`  
 **Tests:** `tests/modules/donation/donations/list-by-donor.test.ts`
 
 ---
 
-#### US-DON-024 — Donor or admin reads a single donation
+#### US-DON-024: Donor or admin reads a single donation
 
 **As a** donor or `ADMIN` user
 **I want** to read a single donation
@@ -723,7 +723,7 @@
 
 ---
 
-#### US-DON-025 — Admin or inventory manager lists inventory donations
+#### US-DON-025: Admin or inventory manager lists inventory donations
 
 **As an** `ADMIN` or `INVENTORY_MANAGER` user
 **I want** to list donations that have inventory pledges
@@ -731,21 +731,21 @@
 
 **Acceptance criteria**
 
-- AC1: Given an authenticated `ADMIN` or `INVENTORY_MANAGER` user, when the user submits `GET /api/donations/inventory/donations` with no query parameters, then the response is `200` with `data` containing up to 20 inventory donations and `meta` containing `{ page: 1, limit: 20, total, totalPages }`.
-- AC2: Given the `status` query parameter, when the user submits `GET /api/donations/inventory/donations?status=PENDING`, then `data` contains only inventory donations with `status = PENDING`.
-- AC3: Given the `search` query parameter, when the user submits `GET /api/donations/inventory/donations?search=rice`, then `data` contains only inventory donations whose searchable fields match `rice`.
-- AC4: Given a `page` and `limit` in the query, when the user submits `GET /api/donations/inventory/donations?page=2&limit=10`, then `data` contains the second page of up to 10 donations and `meta.page` is `2`.
-- AC5: Given a non-`ADMIN`, non-`INVENTORY_MANAGER` authenticated staff user, when the user submits `GET /api/donations/inventory/donations`, then the response is `403`.
-- AC6: Given a donor principal, when the client submits `GET /api/donations/inventory/donations`, then the response is `403`.
+- AC1: Given an authenticated `ADMIN` or `INVENTORY_MANAGER` user, when the user submits `GET /api/donations/inventory` with no query parameters, then the response is `200` with `data` containing up to 20 inventory donations and `meta` containing `{ page: 1, limit: 20, total, totalPages }`.
+- AC2: Given the `status` query parameter, when the user submits `GET /api/donations/inventory?status=PENDING`, then `data` contains only inventory donations with `status = PENDING`.
+- AC3: Given the `search` query parameter, when the user submits `GET /api/donations/inventory?search=rice`, then `data` contains only inventory donations whose searchable fields match `rice`.
+- AC4: Given a `page` and `limit` in the query, when the user submits `GET /api/donations/inventory?page=2&limit=10`, then `data` contains the second page of up to 10 donations and `meta.page` is `2`.
+- AC5: Given a non-`ADMIN`, non-`INVENTORY_MANAGER` authenticated staff user, when the user submits `GET /api/donations/inventory`, then the response is `403`.
+- AC6: Given a donor principal, when the client submits `GET /api/donations/inventory`, then the response is `403`.
 - AC7: Given a request without a valid access token, when the request is processed, then the response is `401`.
 
-**Traceability:** FR-DON-047
-**Endpoints:** `GET /api/donations/inventory/donations`
+**Traceability:** FR-DON-047  
+**Endpoints:** `GET /api/donations/inventory`  
 **Tests:** `tests/modules/donation/donations/list-inventory.test.ts`
 
 ---
 
-#### US-DON-026 — Admin or finance manager lists financial donations
+#### US-DON-026: Admin or finance manager lists financial donations
 
 **As an** `ADMIN` or `FINANCE_MANAGER` user
 **I want** to list donations that have monetary pledges
@@ -753,21 +753,21 @@
 
 **Acceptance criteria**
 
-- AC1: Given an authenticated `ADMIN` or `FINANCE_MANAGER` user, when the user submits `GET /api/donations/financial/donations` with no query parameters, then the response is `200` with `data` containing up to 20 financial donations and `meta` containing `{ page: 1, limit: 20, total, totalPages }`.
-- AC2: Given the `status` query parameter, when the user submits `GET /api/donations/financial/donations?status=PENDING`, then `data` contains only financial donations with `status = PENDING`.
-- AC3: Given the `search` query parameter, when the user submits `GET /api/donations/financial/donations?search=ahmed`, then `data` contains only financial donations whose searchable fields match `ahmed`.
+- AC1: Given an authenticated `ADMIN` or `FINANCE_MANAGER` user, when the user submits `GET /api/donations/financial` with no query parameters, then the response is `200` with `data` containing up to 20 financial donations and `meta` containing `{ page: 1, limit: 20, total, totalPages }`.
+- AC2: Given the `status` query parameter, when the user submits `GET /api/donations/financial?status=PENDING`, then `data` contains only financial donations with `status = PENDING`.
+- AC3: Given the `search` query parameter, when the user submits `GET /api/donations/financial?search=ahmed`, then `data` contains only financial donations whose searchable fields match `ahmed`.
 - AC4: Given a `page` and `limit` in the query, when the user submits `GET /api/donations/financial/donations?page=2&limit=10`, then `data` contains the second page of up to 10 donations and `meta.page` is `2`.
-- AC5: Given a non-`ADMIN`, non-`FINANCE_MANAGER` authenticated staff user, when the user submits `GET /api/donations/financial/donations`, then the response is `403`.
-- AC6: Given a donor principal, when the client submits `GET /api/donations/financial/donations`, then the response is `403`.
+- AC5: Given a non-`ADMIN`, non-`FINANCE_MANAGER` authenticated staff user, when the user submits `GET /api/donations/financial`, then the response is `403`.
+- AC6: Given a donor principal, when the client submits `GET /api/donations/financial`, then the response is `403`.
 - AC7: Given a request without a valid access token, when the request is processed, then the response is `401`.
 
-**Traceability:** FR-DON-048
-**Endpoints:** `GET /api/donations/financial/donations`
+**Traceability:** FR-DON-048  
+**Endpoints:** `GET /api/donations/financial`  
 **Tests:** `tests/modules/donation/donations/list-financial.test.ts`
 
 ---
 
-#### US-DON-027 — Finance manager receives a financial donation
+#### US-DON-027: Finance manager receives a financial donation
 
 **As an** `ADMIN` or `FINANCE_MANAGER` user
 **I want** to receive a financial donation into a financial account
@@ -792,11 +792,11 @@
 - AC15: Given a donor principal, when the client submits the request, then the response is `403`.
 - AC16: Given a `{donationId}` that does not correspond to any donation, when the request is processed, then the response is `404` with the message `Donation not found`.
 
-**Traceability:** FR-DON-049, FR-DON-050, FR-DON-051, FR-DON-052, FR-DON-053, FR-DON-054, FR-DON-055
-**Endpoints:** `PATCH /api/donations/{donationId}/receive/financial`
+**Traceability:** FR-DON-049, FR-DON-050, FR-DON-051, FR-DON-052, FR-DON-053, FR-DON-054, FR-DON-055  
+**Endpoints:** `PATCH /api/donations/{donationId}/receive/financial`  
 **Tests:** `tests/modules/donation/donations/receive-financial.test.ts`
 
-##### Scenario S-DON-016 — Receiving a financial donation with a matching currency and an existing project fund
+##### Scenario S-DON-016: Receiving a financial donation with a matching currency and an existing project fund
 
 **Given** an authenticated `FINANCE_MANAGER` user
 **And** a donation with `projectId = PR1` and a pending monetary pledge of `100 USD`
@@ -813,10 +813,10 @@
 **And** the donor account's `totalDonated` is incremented by 100, `lastDonationAt` is set to the current timestamp, `donationCount` is incremented by 1, and `firstDonationAt` is set when previously `null`
 **And** an audit row with `action = RECEIVE`, `entityType = MONETARY_DONATION`, and `projectId = PR1` is written with `oldValues` and `newValues` capturing the donation, donor account, destination account, project fund, and financial transaction before and after
 
-**Traceability:** FR-DON-049, FR-DON-050, FR-DON-051, FR-DON-052, FR-DON-053
+**Traceability:** FR-DON-049, FR-DON-050, FR-DON-051, FR-DON-052, FR-DON-053  
 **Tests:** `tests/modules/donation/donations/receive-financial-project-designated.test.ts`
 
-##### Scenario S-DON-017 — Receiving a financial donation with no project creates a plain DONATION transaction
+##### Scenario S-DON-017: Receiving a financial donation with no project creates a plain DONATION transaction
 
 **Given** an authenticated `ADMIN` user
 **And** a donation with `projectId = null` and a pending monetary pledge of `100 USD`
@@ -827,10 +827,10 @@
 **And** no `project_funds` row is created or touched
 **And** the audit row's `projectId` is `null` (no `projectId` field set)
 
-**Traceability:** FR-DON-054, FR-DON-055
+**Traceability:** FR-DON-054, FR-DON-055  
 **Tests:** `tests/modules/donation/donations/receive-financial-plain.test.ts`
 
-##### Scenario S-DON-018 — Receiving a financial donation with a mismatched currency is refused
+##### Scenario S-DON-018: Receiving a financial donation with a mismatched currency is refused
 
 **Given** an authenticated `ADMIN` user
 **And** a donation with a pending monetary pledge whose donor account has `currency = "USD"`
@@ -841,12 +841,12 @@
 **And** no donation status change occurs
 **And** `A1`'s balance is unchanged
 
-**Traceability:** FR-DON-053
+**Traceability:** FR-DON-053  
 **Tests:** `tests/modules/donation/donations/receive-financial-currency-mismatch.test.ts`
 
 ---
 
-#### US-DON-028 — Inventory manager receives an inventory donation
+#### US-DON-028: Inventory manager receives an inventory donation
 
 **As an** `ADMIN` or `INVENTORY_MANAGER` user
 **I want** to receive an inventory donation into a destination inventory
@@ -872,11 +872,11 @@
 - AC16: Given a donor principal, when the client submits the request, then the response is `403`.
 - AC17: Given a `{donationId}` that does not correspond to any donation, when the request is processed, then the response is `404` with the message `Donation not found`.
 
-**Traceability:** FR-DON-056, FR-DON-057, FR-DON-058, FR-DON-059, FR-DON-060, FR-DON-061, FR-DON-062, FR-DON-063, FR-DON-064, FR-DON-065
-**Endpoints:** `PATCH /api/donations/{donationId}/receive/inventory`
+**Traceability:** FR-DON-056, FR-DON-057, FR-DON-058, FR-DON-059, FR-DON-060, FR-DON-061, FR-DON-062, FR-DON-063, FR-DON-064, FR-DON-065  
+**Endpoints:** `PATCH /api/donations/{donationId}/receive/inventory`  
 **Tests:** `tests/modules/donation/donations/receive-inventory.test.ts`
 
-##### Scenario S-DON-019 — Receiving an inventory donation with both item and parcel pledges
+##### Scenario S-DON-019: Receiving an inventory donation with both item and parcel pledges
 
 **Given** an authenticated `INVENTORY_MANAGER` user
 **And** a donation with one pending `donation_items` row and one pending `donation_parcels` row
@@ -893,7 +893,7 @@
 **Traceability:** FR-DON-056, FR-DON-057, FR-DON-058, FR-DON-059, FR-DON-060
 **Tests:** `tests/modules/donation/donations/receive-inventory-mixed.test.ts`
 
-##### Scenario S-DON-020 — Receiving an inventory donation with a project marks the project as ACTIVE and updates the project parcel allocations
+##### Scenario S-DON-020: Receiving an inventory donation with a project marks the project as ACTIVE and updates the project parcel allocations
 
 **Given** an authenticated `INVENTORY_MANAGER` user
 **And** a donation with one pending `donation_parcels` row for parcel template `P1`
@@ -906,10 +906,10 @@
 **And** `I1`'s parcel stock for `P1` is incremented by the pledged quantity
 **And** the audit rows include `projectId = PR1` in the `oldValues`/`newValues` context
 
-**Traceability:** FR-DON-061, FR-DON-062, FR-DON-063
+**Traceability:** FR-DON-061, FR-DON-062, FR-DON-063  
 **Tests:** `tests/modules/donation/donations/receive-inventory-project.test.ts`
 
-##### Scenario S-DON-021 — Receiving an inventory donation when the selected project does not match the donation's project is refused
+##### Scenario S-DON-021: Receiving an inventory donation when the selected project does not match the donation's project is refused
 
 **Given** an authenticated `ADMIN` user
 **And** a donation with `projectId = PR1`
@@ -923,7 +923,7 @@
 **Traceability:** FR-DON-062
 **Tests:** `tests/modules/donation/donations/receive-inventory-project-mismatch.test.ts`
 
-##### Scenario S-DON-022 — Receiving an inventory donation when a pledged parcel is not configured for the project is refused
+##### Scenario S-DON-022: Receiving an inventory donation when a pledged parcel is not configured for the project is refused
 
 **Given** an authenticated `ADMIN` user
 **And** a donation with one pending `donation_parcels` row for parcel template `P1`
@@ -935,10 +935,10 @@
 **And** no stock changes are applied
 **And** no audit row is written
 
-**Traceability:** FR-DON-064
+**Traceability:** FR-DON-064  
 **Tests:** `tests/modules/donation/donations/receive-inventory-unconfigured-parcel.test.ts`
 
-##### Scenario S-DON-023 — Receiving an inventory donation with a non-pending pledge is refused
+##### Scenario S-DON-023: Receiving an inventory donation with a non-pending pledge is refused
 
 **Given** an authenticated `ADMIN` user
 **And** a donation with one `donation_items` row whose `status = RECEIVED` and one `donation_items` row whose `status = PENDING`
@@ -949,7 +949,7 @@
 **And** no stock changes are applied
 **And** no audit row is written
 
-**Traceability:** FR-DON-060
+**Traceability:** FR-DON-060  
 **Tests:** `tests/modules/donation/donations/receive-inventory-non-pending.test.ts`
 
 ---

@@ -8,6 +8,7 @@ const mocks = vi.hoisted(() => ({
   update: vi.fn(),
   archive: vi.fn(),
   findItemById: vi.fn(),
+  findCategoryById: vi.fn(),
   recordAudit: vi.fn(),
 }));
 
@@ -23,6 +24,9 @@ vi.mock("../../../../src/modules/parcels/parcel.repository.js", () => ({
 }));
 vi.mock("../../../../src/modules/catalog/items/item.repository.js", () => ({
   findById: mocks.findItemById,
+}));
+vi.mock("../../../../src/modules/catalog/categories/category.repository.js", () => ({
+  findById: mocks.findCategoryById,
 }));
 vi.mock("../../../../src/common/utils/audit.js", () => ({
   recordAudit: mocks.recordAudit,
@@ -57,6 +61,7 @@ describe("parcel template service", () => {
 
     await expect(parcelService.create({
       name: "Missing Item Kit",
+      categoryId: "1",
       items: [{ itemId: "77", quantity: 1 }],
     }, actor)).rejects.toMatchObject({
       name: "AppError",
@@ -73,6 +78,7 @@ describe("parcel template service", () => {
 
     await expect(parcelService.create({
       name: "Existing Kit",
+      categoryId: "1",
       items: [{ itemId: "1", quantity: 1 }],
     }, actor)).rejects.toMatchObject({
       name: "AppError",
@@ -82,6 +88,25 @@ describe("parcel template service", () => {
 
     expect(mocks.transaction).not.toHaveBeenCalled();
     expect(mocks.findItemById).not.toHaveBeenCalled();
+  });
+
+  it("rejects a missing category before creating a template", async () => {
+    mocks.findByName.mockResolvedValue(null);
+    mocks.findItemById.mockResolvedValue({ id: 1n });
+    mocks.findCategoryById.mockResolvedValue(null);
+
+    await expect(parcelService.create({
+      name: "Uncategorized Kit",
+      categoryId: "77",
+      items: [{ itemId: "1", quantity: 1 }],
+    }, actor)).rejects.toMatchObject({
+      name: "AppError",
+      message: "Category not found",
+      statusCode: 404,
+    } satisfies Partial<AppError>);
+
+    expect(mocks.findCategoryById).toHaveBeenCalledWith(77n);
+    expect(mocks.transaction).not.toHaveBeenCalled();
   });
 
   it("rejects an update when another template already has the requested name", async () => {

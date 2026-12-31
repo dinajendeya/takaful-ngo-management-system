@@ -71,7 +71,10 @@ export const create = async (
 export const listByProject = async (projectIdValue: string, actor: AuthUser) => {
   const projectId = parseId(projectIdValue);
   await authorizeProjectAccess(projectId, actor);
-  return parcelAidRepository.findProjectParcelsWithInventoryStock(projectId);
+  return parcelAidRepository.findProjectParcelsWithInventoryStock(
+    projectId,
+    inventoryBranchScope(actor),
+  );
 };
 
 export const getAidById = async (
@@ -82,7 +85,11 @@ export const getAidById = async (
   const projectId = parseId(projectIdValue);
   const aidId = parseId(aidIdValue);
   await authorizeProjectAccess(projectId, actor);
-  const aid = await parcelAidRepository.findAidByIdWithInventoryStock(projectId, aidId);
+  const aid = await parcelAidRepository.findAidByIdWithInventoryStock(
+    projectId,
+    aidId,
+    inventoryBranchScope(actor),
+  );
   if (!aid) throw new AppError("Project parcel aid not found", 404);
   return aid;
 };

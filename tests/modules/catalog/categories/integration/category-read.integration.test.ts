@@ -3,6 +3,9 @@ import request from "supertest";
 import app from "../../../../../src/app.js";
 import { UserRole } from "../../../../../src/generated/prisma/enums.js";
 import { authAs, buildCategory } from "../../catalog-test-helpers.js";
+import { createTestParcelTemplate } from "../../../../builders/parcel.builder.js";
+import { createTestUser } from "../../../../builders/user.builder.js";
+import { createTestItem } from "../../../../builders/item.builder.js";
 
 describe("category reads", () => {
   it("requires authentication to list categories", async () => {
@@ -56,6 +59,25 @@ describe("category reads", () => {
     expect(response.body).toMatchObject({
       success: true,
       data: { id: category.id.toString(), name: category.name },
+    });
+
+  });
+
+  it("returns item and parcel-template counts", async () => {
+    const category = await buildCategory();
+    const admin = await createTestUser({ role: UserRole.ADMIN });
+    await createTestItem(category.id);
+    await createTestItem(category.id, { deletedAt: new Date("2026-01-01T00:00:00.000Z") });
+    await createTestParcelTemplate(admin.id, { categoryId: category.id });
+
+    const response = await request(app)
+      .get(`/api/categories/${category.id}`)
+      .set("Authorization", await authAs(UserRole.ADMIN))
+      .expect(200);
+
+    expect(response.body.data).toMatchObject({
+      itemsCount: 1,
+      parcelTemplatesCount: 1,
     });
   });
 

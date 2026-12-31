@@ -348,10 +348,19 @@ export const findAidById = async (
   projectId: bigint,
   aidId: bigint,
   tx: DbClient = prisma,
+  inventoryBranchId?: bigint,
 ) =>
   tx.projectParcelAid.findFirst({
     where: { id: aidId, projectId },
-    include: parcelDetailsInclude,
+    include: {
+      ...parcelDetailsInclude,
+      allocations: {
+        ...parcelDetailsInclude.allocations,
+        ...(inventoryBranchId !== undefined && {
+          where: { inventory: { branchId: inventoryBranchId } },
+        }),
+      },
+    },
   });
 
 export const findAidByProjectTemplate = async (
@@ -367,8 +376,9 @@ export const findAidByProjectTemplate = async (
 export const findAidByIdWithInventoryStock = async (
   projectId: bigint,
   aidId: bigint,
+  inventoryBranchId?: bigint,
 ) => {
-  const aid = await findAidById(projectId, aidId);
+  const aid = await findAidById(projectId, aidId, prisma, inventoryBranchId);
   if (!aid) return null;
   const stocks = await findInventoryStocks(
     aid.allocations.map((allocation) => ({

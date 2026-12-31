@@ -28,16 +28,19 @@ export type AggregateParcelTemplate = {
 
 export type ParcelTemplateAvgAggregateOutputType = {
   id: number | null
+  categoryId: number | null
   createdById: number | null
 }
 
 export type ParcelTemplateSumAggregateOutputType = {
   id: bigint | null
+  categoryId: bigint | null
   createdById: bigint | null
 }
 
 export type ParcelTemplateMinAggregateOutputType = {
   id: bigint | null
+  categoryId: bigint | null
   name: string | null
   description: string | null
   createdAt: Date | null
@@ -47,6 +50,7 @@ export type ParcelTemplateMinAggregateOutputType = {
 
 export type ParcelTemplateMaxAggregateOutputType = {
   id: bigint | null
+  categoryId: bigint | null
   name: string | null
   description: string | null
   createdAt: Date | null
@@ -56,6 +60,7 @@ export type ParcelTemplateMaxAggregateOutputType = {
 
 export type ParcelTemplateCountAggregateOutputType = {
   id: number
+  categoryId: number
   name: number
   description: number
   createdAt: number
@@ -67,16 +72,19 @@ export type ParcelTemplateCountAggregateOutputType = {
 
 export type ParcelTemplateAvgAggregateInputType = {
   id?: true
+  categoryId?: true
   createdById?: true
 }
 
 export type ParcelTemplateSumAggregateInputType = {
   id?: true
+  categoryId?: true
   createdById?: true
 }
 
 export type ParcelTemplateMinAggregateInputType = {
   id?: true
+  categoryId?: true
   name?: true
   description?: true
   createdAt?: true
@@ -86,6 +94,7 @@ export type ParcelTemplateMinAggregateInputType = {
 
 export type ParcelTemplateMaxAggregateInputType = {
   id?: true
+  categoryId?: true
   name?: true
   description?: true
   createdAt?: true
@@ -95,6 +104,7 @@ export type ParcelTemplateMaxAggregateInputType = {
 
 export type ParcelTemplateCountAggregateInputType = {
   id?: true
+  categoryId?: true
   name?: true
   description?: true
   createdAt?: true
@@ -191,6 +201,7 @@ export type ParcelTemplateGroupByArgs<ExtArgs extends runtime.Types.Extensions.I
 
 export type ParcelTemplateGroupByOutputType = {
   id: bigint
+  categoryId: bigint
   name: string
   description: string | null
   createdAt: Date
@@ -223,11 +234,13 @@ export type ParcelTemplateWhereInput = {
   OR?: Prisma.ParcelTemplateWhereInput[]
   NOT?: Prisma.ParcelTemplateWhereInput | Prisma.ParcelTemplateWhereInput[]
   id?: Prisma.BigIntFilter<"ParcelTemplate"> | bigint | number
+  categoryId?: Prisma.BigIntFilter<"ParcelTemplate"> | bigint | number
   name?: Prisma.StringFilter<"ParcelTemplate"> | string
   description?: Prisma.StringNullableFilter<"ParcelTemplate"> | string | null
   createdAt?: Prisma.DateTimeFilter<"ParcelTemplate"> | Date | string
   status?: Prisma.EnumParcelTemplateStatusFilter<"ParcelTemplate"> | $Enums.ParcelTemplateStatus
   createdById?: Prisma.BigIntFilter<"ParcelTemplate"> | bigint | number
+  category?: Prisma.XOR<Prisma.CategoryScalarRelationFilter, Prisma.CategoryWhereInput>
   createdBy?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   inventoryParcels?: Prisma.InventoryParcelListRelationFilter
   parcelItems?: Prisma.ParcelItemListRelationFilter
@@ -238,11 +251,13 @@ export type ParcelTemplateWhereInput = {
 
 export type ParcelTemplateOrderByWithRelationInput = {
   id?: Prisma.SortOrder
+  categoryId?: Prisma.SortOrder
   name?: Prisma.SortOrder
   description?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   status?: Prisma.SortOrder
   createdById?: Prisma.SortOrder
+  category?: Prisma.CategoryOrderByWithRelationInput
   createdBy?: Prisma.UserOrderByWithRelationInput
   inventoryParcels?: Prisma.InventoryParcelOrderByRelationAggregateInput
   parcelItems?: Prisma.ParcelItemOrderByRelationAggregateInput
@@ -256,11 +271,13 @@ export type ParcelTemplateWhereUniqueInput = Prisma.AtLeast<{
   AND?: Prisma.ParcelTemplateWhereInput | Prisma.ParcelTemplateWhereInput[]
   OR?: Prisma.ParcelTemplateWhereInput[]
   NOT?: Prisma.ParcelTemplateWhereInput | Prisma.ParcelTemplateWhereInput[]
+  categoryId?: Prisma.BigIntFilter<"ParcelTemplate"> | bigint | number
   name?: Prisma.StringFilter<"ParcelTemplate"> | string
   description?: Prisma.StringNullableFilter<"ParcelTemplate"> | string | null
   createdAt?: Prisma.DateTimeFilter<"ParcelTemplate"> | Date | string
   status?: Prisma.EnumParcelTemplateStatusFilter<"ParcelTemplate"> | $Enums.ParcelTemplateStatus
   createdById?: Prisma.BigIntFilter<"ParcelTemplate"> | bigint | number
+  category?: Prisma.XOR<Prisma.CategoryScalarRelationFilter, Prisma.CategoryWhereInput>
   createdBy?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   inventoryParcels?: Prisma.InventoryParcelListRelationFilter
   parcelItems?: Prisma.ParcelItemListRelationFilter
@@ -271,6 +288,7 @@ export type ParcelTemplateWhereUniqueInput = Prisma.AtLeast<{
 
 export type ParcelTemplateOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
+  categoryId?: Prisma.SortOrder
   name?: Prisma.SortOrder
   description?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -288,6 +306,7 @@ export type ParcelTemplateScalarWhereWithAggregatesInput = {
   OR?: Prisma.ParcelTemplateScalarWhereWithAggregatesInput[]
   NOT?: Prisma.ParcelTemplateScalarWhereWithAggregatesInput | Prisma.ParcelTemplateScalarWhereWithAggregatesInput[]
   id?: Prisma.BigIntWithAggregatesFilter<"ParcelTemplate"> | bigint | number
+  categoryId?: Prisma.BigIntWithAggregatesFilter<"ParcelTemplate"> | bigint | number
   name?: Prisma.StringWithAggregatesFilter<"ParcelTemplate"> | string
   description?: Prisma.StringNullableWithAggregatesFilter<"ParcelTemplate"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"ParcelTemplate"> | Date | string
@@ -301,6 +320,7 @@ export type ParcelTemplateCreateInput = {
   description?: string | null
   createdAt?: Date | string
   status?: $Enums.ParcelTemplateStatus
+  category: Prisma.CategoryCreateNestedOneWithoutParcelTemplatesInput
   createdBy: Prisma.UserCreateNestedOneWithoutCreatedParcelTemplatesInput
   inventoryParcels?: Prisma.InventoryParcelCreateNestedManyWithoutParcelTemplateInput
   parcelItems?: Prisma.ParcelItemCreateNestedManyWithoutParcelTemplateInput
@@ -311,6 +331,7 @@ export type ParcelTemplateCreateInput = {
 
 export type ParcelTemplateUncheckedCreateInput = {
   id?: bigint | number
+  categoryId: bigint | number
   name: string
   description?: string | null
   createdAt?: Date | string
@@ -329,6 +350,7 @@ export type ParcelTemplateUpdateInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumParcelTemplateStatusFieldUpdateOperationsInput | $Enums.ParcelTemplateStatus
+  category?: Prisma.CategoryUpdateOneRequiredWithoutParcelTemplatesNestedInput
   createdBy?: Prisma.UserUpdateOneRequiredWithoutCreatedParcelTemplatesNestedInput
   inventoryParcels?: Prisma.InventoryParcelUpdateManyWithoutParcelTemplateNestedInput
   parcelItems?: Prisma.ParcelItemUpdateManyWithoutParcelTemplateNestedInput
@@ -339,6 +361,7 @@ export type ParcelTemplateUpdateInput = {
 
 export type ParcelTemplateUncheckedUpdateInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  categoryId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -353,6 +376,7 @@ export type ParcelTemplateUncheckedUpdateInput = {
 
 export type ParcelTemplateCreateManyInput = {
   id?: bigint | number
+  categoryId: bigint | number
   name: string
   description?: string | null
   createdAt?: Date | string
@@ -370,6 +394,7 @@ export type ParcelTemplateUpdateManyMutationInput = {
 
 export type ParcelTemplateUncheckedUpdateManyInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  categoryId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -387,13 +412,9 @@ export type ParcelTemplateOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
 }
 
-export type ParcelTemplateScalarRelationFilter = {
-  is?: Prisma.ParcelTemplateWhereInput
-  isNot?: Prisma.ParcelTemplateWhereInput
-}
-
 export type ParcelTemplateCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  categoryId?: Prisma.SortOrder
   name?: Prisma.SortOrder
   description?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -403,11 +424,13 @@ export type ParcelTemplateCountOrderByAggregateInput = {
 
 export type ParcelTemplateAvgOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  categoryId?: Prisma.SortOrder
   createdById?: Prisma.SortOrder
 }
 
 export type ParcelTemplateMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  categoryId?: Prisma.SortOrder
   name?: Prisma.SortOrder
   description?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -417,6 +440,7 @@ export type ParcelTemplateMaxOrderByAggregateInput = {
 
 export type ParcelTemplateMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  categoryId?: Prisma.SortOrder
   name?: Prisma.SortOrder
   description?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -426,7 +450,13 @@ export type ParcelTemplateMinOrderByAggregateInput = {
 
 export type ParcelTemplateSumOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  categoryId?: Prisma.SortOrder
   createdById?: Prisma.SortOrder
+}
+
+export type ParcelTemplateScalarRelationFilter = {
+  is?: Prisma.ParcelTemplateWhereInput
+  isNot?: Prisma.ParcelTemplateWhereInput
 }
 
 export type ParcelTemplateCreateNestedManyWithoutCreatedByInput = {
@@ -471,18 +501,46 @@ export type ParcelTemplateUncheckedUpdateManyWithoutCreatedByNestedInput = {
   deleteMany?: Prisma.ParcelTemplateScalarWhereInput | Prisma.ParcelTemplateScalarWhereInput[]
 }
 
-export type ParcelTemplateCreateNestedOneWithoutInventoryParcelsInput = {
-  create?: Prisma.XOR<Prisma.ParcelTemplateCreateWithoutInventoryParcelsInput, Prisma.ParcelTemplateUncheckedCreateWithoutInventoryParcelsInput>
-  connectOrCreate?: Prisma.ParcelTemplateCreateOrConnectWithoutInventoryParcelsInput
-  connect?: Prisma.ParcelTemplateWhereUniqueInput
+export type ParcelTemplateCreateNestedManyWithoutCategoryInput = {
+  create?: Prisma.XOR<Prisma.ParcelTemplateCreateWithoutCategoryInput, Prisma.ParcelTemplateUncheckedCreateWithoutCategoryInput> | Prisma.ParcelTemplateCreateWithoutCategoryInput[] | Prisma.ParcelTemplateUncheckedCreateWithoutCategoryInput[]
+  connectOrCreate?: Prisma.ParcelTemplateCreateOrConnectWithoutCategoryInput | Prisma.ParcelTemplateCreateOrConnectWithoutCategoryInput[]
+  createMany?: Prisma.ParcelTemplateCreateManyCategoryInputEnvelope
+  connect?: Prisma.ParcelTemplateWhereUniqueInput | Prisma.ParcelTemplateWhereUniqueInput[]
 }
 
-export type ParcelTemplateUpdateOneRequiredWithoutInventoryParcelsNestedInput = {
-  create?: Prisma.XOR<Prisma.ParcelTemplateCreateWithoutInventoryParcelsInput, Prisma.ParcelTemplateUncheckedCreateWithoutInventoryParcelsInput>
-  connectOrCreate?: Prisma.ParcelTemplateCreateOrConnectWithoutInventoryParcelsInput
-  upsert?: Prisma.ParcelTemplateUpsertWithoutInventoryParcelsInput
-  connect?: Prisma.ParcelTemplateWhereUniqueInput
-  update?: Prisma.XOR<Prisma.XOR<Prisma.ParcelTemplateUpdateToOneWithWhereWithoutInventoryParcelsInput, Prisma.ParcelTemplateUpdateWithoutInventoryParcelsInput>, Prisma.ParcelTemplateUncheckedUpdateWithoutInventoryParcelsInput>
+export type ParcelTemplateUncheckedCreateNestedManyWithoutCategoryInput = {
+  create?: Prisma.XOR<Prisma.ParcelTemplateCreateWithoutCategoryInput, Prisma.ParcelTemplateUncheckedCreateWithoutCategoryInput> | Prisma.ParcelTemplateCreateWithoutCategoryInput[] | Prisma.ParcelTemplateUncheckedCreateWithoutCategoryInput[]
+  connectOrCreate?: Prisma.ParcelTemplateCreateOrConnectWithoutCategoryInput | Prisma.ParcelTemplateCreateOrConnectWithoutCategoryInput[]
+  createMany?: Prisma.ParcelTemplateCreateManyCategoryInputEnvelope
+  connect?: Prisma.ParcelTemplateWhereUniqueInput | Prisma.ParcelTemplateWhereUniqueInput[]
+}
+
+export type ParcelTemplateUpdateManyWithoutCategoryNestedInput = {
+  create?: Prisma.XOR<Prisma.ParcelTemplateCreateWithoutCategoryInput, Prisma.ParcelTemplateUncheckedCreateWithoutCategoryInput> | Prisma.ParcelTemplateCreateWithoutCategoryInput[] | Prisma.ParcelTemplateUncheckedCreateWithoutCategoryInput[]
+  connectOrCreate?: Prisma.ParcelTemplateCreateOrConnectWithoutCategoryInput | Prisma.ParcelTemplateCreateOrConnectWithoutCategoryInput[]
+  upsert?: Prisma.ParcelTemplateUpsertWithWhereUniqueWithoutCategoryInput | Prisma.ParcelTemplateUpsertWithWhereUniqueWithoutCategoryInput[]
+  createMany?: Prisma.ParcelTemplateCreateManyCategoryInputEnvelope
+  set?: Prisma.ParcelTemplateWhereUniqueInput | Prisma.ParcelTemplateWhereUniqueInput[]
+  disconnect?: Prisma.ParcelTemplateWhereUniqueInput | Prisma.ParcelTemplateWhereUniqueInput[]
+  delete?: Prisma.ParcelTemplateWhereUniqueInput | Prisma.ParcelTemplateWhereUniqueInput[]
+  connect?: Prisma.ParcelTemplateWhereUniqueInput | Prisma.ParcelTemplateWhereUniqueInput[]
+  update?: Prisma.ParcelTemplateUpdateWithWhereUniqueWithoutCategoryInput | Prisma.ParcelTemplateUpdateWithWhereUniqueWithoutCategoryInput[]
+  updateMany?: Prisma.ParcelTemplateUpdateManyWithWhereWithoutCategoryInput | Prisma.ParcelTemplateUpdateManyWithWhereWithoutCategoryInput[]
+  deleteMany?: Prisma.ParcelTemplateScalarWhereInput | Prisma.ParcelTemplateScalarWhereInput[]
+}
+
+export type ParcelTemplateUncheckedUpdateManyWithoutCategoryNestedInput = {
+  create?: Prisma.XOR<Prisma.ParcelTemplateCreateWithoutCategoryInput, Prisma.ParcelTemplateUncheckedCreateWithoutCategoryInput> | Prisma.ParcelTemplateCreateWithoutCategoryInput[] | Prisma.ParcelTemplateUncheckedCreateWithoutCategoryInput[]
+  connectOrCreate?: Prisma.ParcelTemplateCreateOrConnectWithoutCategoryInput | Prisma.ParcelTemplateCreateOrConnectWithoutCategoryInput[]
+  upsert?: Prisma.ParcelTemplateUpsertWithWhereUniqueWithoutCategoryInput | Prisma.ParcelTemplateUpsertWithWhereUniqueWithoutCategoryInput[]
+  createMany?: Prisma.ParcelTemplateCreateManyCategoryInputEnvelope
+  set?: Prisma.ParcelTemplateWhereUniqueInput | Prisma.ParcelTemplateWhereUniqueInput[]
+  disconnect?: Prisma.ParcelTemplateWhereUniqueInput | Prisma.ParcelTemplateWhereUniqueInput[]
+  delete?: Prisma.ParcelTemplateWhereUniqueInput | Prisma.ParcelTemplateWhereUniqueInput[]
+  connect?: Prisma.ParcelTemplateWhereUniqueInput | Prisma.ParcelTemplateWhereUniqueInput[]
+  update?: Prisma.ParcelTemplateUpdateWithWhereUniqueWithoutCategoryInput | Prisma.ParcelTemplateUpdateWithWhereUniqueWithoutCategoryInput[]
+  updateMany?: Prisma.ParcelTemplateUpdateManyWithWhereWithoutCategoryInput | Prisma.ParcelTemplateUpdateManyWithWhereWithoutCategoryInput[]
+  deleteMany?: Prisma.ParcelTemplateScalarWhereInput | Prisma.ParcelTemplateScalarWhereInput[]
 }
 
 export type EnumParcelTemplateStatusFieldUpdateOperationsInput = {
@@ -501,6 +559,34 @@ export type ParcelTemplateUpdateOneRequiredWithoutParcelItemsNestedInput = {
   upsert?: Prisma.ParcelTemplateUpsertWithoutParcelItemsInput
   connect?: Prisma.ParcelTemplateWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.ParcelTemplateUpdateToOneWithWhereWithoutParcelItemsInput, Prisma.ParcelTemplateUpdateWithoutParcelItemsInput>, Prisma.ParcelTemplateUncheckedUpdateWithoutParcelItemsInput>
+}
+
+export type ParcelTemplateCreateNestedOneWithoutInventoryParcelsInput = {
+  create?: Prisma.XOR<Prisma.ParcelTemplateCreateWithoutInventoryParcelsInput, Prisma.ParcelTemplateUncheckedCreateWithoutInventoryParcelsInput>
+  connectOrCreate?: Prisma.ParcelTemplateCreateOrConnectWithoutInventoryParcelsInput
+  connect?: Prisma.ParcelTemplateWhereUniqueInput
+}
+
+export type ParcelTemplateUpdateOneRequiredWithoutInventoryParcelsNestedInput = {
+  create?: Prisma.XOR<Prisma.ParcelTemplateCreateWithoutInventoryParcelsInput, Prisma.ParcelTemplateUncheckedCreateWithoutInventoryParcelsInput>
+  connectOrCreate?: Prisma.ParcelTemplateCreateOrConnectWithoutInventoryParcelsInput
+  upsert?: Prisma.ParcelTemplateUpsertWithoutInventoryParcelsInput
+  connect?: Prisma.ParcelTemplateWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ParcelTemplateUpdateToOneWithWhereWithoutInventoryParcelsInput, Prisma.ParcelTemplateUpdateWithoutInventoryParcelsInput>, Prisma.ParcelTemplateUncheckedUpdateWithoutInventoryParcelsInput>
+}
+
+export type ParcelTemplateCreateNestedOneWithoutInventoryTransactionParcelsInput = {
+  create?: Prisma.XOR<Prisma.ParcelTemplateCreateWithoutInventoryTransactionParcelsInput, Prisma.ParcelTemplateUncheckedCreateWithoutInventoryTransactionParcelsInput>
+  connectOrCreate?: Prisma.ParcelTemplateCreateOrConnectWithoutInventoryTransactionParcelsInput
+  connect?: Prisma.ParcelTemplateWhereUniqueInput
+}
+
+export type ParcelTemplateUpdateOneRequiredWithoutInventoryTransactionParcelsNestedInput = {
+  create?: Prisma.XOR<Prisma.ParcelTemplateCreateWithoutInventoryTransactionParcelsInput, Prisma.ParcelTemplateUncheckedCreateWithoutInventoryTransactionParcelsInput>
+  connectOrCreate?: Prisma.ParcelTemplateCreateOrConnectWithoutInventoryTransactionParcelsInput
+  upsert?: Prisma.ParcelTemplateUpsertWithoutInventoryTransactionParcelsInput
+  connect?: Prisma.ParcelTemplateWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ParcelTemplateUpdateToOneWithWhereWithoutInventoryTransactionParcelsInput, Prisma.ParcelTemplateUpdateWithoutInventoryTransactionParcelsInput>, Prisma.ParcelTemplateUncheckedUpdateWithoutInventoryTransactionParcelsInput>
 }
 
 export type ParcelTemplateCreateNestedOneWithoutProjectParcelsInput = {
@@ -531,26 +617,13 @@ export type ParcelTemplateUpdateOneRequiredWithoutPledgedDonationsNestedInput = 
   update?: Prisma.XOR<Prisma.XOR<Prisma.ParcelTemplateUpdateToOneWithWhereWithoutPledgedDonationsInput, Prisma.ParcelTemplateUpdateWithoutPledgedDonationsInput>, Prisma.ParcelTemplateUncheckedUpdateWithoutPledgedDonationsInput>
 }
 
-export type ParcelTemplateCreateNestedOneWithoutInventoryTransactionParcelsInput = {
-  create?: Prisma.XOR<Prisma.ParcelTemplateCreateWithoutInventoryTransactionParcelsInput, Prisma.ParcelTemplateUncheckedCreateWithoutInventoryTransactionParcelsInput>
-  connectOrCreate?: Prisma.ParcelTemplateCreateOrConnectWithoutInventoryTransactionParcelsInput
-  connect?: Prisma.ParcelTemplateWhereUniqueInput
-}
-
-export type ParcelTemplateUpdateOneRequiredWithoutInventoryTransactionParcelsNestedInput = {
-  create?: Prisma.XOR<Prisma.ParcelTemplateCreateWithoutInventoryTransactionParcelsInput, Prisma.ParcelTemplateUncheckedCreateWithoutInventoryTransactionParcelsInput>
-  connectOrCreate?: Prisma.ParcelTemplateCreateOrConnectWithoutInventoryTransactionParcelsInput
-  upsert?: Prisma.ParcelTemplateUpsertWithoutInventoryTransactionParcelsInput
-  connect?: Prisma.ParcelTemplateWhereUniqueInput
-  update?: Prisma.XOR<Prisma.XOR<Prisma.ParcelTemplateUpdateToOneWithWhereWithoutInventoryTransactionParcelsInput, Prisma.ParcelTemplateUpdateWithoutInventoryTransactionParcelsInput>, Prisma.ParcelTemplateUncheckedUpdateWithoutInventoryTransactionParcelsInput>
-}
-
 export type ParcelTemplateCreateWithoutCreatedByInput = {
   id?: bigint | number
   name: string
   description?: string | null
   createdAt?: Date | string
   status?: $Enums.ParcelTemplateStatus
+  category: Prisma.CategoryCreateNestedOneWithoutParcelTemplatesInput
   inventoryParcels?: Prisma.InventoryParcelCreateNestedManyWithoutParcelTemplateInput
   parcelItems?: Prisma.ParcelItemCreateNestedManyWithoutParcelTemplateInput
   projectParcels?: Prisma.ProjectParcelAidCreateNestedManyWithoutParcelTemplateInput
@@ -560,6 +633,7 @@ export type ParcelTemplateCreateWithoutCreatedByInput = {
 
 export type ParcelTemplateUncheckedCreateWithoutCreatedByInput = {
   id?: bigint | number
+  categoryId: bigint | number
   name: string
   description?: string | null
   createdAt?: Date | string
@@ -602,6 +676,7 @@ export type ParcelTemplateScalarWhereInput = {
   OR?: Prisma.ParcelTemplateScalarWhereInput[]
   NOT?: Prisma.ParcelTemplateScalarWhereInput | Prisma.ParcelTemplateScalarWhereInput[]
   id?: Prisma.BigIntFilter<"ParcelTemplate"> | bigint | number
+  categoryId?: Prisma.BigIntFilter<"ParcelTemplate"> | bigint | number
   name?: Prisma.StringFilter<"ParcelTemplate"> | string
   description?: Prisma.StringNullableFilter<"ParcelTemplate"> | string | null
   createdAt?: Prisma.DateTimeFilter<"ParcelTemplate"> | Date | string
@@ -609,72 +684,58 @@ export type ParcelTemplateScalarWhereInput = {
   createdById?: Prisma.BigIntFilter<"ParcelTemplate"> | bigint | number
 }
 
-export type ParcelTemplateCreateWithoutInventoryParcelsInput = {
+export type ParcelTemplateCreateWithoutCategoryInput = {
   id?: bigint | number
   name: string
   description?: string | null
   createdAt?: Date | string
   status?: $Enums.ParcelTemplateStatus
   createdBy: Prisma.UserCreateNestedOneWithoutCreatedParcelTemplatesInput
+  inventoryParcels?: Prisma.InventoryParcelCreateNestedManyWithoutParcelTemplateInput
   parcelItems?: Prisma.ParcelItemCreateNestedManyWithoutParcelTemplateInput
   projectParcels?: Prisma.ProjectParcelAidCreateNestedManyWithoutParcelTemplateInput
   inventoryTransactionParcels?: Prisma.InventoryTransactionParcelCreateNestedManyWithoutParcelTemplateInput
   pledgedDonations?: Prisma.DonationParcelCreateNestedManyWithoutParcelTemplateInput
 }
 
-export type ParcelTemplateUncheckedCreateWithoutInventoryParcelsInput = {
+export type ParcelTemplateUncheckedCreateWithoutCategoryInput = {
   id?: bigint | number
   name: string
   description?: string | null
   createdAt?: Date | string
   status?: $Enums.ParcelTemplateStatus
   createdById: bigint | number
+  inventoryParcels?: Prisma.InventoryParcelUncheckedCreateNestedManyWithoutParcelTemplateInput
   parcelItems?: Prisma.ParcelItemUncheckedCreateNestedManyWithoutParcelTemplateInput
   projectParcels?: Prisma.ProjectParcelAidUncheckedCreateNestedManyWithoutParcelTemplateInput
   inventoryTransactionParcels?: Prisma.InventoryTransactionParcelUncheckedCreateNestedManyWithoutParcelTemplateInput
   pledgedDonations?: Prisma.DonationParcelUncheckedCreateNestedManyWithoutParcelTemplateInput
 }
 
-export type ParcelTemplateCreateOrConnectWithoutInventoryParcelsInput = {
+export type ParcelTemplateCreateOrConnectWithoutCategoryInput = {
   where: Prisma.ParcelTemplateWhereUniqueInput
-  create: Prisma.XOR<Prisma.ParcelTemplateCreateWithoutInventoryParcelsInput, Prisma.ParcelTemplateUncheckedCreateWithoutInventoryParcelsInput>
+  create: Prisma.XOR<Prisma.ParcelTemplateCreateWithoutCategoryInput, Prisma.ParcelTemplateUncheckedCreateWithoutCategoryInput>
 }
 
-export type ParcelTemplateUpsertWithoutInventoryParcelsInput = {
-  update: Prisma.XOR<Prisma.ParcelTemplateUpdateWithoutInventoryParcelsInput, Prisma.ParcelTemplateUncheckedUpdateWithoutInventoryParcelsInput>
-  create: Prisma.XOR<Prisma.ParcelTemplateCreateWithoutInventoryParcelsInput, Prisma.ParcelTemplateUncheckedCreateWithoutInventoryParcelsInput>
-  where?: Prisma.ParcelTemplateWhereInput
+export type ParcelTemplateCreateManyCategoryInputEnvelope = {
+  data: Prisma.ParcelTemplateCreateManyCategoryInput | Prisma.ParcelTemplateCreateManyCategoryInput[]
+  skipDuplicates?: boolean
 }
 
-export type ParcelTemplateUpdateToOneWithWhereWithoutInventoryParcelsInput = {
-  where?: Prisma.ParcelTemplateWhereInput
-  data: Prisma.XOR<Prisma.ParcelTemplateUpdateWithoutInventoryParcelsInput, Prisma.ParcelTemplateUncheckedUpdateWithoutInventoryParcelsInput>
+export type ParcelTemplateUpsertWithWhereUniqueWithoutCategoryInput = {
+  where: Prisma.ParcelTemplateWhereUniqueInput
+  update: Prisma.XOR<Prisma.ParcelTemplateUpdateWithoutCategoryInput, Prisma.ParcelTemplateUncheckedUpdateWithoutCategoryInput>
+  create: Prisma.XOR<Prisma.ParcelTemplateCreateWithoutCategoryInput, Prisma.ParcelTemplateUncheckedCreateWithoutCategoryInput>
 }
 
-export type ParcelTemplateUpdateWithoutInventoryParcelsInput = {
-  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  name?: Prisma.StringFieldUpdateOperationsInput | string
-  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  status?: Prisma.EnumParcelTemplateStatusFieldUpdateOperationsInput | $Enums.ParcelTemplateStatus
-  createdBy?: Prisma.UserUpdateOneRequiredWithoutCreatedParcelTemplatesNestedInput
-  parcelItems?: Prisma.ParcelItemUpdateManyWithoutParcelTemplateNestedInput
-  projectParcels?: Prisma.ProjectParcelAidUpdateManyWithoutParcelTemplateNestedInput
-  inventoryTransactionParcels?: Prisma.InventoryTransactionParcelUpdateManyWithoutParcelTemplateNestedInput
-  pledgedDonations?: Prisma.DonationParcelUpdateManyWithoutParcelTemplateNestedInput
+export type ParcelTemplateUpdateWithWhereUniqueWithoutCategoryInput = {
+  where: Prisma.ParcelTemplateWhereUniqueInput
+  data: Prisma.XOR<Prisma.ParcelTemplateUpdateWithoutCategoryInput, Prisma.ParcelTemplateUncheckedUpdateWithoutCategoryInput>
 }
 
-export type ParcelTemplateUncheckedUpdateWithoutInventoryParcelsInput = {
-  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  name?: Prisma.StringFieldUpdateOperationsInput | string
-  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  status?: Prisma.EnumParcelTemplateStatusFieldUpdateOperationsInput | $Enums.ParcelTemplateStatus
-  createdById?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  parcelItems?: Prisma.ParcelItemUncheckedUpdateManyWithoutParcelTemplateNestedInput
-  projectParcels?: Prisma.ProjectParcelAidUncheckedUpdateManyWithoutParcelTemplateNestedInput
-  inventoryTransactionParcels?: Prisma.InventoryTransactionParcelUncheckedUpdateManyWithoutParcelTemplateNestedInput
-  pledgedDonations?: Prisma.DonationParcelUncheckedUpdateManyWithoutParcelTemplateNestedInput
+export type ParcelTemplateUpdateManyWithWhereWithoutCategoryInput = {
+  where: Prisma.ParcelTemplateScalarWhereInput
+  data: Prisma.XOR<Prisma.ParcelTemplateUpdateManyMutationInput, Prisma.ParcelTemplateUncheckedUpdateManyWithoutCategoryInput>
 }
 
 export type ParcelTemplateCreateWithoutParcelItemsInput = {
@@ -683,6 +744,7 @@ export type ParcelTemplateCreateWithoutParcelItemsInput = {
   description?: string | null
   createdAt?: Date | string
   status?: $Enums.ParcelTemplateStatus
+  category: Prisma.CategoryCreateNestedOneWithoutParcelTemplatesInput
   createdBy: Prisma.UserCreateNestedOneWithoutCreatedParcelTemplatesInput
   inventoryParcels?: Prisma.InventoryParcelCreateNestedManyWithoutParcelTemplateInput
   projectParcels?: Prisma.ProjectParcelAidCreateNestedManyWithoutParcelTemplateInput
@@ -692,6 +754,7 @@ export type ParcelTemplateCreateWithoutParcelItemsInput = {
 
 export type ParcelTemplateUncheckedCreateWithoutParcelItemsInput = {
   id?: bigint | number
+  categoryId: bigint | number
   name: string
   description?: string | null
   createdAt?: Date | string
@@ -725,6 +788,7 @@ export type ParcelTemplateUpdateWithoutParcelItemsInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumParcelTemplateStatusFieldUpdateOperationsInput | $Enums.ParcelTemplateStatus
+  category?: Prisma.CategoryUpdateOneRequiredWithoutParcelTemplatesNestedInput
   createdBy?: Prisma.UserUpdateOneRequiredWithoutCreatedParcelTemplatesNestedInput
   inventoryParcels?: Prisma.InventoryParcelUpdateManyWithoutParcelTemplateNestedInput
   projectParcels?: Prisma.ProjectParcelAidUpdateManyWithoutParcelTemplateNestedInput
@@ -734,6 +798,7 @@ export type ParcelTemplateUpdateWithoutParcelItemsInput = {
 
 export type ParcelTemplateUncheckedUpdateWithoutParcelItemsInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  categoryId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -745,140 +810,76 @@ export type ParcelTemplateUncheckedUpdateWithoutParcelItemsInput = {
   pledgedDonations?: Prisma.DonationParcelUncheckedUpdateManyWithoutParcelTemplateNestedInput
 }
 
-export type ParcelTemplateCreateWithoutProjectParcelsInput = {
+export type ParcelTemplateCreateWithoutInventoryParcelsInput = {
   id?: bigint | number
   name: string
   description?: string | null
   createdAt?: Date | string
   status?: $Enums.ParcelTemplateStatus
+  category: Prisma.CategoryCreateNestedOneWithoutParcelTemplatesInput
   createdBy: Prisma.UserCreateNestedOneWithoutCreatedParcelTemplatesInput
-  inventoryParcels?: Prisma.InventoryParcelCreateNestedManyWithoutParcelTemplateInput
   parcelItems?: Prisma.ParcelItemCreateNestedManyWithoutParcelTemplateInput
+  projectParcels?: Prisma.ProjectParcelAidCreateNestedManyWithoutParcelTemplateInput
   inventoryTransactionParcels?: Prisma.InventoryTransactionParcelCreateNestedManyWithoutParcelTemplateInput
   pledgedDonations?: Prisma.DonationParcelCreateNestedManyWithoutParcelTemplateInput
 }
 
-export type ParcelTemplateUncheckedCreateWithoutProjectParcelsInput = {
+export type ParcelTemplateUncheckedCreateWithoutInventoryParcelsInput = {
   id?: bigint | number
+  categoryId: bigint | number
   name: string
   description?: string | null
   createdAt?: Date | string
   status?: $Enums.ParcelTemplateStatus
   createdById: bigint | number
-  inventoryParcels?: Prisma.InventoryParcelUncheckedCreateNestedManyWithoutParcelTemplateInput
   parcelItems?: Prisma.ParcelItemUncheckedCreateNestedManyWithoutParcelTemplateInput
+  projectParcels?: Prisma.ProjectParcelAidUncheckedCreateNestedManyWithoutParcelTemplateInput
   inventoryTransactionParcels?: Prisma.InventoryTransactionParcelUncheckedCreateNestedManyWithoutParcelTemplateInput
   pledgedDonations?: Prisma.DonationParcelUncheckedCreateNestedManyWithoutParcelTemplateInput
 }
 
-export type ParcelTemplateCreateOrConnectWithoutProjectParcelsInput = {
+export type ParcelTemplateCreateOrConnectWithoutInventoryParcelsInput = {
   where: Prisma.ParcelTemplateWhereUniqueInput
-  create: Prisma.XOR<Prisma.ParcelTemplateCreateWithoutProjectParcelsInput, Prisma.ParcelTemplateUncheckedCreateWithoutProjectParcelsInput>
+  create: Prisma.XOR<Prisma.ParcelTemplateCreateWithoutInventoryParcelsInput, Prisma.ParcelTemplateUncheckedCreateWithoutInventoryParcelsInput>
 }
 
-export type ParcelTemplateUpsertWithoutProjectParcelsInput = {
-  update: Prisma.XOR<Prisma.ParcelTemplateUpdateWithoutProjectParcelsInput, Prisma.ParcelTemplateUncheckedUpdateWithoutProjectParcelsInput>
-  create: Prisma.XOR<Prisma.ParcelTemplateCreateWithoutProjectParcelsInput, Prisma.ParcelTemplateUncheckedCreateWithoutProjectParcelsInput>
+export type ParcelTemplateUpsertWithoutInventoryParcelsInput = {
+  update: Prisma.XOR<Prisma.ParcelTemplateUpdateWithoutInventoryParcelsInput, Prisma.ParcelTemplateUncheckedUpdateWithoutInventoryParcelsInput>
+  create: Prisma.XOR<Prisma.ParcelTemplateCreateWithoutInventoryParcelsInput, Prisma.ParcelTemplateUncheckedCreateWithoutInventoryParcelsInput>
   where?: Prisma.ParcelTemplateWhereInput
 }
 
-export type ParcelTemplateUpdateToOneWithWhereWithoutProjectParcelsInput = {
+export type ParcelTemplateUpdateToOneWithWhereWithoutInventoryParcelsInput = {
   where?: Prisma.ParcelTemplateWhereInput
-  data: Prisma.XOR<Prisma.ParcelTemplateUpdateWithoutProjectParcelsInput, Prisma.ParcelTemplateUncheckedUpdateWithoutProjectParcelsInput>
+  data: Prisma.XOR<Prisma.ParcelTemplateUpdateWithoutInventoryParcelsInput, Prisma.ParcelTemplateUncheckedUpdateWithoutInventoryParcelsInput>
 }
 
-export type ParcelTemplateUpdateWithoutProjectParcelsInput = {
+export type ParcelTemplateUpdateWithoutInventoryParcelsInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumParcelTemplateStatusFieldUpdateOperationsInput | $Enums.ParcelTemplateStatus
+  category?: Prisma.CategoryUpdateOneRequiredWithoutParcelTemplatesNestedInput
   createdBy?: Prisma.UserUpdateOneRequiredWithoutCreatedParcelTemplatesNestedInput
-  inventoryParcels?: Prisma.InventoryParcelUpdateManyWithoutParcelTemplateNestedInput
   parcelItems?: Prisma.ParcelItemUpdateManyWithoutParcelTemplateNestedInput
+  projectParcels?: Prisma.ProjectParcelAidUpdateManyWithoutParcelTemplateNestedInput
   inventoryTransactionParcels?: Prisma.InventoryTransactionParcelUpdateManyWithoutParcelTemplateNestedInput
   pledgedDonations?: Prisma.DonationParcelUpdateManyWithoutParcelTemplateNestedInput
 }
 
-export type ParcelTemplateUncheckedUpdateWithoutProjectParcelsInput = {
+export type ParcelTemplateUncheckedUpdateWithoutInventoryParcelsInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  categoryId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumParcelTemplateStatusFieldUpdateOperationsInput | $Enums.ParcelTemplateStatus
   createdById?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  inventoryParcels?: Prisma.InventoryParcelUncheckedUpdateManyWithoutParcelTemplateNestedInput
-  parcelItems?: Prisma.ParcelItemUncheckedUpdateManyWithoutParcelTemplateNestedInput
-  inventoryTransactionParcels?: Prisma.InventoryTransactionParcelUncheckedUpdateManyWithoutParcelTemplateNestedInput
-  pledgedDonations?: Prisma.DonationParcelUncheckedUpdateManyWithoutParcelTemplateNestedInput
-}
-
-export type ParcelTemplateCreateWithoutPledgedDonationsInput = {
-  id?: bigint | number
-  name: string
-  description?: string | null
-  createdAt?: Date | string
-  status?: $Enums.ParcelTemplateStatus
-  createdBy: Prisma.UserCreateNestedOneWithoutCreatedParcelTemplatesInput
-  inventoryParcels?: Prisma.InventoryParcelCreateNestedManyWithoutParcelTemplateInput
-  parcelItems?: Prisma.ParcelItemCreateNestedManyWithoutParcelTemplateInput
-  projectParcels?: Prisma.ProjectParcelAidCreateNestedManyWithoutParcelTemplateInput
-  inventoryTransactionParcels?: Prisma.InventoryTransactionParcelCreateNestedManyWithoutParcelTemplateInput
-}
-
-export type ParcelTemplateUncheckedCreateWithoutPledgedDonationsInput = {
-  id?: bigint | number
-  name: string
-  description?: string | null
-  createdAt?: Date | string
-  status?: $Enums.ParcelTemplateStatus
-  createdById: bigint | number
-  inventoryParcels?: Prisma.InventoryParcelUncheckedCreateNestedManyWithoutParcelTemplateInput
-  parcelItems?: Prisma.ParcelItemUncheckedCreateNestedManyWithoutParcelTemplateInput
-  projectParcels?: Prisma.ProjectParcelAidUncheckedCreateNestedManyWithoutParcelTemplateInput
-  inventoryTransactionParcels?: Prisma.InventoryTransactionParcelUncheckedCreateNestedManyWithoutParcelTemplateInput
-}
-
-export type ParcelTemplateCreateOrConnectWithoutPledgedDonationsInput = {
-  where: Prisma.ParcelTemplateWhereUniqueInput
-  create: Prisma.XOR<Prisma.ParcelTemplateCreateWithoutPledgedDonationsInput, Prisma.ParcelTemplateUncheckedCreateWithoutPledgedDonationsInput>
-}
-
-export type ParcelTemplateUpsertWithoutPledgedDonationsInput = {
-  update: Prisma.XOR<Prisma.ParcelTemplateUpdateWithoutPledgedDonationsInput, Prisma.ParcelTemplateUncheckedUpdateWithoutPledgedDonationsInput>
-  create: Prisma.XOR<Prisma.ParcelTemplateCreateWithoutPledgedDonationsInput, Prisma.ParcelTemplateUncheckedCreateWithoutPledgedDonationsInput>
-  where?: Prisma.ParcelTemplateWhereInput
-}
-
-export type ParcelTemplateUpdateToOneWithWhereWithoutPledgedDonationsInput = {
-  where?: Prisma.ParcelTemplateWhereInput
-  data: Prisma.XOR<Prisma.ParcelTemplateUpdateWithoutPledgedDonationsInput, Prisma.ParcelTemplateUncheckedUpdateWithoutPledgedDonationsInput>
-}
-
-export type ParcelTemplateUpdateWithoutPledgedDonationsInput = {
-  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  name?: Prisma.StringFieldUpdateOperationsInput | string
-  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  status?: Prisma.EnumParcelTemplateStatusFieldUpdateOperationsInput | $Enums.ParcelTemplateStatus
-  createdBy?: Prisma.UserUpdateOneRequiredWithoutCreatedParcelTemplatesNestedInput
-  inventoryParcels?: Prisma.InventoryParcelUpdateManyWithoutParcelTemplateNestedInput
-  parcelItems?: Prisma.ParcelItemUpdateManyWithoutParcelTemplateNestedInput
-  projectParcels?: Prisma.ProjectParcelAidUpdateManyWithoutParcelTemplateNestedInput
-  inventoryTransactionParcels?: Prisma.InventoryTransactionParcelUpdateManyWithoutParcelTemplateNestedInput
-}
-
-export type ParcelTemplateUncheckedUpdateWithoutPledgedDonationsInput = {
-  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  name?: Prisma.StringFieldUpdateOperationsInput | string
-  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  status?: Prisma.EnumParcelTemplateStatusFieldUpdateOperationsInput | $Enums.ParcelTemplateStatus
-  createdById?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  inventoryParcels?: Prisma.InventoryParcelUncheckedUpdateManyWithoutParcelTemplateNestedInput
   parcelItems?: Prisma.ParcelItemUncheckedUpdateManyWithoutParcelTemplateNestedInput
   projectParcels?: Prisma.ProjectParcelAidUncheckedUpdateManyWithoutParcelTemplateNestedInput
   inventoryTransactionParcels?: Prisma.InventoryTransactionParcelUncheckedUpdateManyWithoutParcelTemplateNestedInput
+  pledgedDonations?: Prisma.DonationParcelUncheckedUpdateManyWithoutParcelTemplateNestedInput
 }
 
 export type ParcelTemplateCreateWithoutInventoryTransactionParcelsInput = {
@@ -887,6 +888,7 @@ export type ParcelTemplateCreateWithoutInventoryTransactionParcelsInput = {
   description?: string | null
   createdAt?: Date | string
   status?: $Enums.ParcelTemplateStatus
+  category: Prisma.CategoryCreateNestedOneWithoutParcelTemplatesInput
   createdBy: Prisma.UserCreateNestedOneWithoutCreatedParcelTemplatesInput
   inventoryParcels?: Prisma.InventoryParcelCreateNestedManyWithoutParcelTemplateInput
   parcelItems?: Prisma.ParcelItemCreateNestedManyWithoutParcelTemplateInput
@@ -896,6 +898,7 @@ export type ParcelTemplateCreateWithoutInventoryTransactionParcelsInput = {
 
 export type ParcelTemplateUncheckedCreateWithoutInventoryTransactionParcelsInput = {
   id?: bigint | number
+  categoryId: bigint | number
   name: string
   description?: string | null
   createdAt?: Date | string
@@ -929,6 +932,7 @@ export type ParcelTemplateUpdateWithoutInventoryTransactionParcelsInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumParcelTemplateStatusFieldUpdateOperationsInput | $Enums.ParcelTemplateStatus
+  category?: Prisma.CategoryUpdateOneRequiredWithoutParcelTemplatesNestedInput
   createdBy?: Prisma.UserUpdateOneRequiredWithoutCreatedParcelTemplatesNestedInput
   inventoryParcels?: Prisma.InventoryParcelUpdateManyWithoutParcelTemplateNestedInput
   parcelItems?: Prisma.ParcelItemUpdateManyWithoutParcelTemplateNestedInput
@@ -938,6 +942,7 @@ export type ParcelTemplateUpdateWithoutInventoryTransactionParcelsInput = {
 
 export type ParcelTemplateUncheckedUpdateWithoutInventoryTransactionParcelsInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  categoryId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -949,8 +954,153 @@ export type ParcelTemplateUncheckedUpdateWithoutInventoryTransactionParcelsInput
   pledgedDonations?: Prisma.DonationParcelUncheckedUpdateManyWithoutParcelTemplateNestedInput
 }
 
+export type ParcelTemplateCreateWithoutProjectParcelsInput = {
+  id?: bigint | number
+  name: string
+  description?: string | null
+  createdAt?: Date | string
+  status?: $Enums.ParcelTemplateStatus
+  category: Prisma.CategoryCreateNestedOneWithoutParcelTemplatesInput
+  createdBy: Prisma.UserCreateNestedOneWithoutCreatedParcelTemplatesInput
+  inventoryParcels?: Prisma.InventoryParcelCreateNestedManyWithoutParcelTemplateInput
+  parcelItems?: Prisma.ParcelItemCreateNestedManyWithoutParcelTemplateInput
+  inventoryTransactionParcels?: Prisma.InventoryTransactionParcelCreateNestedManyWithoutParcelTemplateInput
+  pledgedDonations?: Prisma.DonationParcelCreateNestedManyWithoutParcelTemplateInput
+}
+
+export type ParcelTemplateUncheckedCreateWithoutProjectParcelsInput = {
+  id?: bigint | number
+  categoryId: bigint | number
+  name: string
+  description?: string | null
+  createdAt?: Date | string
+  status?: $Enums.ParcelTemplateStatus
+  createdById: bigint | number
+  inventoryParcels?: Prisma.InventoryParcelUncheckedCreateNestedManyWithoutParcelTemplateInput
+  parcelItems?: Prisma.ParcelItemUncheckedCreateNestedManyWithoutParcelTemplateInput
+  inventoryTransactionParcels?: Prisma.InventoryTransactionParcelUncheckedCreateNestedManyWithoutParcelTemplateInput
+  pledgedDonations?: Prisma.DonationParcelUncheckedCreateNestedManyWithoutParcelTemplateInput
+}
+
+export type ParcelTemplateCreateOrConnectWithoutProjectParcelsInput = {
+  where: Prisma.ParcelTemplateWhereUniqueInput
+  create: Prisma.XOR<Prisma.ParcelTemplateCreateWithoutProjectParcelsInput, Prisma.ParcelTemplateUncheckedCreateWithoutProjectParcelsInput>
+}
+
+export type ParcelTemplateUpsertWithoutProjectParcelsInput = {
+  update: Prisma.XOR<Prisma.ParcelTemplateUpdateWithoutProjectParcelsInput, Prisma.ParcelTemplateUncheckedUpdateWithoutProjectParcelsInput>
+  create: Prisma.XOR<Prisma.ParcelTemplateCreateWithoutProjectParcelsInput, Prisma.ParcelTemplateUncheckedCreateWithoutProjectParcelsInput>
+  where?: Prisma.ParcelTemplateWhereInput
+}
+
+export type ParcelTemplateUpdateToOneWithWhereWithoutProjectParcelsInput = {
+  where?: Prisma.ParcelTemplateWhereInput
+  data: Prisma.XOR<Prisma.ParcelTemplateUpdateWithoutProjectParcelsInput, Prisma.ParcelTemplateUncheckedUpdateWithoutProjectParcelsInput>
+}
+
+export type ParcelTemplateUpdateWithoutProjectParcelsInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.EnumParcelTemplateStatusFieldUpdateOperationsInput | $Enums.ParcelTemplateStatus
+  category?: Prisma.CategoryUpdateOneRequiredWithoutParcelTemplatesNestedInput
+  createdBy?: Prisma.UserUpdateOneRequiredWithoutCreatedParcelTemplatesNestedInput
+  inventoryParcels?: Prisma.InventoryParcelUpdateManyWithoutParcelTemplateNestedInput
+  parcelItems?: Prisma.ParcelItemUpdateManyWithoutParcelTemplateNestedInput
+  inventoryTransactionParcels?: Prisma.InventoryTransactionParcelUpdateManyWithoutParcelTemplateNestedInput
+  pledgedDonations?: Prisma.DonationParcelUpdateManyWithoutParcelTemplateNestedInput
+}
+
+export type ParcelTemplateUncheckedUpdateWithoutProjectParcelsInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  categoryId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.EnumParcelTemplateStatusFieldUpdateOperationsInput | $Enums.ParcelTemplateStatus
+  createdById?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  inventoryParcels?: Prisma.InventoryParcelUncheckedUpdateManyWithoutParcelTemplateNestedInput
+  parcelItems?: Prisma.ParcelItemUncheckedUpdateManyWithoutParcelTemplateNestedInput
+  inventoryTransactionParcels?: Prisma.InventoryTransactionParcelUncheckedUpdateManyWithoutParcelTemplateNestedInput
+  pledgedDonations?: Prisma.DonationParcelUncheckedUpdateManyWithoutParcelTemplateNestedInput
+}
+
+export type ParcelTemplateCreateWithoutPledgedDonationsInput = {
+  id?: bigint | number
+  name: string
+  description?: string | null
+  createdAt?: Date | string
+  status?: $Enums.ParcelTemplateStatus
+  category: Prisma.CategoryCreateNestedOneWithoutParcelTemplatesInput
+  createdBy: Prisma.UserCreateNestedOneWithoutCreatedParcelTemplatesInput
+  inventoryParcels?: Prisma.InventoryParcelCreateNestedManyWithoutParcelTemplateInput
+  parcelItems?: Prisma.ParcelItemCreateNestedManyWithoutParcelTemplateInput
+  projectParcels?: Prisma.ProjectParcelAidCreateNestedManyWithoutParcelTemplateInput
+  inventoryTransactionParcels?: Prisma.InventoryTransactionParcelCreateNestedManyWithoutParcelTemplateInput
+}
+
+export type ParcelTemplateUncheckedCreateWithoutPledgedDonationsInput = {
+  id?: bigint | number
+  categoryId: bigint | number
+  name: string
+  description?: string | null
+  createdAt?: Date | string
+  status?: $Enums.ParcelTemplateStatus
+  createdById: bigint | number
+  inventoryParcels?: Prisma.InventoryParcelUncheckedCreateNestedManyWithoutParcelTemplateInput
+  parcelItems?: Prisma.ParcelItemUncheckedCreateNestedManyWithoutParcelTemplateInput
+  projectParcels?: Prisma.ProjectParcelAidUncheckedCreateNestedManyWithoutParcelTemplateInput
+  inventoryTransactionParcels?: Prisma.InventoryTransactionParcelUncheckedCreateNestedManyWithoutParcelTemplateInput
+}
+
+export type ParcelTemplateCreateOrConnectWithoutPledgedDonationsInput = {
+  where: Prisma.ParcelTemplateWhereUniqueInput
+  create: Prisma.XOR<Prisma.ParcelTemplateCreateWithoutPledgedDonationsInput, Prisma.ParcelTemplateUncheckedCreateWithoutPledgedDonationsInput>
+}
+
+export type ParcelTemplateUpsertWithoutPledgedDonationsInput = {
+  update: Prisma.XOR<Prisma.ParcelTemplateUpdateWithoutPledgedDonationsInput, Prisma.ParcelTemplateUncheckedUpdateWithoutPledgedDonationsInput>
+  create: Prisma.XOR<Prisma.ParcelTemplateCreateWithoutPledgedDonationsInput, Prisma.ParcelTemplateUncheckedCreateWithoutPledgedDonationsInput>
+  where?: Prisma.ParcelTemplateWhereInput
+}
+
+export type ParcelTemplateUpdateToOneWithWhereWithoutPledgedDonationsInput = {
+  where?: Prisma.ParcelTemplateWhereInput
+  data: Prisma.XOR<Prisma.ParcelTemplateUpdateWithoutPledgedDonationsInput, Prisma.ParcelTemplateUncheckedUpdateWithoutPledgedDonationsInput>
+}
+
+export type ParcelTemplateUpdateWithoutPledgedDonationsInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.EnumParcelTemplateStatusFieldUpdateOperationsInput | $Enums.ParcelTemplateStatus
+  category?: Prisma.CategoryUpdateOneRequiredWithoutParcelTemplatesNestedInput
+  createdBy?: Prisma.UserUpdateOneRequiredWithoutCreatedParcelTemplatesNestedInput
+  inventoryParcels?: Prisma.InventoryParcelUpdateManyWithoutParcelTemplateNestedInput
+  parcelItems?: Prisma.ParcelItemUpdateManyWithoutParcelTemplateNestedInput
+  projectParcels?: Prisma.ProjectParcelAidUpdateManyWithoutParcelTemplateNestedInput
+  inventoryTransactionParcels?: Prisma.InventoryTransactionParcelUpdateManyWithoutParcelTemplateNestedInput
+}
+
+export type ParcelTemplateUncheckedUpdateWithoutPledgedDonationsInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  categoryId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.EnumParcelTemplateStatusFieldUpdateOperationsInput | $Enums.ParcelTemplateStatus
+  createdById?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  inventoryParcels?: Prisma.InventoryParcelUncheckedUpdateManyWithoutParcelTemplateNestedInput
+  parcelItems?: Prisma.ParcelItemUncheckedUpdateManyWithoutParcelTemplateNestedInput
+  projectParcels?: Prisma.ProjectParcelAidUncheckedUpdateManyWithoutParcelTemplateNestedInput
+  inventoryTransactionParcels?: Prisma.InventoryTransactionParcelUncheckedUpdateManyWithoutParcelTemplateNestedInput
+}
+
 export type ParcelTemplateCreateManyCreatedByInput = {
   id?: bigint | number
+  categoryId: bigint | number
   name: string
   description?: string | null
   createdAt?: Date | string
@@ -963,6 +1113,7 @@ export type ParcelTemplateUpdateWithoutCreatedByInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumParcelTemplateStatusFieldUpdateOperationsInput | $Enums.ParcelTemplateStatus
+  category?: Prisma.CategoryUpdateOneRequiredWithoutParcelTemplatesNestedInput
   inventoryParcels?: Prisma.InventoryParcelUpdateManyWithoutParcelTemplateNestedInput
   parcelItems?: Prisma.ParcelItemUpdateManyWithoutParcelTemplateNestedInput
   projectParcels?: Prisma.ProjectParcelAidUpdateManyWithoutParcelTemplateNestedInput
@@ -972,6 +1123,7 @@ export type ParcelTemplateUpdateWithoutCreatedByInput = {
 
 export type ParcelTemplateUncheckedUpdateWithoutCreatedByInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  categoryId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -985,10 +1137,57 @@ export type ParcelTemplateUncheckedUpdateWithoutCreatedByInput = {
 
 export type ParcelTemplateUncheckedUpdateManyWithoutCreatedByInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  categoryId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumParcelTemplateStatusFieldUpdateOperationsInput | $Enums.ParcelTemplateStatus
+}
+
+export type ParcelTemplateCreateManyCategoryInput = {
+  id?: bigint | number
+  name: string
+  description?: string | null
+  createdAt?: Date | string
+  status?: $Enums.ParcelTemplateStatus
+  createdById: bigint | number
+}
+
+export type ParcelTemplateUpdateWithoutCategoryInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.EnumParcelTemplateStatusFieldUpdateOperationsInput | $Enums.ParcelTemplateStatus
+  createdBy?: Prisma.UserUpdateOneRequiredWithoutCreatedParcelTemplatesNestedInput
+  inventoryParcels?: Prisma.InventoryParcelUpdateManyWithoutParcelTemplateNestedInput
+  parcelItems?: Prisma.ParcelItemUpdateManyWithoutParcelTemplateNestedInput
+  projectParcels?: Prisma.ProjectParcelAidUpdateManyWithoutParcelTemplateNestedInput
+  inventoryTransactionParcels?: Prisma.InventoryTransactionParcelUpdateManyWithoutParcelTemplateNestedInput
+  pledgedDonations?: Prisma.DonationParcelUpdateManyWithoutParcelTemplateNestedInput
+}
+
+export type ParcelTemplateUncheckedUpdateWithoutCategoryInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.EnumParcelTemplateStatusFieldUpdateOperationsInput | $Enums.ParcelTemplateStatus
+  createdById?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  inventoryParcels?: Prisma.InventoryParcelUncheckedUpdateManyWithoutParcelTemplateNestedInput
+  parcelItems?: Prisma.ParcelItemUncheckedUpdateManyWithoutParcelTemplateNestedInput
+  projectParcels?: Prisma.ProjectParcelAidUncheckedUpdateManyWithoutParcelTemplateNestedInput
+  inventoryTransactionParcels?: Prisma.InventoryTransactionParcelUncheckedUpdateManyWithoutParcelTemplateNestedInput
+  pledgedDonations?: Prisma.DonationParcelUncheckedUpdateManyWithoutParcelTemplateNestedInput
+}
+
+export type ParcelTemplateUncheckedUpdateManyWithoutCategoryInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.EnumParcelTemplateStatusFieldUpdateOperationsInput | $Enums.ParcelTemplateStatus
+  createdById?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
 }
 
 
@@ -1060,11 +1259,13 @@ export type ParcelTemplateCountOutputTypeCountPledgedDonationsArgs<ExtArgs exten
 
 export type ParcelTemplateSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  categoryId?: boolean
   name?: boolean
   description?: boolean
   createdAt?: boolean
   status?: boolean
   createdById?: boolean
+  category?: boolean | Prisma.CategoryDefaultArgs<ExtArgs>
   createdBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   inventoryParcels?: boolean | Prisma.ParcelTemplate$inventoryParcelsArgs<ExtArgs>
   parcelItems?: boolean | Prisma.ParcelTemplate$parcelItemsArgs<ExtArgs>
@@ -1076,26 +1277,31 @@ export type ParcelTemplateSelect<ExtArgs extends runtime.Types.Extensions.Intern
 
 export type ParcelTemplateSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  categoryId?: boolean
   name?: boolean
   description?: boolean
   createdAt?: boolean
   status?: boolean
   createdById?: boolean
+  category?: boolean | Prisma.CategoryDefaultArgs<ExtArgs>
   createdBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["parcelTemplate"]>
 
 export type ParcelTemplateSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  categoryId?: boolean
   name?: boolean
   description?: boolean
   createdAt?: boolean
   status?: boolean
   createdById?: boolean
+  category?: boolean | Prisma.CategoryDefaultArgs<ExtArgs>
   createdBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["parcelTemplate"]>
 
 export type ParcelTemplateSelectScalar = {
   id?: boolean
+  categoryId?: boolean
   name?: boolean
   description?: boolean
   createdAt?: boolean
@@ -1103,8 +1309,9 @@ export type ParcelTemplateSelectScalar = {
   createdById?: boolean
 }
 
-export type ParcelTemplateOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "description" | "createdAt" | "status" | "createdById", ExtArgs["result"]["parcelTemplate"]>
+export type ParcelTemplateOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "categoryId" | "name" | "description" | "createdAt" | "status" | "createdById", ExtArgs["result"]["parcelTemplate"]>
 export type ParcelTemplateInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  category?: boolean | Prisma.CategoryDefaultArgs<ExtArgs>
   createdBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   inventoryParcels?: boolean | Prisma.ParcelTemplate$inventoryParcelsArgs<ExtArgs>
   parcelItems?: boolean | Prisma.ParcelTemplate$parcelItemsArgs<ExtArgs>
@@ -1114,15 +1321,18 @@ export type ParcelTemplateInclude<ExtArgs extends runtime.Types.Extensions.Inter
   _count?: boolean | Prisma.ParcelTemplateCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type ParcelTemplateIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  category?: boolean | Prisma.CategoryDefaultArgs<ExtArgs>
   createdBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }
 export type ParcelTemplateIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  category?: boolean | Prisma.CategoryDefaultArgs<ExtArgs>
   createdBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }
 
 export type $ParcelTemplatePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "ParcelTemplate"
   objects: {
+    category: Prisma.$CategoryPayload<ExtArgs>
     createdBy: Prisma.$UserPayload<ExtArgs>
     inventoryParcels: Prisma.$InventoryParcelPayload<ExtArgs>[]
     parcelItems: Prisma.$ParcelItemPayload<ExtArgs>[]
@@ -1132,6 +1342,7 @@ export type $ParcelTemplatePayload<ExtArgs extends runtime.Types.Extensions.Inte
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: bigint
+    categoryId: bigint
     name: string
     description: string | null
     createdAt: Date
@@ -1531,6 +1742,7 @@ readonly fields: ParcelTemplateFieldRefs;
  */
 export interface Prisma__ParcelTemplateClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
+  category<T extends Prisma.CategoryDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.CategoryDefaultArgs<ExtArgs>>): Prisma.Prisma__CategoryClient<runtime.Types.Result.GetResult<Prisma.$CategoryPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   createdBy<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   inventoryParcels<T extends Prisma.ParcelTemplate$inventoryParcelsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ParcelTemplate$inventoryParcelsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InventoryParcelPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   parcelItems<T extends Prisma.ParcelTemplate$parcelItemsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ParcelTemplate$parcelItemsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ParcelItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -1567,6 +1779,7 @@ export interface Prisma__ParcelTemplateClient<T, Null = never, ExtArgs extends r
  */
 export interface ParcelTemplateFieldRefs {
   readonly id: Prisma.FieldRef<"ParcelTemplate", 'BigInt'>
+  readonly categoryId: Prisma.FieldRef<"ParcelTemplate", 'BigInt'>
   readonly name: Prisma.FieldRef<"ParcelTemplate", 'String'>
   readonly description: Prisma.FieldRef<"ParcelTemplate", 'String'>
   readonly createdAt: Prisma.FieldRef<"ParcelTemplate", 'DateTime'>

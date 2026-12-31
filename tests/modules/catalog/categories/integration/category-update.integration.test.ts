@@ -27,7 +27,7 @@ describe("category updates", () => {
       .expect(403);
   });
 
-  it("rejects invalid update data", async () => {
+  it("rejects category names in updates", async () => {
     const category = await buildCategory();
     const response = await request(app)
       .patch(`/api/categories/${category.id}`)
@@ -58,30 +58,6 @@ describe("category updates", () => {
     });
     expect(audit.oldValues).toMatchObject({ name: category.name, description: null });
     expect(audit.newValues).toMatchObject({ name: category.name, description: "Updated description" });
-  });
-
-  it("allows a category to retain its own name", async () => {
-    const category = await buildCategory();
-    const response = await request(app)
-      .patch(`/api/categories/${category.id}`)
-      .set("Authorization", await authAs(UserRole.ADMIN))
-      .send({ name: category.name })
-      .expect(200);
-    expect(response.body.data).toMatchObject({ id: category.id.toString(), name: category.name });
-  });
-
-  it("rejects renaming a category to another category's name", async () => {
-    const first = await buildCategory();
-    const second = await buildCategory();
-    const response = await request(app)
-      .patch(`/api/categories/${first.id}`)
-      .set("Authorization", await authAs(UserRole.ADMIN))
-      .send({ name: second.name })
-      .expect(409);
-    expect(response.body).toEqual({
-      success: false,
-      message: "A category with this name already exists",
-    });
   });
 
   it("returns 404 when updating a missing category", async () => {

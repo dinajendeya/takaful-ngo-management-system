@@ -1,10 +1,10 @@
-# Project — Functional Requirements
+# Project - Functional Requirements
 
-**Module:** `src/modules/project/`
-**Submodules:** `projects`, `monetary-aids`, `parcel-aids`, `project-funds`, `expenses`
-**Endpoints covered:** 23 (see `docs/API-specification.md`)
-**Authorization reference:** `docs/authorization.md` §4.7
-**Stories:** 18 · **Scenarios:** 21 · **FRs:** 64
+**Module:** `src/modules/project/`  
+**Submodules:** `projects`, `monetary-aids`, `parcel-aids`, `project-funds`, `expenses`  
+**Endpoints covered:** 23 (see `docs/API-specification.md`)  
+**Authorization reference:** `docs/authorization.md` §4.7  
+**Stories:** 22 · **Scenarios:** 15 · **FRs:** 64
 
 ---
 
@@ -12,7 +12,7 @@
 
 ### Projects (`/api/projects`)
 
-#### US-PRJ-001 — Public user lists projects
+#### US-PRJ-001: Public user lists projects
 
 **As a** public client
 **I want** to list projects with search, status, and pagination
@@ -27,13 +27,13 @@
 - AC5: Given a `page` and `limit` in the query, when the client submits `GET /api/projects?page=2&limit=10`, then `data` contains the second page of up to 10 projects and `meta.page` is `2`.
 - AC6: Given a `limit` greater than 100, when the request is validated, then the response is `400` with a validation error on the `limit` field.
 
-**Traceability:** FR-PRJ-001, FR-PRJ-002
-**Endpoints:** `GET /api/projects`
+**Traceability:** FR-PRJ-001, FR-PRJ-002  
+**Endpoints:** `GET /api/projects`  
 **Tests:** `tests/modules/project/projects/list.test.ts`
 
 ---
 
-#### US-PRJ-002 — Public user reads a single project
+#### US-PRJ-002: Public user reads a single project
 
 **As a** public client
 **I want** to read a single project
@@ -45,13 +45,13 @@
 - AC2: Given a `{projectId}` that does not correspond to any project, when the request is processed, then the response is `404` with the message `Project not found`.
 - AC3: Given a `{projectId}` that is not a positive integer string, when the request is validated, then the response is `400` with a validation error on the `id` parameter.
 
-**Traceability:** FR-PRJ-003
-**Endpoints:** `GET /api/projects/{projectId}`
+**Traceability:** FR-PRJ-003  
+**Endpoints:** `GET /api/projects/{projectId}`  
 **Tests:** `tests/modules/project/projects/get.test.ts`
 
 ---
 
-#### US-PRJ-003 — Admin or branch manager creates a project
+#### US-PRJ-003: Admin or branch manager creates a project
 
 **As an** `ADMIN` or `BRANCH_MANAGER` user
 **I want** to create a project
@@ -69,11 +69,11 @@
 - AC8: Given a non-`ADMIN`, non-`BRANCH_MANAGER` authenticated staff user, when the user submits `POST /api/projects`, then the response is `403`.
 - AC9: Given a request without a valid access token, when the request is processed, then the response is `401`.
 
-**Traceability:** FR-PRJ-004, FR-PRJ-005, FR-PRJ-006, FR-PRJ-007, FR-PRJ-008
-**Endpoints:** `POST /api/projects`
+**Traceability:** FR-PRJ-004, FR-PRJ-005, FR-PRJ-006, FR-PRJ-007, FR-PRJ-008  
+**Endpoints:** `POST /api/projects`  
 **Tests:** `tests/modules/project/projects/create.test.ts`
 
-##### Scenario S-PRJ-001 — Creating a project with a duplicate name is refused
+##### Scenario S-PRJ-001: Creating a project with a duplicate name is refused
 
 **Given** an authenticated `ADMIN` user
 **And** a project already exists with `name = "Ramadan Relief 2026"`
@@ -82,10 +82,10 @@
 **And** no project is created
 **And** no audit row is written
 
-**Traceability:** FR-PRJ-006
+**Traceability:** FR-PRJ-006  
 **Tests:** `tests/modules/project/projects/create-duplicate-name.test.ts`
 
-##### Scenario S-PRJ-002 — Assigning a non-project-manager user is refused
+##### Scenario S-PRJ-002: Assigning a non-project-manager user is refused
 
 **Given** an authenticated `ADMIN` user
 **And** a user whose role is `FIELD_RESEARCHER`
@@ -94,10 +94,10 @@
 **And** no project is created
 **And** no audit row is written
 
-**Traceability:** FR-PRJ-007
+**Traceability:** FR-PRJ-007  
 **Tests:** `tests/modules/project/projects/create-invalid-manager-role.test.ts`
 
-##### Scenario S-PRJ-003 — Assigning an inactive project manager is refused
+##### Scenario S-PRJ-003: Assigning an inactive project manager is refused
 
 **Given** an authenticated `ADMIN` user
 **And** a user whose role is `PROJECT_MANAGER` and `isActive = false`
@@ -106,12 +106,12 @@
 **And** no project is created
 **And** no audit row is written
 
-**Traceability:** FR-PRJ-008
+**Traceability:** FR-PRJ-008  
 **Tests:** `tests/modules/project/projects/create-inactive-manager.test.ts`
 
 ---
 
-#### US-PRJ-004 — Admin or branch manager updates a project
+#### US-PRJ-004: Admin or branch manager updates a project
 
 **As an** `ADMIN` or `BRANCH_MANAGER` user
 **I want** to update a project's name, description, dates, status, or project manager
@@ -133,13 +133,13 @@
 - AC12: Given a non-`ADMIN`, non-`BRANCH_MANAGER` authenticated staff user, when the user submits `PATCH /api/projects/{projectId}`, then the response is `403`.
 - AC13: Given a request without a valid access token, when the request is processed, then the response is `401`.
 
-**Traceability:** FR-PRJ-009, FR-PRJ-010, FR-PRJ-011
-**Endpoints:** `PATCH /api/projects/{projectId}`
+**Traceability:** FR-PRJ-009, FR-PRJ-010, FR-PRJ-011  
+**Endpoints:** `PATCH /api/projects/{projectId}`  
 **Tests:** `tests/modules/project/projects/update.test.ts`
 
 ---
 
-#### US-PRJ-005 — Admin cancels a project
+#### US-PRJ-005: Admin cancels a project
 
 **As an** `ADMIN` user
 **I want** to cancel a project
@@ -154,15 +154,15 @@
 - AC5: Given a non-`ADMIN` authenticated staff user, when the user submits `PATCH /api/projects/{projectId}/cancel`, then the response is `403`.
 - AC6: Given a request without a valid access token, when the request is processed, then the response is `401`.
 
-**Traceability:** FR-PRJ-012, FR-PRJ-013
-**Endpoints:** `PATCH /api/projects/{projectId}/cancel`
+**Traceability:** FR-PRJ-012, FR-PRJ-013  
+**Endpoints:** `PATCH /api/projects/{projectId}/cancel`  
 **Tests:** `tests/modules/project/projects/cancel.test.ts`
 
 ---
 
-### Project parcel aids (`/api/projects/{projectId}/parcel-aids` and `/api/projects/{projectId}/project-parcels`)
+### Project parcel aids (`/api/projects/{projectId}/parcel-aids`)
 
-#### US-PRJ-006 — Staff user lists project parcel aids
+#### US-PRJ-006: Staff user lists project parcel aids
 
 **As an** `ADMIN`, `BRANCH_MANAGER`, `DISTRIBUTOR`, `INVENTORY_MANAGER`, or `PROJECT_MANAGER` user
 **I want** to list the parcel aids for a project
@@ -180,11 +180,11 @@
 - AC8: Given a non-`ADMIN`, non-`BRANCH_MANAGER`, non-`DISTRIBUTOR`, non-`INVENTORY_MANAGER`, non-`PROJECT_MANAGER` authenticated staff user, when the user submits `GET /api/projects/{projectId}/parcel-aids`, then the response is `403`.
 - AC9: Given a request without a valid access token, when the request is processed, then the response is `401`.
 
-**Traceability:** FR-PRJ-014, FR-PRJ-015, FR-PRJ-016
-**Endpoints:** `GET /api/projects/{projectId}/parcel-aids`, `GET /api/projects/{projectId}/project-parcels`
+**Traceability:** FR-PRJ-014, FR-PRJ-015, FR-PRJ-016  
+**Endpoints:** `GET /api/projects/{projectId}/parcel-aids`, `GET /api/projects/{projectId}/project-parcels`  
 **Tests:** `tests/modules/project/parcel-aids/list.test.ts`
 
-##### Scenario S-PRJ-004 — Branch manager lists project parcel aids and sees only their branch's inventory stock
+##### Scenario S-PRJ-004: Branch manager lists project parcel aids and sees only their branch's inventory stock
 
 **Given** an authenticated `BRANCH_MANAGER` whose `branchId` is `B1`
 **And** a project `PR1` with parcel aids whose inventories include `I1` (branch `B1`) and `I2` (branch `B2`)
@@ -193,12 +193,12 @@
 **And** the inventory stock information in the response is restricted to inventories in branch `B1` (`I1`)
 **And** `I2` does not appear in the inventory stock breakdown
 
-**Traceability:** FR-PRJ-016
+**Traceability:** FR-PRJ-016  
 **Tests:** `tests/modules/project/parcel-aids/list-branch-scoping.test.ts`
 
 ---
 
-#### US-PRJ-007 — Staff user reads a single project parcel aid
+#### US-PRJ-007: Staff user reads a single project parcel aid
 
 **As an** `ADMIN`, `BRANCH_MANAGER`, `DISTRIBUTOR`, `INVENTORY_MANAGER`, or `PROJECT_MANAGER` user
 **I want** to read a single project parcel aid
@@ -215,13 +215,13 @@
 - AC7: Given a non-`ADMIN`, non-`BRANCH_MANAGER`, non-`DISTRIBUTOR`, non-`INVENTORY_MANAGER`, non-`PROJECT_MANAGER` authenticated staff user, when the user submits `GET /api/projects/{projectId}/parcel-aids/{aidId}`, then the response is `403`.
 - AC8: Given a request without a valid access token, when the request is processed, then the response is `401`.
 
-**Traceability:** FR-PRJ-017, FR-PRJ-018
-**Endpoints:** `GET /api/projects/{projectId}/parcel-aids/{aidId}`
+**Traceability:** FR-PRJ-017, FR-PRJ-018  
+**Endpoints:** `GET /api/projects/{projectId}/parcel-aids/{aidId}`  
 **Tests:** `tests/modules/project/parcel-aids/get.test.ts`
 
 ---
 
-#### US-PRJ-008 — Admin or inventory manager creates a project parcel aid
+#### US-PRJ-008: Admin or inventory manager creates a project parcel aid
 
 **As an** `ADMIN` or `INVENTORY_MANAGER` user
 **I want** to create a parcel aid target for a project
@@ -229,22 +229,22 @@
 
 **Acceptance criteria**
 
-- AC1: Given an authenticated `ADMIN` or `INVENTORY_MANAGER` user and a valid payload (`parcelTemplateId`, `targetQuantity` of at least 0), when the user submits `POST /api/projects/{projectId}/parcel-aids`, then the response is `201` with the created parcel aid whose `status = PENDING`.
+- AC1: Given an authenticated `ADMIN` or `INVENTORY_MANAGER` user and a valid payload (`parcelTemplateId`, `targetQuantity` of at least 1), when the user submits `POST /api/projects/{projectId}/parcel-aids`, then the response is `201` with the created parcel aid whose `status = PENDING`.
 - AC2: Given a successful creation, when the response is returned, then an audit row with `action = CREATE`, `entityType = PROJECT_PARCEL_AID`, and `projectId` set to the project's id is written in the same transaction.
 - AC3: Given a `{projectId}` whose project `status` is not `ACTIVE`, when the request is processed, then the response is `400` with the message `Only active projects can have parcel aids created` and no aid is created.
 - AC4: Given a `parcelTemplateId` that does not correspond to any parcel template, when the request is processed, then the response is `404` with the message `Parcel template not found`.
 - AC5: Given a `(projectId, parcelTemplateId)` pair that already has an aid row, when the request is processed, then the response is `409` with the message `This parcel template already has an aid target for the project` and no aid is created.
-- AC6: Given a `targetQuantity` that is not a non-negative integer, when the request is validated, then the response is `400` with a validation error on the `targetQuantity` field.
+- AC6: Given a `targetQuantity` that is not a positive integer, when the request is validated, then the response is `400` with a validation error on the `targetQuantity` field.
 - AC7: Given a `parcelTemplateId` that is not a positive integer string, when the request is validated, then the response is `400` with a validation error on the `parcelTemplateId` field.
 - AC8: Given a `{projectId}` that does not correspond to any project, when the request is processed, then the response is `404` with the message `Project not found`.
 - AC9: Given a non-`ADMIN`, non-`INVENTORY_MANAGER` authenticated staff user, when the user submits `POST /api/projects/{projectId}/parcel-aids`, then the response is `403`.
 - AC10: Given a request without a valid access token, when the request is processed, then the response is `401`.
 
-**Traceability:** FR-PRJ-019, FR-PRJ-020, FR-PRJ-021, FR-PRJ-022
-**Endpoints:** `POST /api/projects/{projectId}/parcel-aids`
+**Traceability:** FR-PRJ-019, FR-PRJ-020, FR-PRJ-021, FR-PRJ-022  
+**Endpoints:** `POST /api/projects/{projectId}/parcel-aids`  
 **Tests:** `tests/modules/project/parcel-aids/create.test.ts`
 
-##### Scenario S-PRJ-005 — Creating a parcel aid on a non-active project is refused
+##### Scenario S-PRJ-005: Creating a parcel aid on a non-active project is refused
 
 **Given** an authenticated `ADMIN` user
 **And** a project `PR1` whose `status = DRAFT`
@@ -253,10 +253,10 @@
 **And** no parcel aid is created
 **And** no audit row is written
 
-**Traceability:** FR-PRJ-021
+**Traceability:** FR-PRJ-021  
 **Tests:** `tests/modules/project/parcel-aids/create-non-active-project.test.ts`
 
-##### Scenario S-PRJ-006 — Creating a duplicate parcel aid for the same template is refused
+##### Scenario S-PRJ-006: Creating a duplicate parcel aid for the same template is refused
 
 **Given** an authenticated `ADMIN` user
 **And** a project `PR1` that already has a parcel aid for parcel template `P1`
@@ -265,12 +265,12 @@
 **And** no parcel aid is created
 **And** no audit row is written
 
-**Traceability:** FR-PRJ-022
+**Traceability:** FR-PRJ-022  
 **Tests:** `tests/modules/project/parcel-aids/create-duplicate.test.ts`
 
 ---
 
-#### US-PRJ-009 — Admin or inventory manager updates a project parcel aid
+#### US-PRJ-009: Admin or inventory manager updates a project parcel aid
 
 **As an** `ADMIN` or `INVENTORY_MANAGER` user
 **I want** to update a project parcel aid's template or target quantity
@@ -289,13 +289,13 @@
 - AC9: Given a non-`ADMIN`, non-`INVENTORY_MANAGER` authenticated staff user, when the user submits `PATCH /api/projects/{projectId}/parcel-aids/{aidId}`, then the response is `403`.
 - AC10: Given a request without a valid access token, when the request is processed, then the response is `401`.
 
-**Traceability:** FR-PRJ-023, FR-PRJ-024, FR-PRJ-025
-**Endpoints:** `PATCH /api/projects/{projectId}/parcel-aids/{aidId}`
+**Traceability:** FR-PRJ-023, FR-PRJ-024, FR-PRJ-025  
+**Endpoints:** `PATCH /api/projects/{projectId}/parcel-aids/{aidId}`  
 **Tests:** `tests/modules/project/parcel-aids/update.test.ts`
 
 ---
 
-#### US-PRJ-010 — Admin or inventory manager cancels a project parcel aid
+#### US-PRJ-010 - Admin or inventory manager cancels a project parcel aid
 
 **As an** `ADMIN` or `INVENTORY_MANAGER` user
 **I want** to cancel a project parcel aid
@@ -310,13 +310,13 @@
 - AC5: Given a non-`ADMIN`, non-`INVENTORY_MANAGER` authenticated staff user, when the user submits `PATCH /api/projects/{projectId}/parcel-aids/{aidId}/cancel`, then the response is `403`.
 - AC6: Given a request without a valid access token, when the request is processed, then the response is `401`.
 
-**Traceability:** FR-PRJ-026, FR-PRJ-027
-**Endpoints:** `PATCH /api/projects/{projectId}/parcel-aids/{aidId}/cancel`
+**Traceability:** FR-PRJ-026, FR-PRJ-027  
+**Endpoints:** `PATCH /api/projects/{projectId}/parcel-aids/{aidId}/cancel`  
 **Tests:** `tests/modules/project/parcel-aids/cancel.test.ts`
 
 ---
 
-#### US-PRJ-011 — Admin or inventory manager cancels a project parcel target
+#### US-PRJ-011 - Admin or inventory manager cancels a project parcel target
 
 **As an** `ADMIN` or `INVENTORY_MANAGER` user
 **I want** to cancel a project parcel target identified by template
@@ -331,13 +331,13 @@
 - AC5: Given a non-`ADMIN`, non-`INVENTORY_MANAGER` authenticated staff user, when the user submits `PATCH /api/projects/{projectId}/parcels/{parcelTemplateId}/cancel`, then the response is `403`.
 - AC6: Given a request without a valid access token, when the request is processed, then the response is `401`.
 
-**Traceability:** FR-PRJ-028
-**Endpoints:** `PATCH /api/projects/{projectId}/parcels/{parcelTemplateId}/cancel`
+**Traceability:** FR-PRJ-028  
+**Endpoints:** `PATCH /api/projects/{projectId}/parcels/{parcelTemplateId}/cancel`  
 **Tests:** `tests/modules/project/parcel-aids/cancel-parcel.test.ts`
 
 ---
 
-#### US-PRJ-012 — Staff user reads a single project parcel target by template
+#### US-PRJ-012: Staff user reads a single project parcel target by template
 
 **As an** `ADMIN`, `BRANCH_MANAGER`, `DISTRIBUTOR`, `INVENTORY_MANAGER`, or `PROJECT_MANAGER` user
 **I want** to read a project parcel target by template
@@ -353,15 +353,15 @@
 - AC6: Given a non-`ADMIN`, non-`BRANCH_MANAGER`, non-`DISTRIBUTOR`, non-`INVENTORY_MANAGER`, non-`PROJECT_MANAGER` authenticated staff user, when the user submits `GET /api/projects/{projectId}/parcels/{parcelTemplateId}`, then the response is `403`.
 - AC7: Given a request without a valid access token, when the request is processed, then the response is `401`.
 
-**Traceability:** FR-PRJ-029
-**Endpoints:** `GET /api/projects/{projectId}/parcels/{parcelTemplateId}`
+**Traceability:** FR-PRJ-029  
+**Endpoints:** `GET /api/projects/{projectId}/parcels/{parcelTemplateId}`  
 **Tests:** `tests/modules/project/parcel-aids/get-parcel.test.ts`
 
 ---
 
 ### Project monetary aids (`/api/projects/{projectId}/monetary-aids`)
 
-#### US-PRJ-013 — Admin or finance manager creates a project monetary aid
+#### US-PRJ-013: Admin or finance manager creates a project monetary aid
 
 **As an** `ADMIN` or `FINANCE_MANAGER` user
 **I want** to create a monetary aid target for a project
@@ -379,11 +379,11 @@
 - AC8: Given a non-`ADMIN`, non-`FINANCE_MANAGER` authenticated staff user, when the user submits `POST /api/projects/{projectId}/monetary-aids`, then the response is `403`.
 - AC9: Given a request without a valid access token, when the request is processed, then the response is `401`.
 
-**Traceability:** FR-PRJ-030, FR-PRJ-031, FR-PRJ-032, FR-PRJ-033
-**Endpoints:** `POST /api/projects/{projectId}/monetary-aids`
+**Traceability:** FR-PRJ-030, FR-PRJ-031, FR-PRJ-032, FR-PRJ-033  
+**Endpoints:** `POST /api/projects/{projectId}/monetary-aids`  
 **Tests:** `tests/modules/project/monetary-aids/create.test.ts`
 
-##### Scenario S-PRJ-007 — Creating a monetary aid on a non-active project is refused
+##### Scenario S-PRJ-007: Creating a monetary aid on a non-active project is refused
 
 **Given** an authenticated `ADMIN` user
 **And** a project `PR1` whose `status = COMPLETED`
@@ -392,10 +392,10 @@
 **And** no aid is created
 **And** no audit row is written
 
-**Traceability:** FR-PRJ-032
+**Traceability:** FR-PRJ-032  
 **Tests:** `tests/modules/project/monetary-aids/create-non-active-project.test.ts`
 
-##### Scenario S-PRJ-008 — Creating a monetary aid with a fund from another project is refused
+##### Scenario S-PRJ-008: Creating a monetary aid with a fund from another project is refused
 
 **Given** an authenticated `ADMIN` user
 **And** a project `PR1`
@@ -405,12 +405,12 @@
 **And** no aid is created
 **And** no audit row is written
 
-**Traceability:** FR-PRJ-033
+**Traceability:** FR-PRJ-033  
 **Tests:** `tests/modules/project/monetary-aids/create-fund-wrong-project.test.ts`
 
 ---
 
-#### US-PRJ-014 — Staff user lists project monetary aids
+#### US-PRJ-014: Staff user lists project monetary aids
 
 **As an** `ADMIN`, `FINANCE_MANAGER`, `BRANCH_MANAGER`, `DISTRIBUTOR`, or `PROJECT_MANAGER` user
 **I want** to list the monetary aids for a project with their fund and account balances
@@ -426,13 +426,13 @@
 - AC6: Given a non-`ADMIN`, non-`FINANCE_MANAGER`, non-`BRANCH_MANAGER`, non-`DISTRIBUTOR`, non-`PROJECT_MANAGER` authenticated staff user, when the user submits `GET /api/projects/{projectId}/monetary-aids`, then the response is `403`.
 - AC7: Given a request without a valid access token, when the request is processed, then the response is `401`.
 
-**Traceability:** FR-PRJ-034, FR-PRJ-035
-**Endpoints:** `GET /api/projects/{projectId}/monetary-aids`
+**Traceability:** FR-PRJ-034, FR-PRJ-035  
+**Endpoints:** `GET /api/projects/{projectId}/monetary-aids`  
 **Tests:** `tests/modules/project/monetary-aids/list.test.ts`
 
 ---
 
-#### US-PRJ-015 — Staff user reads a single project monetary aid
+#### US-PRJ-015: Staff user reads a single project monetary aid
 
 **As an** `ADMIN`, `FINANCE_MANAGER`, `BRANCH_MANAGER`, `DISTRIBUTOR`, or `PROJECT_MANAGER` user
 **I want** to read a single project monetary aid
@@ -447,13 +447,13 @@
 - AC5: Given a non-`ADMIN`, non-`FINANCE_MANAGER`, non-`BRANCH_MANAGER`, non-`DISTRIBUTOR`, non-`PROJECT_MANAGER` authenticated staff user, when the user submits `GET /api/projects/{projectId}/monetary-aids/{aidId}`, then the response is `403`.
 - AC6: Given a request without a valid access token, when the request is processed, then the response is `401`.
 
-**Traceability:** FR-PRJ-036
-**Endpoints:** `GET /api/projects/{projectId}/monetary-aids/{aidId}`
+**Traceability:** FR-PRJ-036  
+**Endpoints:** `GET /api/projects/{projectId}/monetary-aids/{aidId}`  
 **Tests:** `tests/modules/project/monetary-aids/get.test.ts`
 
 ---
 
-#### US-PRJ-016 — Admin or finance manager updates a project monetary aid
+#### US-PRJ-016: Admin or finance manager updates a project monetary aid
 
 **As an** `ADMIN` or `FINANCE_MANAGER` user
 **I want** to update a project monetary aid
@@ -479,7 +479,7 @@
 **Endpoints:** `PATCH /api/projects/{projectId}/monetary-aids/{aidId}`
 **Tests:** `tests/modules/project/monetary-aids/update.test.ts`
 
-##### Scenario S-PRJ-009 — Updating a monetary aid after it has been distributed is refused
+##### Scenario S-PRJ-009: Updating a monetary aid after it has been distributed is refused
 
 **Given** an authenticated `ADMIN` user
 **And** a project monetary aid that has at least one row in `family_received_monetaries`
@@ -488,12 +488,12 @@
 **And** the aid is unchanged
 **And** no audit row is written
 
-**Traceability:** FR-PRJ-039
+**Traceability:** FR-PRJ-039  
 **Tests:** `tests/modules/project/monetary-aids/update-after-distribution.test.ts`
 
 ---
 
-#### US-PRJ-017 — Admin or finance manager cancels a project monetary aid
+#### US-PRJ-017: Admin or finance manager cancels a project monetary aid
 
 **As an** `ADMIN` or `FINANCE_MANAGER` user
 **I want** to cancel a project monetary aid
@@ -510,15 +510,15 @@
 - AC7: Given a non-`ADMIN`, non-`FINANCE_MANAGER` authenticated staff user, when the user submits `PATCH /api/projects/{projectId}/monetary-aids/{aidId}/cancel`, then the response is `403`.
 - AC8: Given a request without a valid access token, when the request is processed, then the response is `401`.
 
-**Traceability:** FR-PRJ-040, FR-PRJ-041
-**Endpoints:** `PATCH /api/projects/{projectId}/monetary-aids/{aidId}/cancel`
+**Traceability:** FR-PRJ-040, FR-PRJ-041  
+**Endpoints:** `PATCH /api/projects/{projectId}/monetary-aids/{aidId}/cancel`  
 **Tests:** `tests/modules/project/monetary-aids/cancel.test.ts`
 
 ---
 
 ### Project funds (`/api/project-funds`)
 
-#### US-PRJ-018 — Staff user lists project funds with calculated amounts
+#### US-PRJ-018: Staff user lists project funds with calculated amounts
 
 **As an** `ADMIN`, `FINANCE_MANAGER`, or `PROJECT_MANAGER` user
 **I want** to list project funds with their allocated balance, total received, and total spent
@@ -537,11 +537,11 @@
 - AC9: Given a non-`ADMIN`, non-`FINANCE_MANAGER`, non-`PROJECT_MANAGER` authenticated staff user, when the user submits `GET /api/project-funds`, then the response is `403`.
 - AC10: Given a request without a valid access token, when the request is processed, then the response is `401`.
 
-**Traceability:** FR-PRJ-042, FR-PRJ-043, FR-PRJ-044
-**Endpoints:** `GET /api/project-funds`
+**Traceability:** FR-PRJ-042, FR-PRJ-043, FR-PRJ-044  
+**Endpoints:** `GET /api/project-funds`  
 **Tests:** `tests/modules/project/project-funds/list.test.ts`
 
-##### Scenario S-PRJ-010 — Project manager lists funds and sees only their assigned projects
+##### Scenario S-PRJ-010: Project manager lists funds and sees only their assigned projects
 
 **Given** an authenticated `PROJECT_MANAGER` whose `id` is `U1`
 **And** project `PR1` has `projectManagerId = U1` and fund `F1`
@@ -551,12 +551,12 @@
 **And** `data` contains `F1` and does not contain `F2`
 **And** `meta.total` reflects only funds for projects assigned to `U1`
 
-**Traceability:** FR-PRJ-044
+**Traceability:** FR-PRJ-044  
 **Tests:** `tests/modules/project/project-funds/list-project-manager-scoping.test.ts`
 
 ---
 
-#### US-PRJ-019 — Staff user reads a single project fund with calculated amounts
+#### US-PRJ-019: Staff user reads a single project fund with calculated amounts
 
 **As an** `ADMIN`, `FINANCE_MANAGER`, or `PROJECT_MANAGER` user
 **I want** to read a single project fund with its calculated amounts
@@ -572,15 +572,15 @@
 - AC6: Given a non-`ADMIN`, non-`FINANCE_MANAGER`, non-`PROJECT_MANAGER` authenticated staff user, when the user submits `GET /api/project-funds/{fundId}`, then the response is `403`.
 - AC7: Given a request without a valid access token, when the request is processed, then the response is `401`.
 
-**Traceability:** FR-PRJ-045, FR-PRJ-046
-**Endpoints:** `GET /api/project-funds/{fundId}`
+**Traceability:** FR-PRJ-045, FR-PRJ-046  
+**Endpoints:** `GET /api/project-funds/{fundId}`  
 **Tests:** `tests/modules/project/project-funds/get.test.ts`
 
 ---
 
 ### Project expenses (`/api/project-expenses`)
 
-#### US-PRJ-020 — Staff user lists project expenses with filters
+#### US-PRJ-020: Staff user lists project expenses with filters
 
 **As an** `ADMIN`, `FINANCE_MANAGER`, or `PROJECT_MANAGER` user
 **I want** to list project expenses with filters and pagination
@@ -601,13 +601,13 @@
 - AC11: Given a non-`ADMIN`, non-`FINANCE_MANAGER`, non-`PROJECT_MANAGER` authenticated staff user, when the user submits `GET /api/project-expenses`, then the response is `403`.
 - AC12: Given a request without a valid access token, when the request is processed, then the response is `401`.
 
-**Traceability:** FR-PRJ-047, FR-PRJ-048
-**Endpoints:** `GET /api/project-expenses`
+**Traceability:** FR-PRJ-047, FR-PRJ-048  
+**Endpoints:** `GET /api/project-expenses`  
 **Tests:** `tests/modules/project/expenses/list.test.ts`
 
 ---
 
-#### US-PRJ-021 — Staff user reads a single project expense
+#### US-PRJ-021: Staff user reads a single project expense
 
 **As an** `ADMIN`, `FINANCE_MANAGER`, or `PROJECT_MANAGER` user
 **I want** to read a single project expense
@@ -629,7 +629,7 @@
 
 ---
 
-#### US-PRJ-022 — Staff user creates a project expense
+#### US-PRJ-022: Staff user creates a project expense
 
 **As an** `ADMIN`, `FINANCE_MANAGER`, or `PROJECT_MANAGER` user
 **I want** to record a project expense
@@ -650,11 +650,11 @@
 - AC11: Given a non-`ADMIN`, non-`FINANCE_MANAGER`, non-`PROJECT_MANAGER` authenticated staff user, when the user submits `POST /api/project-expenses`, then the response is `403`.
 - AC12: Given a request without a valid access token, when the request is processed, then the response is `401`.
 
-**Traceability:** FR-PRJ-051, FR-PRJ-052, FR-PRJ-053, FR-PRJ-054, FR-PRJ-055, FR-PRJ-056
-**Endpoints:** `POST /api/project-expenses`
+**Traceability:** FR-PRJ-051, FR-PRJ-052, FR-PRJ-053, FR-PRJ-054, FR-PRJ-055, FR-PRJ-056  
+**Endpoints:** `POST /api/project-expenses`  
 **Tests:** `tests/modules/project/expenses/create.test.ts`
 
-##### Scenario S-PRJ-011 — Recording a volunteer-category expense without a volunteer is refused
+##### Scenario S-PRJ-011: Recording a volunteer-category expense without a volunteer is refused
 
 **Given** an authenticated `ADMIN` user
 **When** the user submits `POST /api/project-expenses` with `category = VOLUNTEERS` and no `volunteerId`
@@ -663,10 +663,10 @@
 **And** no financial transaction is created
 **And** no audit row is written
 
-**Traceability:** FR-PRJ-053
+**Traceability:** FR-PRJ-053  
 **Tests:** `tests/modules/project/expenses/create-volunteer-without-volunteer.test.ts`
 
-##### Scenario S-PRJ-012 — Recording a project expense on a non-active project is refused
+##### Scenario S-PRJ-012: Recording a project expense on a non-active project is refused
 
 **Given** an authenticated `ADMIN` user
 **And** a project `PR1` whose `status = COMPLETED`
@@ -677,10 +677,10 @@
 **And** no financial transaction is created
 **And** no balances are changed
 
-**Traceability:** FR-PRJ-055
+**Traceability:** FR-PRJ-055  
 **Tests:** `tests/modules/project/expenses/create-non-active-project.test.ts`
 
-##### Scenario S-PRJ-013 — Recording a project expense with insufficient fund balance is refused
+##### Scenario S-PRJ-013: Recording a project expense with insufficient fund balance is refused
 
 **Given** an authenticated `ADMIN` user
 **And** a project fund `F1` with `allocatedBalance = 100 USD`
@@ -692,10 +692,10 @@
 **And** no expense is created
 **And** no financial transaction is created
 
-**Traceability:** FR-PRJ-056
+**Traceability:** FR-PRJ-056  
 **Tests:** `tests/modules/project/expenses/create-insufficient-fund.test.ts`
 
-##### Scenario S-PRJ-014 — Recording a project expense with insufficient bank balance is refused
+##### Scenario S-PRJ-014: Recording a project expense with insufficient bank balance is refused
 
 **Given** an authenticated `ADMIN` user
 **And** a project fund `F1` with `allocatedBalance = 500 USD`
@@ -707,10 +707,10 @@
 **And** no expense is created
 **And** no financial transaction is created
 
-**Traceability:** FR-PRJ-056
+**Traceability:** FR-PRJ-056  
 **Tests:** `tests/modules/project/expenses/create-insufficient-bank.test.ts`
 
-##### Scenario S-PRJ-015 — Recording a project expense locks the fund, project, and account rows before posting
+##### Scenario S-PRJ-015: Recording a project expense locks the fund, project, and account rows before posting
 
 **Given** an authenticated `ADMIN` user
 **And** a project fund `F1` with `allocatedBalance = 500 USD`
@@ -722,7 +722,7 @@
 **And** a `PROJECT_EXPENSE` financial transaction is created with `sourceAccountId = A1`, `projectFundId = F1`, `projectExpenseId = expense.id`, `currency = A1.currency`, and `amount = 200`
 **And** an audit row with `action = PROCESS`, `entityType = PROJECT_EXPENSE`, and `projectId` set to `F1.projectId` is written with `oldValues` and `newValues` capturing the balances before and after
 
-**Traceability:** FR-PRJ-051, FR-PRJ-052, FR-PRJ-054
+**Traceability:** FR-PRJ-051, FR-PRJ-052, FR-PRJ-054  
 **Tests:** `tests/modules/project/expenses/create-locking.test.ts`
 
 ---

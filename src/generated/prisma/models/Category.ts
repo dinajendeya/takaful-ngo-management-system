@@ -225,6 +225,7 @@ export type CategoryWhereInput = {
   updatedAt?: Prisma.DateTimeFilter<"Category"> | Date | string
   deletedAt?: Prisma.DateTimeNullableFilter<"Category"> | Date | string | null
   items?: Prisma.ItemListRelationFilter
+  parcelTemplates?: Prisma.ParcelTemplateListRelationFilter
 }
 
 export type CategoryOrderByWithRelationInput = {
@@ -235,6 +236,7 @@ export type CategoryOrderByWithRelationInput = {
   updatedAt?: Prisma.SortOrder
   deletedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   items?: Prisma.ItemOrderByRelationAggregateInput
+  parcelTemplates?: Prisma.ParcelTemplateOrderByRelationAggregateInput
 }
 
 export type CategoryWhereUniqueInput = Prisma.AtLeast<{
@@ -248,6 +250,7 @@ export type CategoryWhereUniqueInput = Prisma.AtLeast<{
   updatedAt?: Prisma.DateTimeFilter<"Category"> | Date | string
   deletedAt?: Prisma.DateTimeNullableFilter<"Category"> | Date | string | null
   items?: Prisma.ItemListRelationFilter
+  parcelTemplates?: Prisma.ParcelTemplateListRelationFilter
 }, "id" | "name">
 
 export type CategoryOrderByWithAggregationInput = {
@@ -284,6 +287,7 @@ export type CategoryCreateInput = {
   updatedAt?: Date | string
   deletedAt?: Date | string | null
   items?: Prisma.ItemCreateNestedManyWithoutCategoryInput
+  parcelTemplates?: Prisma.ParcelTemplateCreateNestedManyWithoutCategoryInput
 }
 
 export type CategoryUncheckedCreateInput = {
@@ -294,6 +298,7 @@ export type CategoryUncheckedCreateInput = {
   updatedAt?: Date | string
   deletedAt?: Date | string | null
   items?: Prisma.ItemUncheckedCreateNestedManyWithoutCategoryInput
+  parcelTemplates?: Prisma.ParcelTemplateUncheckedCreateNestedManyWithoutCategoryInput
 }
 
 export type CategoryUpdateInput = {
@@ -304,6 +309,7 @@ export type CategoryUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   items?: Prisma.ItemUpdateManyWithoutCategoryNestedInput
+  parcelTemplates?: Prisma.ParcelTemplateUpdateManyWithoutCategoryNestedInput
 }
 
 export type CategoryUncheckedUpdateInput = {
@@ -314,6 +320,7 @@ export type CategoryUncheckedUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   items?: Prisma.ItemUncheckedUpdateManyWithoutCategoryNestedInput
+  parcelTemplates?: Prisma.ParcelTemplateUncheckedUpdateManyWithoutCategoryNestedInput
 }
 
 export type CategoryCreateManyInput = {
@@ -401,6 +408,20 @@ export type CategoryUpdateOneRequiredWithoutItemsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.CategoryUpdateToOneWithWhereWithoutItemsInput, Prisma.CategoryUpdateWithoutItemsInput>, Prisma.CategoryUncheckedUpdateWithoutItemsInput>
 }
 
+export type CategoryCreateNestedOneWithoutParcelTemplatesInput = {
+  create?: Prisma.XOR<Prisma.CategoryCreateWithoutParcelTemplatesInput, Prisma.CategoryUncheckedCreateWithoutParcelTemplatesInput>
+  connectOrCreate?: Prisma.CategoryCreateOrConnectWithoutParcelTemplatesInput
+  connect?: Prisma.CategoryWhereUniqueInput
+}
+
+export type CategoryUpdateOneRequiredWithoutParcelTemplatesNestedInput = {
+  create?: Prisma.XOR<Prisma.CategoryCreateWithoutParcelTemplatesInput, Prisma.CategoryUncheckedCreateWithoutParcelTemplatesInput>
+  connectOrCreate?: Prisma.CategoryCreateOrConnectWithoutParcelTemplatesInput
+  upsert?: Prisma.CategoryUpsertWithoutParcelTemplatesInput
+  connect?: Prisma.CategoryWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.CategoryUpdateToOneWithWhereWithoutParcelTemplatesInput, Prisma.CategoryUpdateWithoutParcelTemplatesInput>, Prisma.CategoryUncheckedUpdateWithoutParcelTemplatesInput>
+}
+
 export type CategoryCreateWithoutItemsInput = {
   id?: bigint | number
   name: $Enums.CategoryType
@@ -408,6 +429,7 @@ export type CategoryCreateWithoutItemsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   deletedAt?: Date | string | null
+  parcelTemplates?: Prisma.ParcelTemplateCreateNestedManyWithoutCategoryInput
 }
 
 export type CategoryUncheckedCreateWithoutItemsInput = {
@@ -417,6 +439,7 @@ export type CategoryUncheckedCreateWithoutItemsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   deletedAt?: Date | string | null
+  parcelTemplates?: Prisma.ParcelTemplateUncheckedCreateNestedManyWithoutCategoryInput
 }
 
 export type CategoryCreateOrConnectWithoutItemsInput = {
@@ -442,6 +465,7 @@ export type CategoryUpdateWithoutItemsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  parcelTemplates?: Prisma.ParcelTemplateUpdateManyWithoutCategoryNestedInput
 }
 
 export type CategoryUncheckedUpdateWithoutItemsInput = {
@@ -451,6 +475,63 @@ export type CategoryUncheckedUpdateWithoutItemsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  parcelTemplates?: Prisma.ParcelTemplateUncheckedUpdateManyWithoutCategoryNestedInput
+}
+
+export type CategoryCreateWithoutParcelTemplatesInput = {
+  id?: bigint | number
+  name: $Enums.CategoryType
+  description?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  deletedAt?: Date | string | null
+  items?: Prisma.ItemCreateNestedManyWithoutCategoryInput
+}
+
+export type CategoryUncheckedCreateWithoutParcelTemplatesInput = {
+  id?: bigint | number
+  name: $Enums.CategoryType
+  description?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  deletedAt?: Date | string | null
+  items?: Prisma.ItemUncheckedCreateNestedManyWithoutCategoryInput
+}
+
+export type CategoryCreateOrConnectWithoutParcelTemplatesInput = {
+  where: Prisma.CategoryWhereUniqueInput
+  create: Prisma.XOR<Prisma.CategoryCreateWithoutParcelTemplatesInput, Prisma.CategoryUncheckedCreateWithoutParcelTemplatesInput>
+}
+
+export type CategoryUpsertWithoutParcelTemplatesInput = {
+  update: Prisma.XOR<Prisma.CategoryUpdateWithoutParcelTemplatesInput, Prisma.CategoryUncheckedUpdateWithoutParcelTemplatesInput>
+  create: Prisma.XOR<Prisma.CategoryCreateWithoutParcelTemplatesInput, Prisma.CategoryUncheckedCreateWithoutParcelTemplatesInput>
+  where?: Prisma.CategoryWhereInput
+}
+
+export type CategoryUpdateToOneWithWhereWithoutParcelTemplatesInput = {
+  where?: Prisma.CategoryWhereInput
+  data: Prisma.XOR<Prisma.CategoryUpdateWithoutParcelTemplatesInput, Prisma.CategoryUncheckedUpdateWithoutParcelTemplatesInput>
+}
+
+export type CategoryUpdateWithoutParcelTemplatesInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  name?: Prisma.EnumCategoryTypeFieldUpdateOperationsInput | $Enums.CategoryType
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  items?: Prisma.ItemUpdateManyWithoutCategoryNestedInput
+}
+
+export type CategoryUncheckedUpdateWithoutParcelTemplatesInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  name?: Prisma.EnumCategoryTypeFieldUpdateOperationsInput | $Enums.CategoryType
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  items?: Prisma.ItemUncheckedUpdateManyWithoutCategoryNestedInput
 }
 
 
@@ -460,10 +541,12 @@ export type CategoryUncheckedUpdateWithoutItemsInput = {
 
 export type CategoryCountOutputType = {
   items: number
+  parcelTemplates: number
 }
 
 export type CategoryCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   items?: boolean | CategoryCountOutputTypeCountItemsArgs
+  parcelTemplates?: boolean | CategoryCountOutputTypeCountParcelTemplatesArgs
 }
 
 /**
@@ -483,6 +566,13 @@ export type CategoryCountOutputTypeCountItemsArgs<ExtArgs extends runtime.Types.
   where?: Prisma.ItemWhereInput
 }
 
+/**
+ * CategoryCountOutputType without action
+ */
+export type CategoryCountOutputTypeCountParcelTemplatesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ParcelTemplateWhereInput
+}
+
 
 export type CategorySelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -492,6 +582,7 @@ export type CategorySelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   updatedAt?: boolean
   deletedAt?: boolean
   items?: boolean | Prisma.Category$itemsArgs<ExtArgs>
+  parcelTemplates?: boolean | Prisma.Category$parcelTemplatesArgs<ExtArgs>
   _count?: boolean | Prisma.CategoryCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["category"]>
 
@@ -525,6 +616,7 @@ export type CategorySelectScalar = {
 export type CategoryOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "description" | "createdAt" | "updatedAt" | "deletedAt", ExtArgs["result"]["category"]>
 export type CategoryInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   items?: boolean | Prisma.Category$itemsArgs<ExtArgs>
+  parcelTemplates?: boolean | Prisma.Category$parcelTemplatesArgs<ExtArgs>
   _count?: boolean | Prisma.CategoryCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type CategoryIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -534,6 +626,7 @@ export type $CategoryPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
   name: "Category"
   objects: {
     items: Prisma.$ItemPayload<ExtArgs>[]
+    parcelTemplates: Prisma.$ParcelTemplatePayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: bigint
@@ -937,6 +1030,7 @@ readonly fields: CategoryFieldRefs;
 export interface Prisma__CategoryClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   items<T extends Prisma.Category$itemsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Category$itemsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  parcelTemplates<T extends Prisma.Category$parcelTemplatesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Category$parcelTemplatesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ParcelTemplatePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1386,6 +1480,30 @@ export type Category$itemsArgs<ExtArgs extends runtime.Types.Extensions.Internal
   take?: number
   skip?: number
   distinct?: Prisma.ItemScalarFieldEnum | Prisma.ItemScalarFieldEnum[]
+}
+
+/**
+ * Category.parcelTemplates
+ */
+export type Category$parcelTemplatesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ParcelTemplate
+   */
+  select?: Prisma.ParcelTemplateSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ParcelTemplate
+   */
+  omit?: Prisma.ParcelTemplateOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ParcelTemplateInclude<ExtArgs> | null
+  where?: Prisma.ParcelTemplateWhereInput
+  orderBy?: Prisma.ParcelTemplateOrderByWithRelationInput | Prisma.ParcelTemplateOrderByWithRelationInput[]
+  cursor?: Prisma.ParcelTemplateWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ParcelTemplateScalarFieldEnum | Prisma.ParcelTemplateScalarFieldEnum[]
 }
 
 /**

@@ -470,6 +470,20 @@ export type ProjectFundUpdateOneWithoutMonetaryAidsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.ProjectFundUpdateToOneWithWhereWithoutMonetaryAidsInput, Prisma.ProjectFundUpdateWithoutMonetaryAidsInput>, Prisma.ProjectFundUncheckedUpdateWithoutMonetaryAidsInput>
 }
 
+export type ProjectFundCreateNestedOneWithoutExpensesInput = {
+  create?: Prisma.XOR<Prisma.ProjectFundCreateWithoutExpensesInput, Prisma.ProjectFundUncheckedCreateWithoutExpensesInput>
+  connectOrCreate?: Prisma.ProjectFundCreateOrConnectWithoutExpensesInput
+  connect?: Prisma.ProjectFundWhereUniqueInput
+}
+
+export type ProjectFundUpdateOneRequiredWithoutExpensesNestedInput = {
+  create?: Prisma.XOR<Prisma.ProjectFundCreateWithoutExpensesInput, Prisma.ProjectFundUncheckedCreateWithoutExpensesInput>
+  connectOrCreate?: Prisma.ProjectFundCreateOrConnectWithoutExpensesInput
+  upsert?: Prisma.ProjectFundUpsertWithoutExpensesInput
+  connect?: Prisma.ProjectFundWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ProjectFundUpdateToOneWithWhereWithoutExpensesInput, Prisma.ProjectFundUpdateWithoutExpensesInput>, Prisma.ProjectFundUncheckedUpdateWithoutExpensesInput>
+}
+
 export type ProjectFundCreateNestedManyWithoutFinancialAccountInput = {
   create?: Prisma.XOR<Prisma.ProjectFundCreateWithoutFinancialAccountInput, Prisma.ProjectFundUncheckedCreateWithoutFinancialAccountInput> | Prisma.ProjectFundCreateWithoutFinancialAccountInput[] | Prisma.ProjectFundUncheckedCreateWithoutFinancialAccountInput[]
   connectOrCreate?: Prisma.ProjectFundCreateOrConnectWithoutFinancialAccountInput | Prisma.ProjectFundCreateOrConnectWithoutFinancialAccountInput[]
@@ -526,20 +540,6 @@ export type ProjectFundUpdateOneWithoutFinancialTransactionsNestedInput = {
   delete?: Prisma.ProjectFundWhereInput | boolean
   connect?: Prisma.ProjectFundWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.ProjectFundUpdateToOneWithWhereWithoutFinancialTransactionsInput, Prisma.ProjectFundUpdateWithoutFinancialTransactionsInput>, Prisma.ProjectFundUncheckedUpdateWithoutFinancialTransactionsInput>
-}
-
-export type ProjectFundCreateNestedOneWithoutExpensesInput = {
-  create?: Prisma.XOR<Prisma.ProjectFundCreateWithoutExpensesInput, Prisma.ProjectFundUncheckedCreateWithoutExpensesInput>
-  connectOrCreate?: Prisma.ProjectFundCreateOrConnectWithoutExpensesInput
-  connect?: Prisma.ProjectFundWhereUniqueInput
-}
-
-export type ProjectFundUpdateOneRequiredWithoutExpensesNestedInput = {
-  create?: Prisma.XOR<Prisma.ProjectFundCreateWithoutExpensesInput, Prisma.ProjectFundUncheckedCreateWithoutExpensesInput>
-  connectOrCreate?: Prisma.ProjectFundCreateOrConnectWithoutExpensesInput
-  upsert?: Prisma.ProjectFundUpsertWithoutExpensesInput
-  connect?: Prisma.ProjectFundWhereUniqueInput
-  update?: Prisma.XOR<Prisma.XOR<Prisma.ProjectFundUpdateToOneWithWhereWithoutExpensesInput, Prisma.ProjectFundUpdateWithoutExpensesInput>, Prisma.ProjectFundUncheckedUpdateWithoutExpensesInput>
 }
 
 export type ProjectFundCreateWithoutProjectInput = {
@@ -655,6 +655,62 @@ export type ProjectFundUncheckedUpdateWithoutMonetaryAidsInput = {
   expenses?: Prisma.ProjectExpenseUncheckedUpdateManyWithoutProjectFundNestedInput
 }
 
+export type ProjectFundCreateWithoutExpensesInput = {
+  id?: bigint | number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  project: Prisma.ProjectCreateNestedOneWithoutProjectFundsInput
+  financialAccount: Prisma.FinancialAccountCreateNestedOneWithoutProjectFundsInput
+  financialTransactions?: Prisma.FinancialTransactionCreateNestedManyWithoutProjectFundInput
+  monetaryAids?: Prisma.ProjectMonetaryAidCreateNestedManyWithoutProjectFundInput
+}
+
+export type ProjectFundUncheckedCreateWithoutExpensesInput = {
+  id?: bigint | number
+  projectId: bigint | number
+  financialAccountId: bigint | number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  financialTransactions?: Prisma.FinancialTransactionUncheckedCreateNestedManyWithoutProjectFundInput
+  monetaryAids?: Prisma.ProjectMonetaryAidUncheckedCreateNestedManyWithoutProjectFundInput
+}
+
+export type ProjectFundCreateOrConnectWithoutExpensesInput = {
+  where: Prisma.ProjectFundWhereUniqueInput
+  create: Prisma.XOR<Prisma.ProjectFundCreateWithoutExpensesInput, Prisma.ProjectFundUncheckedCreateWithoutExpensesInput>
+}
+
+export type ProjectFundUpsertWithoutExpensesInput = {
+  update: Prisma.XOR<Prisma.ProjectFundUpdateWithoutExpensesInput, Prisma.ProjectFundUncheckedUpdateWithoutExpensesInput>
+  create: Prisma.XOR<Prisma.ProjectFundCreateWithoutExpensesInput, Prisma.ProjectFundUncheckedCreateWithoutExpensesInput>
+  where?: Prisma.ProjectFundWhereInput
+}
+
+export type ProjectFundUpdateToOneWithWhereWithoutExpensesInput = {
+  where?: Prisma.ProjectFundWhereInput
+  data: Prisma.XOR<Prisma.ProjectFundUpdateWithoutExpensesInput, Prisma.ProjectFundUncheckedUpdateWithoutExpensesInput>
+}
+
+export type ProjectFundUpdateWithoutExpensesInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  project?: Prisma.ProjectUpdateOneRequiredWithoutProjectFundsNestedInput
+  financialAccount?: Prisma.FinancialAccountUpdateOneRequiredWithoutProjectFundsNestedInput
+  financialTransactions?: Prisma.FinancialTransactionUpdateManyWithoutProjectFundNestedInput
+  monetaryAids?: Prisma.ProjectMonetaryAidUpdateManyWithoutProjectFundNestedInput
+}
+
+export type ProjectFundUncheckedUpdateWithoutExpensesInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  projectId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  financialAccountId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  financialTransactions?: Prisma.FinancialTransactionUncheckedUpdateManyWithoutProjectFundNestedInput
+  monetaryAids?: Prisma.ProjectMonetaryAidUncheckedUpdateManyWithoutProjectFundNestedInput
+}
+
 export type ProjectFundCreateWithoutFinancialAccountInput = {
   id?: bigint | number
   createdAt?: Date | string
@@ -754,62 +810,6 @@ export type ProjectFundUncheckedUpdateWithoutFinancialTransactionsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   expenses?: Prisma.ProjectExpenseUncheckedUpdateManyWithoutProjectFundNestedInput
-  monetaryAids?: Prisma.ProjectMonetaryAidUncheckedUpdateManyWithoutProjectFundNestedInput
-}
-
-export type ProjectFundCreateWithoutExpensesInput = {
-  id?: bigint | number
-  createdAt?: Date | string
-  updatedAt?: Date | string
-  project: Prisma.ProjectCreateNestedOneWithoutProjectFundsInput
-  financialAccount: Prisma.FinancialAccountCreateNestedOneWithoutProjectFundsInput
-  financialTransactions?: Prisma.FinancialTransactionCreateNestedManyWithoutProjectFundInput
-  monetaryAids?: Prisma.ProjectMonetaryAidCreateNestedManyWithoutProjectFundInput
-}
-
-export type ProjectFundUncheckedCreateWithoutExpensesInput = {
-  id?: bigint | number
-  projectId: bigint | number
-  financialAccountId: bigint | number
-  createdAt?: Date | string
-  updatedAt?: Date | string
-  financialTransactions?: Prisma.FinancialTransactionUncheckedCreateNestedManyWithoutProjectFundInput
-  monetaryAids?: Prisma.ProjectMonetaryAidUncheckedCreateNestedManyWithoutProjectFundInput
-}
-
-export type ProjectFundCreateOrConnectWithoutExpensesInput = {
-  where: Prisma.ProjectFundWhereUniqueInput
-  create: Prisma.XOR<Prisma.ProjectFundCreateWithoutExpensesInput, Prisma.ProjectFundUncheckedCreateWithoutExpensesInput>
-}
-
-export type ProjectFundUpsertWithoutExpensesInput = {
-  update: Prisma.XOR<Prisma.ProjectFundUpdateWithoutExpensesInput, Prisma.ProjectFundUncheckedUpdateWithoutExpensesInput>
-  create: Prisma.XOR<Prisma.ProjectFundCreateWithoutExpensesInput, Prisma.ProjectFundUncheckedCreateWithoutExpensesInput>
-  where?: Prisma.ProjectFundWhereInput
-}
-
-export type ProjectFundUpdateToOneWithWhereWithoutExpensesInput = {
-  where?: Prisma.ProjectFundWhereInput
-  data: Prisma.XOR<Prisma.ProjectFundUpdateWithoutExpensesInput, Prisma.ProjectFundUncheckedUpdateWithoutExpensesInput>
-}
-
-export type ProjectFundUpdateWithoutExpensesInput = {
-  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  project?: Prisma.ProjectUpdateOneRequiredWithoutProjectFundsNestedInput
-  financialAccount?: Prisma.FinancialAccountUpdateOneRequiredWithoutProjectFundsNestedInput
-  financialTransactions?: Prisma.FinancialTransactionUpdateManyWithoutProjectFundNestedInput
-  monetaryAids?: Prisma.ProjectMonetaryAidUpdateManyWithoutProjectFundNestedInput
-}
-
-export type ProjectFundUncheckedUpdateWithoutExpensesInput = {
-  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  projectId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  financialAccountId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  financialTransactions?: Prisma.FinancialTransactionUncheckedUpdateManyWithoutProjectFundNestedInput
   monetaryAids?: Prisma.ProjectMonetaryAidUncheckedUpdateManyWithoutProjectFundNestedInput
 }
 

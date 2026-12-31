@@ -272,6 +272,8 @@ export type AuditLogWhereInput = {
   oldValues?: Prisma.JsonNullableFilter<"AuditLog">
   newValues?: Prisma.JsonNullableFilter<"AuditLog">
   createdAt?: Prisma.DateTimeFilter<"AuditLog"> | Date | string
+  branch?: Prisma.XOR<Prisma.BranchNullableScalarRelationFilter, Prisma.BranchWhereInput> | null
+  project?: Prisma.XOR<Prisma.ProjectNullableScalarRelationFilter, Prisma.ProjectWhereInput> | null
 }
 
 export type AuditLogOrderByWithRelationInput = {
@@ -286,6 +288,8 @@ export type AuditLogOrderByWithRelationInput = {
   oldValues?: Prisma.SortOrderInput | Prisma.SortOrder
   newValues?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  branch?: Prisma.BranchOrderByWithRelationInput
+  project?: Prisma.ProjectOrderByWithRelationInput
 }
 
 export type AuditLogWhereUniqueInput = Prisma.AtLeast<{
@@ -303,6 +307,8 @@ export type AuditLogWhereUniqueInput = Prisma.AtLeast<{
   oldValues?: Prisma.JsonNullableFilter<"AuditLog">
   newValues?: Prisma.JsonNullableFilter<"AuditLog">
   createdAt?: Prisma.DateTimeFilter<"AuditLog"> | Date | string
+  branch?: Prisma.XOR<Prisma.BranchNullableScalarRelationFilter, Prisma.BranchWhereInput> | null
+  project?: Prisma.XOR<Prisma.ProjectNullableScalarRelationFilter, Prisma.ProjectWhereInput> | null
 }, "id">
 
 export type AuditLogOrderByWithAggregationInput = {
@@ -348,11 +354,11 @@ export type AuditLogCreateInput = {
   action: $Enums.AuditAction
   entityType: $Enums.AuditEntityType
   entityId?: bigint | number | null
-  branchId?: bigint | number | null
-  projectId?: bigint | number | null
   oldValues?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   newValues?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
+  branch?: Prisma.BranchCreateNestedOneWithoutAuditLogsInput
+  project?: Prisma.ProjectCreateNestedOneWithoutAuditLogsInput
 }
 
 export type AuditLogUncheckedCreateInput = {
@@ -376,11 +382,11 @@ export type AuditLogUpdateInput = {
   action?: Prisma.EnumAuditActionFieldUpdateOperationsInput | $Enums.AuditAction
   entityType?: Prisma.EnumAuditEntityTypeFieldUpdateOperationsInput | $Enums.AuditEntityType
   entityId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
-  branchId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
-  projectId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   oldValues?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   newValues?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  branch?: Prisma.BranchUpdateOneWithoutAuditLogsNestedInput
+  project?: Prisma.ProjectUpdateOneWithoutAuditLogsNestedInput
 }
 
 export type AuditLogUncheckedUpdateInput = {
@@ -418,8 +424,6 @@ export type AuditLogUpdateManyMutationInput = {
   action?: Prisma.EnumAuditActionFieldUpdateOperationsInput | $Enums.AuditAction
   entityType?: Prisma.EnumAuditEntityTypeFieldUpdateOperationsInput | $Enums.AuditEntityType
   entityId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
-  branchId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
-  projectId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   oldValues?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   newValues?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -437,6 +441,16 @@ export type AuditLogUncheckedUpdateManyInput = {
   oldValues?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   newValues?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type AuditLogListRelationFilter = {
+  every?: Prisma.AuditLogWhereInput
+  some?: Prisma.AuditLogWhereInput
+  none?: Prisma.AuditLogWhereInput
+}
+
+export type AuditLogOrderByRelationAggregateInput = {
+  _count?: Prisma.SortOrder
 }
 
 export type AuditLogCountOrderByAggregateInput = {
@@ -493,6 +507,48 @@ export type AuditLogSumOrderByAggregateInput = {
   projectId?: Prisma.SortOrder
 }
 
+export type AuditLogCreateNestedManyWithoutBranchInput = {
+  create?: Prisma.XOR<Prisma.AuditLogCreateWithoutBranchInput, Prisma.AuditLogUncheckedCreateWithoutBranchInput> | Prisma.AuditLogCreateWithoutBranchInput[] | Prisma.AuditLogUncheckedCreateWithoutBranchInput[]
+  connectOrCreate?: Prisma.AuditLogCreateOrConnectWithoutBranchInput | Prisma.AuditLogCreateOrConnectWithoutBranchInput[]
+  createMany?: Prisma.AuditLogCreateManyBranchInputEnvelope
+  connect?: Prisma.AuditLogWhereUniqueInput | Prisma.AuditLogWhereUniqueInput[]
+}
+
+export type AuditLogUncheckedCreateNestedManyWithoutBranchInput = {
+  create?: Prisma.XOR<Prisma.AuditLogCreateWithoutBranchInput, Prisma.AuditLogUncheckedCreateWithoutBranchInput> | Prisma.AuditLogCreateWithoutBranchInput[] | Prisma.AuditLogUncheckedCreateWithoutBranchInput[]
+  connectOrCreate?: Prisma.AuditLogCreateOrConnectWithoutBranchInput | Prisma.AuditLogCreateOrConnectWithoutBranchInput[]
+  createMany?: Prisma.AuditLogCreateManyBranchInputEnvelope
+  connect?: Prisma.AuditLogWhereUniqueInput | Prisma.AuditLogWhereUniqueInput[]
+}
+
+export type AuditLogUpdateManyWithoutBranchNestedInput = {
+  create?: Prisma.XOR<Prisma.AuditLogCreateWithoutBranchInput, Prisma.AuditLogUncheckedCreateWithoutBranchInput> | Prisma.AuditLogCreateWithoutBranchInput[] | Prisma.AuditLogUncheckedCreateWithoutBranchInput[]
+  connectOrCreate?: Prisma.AuditLogCreateOrConnectWithoutBranchInput | Prisma.AuditLogCreateOrConnectWithoutBranchInput[]
+  upsert?: Prisma.AuditLogUpsertWithWhereUniqueWithoutBranchInput | Prisma.AuditLogUpsertWithWhereUniqueWithoutBranchInput[]
+  createMany?: Prisma.AuditLogCreateManyBranchInputEnvelope
+  set?: Prisma.AuditLogWhereUniqueInput | Prisma.AuditLogWhereUniqueInput[]
+  disconnect?: Prisma.AuditLogWhereUniqueInput | Prisma.AuditLogWhereUniqueInput[]
+  delete?: Prisma.AuditLogWhereUniqueInput | Prisma.AuditLogWhereUniqueInput[]
+  connect?: Prisma.AuditLogWhereUniqueInput | Prisma.AuditLogWhereUniqueInput[]
+  update?: Prisma.AuditLogUpdateWithWhereUniqueWithoutBranchInput | Prisma.AuditLogUpdateWithWhereUniqueWithoutBranchInput[]
+  updateMany?: Prisma.AuditLogUpdateManyWithWhereWithoutBranchInput | Prisma.AuditLogUpdateManyWithWhereWithoutBranchInput[]
+  deleteMany?: Prisma.AuditLogScalarWhereInput | Prisma.AuditLogScalarWhereInput[]
+}
+
+export type AuditLogUncheckedUpdateManyWithoutBranchNestedInput = {
+  create?: Prisma.XOR<Prisma.AuditLogCreateWithoutBranchInput, Prisma.AuditLogUncheckedCreateWithoutBranchInput> | Prisma.AuditLogCreateWithoutBranchInput[] | Prisma.AuditLogUncheckedCreateWithoutBranchInput[]
+  connectOrCreate?: Prisma.AuditLogCreateOrConnectWithoutBranchInput | Prisma.AuditLogCreateOrConnectWithoutBranchInput[]
+  upsert?: Prisma.AuditLogUpsertWithWhereUniqueWithoutBranchInput | Prisma.AuditLogUpsertWithWhereUniqueWithoutBranchInput[]
+  createMany?: Prisma.AuditLogCreateManyBranchInputEnvelope
+  set?: Prisma.AuditLogWhereUniqueInput | Prisma.AuditLogWhereUniqueInput[]
+  disconnect?: Prisma.AuditLogWhereUniqueInput | Prisma.AuditLogWhereUniqueInput[]
+  delete?: Prisma.AuditLogWhereUniqueInput | Prisma.AuditLogWhereUniqueInput[]
+  connect?: Prisma.AuditLogWhereUniqueInput | Prisma.AuditLogWhereUniqueInput[]
+  update?: Prisma.AuditLogUpdateWithWhereUniqueWithoutBranchInput | Prisma.AuditLogUpdateWithWhereUniqueWithoutBranchInput[]
+  updateMany?: Prisma.AuditLogUpdateManyWithWhereWithoutBranchInput | Prisma.AuditLogUpdateManyWithWhereWithoutBranchInput[]
+  deleteMany?: Prisma.AuditLogScalarWhereInput | Prisma.AuditLogScalarWhereInput[]
+}
+
 export type NullableEnumPrincipalTypeFieldUpdateOperationsInput = {
   set?: $Enums.PrincipalType | null
 }
@@ -503,6 +559,273 @@ export type EnumAuditActionFieldUpdateOperationsInput = {
 
 export type EnumAuditEntityTypeFieldUpdateOperationsInput = {
   set?: $Enums.AuditEntityType
+}
+
+export type AuditLogCreateNestedManyWithoutProjectInput = {
+  create?: Prisma.XOR<Prisma.AuditLogCreateWithoutProjectInput, Prisma.AuditLogUncheckedCreateWithoutProjectInput> | Prisma.AuditLogCreateWithoutProjectInput[] | Prisma.AuditLogUncheckedCreateWithoutProjectInput[]
+  connectOrCreate?: Prisma.AuditLogCreateOrConnectWithoutProjectInput | Prisma.AuditLogCreateOrConnectWithoutProjectInput[]
+  createMany?: Prisma.AuditLogCreateManyProjectInputEnvelope
+  connect?: Prisma.AuditLogWhereUniqueInput | Prisma.AuditLogWhereUniqueInput[]
+}
+
+export type AuditLogUncheckedCreateNestedManyWithoutProjectInput = {
+  create?: Prisma.XOR<Prisma.AuditLogCreateWithoutProjectInput, Prisma.AuditLogUncheckedCreateWithoutProjectInput> | Prisma.AuditLogCreateWithoutProjectInput[] | Prisma.AuditLogUncheckedCreateWithoutProjectInput[]
+  connectOrCreate?: Prisma.AuditLogCreateOrConnectWithoutProjectInput | Prisma.AuditLogCreateOrConnectWithoutProjectInput[]
+  createMany?: Prisma.AuditLogCreateManyProjectInputEnvelope
+  connect?: Prisma.AuditLogWhereUniqueInput | Prisma.AuditLogWhereUniqueInput[]
+}
+
+export type AuditLogUpdateManyWithoutProjectNestedInput = {
+  create?: Prisma.XOR<Prisma.AuditLogCreateWithoutProjectInput, Prisma.AuditLogUncheckedCreateWithoutProjectInput> | Prisma.AuditLogCreateWithoutProjectInput[] | Prisma.AuditLogUncheckedCreateWithoutProjectInput[]
+  connectOrCreate?: Prisma.AuditLogCreateOrConnectWithoutProjectInput | Prisma.AuditLogCreateOrConnectWithoutProjectInput[]
+  upsert?: Prisma.AuditLogUpsertWithWhereUniqueWithoutProjectInput | Prisma.AuditLogUpsertWithWhereUniqueWithoutProjectInput[]
+  createMany?: Prisma.AuditLogCreateManyProjectInputEnvelope
+  set?: Prisma.AuditLogWhereUniqueInput | Prisma.AuditLogWhereUniqueInput[]
+  disconnect?: Prisma.AuditLogWhereUniqueInput | Prisma.AuditLogWhereUniqueInput[]
+  delete?: Prisma.AuditLogWhereUniqueInput | Prisma.AuditLogWhereUniqueInput[]
+  connect?: Prisma.AuditLogWhereUniqueInput | Prisma.AuditLogWhereUniqueInput[]
+  update?: Prisma.AuditLogUpdateWithWhereUniqueWithoutProjectInput | Prisma.AuditLogUpdateWithWhereUniqueWithoutProjectInput[]
+  updateMany?: Prisma.AuditLogUpdateManyWithWhereWithoutProjectInput | Prisma.AuditLogUpdateManyWithWhereWithoutProjectInput[]
+  deleteMany?: Prisma.AuditLogScalarWhereInput | Prisma.AuditLogScalarWhereInput[]
+}
+
+export type AuditLogUncheckedUpdateManyWithoutProjectNestedInput = {
+  create?: Prisma.XOR<Prisma.AuditLogCreateWithoutProjectInput, Prisma.AuditLogUncheckedCreateWithoutProjectInput> | Prisma.AuditLogCreateWithoutProjectInput[] | Prisma.AuditLogUncheckedCreateWithoutProjectInput[]
+  connectOrCreate?: Prisma.AuditLogCreateOrConnectWithoutProjectInput | Prisma.AuditLogCreateOrConnectWithoutProjectInput[]
+  upsert?: Prisma.AuditLogUpsertWithWhereUniqueWithoutProjectInput | Prisma.AuditLogUpsertWithWhereUniqueWithoutProjectInput[]
+  createMany?: Prisma.AuditLogCreateManyProjectInputEnvelope
+  set?: Prisma.AuditLogWhereUniqueInput | Prisma.AuditLogWhereUniqueInput[]
+  disconnect?: Prisma.AuditLogWhereUniqueInput | Prisma.AuditLogWhereUniqueInput[]
+  delete?: Prisma.AuditLogWhereUniqueInput | Prisma.AuditLogWhereUniqueInput[]
+  connect?: Prisma.AuditLogWhereUniqueInput | Prisma.AuditLogWhereUniqueInput[]
+  update?: Prisma.AuditLogUpdateWithWhereUniqueWithoutProjectInput | Prisma.AuditLogUpdateWithWhereUniqueWithoutProjectInput[]
+  updateMany?: Prisma.AuditLogUpdateManyWithWhereWithoutProjectInput | Prisma.AuditLogUpdateManyWithWhereWithoutProjectInput[]
+  deleteMany?: Prisma.AuditLogScalarWhereInput | Prisma.AuditLogScalarWhereInput[]
+}
+
+export type AuditLogCreateWithoutBranchInput = {
+  id?: bigint | number
+  userId?: bigint | number | null
+  principalType?: $Enums.PrincipalType | null
+  action: $Enums.AuditAction
+  entityType: $Enums.AuditEntityType
+  entityId?: bigint | number | null
+  oldValues?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  newValues?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Date | string
+  project?: Prisma.ProjectCreateNestedOneWithoutAuditLogsInput
+}
+
+export type AuditLogUncheckedCreateWithoutBranchInput = {
+  id?: bigint | number
+  userId?: bigint | number | null
+  principalType?: $Enums.PrincipalType | null
+  action: $Enums.AuditAction
+  entityType: $Enums.AuditEntityType
+  entityId?: bigint | number | null
+  projectId?: bigint | number | null
+  oldValues?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  newValues?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Date | string
+}
+
+export type AuditLogCreateOrConnectWithoutBranchInput = {
+  where: Prisma.AuditLogWhereUniqueInput
+  create: Prisma.XOR<Prisma.AuditLogCreateWithoutBranchInput, Prisma.AuditLogUncheckedCreateWithoutBranchInput>
+}
+
+export type AuditLogCreateManyBranchInputEnvelope = {
+  data: Prisma.AuditLogCreateManyBranchInput | Prisma.AuditLogCreateManyBranchInput[]
+  skipDuplicates?: boolean
+}
+
+export type AuditLogUpsertWithWhereUniqueWithoutBranchInput = {
+  where: Prisma.AuditLogWhereUniqueInput
+  update: Prisma.XOR<Prisma.AuditLogUpdateWithoutBranchInput, Prisma.AuditLogUncheckedUpdateWithoutBranchInput>
+  create: Prisma.XOR<Prisma.AuditLogCreateWithoutBranchInput, Prisma.AuditLogUncheckedCreateWithoutBranchInput>
+}
+
+export type AuditLogUpdateWithWhereUniqueWithoutBranchInput = {
+  where: Prisma.AuditLogWhereUniqueInput
+  data: Prisma.XOR<Prisma.AuditLogUpdateWithoutBranchInput, Prisma.AuditLogUncheckedUpdateWithoutBranchInput>
+}
+
+export type AuditLogUpdateManyWithWhereWithoutBranchInput = {
+  where: Prisma.AuditLogScalarWhereInput
+  data: Prisma.XOR<Prisma.AuditLogUpdateManyMutationInput, Prisma.AuditLogUncheckedUpdateManyWithoutBranchInput>
+}
+
+export type AuditLogScalarWhereInput = {
+  AND?: Prisma.AuditLogScalarWhereInput | Prisma.AuditLogScalarWhereInput[]
+  OR?: Prisma.AuditLogScalarWhereInput[]
+  NOT?: Prisma.AuditLogScalarWhereInput | Prisma.AuditLogScalarWhereInput[]
+  id?: Prisma.BigIntFilter<"AuditLog"> | bigint | number
+  userId?: Prisma.BigIntNullableFilter<"AuditLog"> | bigint | number | null
+  principalType?: Prisma.EnumPrincipalTypeNullableFilter<"AuditLog"> | $Enums.PrincipalType | null
+  action?: Prisma.EnumAuditActionFilter<"AuditLog"> | $Enums.AuditAction
+  entityType?: Prisma.EnumAuditEntityTypeFilter<"AuditLog"> | $Enums.AuditEntityType
+  entityId?: Prisma.BigIntNullableFilter<"AuditLog"> | bigint | number | null
+  branchId?: Prisma.BigIntNullableFilter<"AuditLog"> | bigint | number | null
+  projectId?: Prisma.BigIntNullableFilter<"AuditLog"> | bigint | number | null
+  oldValues?: Prisma.JsonNullableFilter<"AuditLog">
+  newValues?: Prisma.JsonNullableFilter<"AuditLog">
+  createdAt?: Prisma.DateTimeFilter<"AuditLog"> | Date | string
+}
+
+export type AuditLogCreateWithoutProjectInput = {
+  id?: bigint | number
+  userId?: bigint | number | null
+  principalType?: $Enums.PrincipalType | null
+  action: $Enums.AuditAction
+  entityType: $Enums.AuditEntityType
+  entityId?: bigint | number | null
+  oldValues?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  newValues?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Date | string
+  branch?: Prisma.BranchCreateNestedOneWithoutAuditLogsInput
+}
+
+export type AuditLogUncheckedCreateWithoutProjectInput = {
+  id?: bigint | number
+  userId?: bigint | number | null
+  principalType?: $Enums.PrincipalType | null
+  action: $Enums.AuditAction
+  entityType: $Enums.AuditEntityType
+  entityId?: bigint | number | null
+  branchId?: bigint | number | null
+  oldValues?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  newValues?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Date | string
+}
+
+export type AuditLogCreateOrConnectWithoutProjectInput = {
+  where: Prisma.AuditLogWhereUniqueInput
+  create: Prisma.XOR<Prisma.AuditLogCreateWithoutProjectInput, Prisma.AuditLogUncheckedCreateWithoutProjectInput>
+}
+
+export type AuditLogCreateManyProjectInputEnvelope = {
+  data: Prisma.AuditLogCreateManyProjectInput | Prisma.AuditLogCreateManyProjectInput[]
+  skipDuplicates?: boolean
+}
+
+export type AuditLogUpsertWithWhereUniqueWithoutProjectInput = {
+  where: Prisma.AuditLogWhereUniqueInput
+  update: Prisma.XOR<Prisma.AuditLogUpdateWithoutProjectInput, Prisma.AuditLogUncheckedUpdateWithoutProjectInput>
+  create: Prisma.XOR<Prisma.AuditLogCreateWithoutProjectInput, Prisma.AuditLogUncheckedCreateWithoutProjectInput>
+}
+
+export type AuditLogUpdateWithWhereUniqueWithoutProjectInput = {
+  where: Prisma.AuditLogWhereUniqueInput
+  data: Prisma.XOR<Prisma.AuditLogUpdateWithoutProjectInput, Prisma.AuditLogUncheckedUpdateWithoutProjectInput>
+}
+
+export type AuditLogUpdateManyWithWhereWithoutProjectInput = {
+  where: Prisma.AuditLogScalarWhereInput
+  data: Prisma.XOR<Prisma.AuditLogUpdateManyMutationInput, Prisma.AuditLogUncheckedUpdateManyWithoutProjectInput>
+}
+
+export type AuditLogCreateManyBranchInput = {
+  id?: bigint | number
+  userId?: bigint | number | null
+  principalType?: $Enums.PrincipalType | null
+  action: $Enums.AuditAction
+  entityType: $Enums.AuditEntityType
+  entityId?: bigint | number | null
+  projectId?: bigint | number | null
+  oldValues?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  newValues?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Date | string
+}
+
+export type AuditLogUpdateWithoutBranchInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  userId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  principalType?: Prisma.NullableEnumPrincipalTypeFieldUpdateOperationsInput | $Enums.PrincipalType | null
+  action?: Prisma.EnumAuditActionFieldUpdateOperationsInput | $Enums.AuditAction
+  entityType?: Prisma.EnumAuditEntityTypeFieldUpdateOperationsInput | $Enums.AuditEntityType
+  entityId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  oldValues?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  newValues?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  project?: Prisma.ProjectUpdateOneWithoutAuditLogsNestedInput
+}
+
+export type AuditLogUncheckedUpdateWithoutBranchInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  userId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  principalType?: Prisma.NullableEnumPrincipalTypeFieldUpdateOperationsInput | $Enums.PrincipalType | null
+  action?: Prisma.EnumAuditActionFieldUpdateOperationsInput | $Enums.AuditAction
+  entityType?: Prisma.EnumAuditEntityTypeFieldUpdateOperationsInput | $Enums.AuditEntityType
+  entityId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  projectId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  oldValues?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  newValues?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type AuditLogUncheckedUpdateManyWithoutBranchInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  userId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  principalType?: Prisma.NullableEnumPrincipalTypeFieldUpdateOperationsInput | $Enums.PrincipalType | null
+  action?: Prisma.EnumAuditActionFieldUpdateOperationsInput | $Enums.AuditAction
+  entityType?: Prisma.EnumAuditEntityTypeFieldUpdateOperationsInput | $Enums.AuditEntityType
+  entityId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  projectId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  oldValues?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  newValues?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type AuditLogCreateManyProjectInput = {
+  id?: bigint | number
+  userId?: bigint | number | null
+  principalType?: $Enums.PrincipalType | null
+  action: $Enums.AuditAction
+  entityType: $Enums.AuditEntityType
+  entityId?: bigint | number | null
+  branchId?: bigint | number | null
+  oldValues?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  newValues?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Date | string
+}
+
+export type AuditLogUpdateWithoutProjectInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  userId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  principalType?: Prisma.NullableEnumPrincipalTypeFieldUpdateOperationsInput | $Enums.PrincipalType | null
+  action?: Prisma.EnumAuditActionFieldUpdateOperationsInput | $Enums.AuditAction
+  entityType?: Prisma.EnumAuditEntityTypeFieldUpdateOperationsInput | $Enums.AuditEntityType
+  entityId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  oldValues?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  newValues?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  branch?: Prisma.BranchUpdateOneWithoutAuditLogsNestedInput
+}
+
+export type AuditLogUncheckedUpdateWithoutProjectInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  userId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  principalType?: Prisma.NullableEnumPrincipalTypeFieldUpdateOperationsInput | $Enums.PrincipalType | null
+  action?: Prisma.EnumAuditActionFieldUpdateOperationsInput | $Enums.AuditAction
+  entityType?: Prisma.EnumAuditEntityTypeFieldUpdateOperationsInput | $Enums.AuditEntityType
+  entityId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  branchId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  oldValues?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  newValues?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type AuditLogUncheckedUpdateManyWithoutProjectInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  userId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  principalType?: Prisma.NullableEnumPrincipalTypeFieldUpdateOperationsInput | $Enums.PrincipalType | null
+  action?: Prisma.EnumAuditActionFieldUpdateOperationsInput | $Enums.AuditAction
+  entityType?: Prisma.EnumAuditEntityTypeFieldUpdateOperationsInput | $Enums.AuditEntityType
+  entityId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  branchId?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  oldValues?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  newValues?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 
@@ -519,6 +842,8 @@ export type AuditLogSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   oldValues?: boolean
   newValues?: boolean
   createdAt?: boolean
+  branch?: boolean | Prisma.AuditLog$branchArgs<ExtArgs>
+  project?: boolean | Prisma.AuditLog$projectArgs<ExtArgs>
 }, ExtArgs["result"]["auditLog"]>
 
 export type AuditLogSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -533,6 +858,8 @@ export type AuditLogSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exte
   oldValues?: boolean
   newValues?: boolean
   createdAt?: boolean
+  branch?: boolean | Prisma.AuditLog$branchArgs<ExtArgs>
+  project?: boolean | Prisma.AuditLog$projectArgs<ExtArgs>
 }, ExtArgs["result"]["auditLog"]>
 
 export type AuditLogSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -547,6 +874,8 @@ export type AuditLogSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exte
   oldValues?: boolean
   newValues?: boolean
   createdAt?: boolean
+  branch?: boolean | Prisma.AuditLog$branchArgs<ExtArgs>
+  project?: boolean | Prisma.AuditLog$projectArgs<ExtArgs>
 }, ExtArgs["result"]["auditLog"]>
 
 export type AuditLogSelectScalar = {
@@ -564,10 +893,25 @@ export type AuditLogSelectScalar = {
 }
 
 export type AuditLogOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "principalType" | "action" | "entityType" | "entityId" | "branchId" | "projectId" | "oldValues" | "newValues" | "createdAt", ExtArgs["result"]["auditLog"]>
+export type AuditLogInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  branch?: boolean | Prisma.AuditLog$branchArgs<ExtArgs>
+  project?: boolean | Prisma.AuditLog$projectArgs<ExtArgs>
+}
+export type AuditLogIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  branch?: boolean | Prisma.AuditLog$branchArgs<ExtArgs>
+  project?: boolean | Prisma.AuditLog$projectArgs<ExtArgs>
+}
+export type AuditLogIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  branch?: boolean | Prisma.AuditLog$branchArgs<ExtArgs>
+  project?: boolean | Prisma.AuditLog$projectArgs<ExtArgs>
+}
 
 export type $AuditLogPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "AuditLog"
-  objects: {}
+  objects: {
+    branch: Prisma.$BranchPayload<ExtArgs> | null
+    project: Prisma.$ProjectPayload<ExtArgs> | null
+  }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: bigint
     userId: bigint | null
@@ -974,6 +1318,8 @@ readonly fields: AuditLogFieldRefs;
  */
 export interface Prisma__AuditLogClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
+  branch<T extends Prisma.AuditLog$branchArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AuditLog$branchArgs<ExtArgs>>): Prisma.Prisma__BranchClient<runtime.Types.Result.GetResult<Prisma.$BranchPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  project<T extends Prisma.AuditLog$projectArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AuditLog$projectArgs<ExtArgs>>): Prisma.Prisma__ProjectClient<runtime.Types.Result.GetResult<Prisma.$ProjectPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1031,6 +1377,10 @@ export type AuditLogFindUniqueArgs<ExtArgs extends runtime.Types.Extensions.Inte
    */
   omit?: Prisma.AuditLogOmit<ExtArgs> | null
   /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AuditLogInclude<ExtArgs> | null
+  /**
    * Filter, which AuditLog to fetch.
    */
   where: Prisma.AuditLogWhereUniqueInput
@@ -1049,6 +1399,10 @@ export type AuditLogFindUniqueOrThrowArgs<ExtArgs extends runtime.Types.Extensio
    */
   omit?: Prisma.AuditLogOmit<ExtArgs> | null
   /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AuditLogInclude<ExtArgs> | null
+  /**
    * Filter, which AuditLog to fetch.
    */
   where: Prisma.AuditLogWhereUniqueInput
@@ -1066,6 +1420,10 @@ export type AuditLogFindFirstArgs<ExtArgs extends runtime.Types.Extensions.Inter
    * Omit specific fields from the AuditLog
    */
   omit?: Prisma.AuditLogOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AuditLogInclude<ExtArgs> | null
   /**
    * Filter, which AuditLog to fetch.
    */
@@ -1115,6 +1473,10 @@ export type AuditLogFindFirstOrThrowArgs<ExtArgs extends runtime.Types.Extension
    */
   omit?: Prisma.AuditLogOmit<ExtArgs> | null
   /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AuditLogInclude<ExtArgs> | null
+  /**
    * Filter, which AuditLog to fetch.
    */
   where?: Prisma.AuditLogWhereInput
@@ -1162,6 +1524,10 @@ export type AuditLogFindManyArgs<ExtArgs extends runtime.Types.Extensions.Intern
    * Omit specific fields from the AuditLog
    */
   omit?: Prisma.AuditLogOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AuditLogInclude<ExtArgs> | null
   /**
    * Filter, which AuditLogs to fetch.
    */
@@ -1211,6 +1577,10 @@ export type AuditLogCreateArgs<ExtArgs extends runtime.Types.Extensions.Internal
    */
   omit?: Prisma.AuditLogOmit<ExtArgs> | null
   /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AuditLogInclude<ExtArgs> | null
+  /**
    * The data needed to create a AuditLog.
    */
   data: Prisma.XOR<Prisma.AuditLogCreateInput, Prisma.AuditLogUncheckedCreateInput>
@@ -1244,6 +1614,10 @@ export type AuditLogCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extens
    */
   data: Prisma.AuditLogCreateManyInput | Prisma.AuditLogCreateManyInput[]
   skipDuplicates?: boolean
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AuditLogIncludeCreateManyAndReturn<ExtArgs> | null
 }
 
 /**
@@ -1258,6 +1632,10 @@ export type AuditLogUpdateArgs<ExtArgs extends runtime.Types.Extensions.Internal
    * Omit specific fields from the AuditLog
    */
   omit?: Prisma.AuditLogOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AuditLogInclude<ExtArgs> | null
   /**
    * The data needed to update a AuditLog.
    */
@@ -1310,6 +1688,10 @@ export type AuditLogUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Extens
    * Limit how many AuditLogs to update.
    */
   limit?: number
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AuditLogIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**
@@ -1324,6 +1706,10 @@ export type AuditLogUpsertArgs<ExtArgs extends runtime.Types.Extensions.Internal
    * Omit specific fields from the AuditLog
    */
   omit?: Prisma.AuditLogOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AuditLogInclude<ExtArgs> | null
   /**
    * The filter to search for the AuditLog to update in case it exists.
    */
@@ -1351,6 +1737,10 @@ export type AuditLogDeleteArgs<ExtArgs extends runtime.Types.Extensions.Internal
    */
   omit?: Prisma.AuditLogOmit<ExtArgs> | null
   /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AuditLogInclude<ExtArgs> | null
+  /**
    * Filter which AuditLog to delete.
    */
   where: Prisma.AuditLogWhereUniqueInput
@@ -1371,6 +1761,44 @@ export type AuditLogDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.Inte
 }
 
 /**
+ * AuditLog.branch
+ */
+export type AuditLog$branchArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Branch
+   */
+  select?: Prisma.BranchSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Branch
+   */
+  omit?: Prisma.BranchOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.BranchInclude<ExtArgs> | null
+  where?: Prisma.BranchWhereInput
+}
+
+/**
+ * AuditLog.project
+ */
+export type AuditLog$projectArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Project
+   */
+  select?: Prisma.ProjectSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Project
+   */
+  omit?: Prisma.ProjectOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ProjectInclude<ExtArgs> | null
+  where?: Prisma.ProjectWhereInput
+}
+
+/**
  * AuditLog without action
  */
 export type AuditLogDefaultArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1382,4 +1810,8 @@ export type AuditLogDefaultArgs<ExtArgs extends runtime.Types.Extensions.Interna
    * Omit specific fields from the AuditLog
    */
   omit?: Prisma.AuditLogOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AuditLogInclude<ExtArgs> | null
 }

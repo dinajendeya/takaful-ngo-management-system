@@ -86,6 +86,45 @@ describe("parcel template updates", () => {
     expect(newItemIds).not.toContain(oldItem.id.toString());
   });
 
+  it("allows changing a template category and returns the category summary", async () => {
+    const admin = await createTestUser({ role: UserRole.ADMIN });
+    const originalCategory = await createTestCategory({ name: CategoryType.FOOD });
+    const targetCategory = await createTestCategory({ name: CategoryType.SCHOOL });
+    const template = await createTestParcelTemplate(admin.id, {
+      categoryId: originalCategory.id,
+      name: "Reclassified Kit",
+    });
+
+    const response = await request(app)
+      .patch(`/api/templates/${template.id}`)
+      .set("Authorization", `Bearer ${createTestAccessToken(admin)}`)
+      .send({ categoryId: targetCategory.id.toString() })
+      .expect(200);
+
+    expect(response.body.data).toMatchObject({
+      category: { id: targetCategory.id.toString(), name: CategoryType.SCHOOL },
+    });
+  });
+
+  it("rejects assigning a missing category without changing the template", async () => {
+    const admin = await createTestUser({ role: UserRole.ADMIN });
+    const category = await createTestCategory({ name: CategoryType.FOOD });
+    const template = await createTestParcelTemplate(admin.id, {
+      categoryId: category.id,
+      name: "Existing Category Kit",
+    });
+
+    const response = await request(app)
+      .patch(`/api/templates/${template.id}`)
+      .set("Authorization", `Bearer ${createTestAccessToken(admin)}`)
+      .send({ categoryId: "9223372036854775807" })
+      .expect(404);
+
+    expect(response.body).toEqual({ success: false, message: "Category not found" });
+    const unchanged = await prisma.parcelTemplate.findUnique({ where: { id: template.id } });
+    expect(unchanged?.categoryId).toBe(category.id);
+  });
+
   it("rejects a duplicate name but allows the existing template to keep its name", async () => {
     const admin = await createTestUser({ role: UserRole.ADMIN });
     const first = await createTestParcelTemplate(admin.id, { name: "First Kit" });

@@ -511,20 +511,6 @@ export type EnumProjectMonetaryAidStatusFieldUpdateOperationsInput = {
   set?: $Enums.ProjectMonetaryAidStatus
 }
 
-export type ProjectMonetaryAidCreateNestedOneWithoutReceivedAidsInput = {
-  create?: Prisma.XOR<Prisma.ProjectMonetaryAidCreateWithoutReceivedAidsInput, Prisma.ProjectMonetaryAidUncheckedCreateWithoutReceivedAidsInput>
-  connectOrCreate?: Prisma.ProjectMonetaryAidCreateOrConnectWithoutReceivedAidsInput
-  connect?: Prisma.ProjectMonetaryAidWhereUniqueInput
-}
-
-export type ProjectMonetaryAidUpdateOneRequiredWithoutReceivedAidsNestedInput = {
-  create?: Prisma.XOR<Prisma.ProjectMonetaryAidCreateWithoutReceivedAidsInput, Prisma.ProjectMonetaryAidUncheckedCreateWithoutReceivedAidsInput>
-  connectOrCreate?: Prisma.ProjectMonetaryAidCreateOrConnectWithoutReceivedAidsInput
-  upsert?: Prisma.ProjectMonetaryAidUpsertWithoutReceivedAidsInput
-  connect?: Prisma.ProjectMonetaryAidWhereUniqueInput
-  update?: Prisma.XOR<Prisma.XOR<Prisma.ProjectMonetaryAidUpdateToOneWithWhereWithoutReceivedAidsInput, Prisma.ProjectMonetaryAidUpdateWithoutReceivedAidsInput>, Prisma.ProjectMonetaryAidUncheckedUpdateWithoutReceivedAidsInput>
-}
-
 export type ProjectMonetaryAidCreateNestedManyWithoutProjectFundInput = {
   create?: Prisma.XOR<Prisma.ProjectMonetaryAidCreateWithoutProjectFundInput, Prisma.ProjectMonetaryAidUncheckedCreateWithoutProjectFundInput> | Prisma.ProjectMonetaryAidCreateWithoutProjectFundInput[] | Prisma.ProjectMonetaryAidUncheckedCreateWithoutProjectFundInput[]
   connectOrCreate?: Prisma.ProjectMonetaryAidCreateOrConnectWithoutProjectFundInput | Prisma.ProjectMonetaryAidCreateOrConnectWithoutProjectFundInput[]
@@ -565,6 +551,20 @@ export type ProjectMonetaryAidUncheckedUpdateManyWithoutProjectFundNestedInput =
   update?: Prisma.ProjectMonetaryAidUpdateWithWhereUniqueWithoutProjectFundInput | Prisma.ProjectMonetaryAidUpdateWithWhereUniqueWithoutProjectFundInput[]
   updateMany?: Prisma.ProjectMonetaryAidUpdateManyWithWhereWithoutProjectFundInput | Prisma.ProjectMonetaryAidUpdateManyWithWhereWithoutProjectFundInput[]
   deleteMany?: Prisma.ProjectMonetaryAidScalarWhereInput | Prisma.ProjectMonetaryAidScalarWhereInput[]
+}
+
+export type ProjectMonetaryAidCreateNestedOneWithoutReceivedAidsInput = {
+  create?: Prisma.XOR<Prisma.ProjectMonetaryAidCreateWithoutReceivedAidsInput, Prisma.ProjectMonetaryAidUncheckedCreateWithoutReceivedAidsInput>
+  connectOrCreate?: Prisma.ProjectMonetaryAidCreateOrConnectWithoutReceivedAidsInput
+  connect?: Prisma.ProjectMonetaryAidWhereUniqueInput
+}
+
+export type ProjectMonetaryAidUpdateOneRequiredWithoutReceivedAidsNestedInput = {
+  create?: Prisma.XOR<Prisma.ProjectMonetaryAidCreateWithoutReceivedAidsInput, Prisma.ProjectMonetaryAidUncheckedCreateWithoutReceivedAidsInput>
+  connectOrCreate?: Prisma.ProjectMonetaryAidCreateOrConnectWithoutReceivedAidsInput
+  upsert?: Prisma.ProjectMonetaryAidUpsertWithoutReceivedAidsInput
+  connect?: Prisma.ProjectMonetaryAidWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ProjectMonetaryAidUpdateToOneWithWhereWithoutReceivedAidsInput, Prisma.ProjectMonetaryAidUpdateWithoutReceivedAidsInput>, Prisma.ProjectMonetaryAidUncheckedUpdateWithoutReceivedAidsInput>
 }
 
 export type ProjectMonetaryAidCreateWithoutProjectInput = {
@@ -629,6 +629,54 @@ export type ProjectMonetaryAidScalarWhereInput = {
   status?: Prisma.EnumProjectMonetaryAidStatusFilter<"ProjectMonetaryAid"> | $Enums.ProjectMonetaryAidStatus
 }
 
+export type ProjectMonetaryAidCreateWithoutProjectFundInput = {
+  id?: bigint | number
+  targetQuantity?: number
+  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  currency?: string | null
+  description?: string | null
+  status?: $Enums.ProjectMonetaryAidStatus
+  project: Prisma.ProjectCreateNestedOneWithoutMonetaryAidsInput
+  receivedAids?: Prisma.FamilyReceivedMonetaryCreateNestedManyWithoutProjectMonetaryAidInput
+}
+
+export type ProjectMonetaryAidUncheckedCreateWithoutProjectFundInput = {
+  id?: bigint | number
+  projectId: bigint | number
+  targetQuantity?: number
+  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  currency?: string | null
+  description?: string | null
+  status?: $Enums.ProjectMonetaryAidStatus
+  receivedAids?: Prisma.FamilyReceivedMonetaryUncheckedCreateNestedManyWithoutProjectMonetaryAidInput
+}
+
+export type ProjectMonetaryAidCreateOrConnectWithoutProjectFundInput = {
+  where: Prisma.ProjectMonetaryAidWhereUniqueInput
+  create: Prisma.XOR<Prisma.ProjectMonetaryAidCreateWithoutProjectFundInput, Prisma.ProjectMonetaryAidUncheckedCreateWithoutProjectFundInput>
+}
+
+export type ProjectMonetaryAidCreateManyProjectFundInputEnvelope = {
+  data: Prisma.ProjectMonetaryAidCreateManyProjectFundInput | Prisma.ProjectMonetaryAidCreateManyProjectFundInput[]
+  skipDuplicates?: boolean
+}
+
+export type ProjectMonetaryAidUpsertWithWhereUniqueWithoutProjectFundInput = {
+  where: Prisma.ProjectMonetaryAidWhereUniqueInput
+  update: Prisma.XOR<Prisma.ProjectMonetaryAidUpdateWithoutProjectFundInput, Prisma.ProjectMonetaryAidUncheckedUpdateWithoutProjectFundInput>
+  create: Prisma.XOR<Prisma.ProjectMonetaryAidCreateWithoutProjectFundInput, Prisma.ProjectMonetaryAidUncheckedCreateWithoutProjectFundInput>
+}
+
+export type ProjectMonetaryAidUpdateWithWhereUniqueWithoutProjectFundInput = {
+  where: Prisma.ProjectMonetaryAidWhereUniqueInput
+  data: Prisma.XOR<Prisma.ProjectMonetaryAidUpdateWithoutProjectFundInput, Prisma.ProjectMonetaryAidUncheckedUpdateWithoutProjectFundInput>
+}
+
+export type ProjectMonetaryAidUpdateManyWithWhereWithoutProjectFundInput = {
+  where: Prisma.ProjectMonetaryAidScalarWhereInput
+  data: Prisma.XOR<Prisma.ProjectMonetaryAidUpdateManyMutationInput, Prisma.ProjectMonetaryAidUncheckedUpdateManyWithoutProjectFundInput>
+}
+
 export type ProjectMonetaryAidCreateWithoutReceivedAidsInput = {
   id?: bigint | number
   targetQuantity?: number
@@ -687,54 +735,6 @@ export type ProjectMonetaryAidUncheckedUpdateWithoutReceivedAidsInput = {
   currency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumProjectMonetaryAidStatusFieldUpdateOperationsInput | $Enums.ProjectMonetaryAidStatus
-}
-
-export type ProjectMonetaryAidCreateWithoutProjectFundInput = {
-  id?: bigint | number
-  targetQuantity?: number
-  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
-  currency?: string | null
-  description?: string | null
-  status?: $Enums.ProjectMonetaryAidStatus
-  project: Prisma.ProjectCreateNestedOneWithoutMonetaryAidsInput
-  receivedAids?: Prisma.FamilyReceivedMonetaryCreateNestedManyWithoutProjectMonetaryAidInput
-}
-
-export type ProjectMonetaryAidUncheckedCreateWithoutProjectFundInput = {
-  id?: bigint | number
-  projectId: bigint | number
-  targetQuantity?: number
-  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
-  currency?: string | null
-  description?: string | null
-  status?: $Enums.ProjectMonetaryAidStatus
-  receivedAids?: Prisma.FamilyReceivedMonetaryUncheckedCreateNestedManyWithoutProjectMonetaryAidInput
-}
-
-export type ProjectMonetaryAidCreateOrConnectWithoutProjectFundInput = {
-  where: Prisma.ProjectMonetaryAidWhereUniqueInput
-  create: Prisma.XOR<Prisma.ProjectMonetaryAidCreateWithoutProjectFundInput, Prisma.ProjectMonetaryAidUncheckedCreateWithoutProjectFundInput>
-}
-
-export type ProjectMonetaryAidCreateManyProjectFundInputEnvelope = {
-  data: Prisma.ProjectMonetaryAidCreateManyProjectFundInput | Prisma.ProjectMonetaryAidCreateManyProjectFundInput[]
-  skipDuplicates?: boolean
-}
-
-export type ProjectMonetaryAidUpsertWithWhereUniqueWithoutProjectFundInput = {
-  where: Prisma.ProjectMonetaryAidWhereUniqueInput
-  update: Prisma.XOR<Prisma.ProjectMonetaryAidUpdateWithoutProjectFundInput, Prisma.ProjectMonetaryAidUncheckedUpdateWithoutProjectFundInput>
-  create: Prisma.XOR<Prisma.ProjectMonetaryAidCreateWithoutProjectFundInput, Prisma.ProjectMonetaryAidUncheckedCreateWithoutProjectFundInput>
-}
-
-export type ProjectMonetaryAidUpdateWithWhereUniqueWithoutProjectFundInput = {
-  where: Prisma.ProjectMonetaryAidWhereUniqueInput
-  data: Prisma.XOR<Prisma.ProjectMonetaryAidUpdateWithoutProjectFundInput, Prisma.ProjectMonetaryAidUncheckedUpdateWithoutProjectFundInput>
-}
-
-export type ProjectMonetaryAidUpdateManyWithWhereWithoutProjectFundInput = {
-  where: Prisma.ProjectMonetaryAidScalarWhereInput
-  data: Prisma.XOR<Prisma.ProjectMonetaryAidUpdateManyMutationInput, Prisma.ProjectMonetaryAidUncheckedUpdateManyWithoutProjectFundInput>
 }
 
 export type ProjectMonetaryAidCreateManyProjectInput = {

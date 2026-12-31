@@ -334,6 +334,11 @@ export type FamilyReceivedMonetaryOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
 }
 
+export type FamilyReceivedMonetaryNullableScalarRelationFilter = {
+  is?: Prisma.FamilyReceivedMonetaryWhereInput | null
+  isNot?: Prisma.FamilyReceivedMonetaryWhereInput | null
+}
+
 export type FamilyReceivedMonetaryFamilyIdProjectMonetaryAidIdCompoundUniqueInput = {
   familyId: bigint | number
   projectMonetaryAidId: bigint | number
@@ -372,11 +377,6 @@ export type FamilyReceivedMonetarySumOrderByAggregateInput = {
   distributionId?: Prisma.SortOrder
   familyId?: Prisma.SortOrder
   projectMonetaryAidId?: Prisma.SortOrder
-}
-
-export type FamilyReceivedMonetaryNullableScalarRelationFilter = {
-  is?: Prisma.FamilyReceivedMonetaryWhereInput | null
-  isNot?: Prisma.FamilyReceivedMonetaryWhereInput | null
 }
 
 export type FamilyReceivedMonetaryCreateNestedManyWithoutFamilyInput = {
@@ -418,48 +418,6 @@ export type FamilyReceivedMonetaryUncheckedUpdateManyWithoutFamilyNestedInput = 
   connect?: Prisma.FamilyReceivedMonetaryWhereUniqueInput | Prisma.FamilyReceivedMonetaryWhereUniqueInput[]
   update?: Prisma.FamilyReceivedMonetaryUpdateWithWhereUniqueWithoutFamilyInput | Prisma.FamilyReceivedMonetaryUpdateWithWhereUniqueWithoutFamilyInput[]
   updateMany?: Prisma.FamilyReceivedMonetaryUpdateManyWithWhereWithoutFamilyInput | Prisma.FamilyReceivedMonetaryUpdateManyWithWhereWithoutFamilyInput[]
-  deleteMany?: Prisma.FamilyReceivedMonetaryScalarWhereInput | Prisma.FamilyReceivedMonetaryScalarWhereInput[]
-}
-
-export type FamilyReceivedMonetaryCreateNestedManyWithoutDistributionInput = {
-  create?: Prisma.XOR<Prisma.FamilyReceivedMonetaryCreateWithoutDistributionInput, Prisma.FamilyReceivedMonetaryUncheckedCreateWithoutDistributionInput> | Prisma.FamilyReceivedMonetaryCreateWithoutDistributionInput[] | Prisma.FamilyReceivedMonetaryUncheckedCreateWithoutDistributionInput[]
-  connectOrCreate?: Prisma.FamilyReceivedMonetaryCreateOrConnectWithoutDistributionInput | Prisma.FamilyReceivedMonetaryCreateOrConnectWithoutDistributionInput[]
-  createMany?: Prisma.FamilyReceivedMonetaryCreateManyDistributionInputEnvelope
-  connect?: Prisma.FamilyReceivedMonetaryWhereUniqueInput | Prisma.FamilyReceivedMonetaryWhereUniqueInput[]
-}
-
-export type FamilyReceivedMonetaryUncheckedCreateNestedManyWithoutDistributionInput = {
-  create?: Prisma.XOR<Prisma.FamilyReceivedMonetaryCreateWithoutDistributionInput, Prisma.FamilyReceivedMonetaryUncheckedCreateWithoutDistributionInput> | Prisma.FamilyReceivedMonetaryCreateWithoutDistributionInput[] | Prisma.FamilyReceivedMonetaryUncheckedCreateWithoutDistributionInput[]
-  connectOrCreate?: Prisma.FamilyReceivedMonetaryCreateOrConnectWithoutDistributionInput | Prisma.FamilyReceivedMonetaryCreateOrConnectWithoutDistributionInput[]
-  createMany?: Prisma.FamilyReceivedMonetaryCreateManyDistributionInputEnvelope
-  connect?: Prisma.FamilyReceivedMonetaryWhereUniqueInput | Prisma.FamilyReceivedMonetaryWhereUniqueInput[]
-}
-
-export type FamilyReceivedMonetaryUpdateManyWithoutDistributionNestedInput = {
-  create?: Prisma.XOR<Prisma.FamilyReceivedMonetaryCreateWithoutDistributionInput, Prisma.FamilyReceivedMonetaryUncheckedCreateWithoutDistributionInput> | Prisma.FamilyReceivedMonetaryCreateWithoutDistributionInput[] | Prisma.FamilyReceivedMonetaryUncheckedCreateWithoutDistributionInput[]
-  connectOrCreate?: Prisma.FamilyReceivedMonetaryCreateOrConnectWithoutDistributionInput | Prisma.FamilyReceivedMonetaryCreateOrConnectWithoutDistributionInput[]
-  upsert?: Prisma.FamilyReceivedMonetaryUpsertWithWhereUniqueWithoutDistributionInput | Prisma.FamilyReceivedMonetaryUpsertWithWhereUniqueWithoutDistributionInput[]
-  createMany?: Prisma.FamilyReceivedMonetaryCreateManyDistributionInputEnvelope
-  set?: Prisma.FamilyReceivedMonetaryWhereUniqueInput | Prisma.FamilyReceivedMonetaryWhereUniqueInput[]
-  disconnect?: Prisma.FamilyReceivedMonetaryWhereUniqueInput | Prisma.FamilyReceivedMonetaryWhereUniqueInput[]
-  delete?: Prisma.FamilyReceivedMonetaryWhereUniqueInput | Prisma.FamilyReceivedMonetaryWhereUniqueInput[]
-  connect?: Prisma.FamilyReceivedMonetaryWhereUniqueInput | Prisma.FamilyReceivedMonetaryWhereUniqueInput[]
-  update?: Prisma.FamilyReceivedMonetaryUpdateWithWhereUniqueWithoutDistributionInput | Prisma.FamilyReceivedMonetaryUpdateWithWhereUniqueWithoutDistributionInput[]
-  updateMany?: Prisma.FamilyReceivedMonetaryUpdateManyWithWhereWithoutDistributionInput | Prisma.FamilyReceivedMonetaryUpdateManyWithWhereWithoutDistributionInput[]
-  deleteMany?: Prisma.FamilyReceivedMonetaryScalarWhereInput | Prisma.FamilyReceivedMonetaryScalarWhereInput[]
-}
-
-export type FamilyReceivedMonetaryUncheckedUpdateManyWithoutDistributionNestedInput = {
-  create?: Prisma.XOR<Prisma.FamilyReceivedMonetaryCreateWithoutDistributionInput, Prisma.FamilyReceivedMonetaryUncheckedCreateWithoutDistributionInput> | Prisma.FamilyReceivedMonetaryCreateWithoutDistributionInput[] | Prisma.FamilyReceivedMonetaryUncheckedCreateWithoutDistributionInput[]
-  connectOrCreate?: Prisma.FamilyReceivedMonetaryCreateOrConnectWithoutDistributionInput | Prisma.FamilyReceivedMonetaryCreateOrConnectWithoutDistributionInput[]
-  upsert?: Prisma.FamilyReceivedMonetaryUpsertWithWhereUniqueWithoutDistributionInput | Prisma.FamilyReceivedMonetaryUpsertWithWhereUniqueWithoutDistributionInput[]
-  createMany?: Prisma.FamilyReceivedMonetaryCreateManyDistributionInputEnvelope
-  set?: Prisma.FamilyReceivedMonetaryWhereUniqueInput | Prisma.FamilyReceivedMonetaryWhereUniqueInput[]
-  disconnect?: Prisma.FamilyReceivedMonetaryWhereUniqueInput | Prisma.FamilyReceivedMonetaryWhereUniqueInput[]
-  delete?: Prisma.FamilyReceivedMonetaryWhereUniqueInput | Prisma.FamilyReceivedMonetaryWhereUniqueInput[]
-  connect?: Prisma.FamilyReceivedMonetaryWhereUniqueInput | Prisma.FamilyReceivedMonetaryWhereUniqueInput[]
-  update?: Prisma.FamilyReceivedMonetaryUpdateWithWhereUniqueWithoutDistributionInput | Prisma.FamilyReceivedMonetaryUpdateWithWhereUniqueWithoutDistributionInput[]
-  updateMany?: Prisma.FamilyReceivedMonetaryUpdateManyWithWhereWithoutDistributionInput | Prisma.FamilyReceivedMonetaryUpdateManyWithWhereWithoutDistributionInput[]
   deleteMany?: Prisma.FamilyReceivedMonetaryScalarWhereInput | Prisma.FamilyReceivedMonetaryScalarWhereInput[]
 }
 
@@ -521,6 +479,48 @@ export type FamilyReceivedMonetaryUpdateOneWithoutProjectExpenseNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.FamilyReceivedMonetaryUpdateToOneWithWhereWithoutProjectExpenseInput, Prisma.FamilyReceivedMonetaryUpdateWithoutProjectExpenseInput>, Prisma.FamilyReceivedMonetaryUncheckedUpdateWithoutProjectExpenseInput>
 }
 
+export type FamilyReceivedMonetaryCreateNestedManyWithoutDistributionInput = {
+  create?: Prisma.XOR<Prisma.FamilyReceivedMonetaryCreateWithoutDistributionInput, Prisma.FamilyReceivedMonetaryUncheckedCreateWithoutDistributionInput> | Prisma.FamilyReceivedMonetaryCreateWithoutDistributionInput[] | Prisma.FamilyReceivedMonetaryUncheckedCreateWithoutDistributionInput[]
+  connectOrCreate?: Prisma.FamilyReceivedMonetaryCreateOrConnectWithoutDistributionInput | Prisma.FamilyReceivedMonetaryCreateOrConnectWithoutDistributionInput[]
+  createMany?: Prisma.FamilyReceivedMonetaryCreateManyDistributionInputEnvelope
+  connect?: Prisma.FamilyReceivedMonetaryWhereUniqueInput | Prisma.FamilyReceivedMonetaryWhereUniqueInput[]
+}
+
+export type FamilyReceivedMonetaryUncheckedCreateNestedManyWithoutDistributionInput = {
+  create?: Prisma.XOR<Prisma.FamilyReceivedMonetaryCreateWithoutDistributionInput, Prisma.FamilyReceivedMonetaryUncheckedCreateWithoutDistributionInput> | Prisma.FamilyReceivedMonetaryCreateWithoutDistributionInput[] | Prisma.FamilyReceivedMonetaryUncheckedCreateWithoutDistributionInput[]
+  connectOrCreate?: Prisma.FamilyReceivedMonetaryCreateOrConnectWithoutDistributionInput | Prisma.FamilyReceivedMonetaryCreateOrConnectWithoutDistributionInput[]
+  createMany?: Prisma.FamilyReceivedMonetaryCreateManyDistributionInputEnvelope
+  connect?: Prisma.FamilyReceivedMonetaryWhereUniqueInput | Prisma.FamilyReceivedMonetaryWhereUniqueInput[]
+}
+
+export type FamilyReceivedMonetaryUpdateManyWithoutDistributionNestedInput = {
+  create?: Prisma.XOR<Prisma.FamilyReceivedMonetaryCreateWithoutDistributionInput, Prisma.FamilyReceivedMonetaryUncheckedCreateWithoutDistributionInput> | Prisma.FamilyReceivedMonetaryCreateWithoutDistributionInput[] | Prisma.FamilyReceivedMonetaryUncheckedCreateWithoutDistributionInput[]
+  connectOrCreate?: Prisma.FamilyReceivedMonetaryCreateOrConnectWithoutDistributionInput | Prisma.FamilyReceivedMonetaryCreateOrConnectWithoutDistributionInput[]
+  upsert?: Prisma.FamilyReceivedMonetaryUpsertWithWhereUniqueWithoutDistributionInput | Prisma.FamilyReceivedMonetaryUpsertWithWhereUniqueWithoutDistributionInput[]
+  createMany?: Prisma.FamilyReceivedMonetaryCreateManyDistributionInputEnvelope
+  set?: Prisma.FamilyReceivedMonetaryWhereUniqueInput | Prisma.FamilyReceivedMonetaryWhereUniqueInput[]
+  disconnect?: Prisma.FamilyReceivedMonetaryWhereUniqueInput | Prisma.FamilyReceivedMonetaryWhereUniqueInput[]
+  delete?: Prisma.FamilyReceivedMonetaryWhereUniqueInput | Prisma.FamilyReceivedMonetaryWhereUniqueInput[]
+  connect?: Prisma.FamilyReceivedMonetaryWhereUniqueInput | Prisma.FamilyReceivedMonetaryWhereUniqueInput[]
+  update?: Prisma.FamilyReceivedMonetaryUpdateWithWhereUniqueWithoutDistributionInput | Prisma.FamilyReceivedMonetaryUpdateWithWhereUniqueWithoutDistributionInput[]
+  updateMany?: Prisma.FamilyReceivedMonetaryUpdateManyWithWhereWithoutDistributionInput | Prisma.FamilyReceivedMonetaryUpdateManyWithWhereWithoutDistributionInput[]
+  deleteMany?: Prisma.FamilyReceivedMonetaryScalarWhereInput | Prisma.FamilyReceivedMonetaryScalarWhereInput[]
+}
+
+export type FamilyReceivedMonetaryUncheckedUpdateManyWithoutDistributionNestedInput = {
+  create?: Prisma.XOR<Prisma.FamilyReceivedMonetaryCreateWithoutDistributionInput, Prisma.FamilyReceivedMonetaryUncheckedCreateWithoutDistributionInput> | Prisma.FamilyReceivedMonetaryCreateWithoutDistributionInput[] | Prisma.FamilyReceivedMonetaryUncheckedCreateWithoutDistributionInput[]
+  connectOrCreate?: Prisma.FamilyReceivedMonetaryCreateOrConnectWithoutDistributionInput | Prisma.FamilyReceivedMonetaryCreateOrConnectWithoutDistributionInput[]
+  upsert?: Prisma.FamilyReceivedMonetaryUpsertWithWhereUniqueWithoutDistributionInput | Prisma.FamilyReceivedMonetaryUpsertWithWhereUniqueWithoutDistributionInput[]
+  createMany?: Prisma.FamilyReceivedMonetaryCreateManyDistributionInputEnvelope
+  set?: Prisma.FamilyReceivedMonetaryWhereUniqueInput | Prisma.FamilyReceivedMonetaryWhereUniqueInput[]
+  disconnect?: Prisma.FamilyReceivedMonetaryWhereUniqueInput | Prisma.FamilyReceivedMonetaryWhereUniqueInput[]
+  delete?: Prisma.FamilyReceivedMonetaryWhereUniqueInput | Prisma.FamilyReceivedMonetaryWhereUniqueInput[]
+  connect?: Prisma.FamilyReceivedMonetaryWhereUniqueInput | Prisma.FamilyReceivedMonetaryWhereUniqueInput[]
+  update?: Prisma.FamilyReceivedMonetaryUpdateWithWhereUniqueWithoutDistributionInput | Prisma.FamilyReceivedMonetaryUpdateWithWhereUniqueWithoutDistributionInput[]
+  updateMany?: Prisma.FamilyReceivedMonetaryUpdateManyWithWhereWithoutDistributionInput | Prisma.FamilyReceivedMonetaryUpdateManyWithWhereWithoutDistributionInput[]
+  deleteMany?: Prisma.FamilyReceivedMonetaryScalarWhereInput | Prisma.FamilyReceivedMonetaryScalarWhereInput[]
+}
+
 export type FamilyReceivedMonetaryCreateWithoutFamilyInput = {
   id?: bigint | number
   distribution: Prisma.DistributionCreateNestedOneWithoutReceivedMonetariesInput
@@ -569,46 +569,6 @@ export type FamilyReceivedMonetaryScalarWhereInput = {
   distributionId?: Prisma.BigIntFilter<"FamilyReceivedMonetary"> | bigint | number
   familyId?: Prisma.BigIntFilter<"FamilyReceivedMonetary"> | bigint | number
   projectMonetaryAidId?: Prisma.BigIntFilter<"FamilyReceivedMonetary"> | bigint | number
-}
-
-export type FamilyReceivedMonetaryCreateWithoutDistributionInput = {
-  id?: bigint | number
-  family: Prisma.FamilyCreateNestedOneWithoutReceivedMonetariesInput
-  projectMonetaryAid: Prisma.ProjectMonetaryAidCreateNestedOneWithoutReceivedAidsInput
-  projectExpense?: Prisma.ProjectExpenseCreateNestedOneWithoutFamilyReceivedMonetaryInput
-}
-
-export type FamilyReceivedMonetaryUncheckedCreateWithoutDistributionInput = {
-  id?: bigint | number
-  familyId: bigint | number
-  projectMonetaryAidId: bigint | number
-  projectExpense?: Prisma.ProjectExpenseUncheckedCreateNestedOneWithoutFamilyReceivedMonetaryInput
-}
-
-export type FamilyReceivedMonetaryCreateOrConnectWithoutDistributionInput = {
-  where: Prisma.FamilyReceivedMonetaryWhereUniqueInput
-  create: Prisma.XOR<Prisma.FamilyReceivedMonetaryCreateWithoutDistributionInput, Prisma.FamilyReceivedMonetaryUncheckedCreateWithoutDistributionInput>
-}
-
-export type FamilyReceivedMonetaryCreateManyDistributionInputEnvelope = {
-  data: Prisma.FamilyReceivedMonetaryCreateManyDistributionInput | Prisma.FamilyReceivedMonetaryCreateManyDistributionInput[]
-  skipDuplicates?: boolean
-}
-
-export type FamilyReceivedMonetaryUpsertWithWhereUniqueWithoutDistributionInput = {
-  where: Prisma.FamilyReceivedMonetaryWhereUniqueInput
-  update: Prisma.XOR<Prisma.FamilyReceivedMonetaryUpdateWithoutDistributionInput, Prisma.FamilyReceivedMonetaryUncheckedUpdateWithoutDistributionInput>
-  create: Prisma.XOR<Prisma.FamilyReceivedMonetaryCreateWithoutDistributionInput, Prisma.FamilyReceivedMonetaryUncheckedCreateWithoutDistributionInput>
-}
-
-export type FamilyReceivedMonetaryUpdateWithWhereUniqueWithoutDistributionInput = {
-  where: Prisma.FamilyReceivedMonetaryWhereUniqueInput
-  data: Prisma.XOR<Prisma.FamilyReceivedMonetaryUpdateWithoutDistributionInput, Prisma.FamilyReceivedMonetaryUncheckedUpdateWithoutDistributionInput>
-}
-
-export type FamilyReceivedMonetaryUpdateManyWithWhereWithoutDistributionInput = {
-  where: Prisma.FamilyReceivedMonetaryScalarWhereInput
-  data: Prisma.XOR<Prisma.FamilyReceivedMonetaryUpdateManyMutationInput, Prisma.FamilyReceivedMonetaryUncheckedUpdateManyWithoutDistributionInput>
 }
 
 export type FamilyReceivedMonetaryCreateWithoutProjectMonetaryAidInput = {
@@ -695,6 +655,46 @@ export type FamilyReceivedMonetaryUncheckedUpdateWithoutProjectExpenseInput = {
   projectMonetaryAidId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
 }
 
+export type FamilyReceivedMonetaryCreateWithoutDistributionInput = {
+  id?: bigint | number
+  family: Prisma.FamilyCreateNestedOneWithoutReceivedMonetariesInput
+  projectMonetaryAid: Prisma.ProjectMonetaryAidCreateNestedOneWithoutReceivedAidsInput
+  projectExpense?: Prisma.ProjectExpenseCreateNestedOneWithoutFamilyReceivedMonetaryInput
+}
+
+export type FamilyReceivedMonetaryUncheckedCreateWithoutDistributionInput = {
+  id?: bigint | number
+  familyId: bigint | number
+  projectMonetaryAidId: bigint | number
+  projectExpense?: Prisma.ProjectExpenseUncheckedCreateNestedOneWithoutFamilyReceivedMonetaryInput
+}
+
+export type FamilyReceivedMonetaryCreateOrConnectWithoutDistributionInput = {
+  where: Prisma.FamilyReceivedMonetaryWhereUniqueInput
+  create: Prisma.XOR<Prisma.FamilyReceivedMonetaryCreateWithoutDistributionInput, Prisma.FamilyReceivedMonetaryUncheckedCreateWithoutDistributionInput>
+}
+
+export type FamilyReceivedMonetaryCreateManyDistributionInputEnvelope = {
+  data: Prisma.FamilyReceivedMonetaryCreateManyDistributionInput | Prisma.FamilyReceivedMonetaryCreateManyDistributionInput[]
+  skipDuplicates?: boolean
+}
+
+export type FamilyReceivedMonetaryUpsertWithWhereUniqueWithoutDistributionInput = {
+  where: Prisma.FamilyReceivedMonetaryWhereUniqueInput
+  update: Prisma.XOR<Prisma.FamilyReceivedMonetaryUpdateWithoutDistributionInput, Prisma.FamilyReceivedMonetaryUncheckedUpdateWithoutDistributionInput>
+  create: Prisma.XOR<Prisma.FamilyReceivedMonetaryCreateWithoutDistributionInput, Prisma.FamilyReceivedMonetaryUncheckedCreateWithoutDistributionInput>
+}
+
+export type FamilyReceivedMonetaryUpdateWithWhereUniqueWithoutDistributionInput = {
+  where: Prisma.FamilyReceivedMonetaryWhereUniqueInput
+  data: Prisma.XOR<Prisma.FamilyReceivedMonetaryUpdateWithoutDistributionInput, Prisma.FamilyReceivedMonetaryUncheckedUpdateWithoutDistributionInput>
+}
+
+export type FamilyReceivedMonetaryUpdateManyWithWhereWithoutDistributionInput = {
+  where: Prisma.FamilyReceivedMonetaryScalarWhereInput
+  data: Prisma.XOR<Prisma.FamilyReceivedMonetaryUpdateManyMutationInput, Prisma.FamilyReceivedMonetaryUncheckedUpdateManyWithoutDistributionInput>
+}
+
 export type FamilyReceivedMonetaryCreateManyFamilyInput = {
   id?: bigint | number
   distributionId: bigint | number
@@ -718,32 +718,6 @@ export type FamilyReceivedMonetaryUncheckedUpdateWithoutFamilyInput = {
 export type FamilyReceivedMonetaryUncheckedUpdateManyWithoutFamilyInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   distributionId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  projectMonetaryAidId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-}
-
-export type FamilyReceivedMonetaryCreateManyDistributionInput = {
-  id?: bigint | number
-  familyId: bigint | number
-  projectMonetaryAidId: bigint | number
-}
-
-export type FamilyReceivedMonetaryUpdateWithoutDistributionInput = {
-  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  family?: Prisma.FamilyUpdateOneRequiredWithoutReceivedMonetariesNestedInput
-  projectMonetaryAid?: Prisma.ProjectMonetaryAidUpdateOneRequiredWithoutReceivedAidsNestedInput
-  projectExpense?: Prisma.ProjectExpenseUpdateOneWithoutFamilyReceivedMonetaryNestedInput
-}
-
-export type FamilyReceivedMonetaryUncheckedUpdateWithoutDistributionInput = {
-  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  familyId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  projectMonetaryAidId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  projectExpense?: Prisma.ProjectExpenseUncheckedUpdateOneWithoutFamilyReceivedMonetaryNestedInput
-}
-
-export type FamilyReceivedMonetaryUncheckedUpdateManyWithoutDistributionInput = {
-  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  familyId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   projectMonetaryAidId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
 }
 
@@ -771,6 +745,32 @@ export type FamilyReceivedMonetaryUncheckedUpdateManyWithoutProjectMonetaryAidIn
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   distributionId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   familyId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+}
+
+export type FamilyReceivedMonetaryCreateManyDistributionInput = {
+  id?: bigint | number
+  familyId: bigint | number
+  projectMonetaryAidId: bigint | number
+}
+
+export type FamilyReceivedMonetaryUpdateWithoutDistributionInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  family?: Prisma.FamilyUpdateOneRequiredWithoutReceivedMonetariesNestedInput
+  projectMonetaryAid?: Prisma.ProjectMonetaryAidUpdateOneRequiredWithoutReceivedAidsNestedInput
+  projectExpense?: Prisma.ProjectExpenseUpdateOneWithoutFamilyReceivedMonetaryNestedInput
+}
+
+export type FamilyReceivedMonetaryUncheckedUpdateWithoutDistributionInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  familyId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  projectMonetaryAidId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  projectExpense?: Prisma.ProjectExpenseUncheckedUpdateOneWithoutFamilyReceivedMonetaryNestedInput
+}
+
+export type FamilyReceivedMonetaryUncheckedUpdateManyWithoutDistributionInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  familyId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  projectMonetaryAidId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
 }
 
 

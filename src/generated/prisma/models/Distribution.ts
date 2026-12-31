@@ -385,6 +385,11 @@ export type DistributionOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
 }
 
+export type DistributionNullableScalarRelationFilter = {
+  is?: Prisma.DistributionWhereInput | null
+  isNot?: Prisma.DistributionWhereInput | null
+}
+
 export type DistributionCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   branchId?: Prisma.SortOrder
@@ -429,11 +434,6 @@ export type DistributionSumOrderByAggregateInput = {
 export type DistributionScalarRelationFilter = {
   is?: Prisma.DistributionWhereInput
   isNot?: Prisma.DistributionWhereInput
-}
-
-export type DistributionNullableScalarRelationFilter = {
-  is?: Prisma.DistributionWhereInput | null
-  isNot?: Prisma.DistributionWhereInput | null
 }
 
 export type DistributionCreateNestedManyWithoutBranchInput = {
@@ -520,6 +520,22 @@ export type DistributionUncheckedUpdateManyWithoutDistributedByNestedInput = {
   deleteMany?: Prisma.DistributionScalarWhereInput | Prisma.DistributionScalarWhereInput[]
 }
 
+export type DistributionCreateNestedOneWithoutInventoryTransactionsInput = {
+  create?: Prisma.XOR<Prisma.DistributionCreateWithoutInventoryTransactionsInput, Prisma.DistributionUncheckedCreateWithoutInventoryTransactionsInput>
+  connectOrCreate?: Prisma.DistributionCreateOrConnectWithoutInventoryTransactionsInput
+  connect?: Prisma.DistributionWhereUniqueInput
+}
+
+export type DistributionUpdateOneWithoutInventoryTransactionsNestedInput = {
+  create?: Prisma.XOR<Prisma.DistributionCreateWithoutInventoryTransactionsInput, Prisma.DistributionUncheckedCreateWithoutInventoryTransactionsInput>
+  connectOrCreate?: Prisma.DistributionCreateOrConnectWithoutInventoryTransactionsInput
+  upsert?: Prisma.DistributionUpsertWithoutInventoryTransactionsInput
+  disconnect?: Prisma.DistributionWhereInput | boolean
+  delete?: Prisma.DistributionWhereInput | boolean
+  connect?: Prisma.DistributionWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.DistributionUpdateToOneWithWhereWithoutInventoryTransactionsInput, Prisma.DistributionUpdateWithoutInventoryTransactionsInput>, Prisma.DistributionUncheckedUpdateWithoutInventoryTransactionsInput>
+}
+
 export type DistributionCreateNestedManyWithoutProjectInput = {
   create?: Prisma.XOR<Prisma.DistributionCreateWithoutProjectInput, Prisma.DistributionUncheckedCreateWithoutProjectInput> | Prisma.DistributionCreateWithoutProjectInput[] | Prisma.DistributionUncheckedCreateWithoutProjectInput[]
   connectOrCreate?: Prisma.DistributionCreateOrConnectWithoutProjectInput | Prisma.DistributionCreateOrConnectWithoutProjectInput[]
@@ -588,22 +604,6 @@ export type DistributionUpdateOneRequiredWithoutReceivedMonetariesNestedInput = 
   upsert?: Prisma.DistributionUpsertWithoutReceivedMonetariesInput
   connect?: Prisma.DistributionWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.DistributionUpdateToOneWithWhereWithoutReceivedMonetariesInput, Prisma.DistributionUpdateWithoutReceivedMonetariesInput>, Prisma.DistributionUncheckedUpdateWithoutReceivedMonetariesInput>
-}
-
-export type DistributionCreateNestedOneWithoutInventoryTransactionsInput = {
-  create?: Prisma.XOR<Prisma.DistributionCreateWithoutInventoryTransactionsInput, Prisma.DistributionUncheckedCreateWithoutInventoryTransactionsInput>
-  connectOrCreate?: Prisma.DistributionCreateOrConnectWithoutInventoryTransactionsInput
-  connect?: Prisma.DistributionWhereUniqueInput
-}
-
-export type DistributionUpdateOneWithoutInventoryTransactionsNestedInput = {
-  create?: Prisma.XOR<Prisma.DistributionCreateWithoutInventoryTransactionsInput, Prisma.DistributionUncheckedCreateWithoutInventoryTransactionsInput>
-  connectOrCreate?: Prisma.DistributionCreateOrConnectWithoutInventoryTransactionsInput
-  upsert?: Prisma.DistributionUpsertWithoutInventoryTransactionsInput
-  disconnect?: Prisma.DistributionWhereInput | boolean
-  delete?: Prisma.DistributionWhereInput | boolean
-  connect?: Prisma.DistributionWhereUniqueInput
-  update?: Prisma.XOR<Prisma.XOR<Prisma.DistributionUpdateToOneWithWhereWithoutInventoryTransactionsInput, Prisma.DistributionUpdateWithoutInventoryTransactionsInput>, Prisma.DistributionUncheckedUpdateWithoutInventoryTransactionsInput>
 }
 
 export type DistributionCreateWithoutBranchInput = {
@@ -712,6 +712,66 @@ export type DistributionUpdateWithWhereUniqueWithoutDistributedByInput = {
 export type DistributionUpdateManyWithWhereWithoutDistributedByInput = {
   where: Prisma.DistributionScalarWhereInput
   data: Prisma.XOR<Prisma.DistributionUpdateManyMutationInput, Prisma.DistributionUncheckedUpdateManyWithoutDistributedByInput>
+}
+
+export type DistributionCreateWithoutInventoryTransactionsInput = {
+  id?: bigint | number
+  distributedAt?: Date | string
+  notes?: string | null
+  branch: Prisma.BranchCreateNestedOneWithoutDistributionsInput
+  project: Prisma.ProjectCreateNestedOneWithoutDistributionsInput
+  distributedBy: Prisma.UserCreateNestedOneWithoutDistributionsInput
+  receivedParcels?: Prisma.FamilyReceivedParcelCreateNestedManyWithoutDistributionInput
+  receivedMonetaries?: Prisma.FamilyReceivedMonetaryCreateNestedManyWithoutDistributionInput
+}
+
+export type DistributionUncheckedCreateWithoutInventoryTransactionsInput = {
+  id?: bigint | number
+  branchId: bigint | number
+  projectId: bigint | number
+  distributedById: bigint | number
+  distributedAt?: Date | string
+  notes?: string | null
+  receivedParcels?: Prisma.FamilyReceivedParcelUncheckedCreateNestedManyWithoutDistributionInput
+  receivedMonetaries?: Prisma.FamilyReceivedMonetaryUncheckedCreateNestedManyWithoutDistributionInput
+}
+
+export type DistributionCreateOrConnectWithoutInventoryTransactionsInput = {
+  where: Prisma.DistributionWhereUniqueInput
+  create: Prisma.XOR<Prisma.DistributionCreateWithoutInventoryTransactionsInput, Prisma.DistributionUncheckedCreateWithoutInventoryTransactionsInput>
+}
+
+export type DistributionUpsertWithoutInventoryTransactionsInput = {
+  update: Prisma.XOR<Prisma.DistributionUpdateWithoutInventoryTransactionsInput, Prisma.DistributionUncheckedUpdateWithoutInventoryTransactionsInput>
+  create: Prisma.XOR<Prisma.DistributionCreateWithoutInventoryTransactionsInput, Prisma.DistributionUncheckedCreateWithoutInventoryTransactionsInput>
+  where?: Prisma.DistributionWhereInput
+}
+
+export type DistributionUpdateToOneWithWhereWithoutInventoryTransactionsInput = {
+  where?: Prisma.DistributionWhereInput
+  data: Prisma.XOR<Prisma.DistributionUpdateWithoutInventoryTransactionsInput, Prisma.DistributionUncheckedUpdateWithoutInventoryTransactionsInput>
+}
+
+export type DistributionUpdateWithoutInventoryTransactionsInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  distributedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  branch?: Prisma.BranchUpdateOneRequiredWithoutDistributionsNestedInput
+  project?: Prisma.ProjectUpdateOneRequiredWithoutDistributionsNestedInput
+  distributedBy?: Prisma.UserUpdateOneRequiredWithoutDistributionsNestedInput
+  receivedParcels?: Prisma.FamilyReceivedParcelUpdateManyWithoutDistributionNestedInput
+  receivedMonetaries?: Prisma.FamilyReceivedMonetaryUpdateManyWithoutDistributionNestedInput
+}
+
+export type DistributionUncheckedUpdateWithoutInventoryTransactionsInput = {
+  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  branchId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  projectId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  distributedById?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  distributedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receivedParcels?: Prisma.FamilyReceivedParcelUncheckedUpdateManyWithoutDistributionNestedInput
+  receivedMonetaries?: Prisma.FamilyReceivedMonetaryUncheckedUpdateManyWithoutDistributionNestedInput
 }
 
 export type DistributionCreateWithoutProjectInput = {
@@ -880,66 +940,6 @@ export type DistributionUncheckedUpdateWithoutReceivedMonetariesInput = {
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receivedParcels?: Prisma.FamilyReceivedParcelUncheckedUpdateManyWithoutDistributionNestedInput
   inventoryTransactions?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutDistributionNestedInput
-}
-
-export type DistributionCreateWithoutInventoryTransactionsInput = {
-  id?: bigint | number
-  distributedAt?: Date | string
-  notes?: string | null
-  branch: Prisma.BranchCreateNestedOneWithoutDistributionsInput
-  project: Prisma.ProjectCreateNestedOneWithoutDistributionsInput
-  distributedBy: Prisma.UserCreateNestedOneWithoutDistributionsInput
-  receivedParcels?: Prisma.FamilyReceivedParcelCreateNestedManyWithoutDistributionInput
-  receivedMonetaries?: Prisma.FamilyReceivedMonetaryCreateNestedManyWithoutDistributionInput
-}
-
-export type DistributionUncheckedCreateWithoutInventoryTransactionsInput = {
-  id?: bigint | number
-  branchId: bigint | number
-  projectId: bigint | number
-  distributedById: bigint | number
-  distributedAt?: Date | string
-  notes?: string | null
-  receivedParcels?: Prisma.FamilyReceivedParcelUncheckedCreateNestedManyWithoutDistributionInput
-  receivedMonetaries?: Prisma.FamilyReceivedMonetaryUncheckedCreateNestedManyWithoutDistributionInput
-}
-
-export type DistributionCreateOrConnectWithoutInventoryTransactionsInput = {
-  where: Prisma.DistributionWhereUniqueInput
-  create: Prisma.XOR<Prisma.DistributionCreateWithoutInventoryTransactionsInput, Prisma.DistributionUncheckedCreateWithoutInventoryTransactionsInput>
-}
-
-export type DistributionUpsertWithoutInventoryTransactionsInput = {
-  update: Prisma.XOR<Prisma.DistributionUpdateWithoutInventoryTransactionsInput, Prisma.DistributionUncheckedUpdateWithoutInventoryTransactionsInput>
-  create: Prisma.XOR<Prisma.DistributionCreateWithoutInventoryTransactionsInput, Prisma.DistributionUncheckedCreateWithoutInventoryTransactionsInput>
-  where?: Prisma.DistributionWhereInput
-}
-
-export type DistributionUpdateToOneWithWhereWithoutInventoryTransactionsInput = {
-  where?: Prisma.DistributionWhereInput
-  data: Prisma.XOR<Prisma.DistributionUpdateWithoutInventoryTransactionsInput, Prisma.DistributionUncheckedUpdateWithoutInventoryTransactionsInput>
-}
-
-export type DistributionUpdateWithoutInventoryTransactionsInput = {
-  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  distributedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  branch?: Prisma.BranchUpdateOneRequiredWithoutDistributionsNestedInput
-  project?: Prisma.ProjectUpdateOneRequiredWithoutDistributionsNestedInput
-  distributedBy?: Prisma.UserUpdateOneRequiredWithoutDistributionsNestedInput
-  receivedParcels?: Prisma.FamilyReceivedParcelUpdateManyWithoutDistributionNestedInput
-  receivedMonetaries?: Prisma.FamilyReceivedMonetaryUpdateManyWithoutDistributionNestedInput
-}
-
-export type DistributionUncheckedUpdateWithoutInventoryTransactionsInput = {
-  id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  branchId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  projectId?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  distributedById?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  distributedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  receivedParcels?: Prisma.FamilyReceivedParcelUncheckedUpdateManyWithoutDistributionNestedInput
-  receivedMonetaries?: Prisma.FamilyReceivedMonetaryUncheckedUpdateManyWithoutDistributionNestedInput
 }
 
 export type DistributionCreateManyBranchInput = {

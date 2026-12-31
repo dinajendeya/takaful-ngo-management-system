@@ -1,9 +1,9 @@
 # Audit — Functional Requirements
 
 **Module:** `src/modules/audit/`
-**Submodules:** `audit`
-**Endpoints covered:** 1 (see `docs/API-specification.md`)
-**Authorization reference:** `docs/authorization.md` §3.4, §4.1
+**Submodules:** `audit`  
+**Endpoints covered:** 1 (see `docs/API-specification.md`)  
+**Authorization reference:** `docs/authorization.md` §3.4, §4.1  
 **Stories:** 5 · **Scenarios:** 9 · **FRs:** 20
 
 ---
@@ -12,7 +12,7 @@
 
 ### Audit log listing (`/api/audits`)
 
-#### US-AUD-001 — Admin lists audit logs with filters and pagination
+#### US-AUD-001: Admin lists audit logs with filters and pagination
 
 **As an** `ADMIN` user
 **I want** to list audit logs with filters and pagination
@@ -38,11 +38,11 @@
 - AC16: Given the `ADMIN` user supplies multiple filters, when the user submits `GET /api/audits?action=CREATE&entityType=USER&userId=1`, then `data` contains only audit rows that match all supplied filters (AND semantics).
 - AC17: Given a request without a valid access token, when the request is processed, then the response is `401`.
 
-**Traceability:** FR-AUD-001, FR-AUD-002, FR-AUD-003, FR-AUD-004, FR-AUD-005
-**Endpoints:** `GET /api/audits`
+**Traceability:** FR-AUD-001, FR-AUD-002, FR-AUD-003, FR-AUD-004, FR-AUD-005  
+**Endpoints:** `GET /api/audits`  
 **Tests:** `tests/modules/audit/list.test.ts`
 
-##### Scenario S-AUD-001 — Admin lists audit logs and sees rows across all branches, projects, and entity types
+##### Scenario S-AUD-001: Admin lists audit logs and sees rows across all branches, projects, and entity types
 
 **Given** an authenticated `ADMIN` user
 **And** audit rows exist for users, families, branches, projects, inventories, financial transactions, and donations across multiple branches and projects
@@ -54,7 +54,7 @@
 **Traceability:** FR-AUD-001
 **Tests:** `tests/modules/audit/list-admin-unscoped.test.ts`
 
-##### Scenario S-AUD-002 — Admin combines filters with AND semantics
+##### Scenario S-AUD-002: Admin combines filters with AND semantics
 
 **Given** an authenticated `ADMIN` user
 **And** audit rows exist for `action = CREATE`, `entityType = USER`, and `userId = 1`
@@ -65,12 +65,12 @@
 **And** `data` contains only the rows matching all three filters (`action = CREATE`, `entityType = USER`, `userId = 1`)
 **And** `meta.total` reflects only the matching rows
 
-**Traceability:** FR-AUD-002
+**Traceability:** FR-AUD-002  
 **Tests** `tests/modules/audit/list-admin-and-filters.test.ts`
 
 ---
 
-#### US-AUD-002 — Finance manager lists audit logs scoped to financial entity types
+#### US-AUD-002: Finance manager lists audit logs scoped to financial entity types
 
 **As a** `FINANCE_MANAGER` user
 **I want** to list audit logs for financial entity types
@@ -85,11 +85,11 @@
 - AC5: Given an `action`, `entityType`, `userId`, `branchId`, `projectId`, `startDate`, or `endDate` that fails validation, when the request is validated, then the response is `400` with a validation error on the offending field.
 - AC6: Given a request without a valid access token, when the request is processed, then the response is `401`.
 
-**Traceability:** FR-AUD-006, FR-AUD-007
-**Endpoints:** `GET /api/audits`
+**Traceability:** FR-AUD-006, FR-AUD-007  
+**Endpoints:** `GET /api/audits`  
 **Tests:** `tests/modules/audit/list-finance-scoping.test.ts`
 
-##### Scenario S-AUD-003 — Finance manager sees only financial entity-type rows
+##### Scenario S-AUD-003: Finance manager sees only financial entity-type rows
 
 **Given** an authenticated `FINANCE_MANAGER` user
 **And** audit rows exist with `entityType = EXPENSE`, `entityType = FINANCIAL_TRANSACTION`, and `entityType = USER`
@@ -99,10 +99,10 @@
 **And** `data` does not contain the `USER` row
 **And** `meta.total` reflects only the finance entity-type rows
 
-**Traceability:** FR-AUD-006
+**Traceability:** FR-AUD-006  
 **Tests:** `tests/modules/audit/list-finance-entity-scoping.test.ts`
 
-##### Scenario S-AUD-004 — Finance manager narrows their scope with a non-financial entity-type filter and gets an empty result
+##### Scenario S-AUD-004: Finance manager narrows their scope with a non-financial entity-type filter and gets an empty result
 
 **Given** an authenticated `FINANCE_MANAGER` user
 **And** audit rows exist with `entityType = USER`
@@ -111,12 +111,12 @@
 **And** `data` is empty
 **And** `meta.total` is `0`
 
-**Traceability:** FR-AUD-007
+**Traceability:** FR-AUD-007  
 **Tests:** `tests/modules/audit/list-finance-narrow-to-empty.test.ts`
 
 ---
 
-#### US-AUD-003 — Inventory manager lists audit logs scoped to inventory entity types
+#### US-AUD-003: Inventory manager lists audit logs scoped to inventory entity types
 
 **As an** `INVENTORY_MANAGER` user
 **I want** to list audit logs for inventory entity types
@@ -131,11 +131,11 @@
 - AC5: Given an `action`, `entityType`, `userId`, `branchId`, `projectId`, `startDate`, or `endDate` that fails validation, when the request is validated, then the response is `400` with a validation error on the offending field.
 - AC6: Given a request without a valid access token, when the request is processed, then the response is `401`.
 
-**Traceability:** FR-AUD-008, FR-AUD-009
-**Endpoints:** `GET /api/audits`
+**Traceability:** FR-AUD-008, FR-AUD-009  
+**Endpoints:** `GET /api/audits`  
 **Tests:** `tests/modules/audit/list-inventory-scoping.test.ts`
 
-##### Scenario S-AUD-005 — Inventory manager sees only inventory entity-type rows
+##### Scenario S-AUD-005: Inventory manager sees only inventory entity-type rows
 
 **Given** an authenticated `INVENTORY_MANAGER` user
 **And** audit rows exist with `entityType = INVENTORY`, `entityType = INVENTORY_TRANSACTION`, and `entityType = EXPENSE`
@@ -144,12 +144,12 @@
 **And** `data` contains the `INVENTORY` and `INVENTORY_TRANSACTION` rows
 **And** `data` does not contain the `EXPENSE` row
 
-**Traceability:** FR-AUD-008
+**Traceability:** FR-AUD-008  
 **Tests:** `tests/modules/audit/list-inventory-entity-scoping.test.ts`
 
 ---
 
-#### US-AUD-004 — Branch manager lists audit logs scoped to their branch
+#### US-AUD-004: Branch manager lists audit logs scoped to their branch
 
 **As a** `BRANCH_MANAGER` user
 **I want** to list audit logs for my branch
@@ -165,11 +165,11 @@
 - AC6: Given an `action`, `entityType`, `userId`, `branchId`, `projectId`, `startDate`, or `endDate` that fails validation, when the request is validated, then the response is `400` with a validation error on the offending field.
 - AC7: Given a request without a valid access token, when the request is processed, then the response is `401`.
 
-**Traceability:** FR-AUD-010, FR-AUD-011
-**Endpoints:** `GET /api/audits`
+**Traceability:** FR-AUD-010, FR-AUD-011  
+**Endpoints:** `GET /api/audits`  
 **Tests:** `tests/modules/audit/list-branch-scoping.test.ts`
 
-##### Scenario S-AUD-006 — Branch manager sees only rows from their branch
+##### Scenario S-AUD-006: Branch manager sees only rows from their branch
 
 **Given** an authenticated `BRANCH_MANAGER` whose `branchId` is `B1`
 **And** audit rows exist with `branchId = B1` and `branchId = B2`
@@ -178,22 +178,22 @@
 **And** `data` contains only the `branchId = B1` rows
 **And** `data` does not contain the `branchId = B2` rows
 
-**Traceability:** FR-AUD-010
+**Traceability:** FR-AUD-010  
 **Tests:** `tests/modules/audit/list-branch-entity-scoping.test.ts`
 
-##### Scenario S-AUD-007 — Branch manager with no assigned branch is forbidden
+##### Scenario S-AUD-007: Branch manager with no assigned branch is forbidden
 
 **Given** an authenticated `BRANCH_MANAGER` whose `branchId` is `NULL`
 **When** the user submits `GET /api/audits`
 **Then** the response is `403` with the message `You are not authorized to view audit logs`
 **And** no audit data is returned
 
-**Traceability:** FR-AUD-011
+**Traceability:** FR-AUD-011  
 **Tests:** `tests/modules/audit/list-branch-manager-no-branch.test.ts`
 
 ---
 
-#### US-AUD-005 — Project manager lists audit logs scoped to their assigned projects
+#### US-AUD-005: Project manager lists audit logs scoped to their assigned projects
 
 **As a** `PROJECT_MANAGER` user
 **I want** to list audit logs for the projects I manage
@@ -210,11 +210,11 @@
 - AC7: Given an `action`, `entityType`, `userId`, `branchId`, `projectId`, `startDate`, or `endDate` that fails validation, when the request is validated, then the response is `400` with a validation error on the offending field.
 - AC8: Given a request without a valid access token, when the request is processed, then the response is `401`.
 
-**Traceability:** FR-AUD-012, FR-AUD-013, FR-AUD-014
-**Endpoints:** `GET /api/audits`
+**Traceability:** FR-AUD-012, FR-AUD-013, FR-AUD-014  
+**Endpoints:** `GET /api/audits`  
 **Tests:** `tests/modules/audit/list-project-manager-scoping.test.ts`
 
-##### Scenario S-AUD-008 — Project manager sees only rows from their assigned projects
+##### Scenario S-AUD-008: Project manager sees only rows from their assigned projects
 
 **Given** an authenticated `PROJECT_MANAGER` whose `id` is `U1`
 **And** project `PR1` has `projectManagerId = U1`
@@ -225,10 +225,10 @@
 **And** `data` contains only the `projectId = PR1` rows
 **And** `data` does not contain the `projectId = PR2` rows
 
-**Traceability:** FR-AUD-012
+**Traceability:** FR-AUD-012  
 **Tests:** `tests/modules/audit/list-project-manager-entity-scoping.test.ts`
 
-##### Scenario S-AUD-009 — Project manager with no assigned projects sees an empty list
+##### Scenario S-AUD-009: Project manager with no assigned projects sees an empty list
 
 **Given** an authenticated `PROJECT_MANAGER` whose `id` is `U1`
 **And** no project has `projectManagerId = U1`
@@ -237,7 +237,7 @@
 **And** `data` is `[]`
 **And** `meta.total` is `0`
 
-**Traceability:** FR-AUD-013
+**Traceability:** FR-AUD-013  
 **Tests:** `tests/modules/audit/list-project-manager-no-projects.test.ts`
 
 ---

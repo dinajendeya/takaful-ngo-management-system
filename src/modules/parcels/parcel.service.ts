@@ -7,6 +7,7 @@ import { buildPaginationMeta, getPagination } from "../../common/utils/paginatio
 import { AppError } from "../../common/utils/AppError.js";
 import * as templateRepository from "./parcel.repository.js";
 import * as itemRepository from "../catalog/items/item.repository.js";
+import * as categoryRepository from "../catalog/categories/category.repository.js";
 import type { CreateTemplateDto, UpdateTemplateDto, CreateTemplateData, UpdateTemplateData, ListParcelTemplatesQuery } from "./parcel.types.js";
 
 const validateItems = async (items: { itemId: string; quantity: number }[]) => {
@@ -18,15 +19,25 @@ const validateItems = async (items: { itemId: string; quantity: number }[]) => {
   }
 };
 
+const validateCategory = async (categoryId: string) => {
+  const parsedCategoryId = parseId(categoryId);
+  if (!(await categoryRepository.findById(parsedCategoryId))) {
+    throw new AppError("Category not found", 404);
+  }
+  return parsedCategoryId;
+};
+
 export const create = async (data: CreateTemplateDto, requestUser: AuthUser) => {
   if (await templateRepository.findByName(data.name)) {
     throw new AppError("A parcel template with this name already exists", 409);
   }
 
   await validateItems(data.items);
+  const categoryId = await validateCategory(data.categoryId);
 
   const createData: CreateTemplateData = {
     name: data.name,
+    categoryId,
     ...(data.description !== undefined && { description: data.description }),
     createdById: parseId(requestUser.sub),
     items: data.items.map((i) => ({
@@ -55,6 +66,7 @@ export const list = async (query: ListParcelTemplatesQuery) => {
   const filters = {
     ...(query.search !== undefined && { search: query.search }),
     ...(query.status !== undefined && { status: query.status }),
+    ...(query.categoryId !== undefined && { categoryId: parseId(query.categoryId) }),
   };
   const [data, total] = await Promise.all([
     templateRepository.findMany(filters, skip, take),
@@ -85,8 +97,12 @@ export const update = async (id: string, data: UpdateTemplateDto, requestUser: A
     await validateItems(data.items);
   }
 
+  const categoryId = data.categoryId === undefined
+    ? undefined
+    : await validateCategory(data.categoryId);
   const updateData: UpdateTemplateData = {
     ...(data.name !== undefined && { name: data.name }),
+    ...(categoryId !== undefined && { categoryId }),
     ...(data.description !== undefined && { description: data.description }),
     ...(data.status !== undefined && { status: data.status }),
     ...(data.items && {

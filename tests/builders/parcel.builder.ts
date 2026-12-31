@@ -1,15 +1,30 @@
 import { randomUUID } from "node:crypto";
 import type { Prisma } from "../../src/generated/prisma/client.js";
-import { ParcelTemplateStatus } from "../../src/generated/prisma/enums.js";
+import { CategoryType, ParcelTemplateStatus } from "../../src/generated/prisma/enums.js";
 import { prisma } from "../../src/lib/prisma.js";
 
 export type CreateTestParcelTemplateOverrides = Partial<
-  Omit<Prisma.ParcelTemplateUncheckedCreateInput, "createdById">
+  Omit<Prisma.ParcelTemplateUncheckedCreateInput, "createdById" | "categoryId">
 > & {
+  categoryId?: bigint;
   items?: { itemId: bigint; quantity: number }[];
 };
 
-export const createTestParcelTemplate = (
+const getDefaultCategoryId = async () => {
+  const existing = await prisma.category.findFirst({
+    where: { name: CategoryType.FOOD, deletedAt: null },
+    select: { id: true },
+  });
+  if (existing) return existing.id;
+
+  const category = await prisma.category.create({
+    data: { name: CategoryType.FOOD },
+    select: { id: true },
+  });
+  return category.id;
+};
+
+export const createTestParcelTemplate = async (
   createdById: bigint,
   overrides: CreateTestParcelTemplateOverrides = {},
 ) => {
@@ -18,6 +33,7 @@ export const createTestParcelTemplate = (
   return prisma.parcelTemplate.create({
     data: {
       name: templateOverrides.name ?? `test-parcel-${randomUUID()}`,
+      categoryId: templateOverrides.categoryId ?? await getDefaultCategoryId(),
       status: templateOverrides.status ?? ParcelTemplateStatus.ACTIVE,
       createdById,
       ...(templateOverrides.description !== undefined && {
@@ -34,6 +50,7 @@ export const createTestParcelTemplate = (
         }),
     },
     include: {
+      category: true,
       parcelItems: {
         include: { item: true },
       },

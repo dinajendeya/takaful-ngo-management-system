@@ -41,6 +41,7 @@ describe("parcel template creation", () => {
       .set("Authorization", `Bearer ${createTestAccessToken(admin)}`)
       .send({
         name: "Family Food Kit",
+        categoryId: category.id.toString(),
         description: "Staple food supplies",
         items: [{ itemId: item.id.toString(), quantity: 2 }],
       })
@@ -50,6 +51,7 @@ describe("parcel template creation", () => {
       success: true,
       data: {
         name: "Family Food Kit",
+        category: { id: category.id.toString(), name: category.name },
         description: "Staple food supplies",
         parcelItems: [
           expect.objectContaining({
@@ -82,11 +84,13 @@ describe("parcel template creation", () => {
 
   it("rejects a missing item without creating a template or audit record", async () => {
     const admin = await createTestUser({ role: UserRole.ADMIN });
+    const category = await createTestCategory({ name: CategoryType.FOOD });
     const response = await request(app)
       .post("/api/templates")
       .set("Authorization", `Bearer ${createTestAccessToken(admin)}`)
       .send({
         name: "Invalid Item Kit",
+        categoryId: category.id.toString(),
         items: [{ itemId: "9223372036854775807", quantity: 1 }],
       })
       .expect(404);
@@ -115,6 +119,7 @@ describe("parcel template creation", () => {
       .set("Authorization", `Bearer ${createTestAccessToken(admin)}`)
       .send({
         name: "Duplicate Kit",
+        categoryId: category.id.toString(),
         items: [{ itemId: item.id.toString(), quantity: 2 }],
       })
       .expect(409);
